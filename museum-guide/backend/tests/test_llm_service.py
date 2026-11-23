@@ -106,3 +106,30 @@ def test_auth_error_no_retry(settings):
 def test_empty_response_retried(settings):
     seq = [httpx.Response(200, json={"message": {"content": ""}}), ok("{}")]
     assert run(mk(settings, lambda req: seq.pop(0)).chat([{"role": "user", "content": "x"}])).attempts == 2
+
+
+def test_offline_rejects_remote_before_network(settings):
+    settings = settings.model_copy(update={"offline_mode": True})
+    with pytest.raises(ConfigError, match="loopback"):
+        run(mk(settings, lambda req: pytest.fail(str(req.url))).chat([]))
+
+
+@pytest.mark.parametrize("status,detail,code", [
+    (404, {}, "llm_model_not_found"),
+    (200, {"remote_host": "ollama.com", "model_info": {"arch": "remote"}}, "ollama_offline_config"),
+])
+def test_offline_probes_installed_local_model(settings, status, detail, code):
+    settings = settings.model_copy(update={"offline_mode": True, "ollama_host": "http://127.0.0.1:11434",
+                                           "ollama_model": "model:3b"})
+    def handler(req):
+        assert req.url.path == "/api/show" and "authorization" not in req.headers
+        return httpx.Response(status, json=detail)
+    with pytest.raises((ConfigError, LLMUnavailable)) as exc:
+        run(mk(settings, handler).chat([]))
+    assert exc.value.code == code
+
+
+def test_malformed_ollama_http_response(settings):
+    with pytest.raises(LLMUnavailable) as exc:
+        run(mk(settings, lambda _: httpx.Response(200, json={"message": 42})).chat([]))
+    assert exc.value.code == "llm_invalid_response"

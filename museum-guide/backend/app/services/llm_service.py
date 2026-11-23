@@ -1,8 +1,4 @@
-"""LLM Service độc lập (thay model chỉ cần đổi config). Gọi Ollama Cloud trực tiếp qua httpx.
-
-- Endpoint: POST {OLLAMA_HOST}/api/chat, header Authorization: Bearer <OLLAMA_API_KEY> (theo docs.ollama.com/cloud).
-- Gọi trực tiếp https://ollama.com dùng tên model KHÔNG có hậu tố '-cloud' (config.effective_ollama_model xử lý).
-- Timeout, retry có giới hạn (429/5xx/timeout, tôn trọng Retry-After), lỗi xác thực → thông báo rõ, không ghi bí mật vào log."""
+"""Gọi Ollama với JSON, timeout và retry có giới hạn."""
 from __future__ import annotations
 
 import asyncio
@@ -34,22 +30,43 @@ class LLMService:
     def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self.s = settings
         self._transport = transport  # tiêm mock transport cho unit test (không tốn quota)
+        self._local_model_verified_until = 0.0
 
     @property
     def model(self) -> str:
         return self.s.effective_ollama_model
 
     def _check_config(self) -> None:
+        if self.s.offline_mode and not self.s.offline_ollama_allowed:
+            raise ConfigError("Chế độ offline cần Ollama loopback và model cục bộ.", code="ollama_offline_config")
         direct_cloud = self.s.ollama_host.rstrip("/").endswith("ollama.com")
         if direct_cloud and not self.s.ollama_api_key.get_secret_value():
             raise ConfigError("Chưa cấu hình OLLAMA_API_KEY (tạo tại https://ollama.com/settings/keys).", code="ollama_key_missing")
+
+    async def _verify_local_model(self, client: httpx.AsyncClient) -> None:
+        if time.monotonic() < self._local_model_verified_until:
+            return
+        try:
+            response = await client.post(self.s.ollama_host.rstrip("/") + "/api/show", json={"model": self.model},
+                                         timeout=min(self.s.llm_timeout_s, 5))
+            if response.status_code == 404:
+                raise LLMUnavailable(f"Chưa tải model Ollama '{self.model}'.", code="llm_model_not_found")
+            response.raise_for_status()
+            model = response.json()
+        except httpx.TimeoutException as exc:
+            raise LLMUnavailable("Không kiểm tra được Ollama trong thời gian chờ.", code="llm_timeout") from exc
+        except (httpx.HTTPError, ValueError) as exc:
+            raise LLMUnavailable("Không kiểm tra được model Ollama cục bộ.", code="llm_unavailable") from exc
+        if not isinstance(model, dict) or model.get("remote_host") or model.get("remote_model") or not model.get("model_info"):
+            raise ConfigError("Ollama chưa xác nhận model có trọng số cục bộ.", code="ollama_offline_config")
+        self._local_model_verified_until = time.monotonic() + 60
 
     async def chat(self, messages: list[dict], *, json_mode: bool = True, temperature: float = 0.1, max_tokens: int = 1200) -> LLMResult:
         self._check_config()
         url = self.s.ollama_host.rstrip("/") + "/api/chat"
         headers = {"Content-Type": "application/json"}
         key = self.s.ollama_api_key.get_secret_value()
-        if key:
+        if key and not self.s.local_llm:
             headers["Authorization"] = f"Bearer {key}"
         body = {"model": self.model, "messages": messages, "stream": False,
                 "options": {"temperature": temperature, "num_predict": max_tokens}}
@@ -57,10 +74,13 @@ class LLMService:
             body["format"] = "json"
         if self.s.local_llm:
             body["keep_alive"] = "30m"
+            body["options"]["num_ctx"] = self.s.llm_context_tokens
         t0 = time.perf_counter()
         last_err = "unknown"
         max_attempts = 1 + max(0, self.s.llm_max_retries)
-        async with httpx.AsyncClient(timeout=self.s.llm_timeout_s, transport=self._transport) as client:
+        async with httpx.AsyncClient(timeout=self.s.llm_timeout_s, transport=self._transport, trust_env=not self.s.offline_mode) as client:
+            if self.s.offline_mode:
+                await self._verify_local_model(client)
             for attempt in range(1, max_attempts + 1):
                 try:
                     r = await client.post(url, headers=headers, json=body)
@@ -70,14 +90,17 @@ class LLMService:
                     last_err = f"network_error:{type(e).__name__}"
                 else:
                     if r.status_code == 200:
-                        data = r.json()
-                        msg = data.get("message", {}) or {}
-                        content = (msg.get("content") or "").strip()
-                        if not content:
-                            last_err = "empty_response"
+                        try:
+                            msg = r.json()["message"]
+                            content = msg["content"]
+                        except (ValueError, KeyError, TypeError):
+                            last_err = "invalid_response"
                         else:
-                            return LLMResult(content=content, model=self.model, elapsed_ms=int((time.perf_counter() - t0) * 1000),
-                                             attempts=attempt, thinking=msg.get("thinking"))
+                            if isinstance(content, str) and content.strip():
+                                return LLMResult(content=content.strip(), model=self.model,
+                                                 elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,
+                                                 thinking=msg.get("thinking"))
+                            last_err = "empty_response"
                     elif r.status_code in (401, 403):
                         raise LLMUnavailable("Xác thực Ollama Cloud thất bại (kiểm tra OLLAMA_API_KEY).", code="llm_auth_error")
                     elif r.status_code == 404:
@@ -93,7 +116,7 @@ class LLMService:
                 if attempt < max_attempts:
                     await asyncio.sleep(min(8, 0.8 * (2 ** (attempt - 1))) + random.random() * 0.2)
         log.warning("LLM không khả dụng sau %d lần thử: %s", max_attempts, last_err)
-        code = "llm_rate_limited" if last_err == "http_429" else ("llm_timeout" if last_err == "timeout" else "llm_unavailable")
+        code = {"http_429": "llm_rate_limited", "timeout": "llm_timeout", "invalid_response": "llm_invalid_response"}.get(last_err, "llm_unavailable")
         raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code=code)
 
 

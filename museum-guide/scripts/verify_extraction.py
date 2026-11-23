@@ -200,7 +200,7 @@ Xem `knowledge_base/sources.json` và mục "Nguồn tư liệu ngoài" trong `P
 python scripts/ingest_pdf.py          # OCR + ảnh scan trang
 python scripts/detect_figures.py      # tách hình trong sách
 python scripts/match_images.py        # so khớp ảnh
-python scripts/build_knowledge_base.py   # gồm cả đợt bổ sung (scripts/supplement_ingest.py)
+python scripts/build_knowledge_base.py --output data/rebuilds/kho-goc-kiem-tra
 python scripts/verify_extraction.py --write-doc
 ```
 """

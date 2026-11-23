@@ -124,7 +124,7 @@ Tư liệu gốc → OCR/kiểm kê → script biên soạn → dựng SQLite + 
 | FR-04 | Có công cụ toàn màn hình, chọn ngôn ngữ, bật/tắt tiếng, chia sẻ và sao chép liên kết; phản ánh kết quả/thất bại phù hợp | HT/ĐK với Fullscreen, Share, Clipboard API | `App.tsx` |
 | FR-05 | Đổi kích thước cửa sổ không làm mất lựa chọn khu/ngôn ngữ; bố cục điện thoại không có cuộn ngang toàn trang | HT về CSS; CX về kiểm thử bản hiện tại | `responsive.css`, `museum-topics.css` và CSS khu vực |
 
-Ảnh bản đồ chính hiện là `/home-map-open-forecourt-sharp.png`. Tọa độ ghim và camera là phần trăm trên ảnh, không phải tọa độ địa lý đo đạc.
+Ảnh bản đồ chính hiện là `/home-map-clean-toolbar.png`. Tọa độ ghim và camera là phần trăm trên ảnh, không phải tọa độ địa lý đo đạc.
 
 ### 5.2. Nội dung tham quan và trưng bày
 

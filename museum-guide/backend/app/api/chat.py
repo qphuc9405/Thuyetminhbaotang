@@ -1,23 +1,47 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request
+from hashlib import sha256
+from time import perf_counter
+
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from ..database import repository as R
-from ..database.database import get_session
+from ..database.database import get_runtime_session, get_session
 from ..schemas import ChatRequest
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
 
 @router.post("/chat")
-async def chat(req: ChatRequest, request: Request, db: Session = Depends(get_session)):
+async def chat(req: ChatRequest, request: Request, response: Response, db: Session = Depends(get_runtime_session),
+               archive: Session = Depends(get_session)):
+    start = perf_counter()
     st = request.app.state
-    history = R.recent_messages(db, req.session_id, 6)
-    result = await st.rag.answer(req.message, req.language, history)
+    scope = st.visits.resolve(req.context, req.language)
+    session_id = req.session_id
+    if req.context is not None:
+        context_key = scope.ids.model_dump_json() if scope else "invalid-context"
+        session_id = sha256(f"{session_id}|{context_key}".encode()).hexdigest()
+    history = R.recent_messages(db, session_id, 6) if scope or req.context is None else []
+    db.rollback()
+    if req.context is None and len(history) < 6 and st.settings.runtime_db_path is not None:
+        history = R.recent_messages(archive, session_id, 6 - len(history)) + history
+        archive.rollback()
+    result = await st.rag.answer(req.message, req.language, history, scope)
     p = result.payload
-    R.save_message(db, req.session_id, "user", req.message, p["language"])
-    R.save_message(db, req.session_id, "assistant", p["answer"], p["language"])
+    if scope or req.context is None:
+        R.save_message(db, session_id, "user", req.message, p["language"])
+        R.save_message(db, session_id, "assistant", p["answer"], p["language"])
+        db.commit()
+    trace = result.trace
+    if not trace.get("answer_cached"):
+        rerank_ms = trace.get("rerank_ms", 0)
+        retrieval_ms = max(0, trace.get("retrieval_ms", 0) - rerank_ms)
+        response.headers["Server-Timing"] = (
+            f"retrieval;dur={retrieval_ms:.2f}, rerank;dur={rerank_ms:.2f}, "
+            f"llm;dur={trace.get('generation_ms', 0):.2f}, total;dur={(perf_counter() - start) * 1000:.2f}"
+        )
     return p
 
 
@@ -37,5 +61,7 @@ def search(q: str, request: Request, k: int = 6, source_type: str | None = None,
         c = st.index.chunk(h.chunk_id)
         out.append({"chunk_id": h.chunk_id, "score": h.score, "coverage": h.coverage, "components": h.components, "source_id": c["source_id"], "source_title": c["source_title"],
                     "source_type": c["source_type"], "chapter": c["chapter"], "pdf_page": c["pdf_page"], "printed_page": c["printed_page"], "printed_page_end": c["printed_page_end"],
-                    "provision": c.get("provision"), "content": c["content"]})
-    return {"query": q, "language": qp["language"], "glossary_hits": qp["glossary_hits"], "results": out}
+                    "provision": c.get("provision"), "section": c.get("section"),
+                    "verification_status": c.get("verification_status"), "content": c["content"]})
+    return {"query": q, "language": qp["language"], "glossary_hits": qp["glossary_hits"],
+            "mode": qp.get("mode", "sparse"), "rerank_ms": qp.get("rerank_ms", 0), "results": out}

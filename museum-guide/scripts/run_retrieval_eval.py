@@ -17,9 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 from app.database import repository as R  # noqa: E402
+from app.config import Settings  # noqa: E402
 from app.database.database import get_engine, session_scope  # noqa: E402
 from app.services.rag_service import evidence_ok  # noqa: E402
-from app.services.retrieval_service import RetrievalIndex  # noqa: E402
+from app.services.retrieval_service import RetrievalIndex, create_retrieval  # noqa: E402
 
 KS = (3, 5, 10)
 
@@ -63,11 +64,12 @@ def units_covered(hits_chunks: list[dict], it: dict) -> tuple[int, int]:
 
 
 def evaluate(index: RetrievalIndex, items: list[dict], min_cov: float, min_cos: float, k_ret: int = 10) -> dict:
-    rows, lat = [], []
+    rows, lat, rerank_lat = [], [], []
     for it in items:
         t0 = time.perf_counter()
         hits, qp = index.search(it["question"], k=k_ret)
         lat.append((time.perf_counter() - t0) * 1000)
+        rerank_lat.append(qp.get("rerank_ms", 0))
         chunks = [index.chunk(h.chunk_id) for h in hits]
         gate = evidence_ok(hits, min_cov=min_cov, min_cos=min_cos, unknown_entities=qp.get("unknown_entities"))
         row = {"test_id": it["test_id"], "question": it["question"], "answerable": it["answerable"], "gate_pass": gate, "category": it["category"], "unknown_entities": qp.get("unknown_entities")}
@@ -94,6 +96,9 @@ def evaluate(index: RetrievalIndex, items: list[dict], min_cov: float, min_cos: 
     agg["abstention_accuracy"] = sum(not r["gate_pass"] for r in un) / len(un) if un else None
     agg["answerable_pass_gate_rate"] = sum(r["gate_pass"] for r in ans) / len(ans)
     agg["latency_ms_mean"] = statistics.mean(lat); agg["latency_ms_p95"] = sorted(lat)[int(0.95 * len(lat)) - 1]
+    agg["latency_ms_median"] = statistics.median(lat)
+    agg["rerank_ms_median"] = statistics.median(rerank_lat)
+    agg["rerank_ms_p95"] = sorted(rerank_lat)[int(0.95 * len(lat)) - 1]
     agg["n_answerable"], agg["n_unanswerable"] = len(ans), len(un)
     return {"aggregate": agg, "rows": rows}
 
@@ -105,13 +110,18 @@ def main() -> None:
     ap.add_argument("--dataset", default=str(ROOT / "tests/evaluation/rag_test_dataset.json"))
     ap.add_argument("--out", default=str(ROOT / "docs/retrieval_eval_results.json"))
     ap.add_argument("--source-aware", action="store_true")
+    ap.add_argument("--mode", choices=("sparse", "dense", "hybrid"), default="sparse")
+    ap.add_argument("--rerank", action="store_true")
     args = ap.parse_args()
     global SOURCE_AWARE
     SOURCE_AWARE = args.source_aware
     get_engine(f"sqlite:///{Path(args.db).resolve()}")
     with session_scope() as db:
         chunks = R.load_chunks(db)
-    index = RetrievalIndex(chunks)
+    settings = Settings(embedding_backend="onnx", rag_retrieval_mode=args.mode, rag_rerank_enabled=args.rerank)
+    index = create_retrieval(settings, chunks)
+    if (args.mode != "sparse" and index.dense is None) or (args.rerank and index.neural is None):
+        ap.error("Thành phần đánh giá chưa sẵn sàng. Chuẩn bị model và chỉ mục trước.")
     items = json.loads(Path(args.dataset).read_text(encoding="utf-8"))["items"]
     res = evaluate(index, items, min_cov=0.5, min_cos=0.06)
     res["config"] = {"source_aware_relevance": SOURCE_AWARE, "backend": index.backend, "min_cov": 0.5, "min_cos": 0.06, "top_k": 10, "n_chunks": len(chunks)}

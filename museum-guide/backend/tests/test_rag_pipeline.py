@@ -60,6 +60,41 @@ def test_llm04_hal01_out_of_domain_abstains_without_llm_call(client):
     assert j["answer"] == MSG["insufficient"]["en"]
 
 
+def test_visit_context_resolves_exhibit_and_isolates_history(client):
+    visit = {"zone_id": "museum", "topic_id": "topic-1", "item_id": "hiep-dinh"}
+    client.fake.llm_script.append(llm_json("Hiệp định quy định giới tuyến tạm thời [S1]."))
+    response = client.post("/api/chat", json={"context": visit, "session_id": "visitor",
+                                             "message": "Hiện vật này có ý nghĩa gì?", "language": "vi"})
+    body = response.json()
+    assert body["mode"] == "llm" and body["sources"]
+    assert body["retrieval"]["visit_context"] == visit
+    messages = client.fake.llm_calls[-1]["body"]["messages"]
+    assert "VISITOR LOCATION" in messages[-1]["content"] and "Văn bản Hiệp định" in messages[-1]["content"]
+    assert any(s["source_id"] == "DOC001" or s["printed_page"] == 26 for s in body["sources"])
+    client.fake.llm_script.append(llm_json("Hiệp định ghi đây là giới tuyến tạm thời [S1]."))
+    followup = client.post("/api/chat", json={"context": visit, "session_id": "visitor",
+                                             "message": "Vậy sau đó?", "language": "vi"}).json()
+    assert followup["mode"] == "llm" and followup["retrieval"]["visit_context"] == visit
+    assert any(s["source_id"] == "DOC001" or s["printed_page"] == 26 for s in followup["sources"])
+    assert any(m["content"] == "Hiện vật này có ý nghĩa gì?" for m in client.fake.llm_calls[-1]["body"]["messages"])
+    bad = client.post("/api/chat", json={"context": {**visit, "topic_id": "topic-2"}, "session_id": "visitor",
+                                       "message": "Hiện vật này có ý nghĩa gì?", "language": "vi"}).json()
+    assert "visit_context" not in bad["retrieval"] and bad["insufficient_evidence"]
+
+
+def test_visit_context_does_not_authorize_out_of_scope_question(client):
+    answer = client.post("/api/chat", json={"context": {"zone_id": "museum", "topic_id": "topic-1", "item_id": "hiep-dinh"},
+                                           "message": "Who won the 2018 football world cup?", "language": "en"}).json()
+    assert answer["insufficient_evidence"] and not client.fake.llm_calls
+
+
+def test_deictic_answer_requires_an_exhibit_source(client):
+    client.fake.llm_script.append(llm_json("Một câu trả lời về loa [S8].", used=("S8",)))
+    result = client.post("/api/chat", json={"context": {"zone_id": "museum", "topic_id": "topic-1", "item_id": "hiep-dinh"},
+                                           "session_id": "new-visit", "message": "Hiện vật này có ý nghĩa gì?", "language": "vi"}).json()
+    assert result["insufficient_evidence"] and not result["sources"]
+
+
 def test_hal02_unknown_entity_abstains(client):
     j = chat(client, "Obama visited Hien Luong bridge in 1960", "en").json()
     assert j["mode"] == "abstain" and client.fake.llm_calls == []

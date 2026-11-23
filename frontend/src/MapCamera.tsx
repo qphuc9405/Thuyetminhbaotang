@@ -1,16 +1,27 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import { CAMERA_MOTION, type CameraZone } from './useZoneNavigation';
+
+type Marker = {
+  id: string; x: number; y: number; label: string; description: string; image: string; actionLabel: string;
+  onPreview: () => void; onSelect: () => void;
+};
+const mapArtwork = '/home-map-clean-toolbar.png';
 
 type Props = {
   zone: CameraZone | null;
   phase: 'idle' | 'zooming' | 'return-setup' | 'returning';
   stageRef: RefObject<HTMLDivElement>;
+  markers: Marker[];
+  destinationsLabel: string;
+  header: ReactNode;
+  portrait: ReactNode;
   children: ReactNode;
   alt?: string;
 };
 
 // Convert percentages of the original artwork into the painted image's coordinates.
-// This accounts for cover/contain crops, object-position, and the mobile toolbar crop.
+// This accounts for cover/contain crops, object-position, and the cropped toolbar bands.
 export function imagePoint(image: HTMLImageElement, x: number, y: number) {
   const css = getComputedStyle(image);
   const width = image.clientWidth;
@@ -31,14 +42,90 @@ export function imagePoint(image: HTMLImageElement, x: number, y: number) {
   return { x: left + paintedWidth * x / 100, y: top + paintedHeight * y / 100, left, top, width: paintedWidth, height: paintedHeight };
 }
 
-export function MapCamera({ zone, phase, stageRef, children, alt }: Props) {
+type PinPoint = { left: number; top: number };
+
+export function visiblePins<T extends object>(pins: (T & PinPoint)[], viewport: { w: number; h: number }) {
+  const displayed: (T & PinPoint)[] = [];
+  // 44 px cho nút, cộng chỗ dành cho focus ring. Danh sách luôn chứa đầy đủ mục.
+  for (const pin of pins) {
+    if (pin.left < 26 || pin.left > viewport.w - 26 || pin.top < 26 || pin.top > viewport.h - 26) continue;
+    if (displayed.some(other => Math.abs(other.left - pin.left) < 52 && Math.abs(other.top - pin.top) < 52)) continue;
+    displayed.push(pin);
+  }
+  return displayed;
+}
+
+type Box = PinPoint & { width: number; height: number };
+type MapFrame = Box & { w: number; h: number; portrait?: Box; cards: Map<string, { width: number; height: number }> };
+
+const overlaps = (a: Box, b: Box) =>
+  a.left < b.left + b.width + 8 && b.left < a.left + a.width + 8 &&
+  a.top < b.top + b.height + 8 && b.top < a.top + a.height + 8;
+
+function placeCards(pins: (PinPoint & { marker: Marker })[], frame: MapFrame) {
+  if (!frame.portrait) return null;
+  const occupied: Box[] = [
+    frame.portrait,
+    ...pins.map(({ left, top }) => ({ left: left - 22, top: top - 22, width: 44, height: 44 })),
+  ];
+  const placed = new Map<string, PinPoint>();
+  const placeNext = (index: number): boolean => {
+    const pin = pins[index];
+    if (!pin) return true;
+    const { left, top, marker } = pin;
+    const size = frame.cards.get(marker.id);
+    if (!size?.width || !size.height) return false;
+    const { width, height } = size;
+    const center = Math.max(12, Math.min(frame.h - height - 12, top - height / 2));
+    const above = { left: left - width / 2, top: top - height - 34 };
+    const below = { left: left - width / 2, top: top + 34 };
+    const choices = [
+      ...[center, center + 24, center - 24].flatMap(y => [
+        { left: left + 34, top: y },
+        { left: left - width - 34, top: y },
+      ]),
+      below, above,
+    ];
+    for (const point of choices) {
+      const box = { ...point, width, height };
+      if (box.left < 12 || box.top < 12 || box.left + width > frame.w - 12 ||
+          box.top + height > frame.h - 12 || occupied.some(other => overlaps(box, other))) continue;
+      placed.set(marker.id, point);
+      occupied.push(box);
+      if (placeNext(index + 1)) return true;
+      occupied.pop();
+      placed.delete(marker.id);
+    }
+    return false;
+  };
+  return placeNext(0) ? placed : null;
+}
+
+export function MapCamera({ zone, phase, stageRef, markers, destinationsLabel, header, portrait, children, alt }: Props) {
   const imageRef = useRef<HTMLImageElement>(null);
+  const destinationsRef = useRef<HTMLElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<MapFrame>();
   const [transform, setTransform] = useState('translate(0px, 0px) scale(1)');
   const zoomed = phase === 'zooming' || phase === 'return-setup';
   const update = () => {
     const image = imageRef.current;
     const stage = stageRef.current;
-    if (!image || !stage || !zone || !zoomed) {
+    if (!image || !stage) return;
+    const cards = new Map<string, { width: number; height: number }>();
+    destinationsRef.current?.querySelectorAll<HTMLButtonElement>('button[data-zone]').forEach(button => {
+      const id = button.dataset.zone;
+      if (id) cards.set(id, { width: button.offsetWidth, height: button.offsetHeight });
+    });
+    const guide = portraitRef.current;
+    const bounds = stage.getBoundingClientRect();
+    const guideBounds = guide?.getBoundingClientRect();
+    const portraitBox = guide && guideBounds && getComputedStyle(guide).position === 'absolute' ? {
+      left: guideBounds.left - bounds.left, top: guideBounds.top - bounds.top,
+      width: guideBounds.width, height: guideBounds.height + 8,
+    } : undefined;
+    setFrame({ ...imagePoint(image, 0, 0), w: stage.clientWidth, h: stage.clientHeight, cards, portrait: portraitBox });
+    if (!zone || !zoomed) {
       setTransform('translate(0px, 0px) scale(1)');
       return;
     }
@@ -55,42 +142,56 @@ export function MapCamera({ zone, phase, stageRef, children, alt }: Props) {
     const observer = new ResizeObserver(update);
     if (stageRef.current) observer.observe(stageRef.current);
     if (imageRef.current) observer.observe(imageRef.current);
+    if (portraitRef.current) observer.observe(portraitRef.current);
+    destinationsRef.current?.querySelectorAll('button[data-zone]').forEach(button => observer.observe(button));
     return () => observer.disconnect();
   }, [zone, zoomed]);
+  const pins = frame ? visiblePins(markers.map(marker => ({
+    marker,
+    left: frame.left + frame.width * marker.x / 100,
+    top: Math.max(26, Math.min(frame.h - 26, frame.top + frame.height * marker.y / 100)),
+  })).filter(({ left, top }) => !frame.portrait ||
+    !overlaps({ left: left - 22, top: top - 22, width: 44, height: 44 }, frame.portrait)), frame) : [];
+  const placements = frame && pins.length === markers.length ? placeCards(pins, frame) : null;
   const style = {
     '--camera-duration': `${CAMERA_MOTION.duration}ms`,
     '--camera-easing': CAMERA_MOTION.easing,
     transform,
   } as CSSProperties;
   return (
-    <div className="home-map-stage" ref={stageRef} data-camera-phase={phase}>
-      <div className={`home-map-camera ${phase === 'return-setup' ? 'camera-no-transition' : ''}`} style={style}>
-        <img ref={imageRef} onLoad={update} className="home-image" src="/home-map-clean-toolbar.png" {...{ fetchpriority: 'high' }} decoding="async" alt={alt || 'Bản đồ năm điểm tham quan khu di tích Vĩ tuyến 17'} />
-        <svg className="home-title-plaque" viewBox="0 0 450 98" preserveAspectRatio="none" role="img" aria-labelledby="home-title-label">
-          <title id="home-title-label">Di tích quốc gia đặc biệt Vĩ tuyến 17 — Nơi khát vọng thống nhất non sông</title>
-          <defs>
-            <linearGradient id="home-title-gold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff4c9" />
-              <stop offset=".48" stopColor="#f7d78a" />
-              <stop offset="1" stopColor="#d6a648" />
-            </linearGradient>
-          </defs>
-          <svg width="450" height="98" viewBox="0 128 2172 464" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <clipPath id="home-title-panel-shape">
-                <path d="M0 129 H1920 L1951 131 L1981 135 L2001 140 L2027 150 L2058 170 L2087 200 L2114 250 L2126 300 L2136 350 L2145 400 L2154 450 L2163 500 L2171 550 L2172 592 H0 Z" />
-              </clipPath>
-            </defs>
-            <image href="/home-title-panel.png" width="2172" height="724" clipPath="url(#home-title-panel-shape)" />
-          </svg>
-          <g fill="url(#home-title-gold)" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif">
-            <text x="272" y="19" fontSize="14" fontWeight="700" textLength="270" lengthAdjust="spacingAndGlyphs">DI TÍCH QUỐC GIA ĐẶC BIỆT</text>
-            <text x="272" y="63" fontSize="46" textLength="310" lengthAdjust="spacingAndGlyphs">VĨ TUYẾN 17</text>
-            <text x="257" y="89" fontSize="15" fontWeight="700" textLength="338" lengthAdjust="spacingAndGlyphs">NƠI KHÁT VỌNG THỐNG NHẤT NON SÔNG</text>
-          </g>
-        </svg>
-        {children}
+    <div className="home-map-frame" style={{ '--home-map-artwork': `url(${mapArtwork})` } as CSSProperties}>
+      {header}
+      <div className="home-map-composition">
+        <div className={`home-map-view ${placements ? 'has-map-cards' : ''}`}>
+          <div className="home-map-stage" ref={stageRef} data-camera-phase={phase}>
+            <div className={`home-map-camera ${phase === 'return-setup' ? 'camera-no-transition' : ''}`} style={style}>
+              <img ref={imageRef} onLoad={update} className="home-image" src={mapArtwork} {...{ fetchpriority: 'high' }} decoding="async" alt={alt || 'Bản đồ năm điểm tham quan khu di tích Vĩ tuyến 17'} />
+              {phase === 'idle' && <div className="home-map-pins">
+                {pins.map(({ marker, left, top }) => (
+                  <button key={marker.id} type="button" className="home-map-pin" style={{ left, top }}
+                    data-map-pin={marker.id} data-zone={marker.id} aria-haspopup="dialog"
+                    onClick={marker.onPreview} aria-label={marker.label} title={marker.label}><MapPin aria-hidden="true" /></button>
+                ))}
+              </div>}
+            </div>
+          </div>
+          <nav ref={destinationsRef} className="home-destination-list" aria-label={destinationsLabel}>
+            {markers.map(marker => {
+              const point = placements?.get(marker.id);
+              return (
+                <button key={marker.id} type="button" data-zone={marker.id} className="home-place-card"
+                  style={point && { left: point.left, top: point.top }} onClick={marker.onSelect} aria-label={marker.actionLabel}>
+                  <img src={marker.image} alt="" loading="lazy" />
+                  <span><strong>{marker.label}</strong><small>{marker.description}</small></span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              );
+            })}
+          </nav>
+          <div className="home-portrait" ref={portraitRef}>{portrait}</div>
+        </div>
       </div>
+      <div className="home-map-footer">{children}</div>
     </div>
   );
 }

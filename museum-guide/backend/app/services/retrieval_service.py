@@ -5,8 +5,10 @@ LƯU Ý TRUNG THỰC: khi backend là `tfidf`, đây là truy xuất TỪ KHOÁ/
 Truy vấn tiếng Anh/Trung được ánh xạ sang thuật ngữ Việt bằng glossary (xem glossary.py)."""
 from __future__ import annotations
 
+import logging
 import math
 import re
+import time
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
@@ -15,7 +17,8 @@ from typing import Iterable
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from .embedding_service import Embedder
+from ..config import Settings
+from .embedding_service import BgeReranker, DenseIndex
 from .glossary import expand_query, match_groups
 from .text_utils import detect_language, fold, tokenize
 
@@ -26,6 +29,23 @@ the a an of and or to in on at is are was were be been it its this that these th
 GENERIC_Q = set("""vai tro lich su y nghia dien ke cho biet gioi thieu noi hoi cau hoi tai sao nhu the nao ra sao nhung gi duoc
 role history historical important importance significance happen happened tell explain describe meaning mean whom whose did does
 play played events event story during period time year years was were has have had can could would should please give show list name summarize summarise define compare hay cho toi ban xin vui long january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday""".split())
+
+log = logging.getLogger(__name__)
+
+
+def create_retrieval(settings: Settings, chunks: list[dict]) -> RetrievalIndex:
+    dense = neural = None
+    if settings.embedding_backend == "onnx" and settings.rag_retrieval_mode != "sparse":
+        try:
+            dense = DenseIndex(settings, chunks)
+        except Exception as exc:
+            log.warning("Chroma/E5 chưa sẵn sàng (%s). Chạy ./run.sh build-index. Đang dùng lexical.", exc)
+    if settings.rag_rerank_enabled:
+        try:
+            neural = BgeReranker(settings)
+        except Exception as exc:
+            log.warning("Không nạp được reranker (%s). Giữ thứ hạng truy xuất.", exc)
+    return RetrievalIndex(chunks, dense, settings=settings, neural=neural)
 
 
 @dataclass
@@ -67,9 +87,10 @@ class BM25:
 
 
 class RetrievalIndex:
-    """Chỉ mục trong bộ nhớ. Corpus nhỏ (~600 chunk) nên không cần vector DB ngoài; có thể thay bằng Chroma/FAISS qua cùng interface."""
+    """Xếp hạng lexical và truy xuất Chroma dùng cùng ID nguồn SQLite."""
 
-    def __init__(self, chunks: list[dict], dense: Embedder | None = None):
+    def __init__(self, chunks: list[dict], dense: DenseIndex | None = None, *, settings: Settings | None = None,
+                 neural: BgeReranker | None = None):
         self.chunks = chunks
         self.by_id = {c["chunk_id"]: i for i, c in enumerate(chunks)}
         self.index_text = [fold((c.get("chapter") or "") + " . " + (c.get("section") or "")) + " . " + c["folded"] for c in chunks]
@@ -81,8 +102,13 @@ class RetrievalIndex:
         self.tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, min_df=1)
         self.mat = self.tfidf.fit_transform(self.index_text)
         self.dense = dense
-        self.dense_mat = dense.encode_passages([c["content"] for c in chunks]) if dense else None
-        self.backend = "hybrid(bm25+char-tfidf" + ("+dense:" + dense.name if dense else "") + ")"
+        self.neural = neural
+        self.mode = settings.rag_retrieval_mode if settings is not None else "sparse"
+        self.sparse_top_k = settings.rag_sparse_top_k if settings is not None else 100
+        self.dense_top_k = settings.rag_dense_top_k if settings is not None else 20
+        self.rrf_k = settings.rag_rrf_k if settings is not None else 60
+        self.rerank_top_k = settings.rag_rerank_top_k if settings is not None else 12
+        self.backend = "hybrid(bm25+char-tfidf)" if dense is None else f"{self.mode}(chroma:{dense.name})"
 
     # ---- query processing
     def process_query(self, query: str) -> dict:
@@ -154,10 +180,11 @@ class RetrievalIndex:
                 if (pa and end < pa) or (pb and c["printed_page"] > pb): m[i] = False
         return m
 
-    def search(self, query: str, k: int = 6, flt: dict | None = None, rerank: bool = True) -> tuple[list[Hit], dict]:
+    def search(self, query: str, k: int = 6, flt: dict | None = None, rerank: bool = True,
+               boost_ids: frozenset[str] | None = None, anchor_ids: frozenset[str] | None = None) -> tuple[list[Hit], dict]:
         qp = self.process_query(query)
         toks = qp["tokens"]
-        if not toks:
+        if not toks and self.dense is None:
             return [], qp
         mask = self._filter_mask(flt)
         bm_orig = self.bm25.scores(qp["orig_tokens"]) if qp["orig_tokens"] else np.zeros(len(self.chunks), dtype=np.float32)
@@ -171,23 +198,29 @@ class RetrievalIndex:
         ph = np.array([len(qbi & b) + 2 * len(qtri & t3) for b, t3 in zip(self.bigrams, self.trigrams)], dtype=np.float32) if qbi else np.zeros(len(self.chunks), dtype=np.float32)
         ph = ph + 1e-3 * bm_orig / (bm_orig.max() + 1e-9)  # hoà thì xếp theo BM25
         comps = {"bm25_orig": bm_orig, "bm25_exp": bm_exp, "char_tfidf": cs, "phrase": np.where(ph >= 1.0, ph, 0.0)}
-        if self.dense is not None:
-            dq = self.dense.encode_queries([query])[0]
-            comps["dense"] = self.dense_mat @ dq
+        if self.dense is not None and mask.any():
+            try:
+                allowed = [self.chunks[i]["chunk_id"] for i in np.flatnonzero(mask)] if flt else None
+                scores = self.dense.scores(query, max(k, self.dense_top_k), allowed)
+                comps["dense"] = np.array([scores.get(c["chunk_id"], 0.0) for c in self.chunks], dtype=np.float32)
+            except Exception as exc:
+                log.warning("Chroma/E5 truy xuất lỗi (%s). Đang dùng lexical.", type(exc).__name__)
+        qp["mode"] = self.mode if "dense" in comps else "sparse"
+        names_in_fusion = ("dense",) if qp["mode"] == "dense" else tuple(comps)
         # RRF
         fused = np.zeros(len(self.chunks), dtype=np.float32)
-        weights: dict[str, float] = {}  # đã thử phrase=2.0: MRR +0.024 nhưng Recall@5 -0.010 -> không đủ bằng chứng, giữ trọng số đều
-        for name, sc in comps.items():
+        for name in names_in_fusion:
+            sc = comps[name]
             sc = np.where(mask, sc, -1e9)
-            order = np.argsort(-sc)[:100]
+            order = np.argsort(-sc)[:self.dense_top_k if name == "dense" else self.sparse_top_k]
             for r, i in enumerate(order):
                 if sc[i] > 0:
-                    fused[i] += weights.get(name, 1.0) / (60 + r + 1)
+                    fused[i] += 1.0 / (self.rrf_k + r + 1)
         fused = np.where(mask, fused, 0)
         # cụm TÊN RIÊNG (≥2 âm tiết viết hoa liền nhau) khớp NGUYÊN VĂN CÓ DẤU: bỏ dấu làm "O Nhạn" ≈ "ở nhân", "Ngô Thị Diệm" ≈ "ngồi thì diễm"…
         names = [m.lower() for m in re.findall(r"(?:[A-ZÀ-Ỵ][\wÀ-ỹ]*\s+){1,3}[A-ZÀ-Ỵ][\wÀ-ỹ]*", unicodedata.normalize("NFC", query)) if m.split()[0][0].isupper()]
         names = [n for n in names if len(n) >= 5 and fold(n) not in GENERIC_NAME_PHRASES]
-        if rerank:
+        if rerank and qp["mode"] != "dense":
             qbig = set(zip(toks, toks[1:]))
             for i in np.argsort(-fused)[:30]:
                 if fused[i] <= 0:
@@ -201,9 +234,33 @@ class RetrievalIndex:
                     body = self.chunks[i]["content"].lower()
                     bonus += 0.03 * sum(1 for n in names if n in body)
                 fused[i] += bonus
+        if boost_ids or anchor_ids:
+            anchors = anchor_ids or frozenset()
+            for cid in ((boost_ids or frozenset()) | anchors) & self.by_id.keys():
+                i = self.by_id[cid]
+                if fused[i] > 0:
+                    fused[i] += 0.05 if cid in anchors else 0.008
         order = [i for i in np.argsort(-fused) if fused[i] > 0]
+        qp["rerank_ms"] = 0.0
+        qp["reranked"] = False
+        # Note mâu thuẫn vẫn được chọn theo kết quả truy xuất ban đầu.
+        notes = [i for i in order[: max(2 * k, 10)] if self.chunks[i]["source_type"] == "CURATOR_NOTE"][:1]
+        if rerank and self.neural and order:
+            start = time.perf_counter()
+            candidates = [i for i in order if self.chunks[i]["source_type"] != "CURATOR_NOTE"][:self.rerank_top_k]
+            if candidates:
+                try:
+                    scores = self.neural.scores(query, [self.chunks[i]["content"] for i in candidates])
+                    ranked = sorted(zip(candidates, scores), key=lambda pair: pair[1], reverse=True)
+                    neural_rank = {i: rank for rank, (i, _) in enumerate(ranked)}
+                    order = sorted(candidates, key=lambda i: neural_rank[i] + 0.35 * candidates.index(i)) + [
+                        i for i in order if i not in neural_rank]
+                    qp["reranked"] = True
+                except Exception as exc:
+                    log.warning("Reranker lỗi (%s). Giữ thứ hạng truy xuất.", type(exc).__name__)
+                qp["rerank_ms"] = (time.perf_counter() - start) * 1000
         # Truy vấn không phải tiếng Việt: thêm tối đa 2 đoạn từ kho tài liệu CÙNG ngôn ngữ (vd văn kiện Genève tiếng Anh) nếu phủ khái niệm đủ tốt
-        if qp["language"] != "vi" and (qp["orig_tokens"] or qp["groups"]):
+        if qp["mode"] != "dense" and qp["language"] != "vi" and (qp["orig_tokens"] or qp["groups"]):
             nl = {qp["language"]} | ({"en"} if qp["language"] == "zh" else set())  # tiếng Trung: kho văn kiện ngoài là tiếng Anh
             native = [i for i in order if self.chunks[i]["language"] in nl and self.concept_coverage(qp, i) >= 0.5]
             if not native:
@@ -211,13 +268,13 @@ class RetrievalIndex:
                 native = [i for i in np.argsort(-nat_sc)[:6] if nat_sc[i] > 0 and self.concept_coverage(qp, i) >= 0.5]
             native = native[:2]
             if native:
-                fused_nat = {i: fused[i] for i in native}
                 rest = [i for i in order if i not in native]
                 merged = rest[:2] + native[:1] + rest[2:3] + native[1:2] + rest[3:]
                 order = merged
         # Ghi chú đối chiếu nguồn (CURATOR_NOTE) dày từ khoá nên dễ chiếm hạng đầu: KHÔNG cho chiếm suất top-k của tư liệu gốc;
         # nếu một ghi chú nằm trong nhóm đầu (2k) thì gắn thêm đúng 1 ghi chú vào CUỐI danh sách để LLM thấy chỗ các nguồn khác nhau.
-        notes = [i for i in order[: max(2 * k, 10)] if self.chunks[i]["source_type"] == "CURATOR_NOTE"][:1]
+        if not qp["reranked"]:
+            notes = [i for i in order[: max(2 * k, 10)] if self.chunks[i]["source_type"] == "CURATOR_NOTE"][:1]
         order = [i for i in order if self.chunks[i]["source_type"] != "CURATOR_NOTE"][:k] + notes
         hits = []
         for rnk, i in enumerate(order, 1):

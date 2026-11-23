@@ -59,6 +59,86 @@ function mockFetch(opts: { tts?: 'ok' | 'down' } = {}) {
   });
 }
 
+it('mở trợ lý trên bản đồ, hỏi đáp và giữ hội thoại khi đóng rồi mở lại', async () => {
+  mockFetch();
+  render(<App />);
+  const assistant = screen.getByRole('button', { name: 'Trợ lý AI' });
+  expect(screen.queryByRole('textbox')).toBeNull();
+  fireEvent.click(assistant);
+  const panel = screen.getByRole('dialog', { name: 'Trợ lý AI' });
+  const input = within(panel).getByRole('textbox', { name: 'Câu hỏi tra cứu tư liệu' });
+  fireEvent.change(input, { target: { value: 'Di tích có gì nổi bật?' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Gửi câu hỏi' }));
+  expect(await within(panel).findByText(CHAT.answer)).toBeTruthy();
+  fireEvent.keyDown(panel, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(assistant);
+  expect(within(screen.getByRole('dialog', { name: 'Trợ lý AI' })).getByText(CHAT.answer)).toBeTruthy();
+  expect(window.location.hash).toBe('');
+});
+
+it('mở các bảng chức năng và xem trước địa điểm ngay trên bản đồ', () => {
+  mockFetch();
+  render(<App />);
+  for (const [label, title] of [
+    ['Thuyết minh', 'Thuyết minh'],
+    ['Tư liệu', 'Tất cả ảnh tư liệu trong kho'],
+    ['Câu chuyện lịch sử', 'Những mẩu chuyện thú vị'],
+  ]) {
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    const panel = screen.getByRole('dialog', { name: title });
+    expect(window.location.hash).toBe('');
+    fireEvent.keyDown(panel, { key: 'Escape' });
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Địa điểm' }));
+  const directory = screen.getByRole('dialog', { name: 'Chọn địa điểm tham quan' });
+  expect(within(directory).getAllByRole('button')).toHaveLength(6);
+  fireEvent.click(within(directory).getByRole('button', { name: /Cầu Hiền Lương/ }));
+  const preview = screen.getByRole('dialog', { name: 'Cầu Hiền Lương' });
+  expect(within(preview).getByRole('button', { name: 'Khám phá Cầu Hiền Lương' })).toBeTruthy();
+  expect(window.location.hash).toBe('');
+});
+
+it('gửi ID hiện vật và bỏ phản hồi cũ khi khách đổi hiện vật', async () => {
+  const request = mockFetch();
+  const defaultFetch = request.getMockImplementation()!;
+  let pending: ((response: Response) => void) | undefined;
+  request.mockImplementation((input, init) => {
+    if (String(input).endsWith('/api/chat')) return new Promise(resolve => { pending = resolve; });
+    return defaultFetch(input, init);
+  });
+  window.location.hash = '#museum/topic-1';
+  render(<App />);
+  const box = await screen.findByRole('textbox', { name: /Câu hỏi tra cứu/ });
+  fireEvent.change(box, { target: { value: 'Hiện vật này có ý nghĩa gì?' } });
+  fireEvent.submit(box.closest('form')!);
+  const requestOptions = request.mock.calls.find(([url]) => String(url).endsWith('/api/chat'))?.[1];
+  expect(JSON.parse(String(requestOptions?.body)).context).toEqual({
+    zone_id: 'museum', topic_id: 'topic-1', item_id: HALL.topics.topics[0].items[0].id,
+  });
+  const list = screen.getByRole('navigation', { name: 'Hiện vật trong chủ đề' });
+  fireEvent.click(within(list).getByRole('button', { name: /Giấy thông hành/ }));
+  expect(requestOptions?.signal?.aborted).toBe(true);
+  await act(async () => { pending?.(new Response(JSON.stringify(CHAT))); });
+  expect(screen.queryByText(CHAT.answer)).toBeNull();
+});
+
+it('chỉ đọc câu trả lời khi bấm nghe và dừng khi đổi khu vực', async () => {
+  const request = mockFetch({ tts: 'ok' });
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Trợ lý AI' }));
+  const box = screen.getByRole('textbox', { name: /Câu hỏi tra cứu/ });
+  fireEvent.change(box, { target: { value: 'Cầu Hiền Lương?' } });
+  fireEvent.submit(box.closest('form')!);
+  const listen = await screen.findByRole('button', { name: 'Nghe câu trả lời' });
+  expect(request.mock.calls.filter(([url]) => String(url).endsWith('/api/narration/generate'))).toHaveLength(0);
+  fireEvent.click(listen);
+  await waitFor(() => expect(getAudio().key).toMatch(/^chat:/));
+  await waitFor(() => expect(getAudio().status).toBe('playing'));
+  await act(async () => { window.location.hash = '#bridge'; });
+  await waitFor(() => expect(getAudio().key).not.toMatch(/^chat:/));
+});
+
 describe('i18n', () => {
   it('mọi chuỗi giao diện đều có đủ vi / en / zh (và tên các khu vực)', async () => {
     const { KEYS, ZONE_TEXT } = await import('../i18n');
@@ -77,7 +157,7 @@ describe('bộ điều khiển âm thanh', () => {
     expect((await screen.findByRole('status')).textContent).toContain('Chưa cấu hình khóa ElevenLabs');
     expect(getAudio().ttsError).toBe('elevenlabs_key_missing');
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ audio_url: '/api/narration/' + 'b'.repeat(40) }), { status: 200 }));
-    fireEvent.click(screen.getByRole('button', { name: 'Thử lại ElevenLabs' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại giọng đọc' }));
     await waitFor(() => expect(getAudio().engine).toBe('eleven'));
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(getAudio().ttsError).toBeNull();
@@ -212,7 +292,7 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     fireEvent.click(thumbs[1]);
     const dlg = await screen.findByRole('dialog', { name: 'Ảnh IMG042' });
     expect(within(dlg).getByText('2 / 2')).toBeTruthy();
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(dlg, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

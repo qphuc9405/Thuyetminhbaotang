@@ -7,8 +7,10 @@ class RO { observe() {} unobserve() {} disconnect() {} }
 window.matchMedia = window.matchMedia || ((q: string) => ({ matches: false, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false })) as any;
 Element.prototype.scrollIntoView = function () {};
 Element.prototype.scrollTo = function () {} as any;
+window.scrollTo = () => {};
 
-export const speech = { speak: vi.fn(), cancel: vi.fn(), pause: vi.fn(), resume: vi.fn() };
+export const speech = { speak: vi.fn(), cancel: vi.fn(), pause: vi.fn(), resume: vi.fn(),
+  getVoices: () => ['vi-VN', 'en-US', 'zh-CN'].map(lang => ({ lang, localService: true })) };
 (window as any).speechSynthesis = speech;
 (window as any).SpeechSynthesisUtterance = class { text: string; lang = ''; rate = 1; onstart: any; onend: any; onerror: any; onboundary: any; constructor(t: string) { this.text = t; } };
 

@@ -5,6 +5,7 @@ from typing import Iterator
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from fastapi import Request
 
 from ..config import get_settings
 
@@ -43,6 +44,22 @@ def get_session() -> Iterator[Session]:
         yield s
     finally:
         s.close()
+
+
+def runtime_sessions(path, source_engine):
+    if path is None:
+        return sessionmaker(bind=source_engine, expire_on_commit=False)
+    from .models import ChatMessage, Narration
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
+    Base.metadata.create_all(engine, tables=[ChatMessage.__table__, Narration.__table__])
+    return sessionmaker(bind=engine, expire_on_commit=False)
+
+
+def get_runtime_session(request: Request) -> Iterator[Session]:
+    with request.app.state.runtime_sessions() as session:
+        yield session
 
 
 @contextmanager

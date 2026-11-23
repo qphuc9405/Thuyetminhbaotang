@@ -18,7 +18,12 @@ class BuiltContext:
 
 def _page_label(c: dict) -> str:
     if c.get("printed_page") is None:
-        return c.get("provision") or "n/a"
+        if c.get("provision"):
+            return c["provision"]
+        if c.get("pdf_page") is not None:
+            a, b = c["pdf_page"], c.get("pdf_page_end") or c["pdf_page"]
+            return f"PDF {a}" if a == b else f"PDF {a}–{b}"
+        return c.get("section") or "n/a"
     a, b = c["printed_page"], c.get("printed_page_end") or c["printed_page"]
     return f"tr.{a}" if a == b else f"tr.{a}–{b}"
 
@@ -26,8 +31,10 @@ def _page_label(c: dict) -> str:
 def build_context(chunks: list[dict], images: list[dict], *, max_chars: int = 7000, compact: bool = False) -> BuiltContext:
     parts, smap, imap, flags = [], {}, {}, []
     used, truncated = 0, False
-    for i, c in enumerate(chunks, 1):
-        sid = f"S{i}"
+    notes = [c for c in chunks if c["source_type"] == "CURATOR_NOTE"][:1]
+    reserved = min(max_chars // 3, 750) if notes else 0
+    for c in [*(c for c in chunks if c["source_type"] != "CURATOR_NOTE"), *notes]:
+        sid = f"S{len(smap) + 1}"
         if looks_like_injection(c["content"]):
             flags.append(c["chunk_id"])
         body = neutralize_context(c["content"])
@@ -36,15 +43,26 @@ def build_context(chunks: list[dict], images: list[dict], *, max_chars: int = 70
             body = body[:end + 1 if end >= 0 else 900]
             c = {**c, "content": body}
             truncated = True
-        head = (f"[{sid}] nguồn={c['source_id']} | loại={c['source_type']} | tài liệu=\"{c['source_title']}\" | vị trí={_page_label(c)}"
+        location = _page_label(c)
+        if c.get("config_id") == "kb-import-v1" and c.get("section") and (c.get("printed_page") or c.get("pdf_page")):
+            location += f" | mục=\"{c['section']}\""
+        head = (f"[{sid}] nguồn={c['source_id']} | loại={c['source_type']} | tài liệu=\"{c['source_title']}\" | vị trí={location}"
                 f" | chương=\"{c.get('chapter') or '-'}\" | xác minh={c.get('verification_status')}")
         if compact:
-            head = f"[{sid}] {c['source_type']} | {c['source_title']} | {_page_label(c)} | {c.get('verification_status')}"
-        block = f"<doc id=\"{sid}\">\n{head}\n{body}\n</doc>"
-        if used + len(block) > max_chars and smap:
+            head = f"[{sid}] {c['source_type']} | {c['source_title']} | {location} | {c.get('verification_status')}"
+        shell = f"<doc id=\"{sid}\">\n{head}\n"
+        limit = max_chars - (reserved if c["source_type"] != "CURATOR_NOTE" else 0)
+        space = limit - used - len(shell) - len("\n</doc>\n")
+        if space <= 0 or (space < 120 and smap):
             truncated = True
-            break
-        parts.append(block); used += len(block); smap[sid] = c
+            continue
+        if len(body) > space:
+            body = body[:space].rstrip()
+            truncated = True
+        block = f"{shell}{body}\n</doc>"
+        parts.append(block)
+        used += len(block) + 1
+        smap[sid] = {**c, "content": body}
     for j, im in enumerate(images, 1):
         iid = f"I{j}"
         cap = ""

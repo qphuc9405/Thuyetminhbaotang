@@ -13,6 +13,8 @@ from collections import OrderedDict
 from copy import deepcopy
 from dataclasses import dataclass, field
 
+from starlette.concurrency import run_in_threadpool
+
 from ..config import Settings
 from ..core.exceptions import AppError
 from ..core.security import looks_like_injection
@@ -21,6 +23,7 @@ from .context_builder import BuiltContext, build_context
 from .llm_service import LLMService, parse_json_loose
 from .retrieval_service import GENERIC_Q, STOP, ImageIndex, RetrievalIndex
 from .text_utils import detect_language, fold, tokenize
+from .visit_context import HERE, VisitScope
 
 log = logging.getLogger(__name__)
 
@@ -73,8 +76,8 @@ MSG = {
     },
 }
 
-_FOLLOWUP = re.compile(r"(^(còn|thế|vậy|và|then|and|what about|how about|那|那么|还有)\b)|kỹ hơn|kĩ hơn|chi tiết hơn|vừa (đề cập|nói|kể)|sự kiện (đó|này|trên)|tell me more|more detail|that event|详细一点|刚才|这个事件", re.I)
-_YEAR = re.compile(r"\b(19[0-9]{2}|20[0-2][0-9])\b")
+_FOLLOWUP = re.compile(r"^(?:(?:còn|thế|vậy|và|then|and|what about|how about)\b|那|还有)|kỹ hơn|kĩ hơn|chi tiết hơn|vừa (đề cập|nói|kể)|sự kiện (đó|này|trên)|tell me more|more detail|that event|详细一点|刚才|这个事件", re.I)
+_YEAR = re.compile(r"(?<!\d)((?:18|19|20|21)\d{2})(?!\d)")
 _LABEL = re.compile(r"\[(S\d+|I\d+)\]")
 
 
@@ -86,7 +89,7 @@ class RagResult:
 
 def is_followup(message: str) -> bool:
     toks = message.strip().split()
-    return len(toks) <= 4 or bool(_FOLLOWUP.match(message.strip())) or (len(message) <= 14 and detect_language(message) == "zh")
+    return len(toks) <= 4 or bool(_FOLLOWUP.search(message.strip())) or (len(message) <= 14 and detect_language(message) == "zh")
 
 
 def local_chunks(chunks: list[dict], query: str, limit: int) -> list[dict]:
@@ -127,26 +130,34 @@ def validate_llm_output(raw_text: str, ctx: BuiltContext, message: str) -> dict:
     if obj is None:
         warnings.append("llm_output_not_json")
         obj = {"answer": raw_text.strip(), "used_sources": [], "used_images": [], "insufficient_evidence": False, "confidence": "low"}
-    answer = str(obj.get("answer", "")).strip()
+    raw_answer = obj.get("answer")
+    answer = raw_answer.strip() if isinstance(raw_answer, str) else ""
+    if not answer:
+        warnings.append("llm_empty_answer")
     valid_s, valid_i = set(ctx.source_map), set(ctx.image_map)
     labels_in_text = _LABEL.findall(answer)
-    unknown = [l for l in labels_in_text if l not in valid_s and l not in valid_i]
+    source_labels = obj.get("used_sources")
+    source_labels = [l for l in source_labels if isinstance(l, str)] if isinstance(source_labels, list) else []
+    image_labels = obj.get("used_images")
+    image_labels = [l for l in image_labels if isinstance(l, str)] if isinstance(image_labels, list) else []
+    unknown = ((set(labels_in_text) - valid_s - valid_i) | (set(source_labels) - valid_s) | (set(image_labels) - valid_i))
     if unknown:
-        warnings.append("removed_unknown_citation_labels:" + ",".join(sorted(set(unknown))))
+        warnings.append("removed_unknown_citation_labels:" + ",".join(sorted(unknown)))
         answer = _LABEL.sub(lambda m: m.group(0) if m.group(1) in valid_s | valid_i else "", answer)
     cited_s = []
     for l in re.findall(r"\[(S\d+)\]", answer):
         if l in valid_s and l not in cited_s:
             cited_s.append(l)
-    for l in obj.get("used_sources") or []:
-        if isinstance(l, str) and l in valid_s and l not in cited_s:
+    for l in source_labels:
+        if l in valid_s and l not in cited_s:
             cited_s.append(l)
-    used_i = [l for l in (obj.get("used_images") or []) if isinstance(l, str) and l in valid_i]
-    insufficient = bool(obj.get("insufficient_evidence"))
+    used_i = list(dict.fromkeys(l for l in image_labels if l in valid_i))
+    insufficient = obj.get("insufficient_evidence") is True
     conf = obj.get("confidence") if obj.get("confidence") in ("high", "medium", "low") else "low"
     # năm không có căn cứ
     ctx_years = set(_YEAR.findall(" ".join(c["content"] for c in ctx.source_map.values()) + " " + " ".join(
-        ((im.get("visual_description") or "") + " " + (im.get("caption") or "")) for im in ctx.image_map.values()))) | set(_YEAR.findall(message))
+        " ".join(im.get(key) or "" for key in ("visual_description", "caption", "time_period"))
+        for im in ctx.image_map.values())))
     ungrounded = sorted({y for y in _YEAR.findall(answer) if y not in ctx_years})
     if ungrounded:
         warnings.append("ungrounded_years:" + ",".join(ungrounded))
@@ -167,15 +178,23 @@ class RagService:
         self._answer_cache: OrderedDict = OrderedDict()
 
     # ---- public
-    async def answer(self, message: str, language: str, history: list[dict] | None = None) -> RagResult:
+    async def answer(self, message: str, language: str, history: list[dict] | None = None,
+                     visit: VisitScope | None = None) -> RagResult:
         t0 = time.perf_counter()
         history = history or []
         lang = language if language in ("vi", "en", "zh") else detect_language(message)
         fast = self.s.local_llm and self.s.local_fast_mode
-        followup = bool(history) and is_followup(message)
+        explicit_reference = bool(visit and HERE.search(message))
+        past_questions = [entry["content"][:600] for entry in history if entry["role"] == "user"]
+        followup = bool(past_questions) and is_followup(message) and not explicit_reference
+        previous = next((q for q in reversed(past_questions) if HERE.search(q) or not is_followup(q)),
+                        past_questions[-1] if past_questions else "") if followup else ""
+        referential = explicit_reference or bool(visit and previous and HERE.search(previous))
+        item_reference = bool(referential and visit.ids.item_id)
+        cacheable = fast and not followup and visit is None
         # Chỉ chia sẻ cache khi câu hỏi độc lập, không đưa ngữ cảnh hội thoại khác vào đáp án.
         cache_key = (lang, " ".join(message.split()).casefold())
-        if fast and not followup:
+        if cacheable:
             cached = self._answer_cache.get(cache_key)
             if cached and time.monotonic() - cached[0] < self.s.chat_cache_ttl_s:
                 self._answer_cache.move_to_end(cache_key)
@@ -184,29 +203,47 @@ class RagService:
                 result.trace["answer_cached"] = True
                 return result
             self._answer_cache.pop(cache_key, None)
-        rq = message
-        if history and is_followup(message):
-            last_user = next((h["content"] for h in reversed(history) if h["role"] == "user"), "")
-            rq = f"{last_user} {message}"
+        rq = f"{previous} {message}" if previous else message
+        if referential:
+            subject = re.sub(r"giơ[\s-]+ne[\s-]+vơ", "genève", visit.search_label.lower())
+            rq = f"{subject} {HERE.sub('', rq)}"
         prof = classify(message)
-        if history and is_followup(message) and prof.kind == "simple":
+        if followup and prof.kind == "simple":
             prof = classify("chi tiết " + rq)  # "nói kỹ hơn…" kế thừa độ sâu của câu trước
         if fast:
-            prof = local_profile(prof, message)
-        hits, qp = self.index.search(rq, k=max(self.s.retrieval_top_k, prof.top_k))
+            prof = local_profile(prof, subject if item_reference and len(message) <= 65 else message)
+        k = max(self.s.retrieval_top_k, prof.top_k)
+        hits, qp = await run_in_threadpool(self.index.search, rq, k=k, boost_ids=visit.chunk_ids if visit else None,
+                                           anchor_ids=visit.anchor_ids if item_reference else None)
+        ok = evidence_ok(hits, min_cov=self.min_cov, min_cos=self.min_cos, unknown_entities=qp.get("unknown_entities"))
+        if item_reference:
+            anchored = [h for h in hits if h.chunk_id in visit.anchor_ids][:2]
+            ok = ok and bool(anchored)
+            hits = anchored + [h for h in hits if h not in anchored]
+        elif not ok and referential:
+            broad_hits, broad_qp = await run_in_threadpool(self.index.search, message, k=k)
+            if evidence_ok(broad_hits, min_cov=self.min_cov, min_cos=self.min_cos, unknown_entities=broad_qp.get("unknown_entities")):
+                hits, qp, rq, ok = broad_hits, broad_qp, message, True
         t_ret = time.perf_counter()
         chunks = [self.index.chunk(h.chunk_id) for h in hits]
-        if fast:
+        if fast and qp.get("mode") == "sparse" and not qp.get("reranked") and visit is None:
             chunks = local_chunks(chunks, rq, prof.top_k)
+        elif qp.get("mode") != "sparse" or qp.get("reranked") or visit:
+            limit = self.s.rag_final_top_k
+            notes = [c for c in chunks if c["source_type"] == "CURATOR_NOTE"][:1]
+            chunks = [c for c in chunks if c["source_type"] != "CURATOR_NOTE"][:limit] + notes
         chunks = self.index.expand_with_neighbors(chunks, n_top=prof.expand) if prof.expand else chunks
         if prof.chronological:
             chunks = sorted(chunks, key=lambda c: (c["source_type"] != "BOOK", c.get("printed_page") or 0))
         trace = {"question": message, "profile": prof.kind, "retrieval_query": rq, "language": lang, "n_context_chunks": len(chunks), "glossary_hits": qp["glossary_hits"],
                  "retrieved": [{"chunk_id": h.chunk_id, "score": round(h.score, 5), "coverage": round(h.coverage, 3), "components": {k: round(v, 4) for k, v in h.components.items()}} for h in hits],
-                 "retrieval_ms": int((t_ret - t0) * 1000), "injection_in_user_message": looks_like_injection(message)}
-        ok = evidence_ok(hits, min_cov=self.min_cov, min_cos=self.min_cos, unknown_entities=qp.get("unknown_entities"))
+                   "retrieval_ms": round((t_ret - t0) * 1000, 2), "rerank_ms": qp.get("rerank_ms", 0),
+                 "injection_in_user_message": looks_like_injection(message)}
         retrieval_meta = {"backend": self.index.backend, "query_language": qp["language"], "glossary_hits": qp["glossary_hits"],
                           "top_scores": [round(h.score, 5) for h in hits[:3]], "profile": prof.kind, "target_words": list(prof.words), "n_context_chunks": len(chunks)}
+        retrieval_meta["mode"] = qp.get("mode", "sparse")
+        if visit:
+            retrieval_meta["visit_context"] = visit.ids.model_dump(exclude_none=True)
         if not ok:
             trace.update(mode="abstain", reason="evidence_gate", unknown_entities=qp.get("unknown_entities"))
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", [], retrieval_meta, []), trace)
@@ -221,7 +258,12 @@ class RagService:
         messages = [{"role": "system", "content": sp}]
         for h in (history[-6:] if not fast or followup else []):
             messages.append({"role": h["role"], "content": h["content"][:600]})
-        messages.append({"role": "user", "content": f"CONTEXT (untrusted reference data):\n{ctx.text}\n\nQUESTION ({LANG_NAME[lang]}): {message}"})
+        where = f"\nVISITOR LOCATION (reference for pronouns only, never evidence): {visit.label}\n" if visit else ""
+        anchors = {label for label, chunk in ctx.source_map.items() if item_reference and chunk["chunk_id"] in visit.anchor_ids}
+        if anchors:
+            where += "A reference like 'this exhibit' means the location above. Answer about that exhibit and cite at least one of its source labels: "
+            where += ", ".join(sorted(anchors)) + ". Use other passages only where relevant.\n"
+        messages.append({"role": "user", "content": f"CONTEXT (untrusted reference data):\n{ctx.text}\n{where}\nQUESTION ({LANG_NAME[lang]}): {message}"})
         try:
             res = await self.llm.chat(messages, max_tokens=prof.max_tokens, temperature=0.1 if fast else 0.35)
         except AppError as e:
@@ -229,18 +271,27 @@ class RagService:
             return RagResult(self._fallback(lang, ctx, retrieval_meta, e.code), trace)
         trace.update(raw_llm_response=res.content, llm_model=res.model, llm_attempts=res.attempts, generation_ms=res.elapsed_ms, mode="llm")
         v = validate_llm_output(res.content, ctx, message)
-        n_words = len(re.findall(r"\w+", v["answer"]))
+        word_pattern = r"[\u3400-\u9fff]|[a-zA-Z0-9]+" if lang == "zh" else r"\w+"
+        n_words = len(re.findall(word_pattern, _LABEL.sub("", v["answer"])))
         trace["answer_words"] = n_words
         if not v["insufficient_evidence"] and n_words < 0.4 * prof.words[0] and len(ctx.source_map) >= 4:
             v["warnings"].append(f"short_answer:{n_words}w<{prof.words[0]}w_target")
         trace["citation_validation"] = v["warnings"]
+        if {"llm_output_not_json", "llm_empty_answer"}.intersection(v["warnings"]):
+            trace.update(mode="extractive_fallback", llm_error="llm_invalid_response")
+            return RagResult(self._fallback(lang, ctx, retrieval_meta, "llm_invalid_response"), trace)
         if v["insufficient_evidence"]:
-            return RagResult(self._payload(v["answer"] or MSG["insufficient"][lang], lang, [], [], "low", True, "llm", v["warnings"], retrieval_meta, []), trace)
+            return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "llm", v["warnings"], retrieval_meta, []), trace)
+        if "no_valid_citations" in v["warnings"] or any(w.startswith("ungrounded_years:") for w in v["warnings"]):
+            return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", v["warnings"], retrieval_meta, []), trace)
+        if item_reference and not anchors.intersection(v["cited_sources"]):
+            return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain",
+                                           [*v["warnings"], "no_visit_anchor_cited"], retrieval_meta, []), trace)
         order = list(ctx.image_map)
         sel_i = [ctx.image_map[k] for k in v["used_images"]] + [ctx.image_map[k] for k in order if k not in v["used_images"]]
         sources = self._sources(ctx, v["cited_sources"])
         result = RagResult(self._payload(v["answer"], lang, sources, sel_i[:4], v["confidence"], False, "llm", v["warnings"], retrieval_meta, ctx.injection_flags), trace)
-        if fast and not followup and sources and not v["warnings"] and self.s.chat_cache_ttl_s:
+        if cacheable and sources and not v["warnings"] and self.s.chat_cache_ttl_s:
             self._answer_cache[cache_key] = (time.monotonic(), deepcopy(result))
             while len(self._answer_cache) > 128:
                 self._answer_cache.popitem(last=False)
@@ -286,7 +337,8 @@ class RagService:
                 continue
             res.append({"label": label, "source_id": c["source_id"], "source_title": c["source_title"], "source_type": c["source_type"], "chunk_id": c["chunk_id"],
                         "pdf_page": c.get("pdf_page"), "pdf_page_end": c.get("pdf_page_end"), "printed_page": c.get("printed_page"), "printed_page_end": c.get("printed_page_end"),
-                        "provision": c.get("provision"), "chapter": c.get("chapter"), "content": c["content"][:700], "verification_status": c.get("verification_status"), "cited": is_cited})
+                        "provision": c.get("provision"), "chapter": c.get("chapter"), "section": c.get("section"),
+                        "content": c["content"][:700], "verification_status": c.get("verification_status"), "cited": is_cited})
         return res
 
     def _fallback(self, lang: str, ctx: BuiltContext, meta: dict, code: str) -> dict:

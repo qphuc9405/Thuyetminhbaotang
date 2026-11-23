@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import { AlertTriangle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, Image as ImageIcon, Info, Landmark, MapPin } from 'lucide-react';
+import { AlertTriangle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, Image as ImageIcon, Landmark, MapPin } from 'lucide-react';
 import NarrationBar, { useAudio } from './Narration';
 import { GuideBubble, NarratorGuide } from './Guide';
-import { BackButton, Breadcrumb, Loading, PhotoGrid, PhotosModal, Sources, StoriesModal, useLoad } from './common';
+import { Loading, PhotoGrid, PhotosModal, Sources, StoriesModal, VisitHeader, useLoad } from './common';
 import { speak, stopAll } from './audio';
+import { visiblePins } from './MapCamera';
 import { narrators } from './guides';
 import { pick, tr, useLang, useT, ZONE_TEXT, type Lang } from './i18n';
-import { mgUrl, type L3, type MuseumZone, type Topic, type TopicItem, type TopicsHall } from './mg';
+import { mgUrl, type ChatLocation, type L3, type MuseumZone, type Topic, type TopicItem, type TopicsHall } from './mg';
 
 export type MuseumProps = {
   onBack: () => void;
   tools: ReactNode;
-  renderChat: (suggestions: string[], placeholder: string) => ReactNode;
+  renderChat: (suggestions: string[], placeholder: string, location?: ChatLocation) => ReactNode;
 };
 
 const ZOOM_MS = 900;
@@ -37,7 +38,10 @@ function useViewport(ref: React.RefObject<HTMLElement>, dep: unknown) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () => setVp({ w: el.clientWidth, h: el.clientHeight });
+    const update = () => {
+      const { clientWidth: w, clientHeight: h } = el;
+      if (w > 0 && h > 0) setVp({ w, h });
+    };
     update();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
     ro?.observe(el);
@@ -48,10 +52,9 @@ function useViewport(ref: React.RefObject<HTMLElement>, dep: unknown) {
 }
 
 /**
- * Camera trên một ảnh nền phủ kín (cover): đưa điểm (x%, y%) về giữa phần nhìn thấy
- * (trừ cột danh sách bên trái / panel bên phải), giữ ảnh phủ kín phần nhìn thấy.
+ * Camera đưa điểm (x%, y%) về giữa khung ảnh độc lập.
  */
-function camera(vp: { w: number; h: number }, ratio: number, target: Target, inset = { l: 0, r: 0, b: 0 }, pan: number | null = null) {
+function camera(vp: { w: number; h: number }, ratio: number, target: Target, pan: number | null = null) {
   let H = vp.h, W = H * ratio;
   if (W < vp.w) { W = vp.w; H = W / ratio; }
   const minPan = Math.min(0, vp.w - W);
@@ -60,27 +63,14 @@ function camera(vp: { w: number; h: number }, ratio: number, target: Target, ins
     return { W, H, x, y: (vp.h - H) / 2, s: 1, minPan };
   }
   const s = target.s;
-  const visL = inset.l, visR = vp.w - inset.r, visB = vp.h - inset.b;
-  const cx = (visL + visR) / 2, cy = visB / 2;
-  let x = cx - s * (target.x / 100) * W;
-  let y = cy - s * (target.y / 100) * H;
-  x = Math.max(visR - s * W, Math.min(0, x));
+  let x = vp.w / 2 - s * (target.x / 100) * W;
+  let y = vp.h / 2 - s * (target.y / 100) * H;
+  x = Math.max(vp.w - s * W, Math.min(0, x));
   y = Math.max(vp.h - s * H, Math.min(0, y));
   return { W, H, x, y, s, minPan };
 }
 
-/** Ô ảnh cắt từ ảnh nền tại một điểm (dùng cho thẻ chủ đề / hiện vật chưa có ảnh tư liệu). */
-/** Cuộn một hàng/cột chứa phần tử đang chọn vào giữa – không làm cuộn cả trang. */
-function centerIn(row: HTMLElement | null | undefined, smooth: boolean) {
-  const el = row?.querySelector<HTMLElement>('[aria-current="true"]');
-  if (!row || !el) return;
-  const horiz = row.scrollWidth > row.clientWidth + 2;
-  const opts: ScrollToOptions = horiz
-    ? { left: el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2 }
-    : { top: el.offsetTop - (row.clientHeight - el.offsetHeight) / 2 };
-  row.scrollTo?.({ ...opts, behavior: smooth ? 'smooth' : 'auto' });
-}
-
+/** Ảnh thu nhỏ lấy từ một vùng của cảnh trưng bày. */
 const crop = (src: string, x: number, y: number, z = 3): CSSProperties => ({
   backgroundImage: `url(${src})`, backgroundSize: `${z * 100}% auto`, backgroundPosition: `${x}% ${y}%`, backgroundRepeat: 'no-repeat',
 });
@@ -134,9 +124,7 @@ export default function MuseumTopics(props: MuseumProps) {
   if (!hallData) {
     return (
       <main className="zone-page hall-page zone-enter">
-        <header className="zone-header hall-header">
-          <div className="zone-brand"><span className="zone-logo">{tr('vi', 'brand')}</span></div>{props.tools}
-        </header>
+        <VisitHeader items={[]} onHome={props.onBack} tools={props.tools} />
         <Loading error={error} onRetry={retry} />
       </main>
     );
@@ -161,25 +149,22 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
   const audio = useAudio();
   const reduce = useReduce();
   const viewport = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
   const vp = useViewport(viewport, true);
   const [pan, setPan] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [hover, setHover] = useState<string | null>(null);
   const [modal, setModal] = useState<'photos' | 'stories' | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [settle, setSettle] = useState(false);
   const [instant, setInstant] = useState(!!returning);
   const drag = useRef<{ x: number; p: number; moved: boolean } | null>(null);
   const mobile = vp.w < 760;
-  const panelW = mobile ? 0 : Math.min(vp.w * 0.34, 470);
   const title = ZONE_TEXT.museum.title[lang];
 
   const enteringTopic = hall.topics.find(x => x.id === (entering ?? returning));
   const target: Target = enteringTopic && (entering || instant)
     ? { x: enteringTopic.focus[0], y: enteringTopic.focus[1], s: enteringTopic.focus[2] }
     : intro ? { x: hall.intro.focus[0], y: hall.intro.focus[1], s: mobile ? 1.5 : hall.intro.focus[2] } : null;
-  const cam = camera(vp, ROOM_RATIO, target, { l: 0, r: intro && !mobile ? panelW + 36 : 0, b: 0 }, pan);
+  const cam = camera(vp, ROOM_RATIO, target, pan);
 
   // rời chủ đề: dựng camera ở chủ đề (không chuyển động) rồi lùi về toàn cảnh
   useEffect(() => {
@@ -211,7 +196,7 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || modal || document.querySelector('.lightbox, .lb2')) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || modal || document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape' && intro) { stopAll(); onIntro(false); }
     };
     window.addEventListener('keydown', k);
@@ -243,59 +228,27 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
   const focusIntro = intro ? proj(hall.intro.focus[0], hall.intro.focus[1]) : null;
 
   return (
-    <main className={`zone-page hall-page mt-room zone-enter ${intro ? 'is-detail' : 'is-overview'} ${busy ? 'is-entering' : ''}`} data-lang={lang} aria-busy={busy}>
-      <div className={`hall-viewport ${cam.minPan < 0 && !target ? 'can-pan' : ''} ${dragging ? 'dragging' : ''}`} ref={viewport}
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
-        <div className="hall-stage" style={stageStyle}>
-          <img className="hall-bg" src={hall.background} alt={t('illustration')} draggable={false} />
+    <main className={`zone-page hall-page mt-room zone-enter ${intro ? 'is-detail' : 'is-overview'} ${busy ? 'is-entering' : ''}`} data-lang={lang} aria-busy={busy} {...(busy ? { inert: '' } : {})}>
+      <VisitHeader items={intro ? [title, t('introTitle')] : [title]} onHome={onBack} tools={tools}
+        back={intro ? { onClick: () => { stopAll(); onIntro(false); }, label: t('backRoom') } : { onClick: onBack, label: t('backMap') }} />
+      <div className={`hall-layout ${intro ? 'with-detail' : ''}`}>
+        <div className={`hall-viewport ${cam.minPan < 0 && !target ? 'can-pan' : ''} ${dragging ? 'dragging' : ''}`} ref={viewport}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
+          <div className="hall-stage" style={stageStyle}>
+            <img className="hall-bg" src={hall.background} alt={t('illustration')} draggable={false} />
+          </div>
+          {focusIntro && <div className="hall-vignette" style={{ ['--fx' as string]: `${focusIntro.left}px`, ['--fy' as string]: `${focusIntro.top}px` }} aria-hidden="true" />}
+          {busy && <div className="mt-veil" aria-hidden="true" />}
+          {showPins && <div className="scene-pins" role="group" aria-label={t('topicsNav')}>
+            {visiblePins(hall.topics.map(tp => ({ topic: tp, ...proj(tp.room[0], 43) })), vp).map(({ topic: tp, left, top }) => (
+              <button type="button" key={tp.id} className="scene-pin visit-icon"
+                style={{ left, top }} onClick={click(() => onTopic(tp.id))} aria-label={`${t('topicNo', { x: tp.no })}: ${L(tp.title, lang)}`}
+                title={L(tp.title, lang)}><MapPin size={22} aria-hidden="true" /></button>
+            ))}
+          </div>}
         </div>
-        {focusIntro && <div className="hall-vignette" style={{ ['--fx' as string]: `${focusIntro.left}px`, ['--fy' as string]: `${focusIntro.top}px` }} aria-hidden="true" />}
-      </div>
-      {busy && <div className="mt-veil" aria-hidden="true" />}
-
-      <div className={`hall-pins ${showPins ? '' : 'hidden'}`} aria-label={t('topicsNav')}>
-        {hall.topics.map((tp, k) => {
-          // Chỉ hiển thị icon: tiêu đề chủ đề đã có trên ảnh nền.
-          const p = proj(tp.room[0], 43);
-          return (
-            <button key={tp.id} className={`mt-topic-pin ${hover === tp.id ? 'hover' : ''}`} style={{ ...p, animationDelay: `${250 + k * 90}ms` }}
-              onClick={click(() => onTopic(tp.id))} onMouseEnter={() => setHover(tp.id)} onMouseLeave={() => setHover(null)}
-              aria-label={`${t('topicNo', { x: tp.no })}: ${L(tp.title, lang)}`} tabIndex={showPins ? 0 : -1}>
-              <MapPin size={23} aria-hidden="true" />
-            </button>
-          );
-        })}
-        {[{ id: hall.intro.id, room: hall.intro.room, label: hall.intro.label, intro: true, topic: '' }, ...hall.artifacts.map(a => ({ ...a, intro: false }))].map((a, k) => {
-          // Đặt nút tượng gần trần nhà, phía trên bảng tên và khuôn mặt.
-          const p = proj(a.room[0], a.intro ? 14 : a.room[1]);
-          const label = a.intro ? t('introTitle') : L(a.label, lang);
-          const side = p.left > vp.w - (mobile ? 150 : 240) ? 'left' : '';
-          return (
-            <button key={a.id} className={`hall-pin ${a.intro ? 'mt-intro-pin' : side} ${hover === a.id ? 'hover' : ''}`} style={{ ...p, animationDelay: `${650 + k * 70}ms` }}
-              onClick={click(() => (a.intro ? onIntro(true) : onTopic(a.topic, a.id)))} onMouseEnter={() => setHover(a.id)} onMouseLeave={() => setHover(null)}
-              aria-label={label} tabIndex={showPins ? 0 : -1}>
-              <span className="hall-pin-glow" aria-hidden="true" />
-              <span className="hall-pin-icon" aria-hidden="true">{a.intro ? <Landmark size={17} /> : <MapPin size={18} />}</span>
-              <span className="hall-pin-label">{label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <header className="zone-header hall-header">
-        <div className="zone-brand"><span className="zone-logo">{t('brand')}</span><Breadcrumb items={intro ? [title, t('introTitle')] : [title]} onHome={onBack} /></div>
-        {tools}
-      </header>
-      <div className="hall-back">
-        {intro ? <BackButton onClick={() => { stopAll(); onIntro(false); }} label={t('backRoom')} /> : <BackButton onClick={onBack} label={t('backMap')} />}
-      </div>
-
-      <div className={`hall-guide ${intro ? 'small' : ''}`}><NarratorGuide narrator={narrator} /></div>
-      {!intro && !busy && <GuideBubble className="hall-bubble" text={greeting} speaking={speaking} onListen={playGreeting} autoHide={14000} />}
-      {!intro && !busy && <p className="hall-hint" key={lang}><Info size={15} /> {t('roomHint')}</p>}
-
-      {intro && (
-        <aside className="hall-panel" aria-label={t('introTitle')}>
+        {intro && (
+          <aside className="hall-panel" aria-label={t('introTitle')}>
           <div className="exhibit-panel-head">
             <Landmark size={30} aria-hidden="true" />
             <div><small>{title}</small><h1>{t('introTitle')}</h1></div>
@@ -309,7 +262,7 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
             )}
             <div className="mt-intro-topics">
               {hall.topics.map(tp => (
-                <button key={tp.id} onClick={() => onTopic(tp.id)}>
+                <button type="button" className="visit-action" key={tp.id} onClick={() => onTopic(tp.id)}>
                   <span className="mt-topic-no" aria-hidden="true">{tp.no}</span>
                   <span><strong>{L(tp.title, lang)}</strong><small>{L(tp.subtitle, lang)}</small></span>
                   <ChevronRight size={18} />
@@ -325,15 +278,30 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
         </aside>
       )}
 
-      <div className="hall-bottom">
-        <div className="hall-actions">
-          <button className="hall-action" onClick={() => setModal('photos')}><ImageIcon size={20} /><span>{t('photos')}</span></button>
-          <div className="hall-chat">{renderChat(suggestions, tr(lang, 'askAbout', { x: title }))}</div>
-          <button className="hall-action" onClick={() => setModal('stories')}><BookOpen size={20} /><span>{t('stories')}</span></button>
-        </div>
-        <TopicStrip hall={hall} current={intro ? 'khanh-tiet' : entering} stripRef={strip}
-          onPick={id => (id === 'khanh-tiet' ? onIntro(!intro) : onTopic(id))} />
       </div>
+
+      <TopicStrip hall={hall} current={intro ? 'khanh-tiet' : entering}
+        onPick={id => (id === 'khanh-tiet' ? onIntro(!intro) : onTopic(id))} />
+      {!intro && (
+        <div className="hall-artifacts" role="group" aria-label={t('roomArtifacts')}>
+          {hall.artifacts.map(artifact => (
+            <button type="button" className="visit-action" key={artifact.id} disabled={busy}
+              onClick={() => onTopic(artifact.topic, artifact.id)}><MapPin />{L(artifact.label, lang)}</button>
+          ))}
+        </div>
+      )}
+      <div className="guide-row">
+        <NarratorGuide narrator={narrator} />
+        {!intro && <GuideBubble text={greeting} speaking={speaking} onListen={playGreeting} autoHide={14000} />}
+      </div>
+      <div className="hall-actions" role="group" aria-label={t('resources')}>
+        <button type="button" className="visit-action" onClick={() => setModal('photos')}><ImageIcon />{t('photos')}</button>
+        <button type="button" className="visit-action" onClick={() => setModal('stories')}><BookOpen />{t('stories')}</button>
+      </div>
+      {renderChat(suggestions, tr(lang, 'askAbout', { x: title }), {
+        ids: { zone_id: 'museum', item_id: intro ? hall.intro.id : undefined },
+        label: intro ? L(hall.intro.label, lang) : title,
+      })}
 
       {modal === 'photos' && <PhotosModal onClose={() => setModal(null)} />}
       {modal === 'stories' && <StoriesModal onClose={() => setModal(null)} voice={narrator.voice} />}
@@ -342,8 +310,8 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
 }
 
 /** Thanh hành trình: Tượng Chủ tịch Hồ Chí Minh + 4 chủ đề. */
-function TopicStrip({ hall, current, onPick, stripRef, compact = false }: {
-  hall: TopicsHall; current: string | null; onPick: (id: string) => void; stripRef?: React.RefObject<HTMLDivElement>; compact?: boolean;
+function TopicStrip({ hall, current, onPick }: {
+  hall: TopicsHall; current: string | null; onPick: (id: string) => void;
 }) {
   const lang = useLang();
   const t = useT();
@@ -351,12 +319,9 @@ function TopicStrip({ hall, current, onPick, stripRef, compact = false }: {
     { id: 'khanh-tiet', no: 0, label: t('introTitle'), sub: '', style: crop(hall.background, hall.intro.focus[0], hall.intro.focus[1] - 6, 3.2) },
     ...hall.topics.map(tp => ({ id: tp.id, no: tp.no, label: L(tp.short, lang), sub: t('topicNo', { x: tp.no }), style: crop(hall.background, tp.focus[0], tp.focus[1] - 4, 3) })),
   ];
-  useEffect(() => {
-    centerIn(stripRef?.current, true);
-  }, [current, stripRef]);
   return (
-    <nav className={`mt-strip ${compact ? 'compact' : ''}`} aria-label={t('topicsNav')}>
-      <div className="mt-strip-row" ref={stripRef}>
+    <nav className="mt-strip" aria-label={t('topicsNav')}>
+      <div className="mt-strip-row">
         {cards.map((c, k) => (
           <button key={c.id} className="mt-card" aria-current={current === c.id} onClick={() => onPick(c.id)} style={{ animationDelay: `${k * 50}ms` }}>
             <span className="mt-card-img" style={c.style} aria-hidden="true">{c.no ? <i>{c.no}</i> : null}</span>
@@ -376,17 +341,12 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
   const t = useT();
   const reduce = useReduce();
   const viewport = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
   const vp = useViewport(viewport, topic.id);
   const [expanded, setExpanded] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const items = topic.items;
   const cur: TopicItem = items.find(i => i.id === itemId) ?? items[0];
   const idx = items.indexOf(cur);
-  const mobile = vp.w < 700 || window.innerWidth < 760;
-  const panelW = mobile ? 0 : Math.min(vp.w * 0.31, 440);
-  const listW = mobile ? 0 : Math.min(250, vp.w * 0.19);
 
   // ảnh cảnh: ảnh riêng của chủ đề (nếu có) hoặc phòng chính nhìn gần vào góc chủ đề
   const scene = topic.scene;
@@ -396,8 +356,7 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
   const base: Target = scene ? { x: 50, y: 50, s: 1 } : { x: topic.focus[0], y: topic.focus[1], s: topic.focus[2] };
   const p = pt(cur);
   const target: Target = p ? { x: p[0], y: p[1], s: (base?.s ?? 1) * (scene ? 1.04 : 1.12) } : base;
-  const inset = { l: mobile ? 0 : listW + 30, r: mobile ? 0 : panelW + 34, b: mobile ? 0 : 118 };
-  const cam = camera(vp, ratio, target, inset);
+  const cam = camera(vp, ratio, target);
   const proj = (x: number, y: number) => ({ left: cam.x + cam.s * (x / 100) * cam.W, top: cam.y + cam.s * (y / 100) * cam.H });
 
   const paras = pick(cur.paragraphs, lang) ?? [];
@@ -407,12 +366,9 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
   const step = (d: number) => { setExpanded(false); onItem(items[(idx + d + items.length) % items.length].id); };
   useEffect(() => setExpanded(false), [cur.id]);
   useEffect(() => {
-    centerIn(list.current, !reduce);
-  }, [cur.id, reduce]);
-  useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.querySelector('.modal-veil, .lightbox, .lb2')) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') onRoom();
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); }
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
@@ -433,52 +389,42 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
     transition: reduce ? 'none' : `transform ${ZOOM_MS}ms cubic-bezier(.65,0,.35,1)`,
   };
   const needs = cur.needs_source;
-  const visL = inset.l - 10, visR = vp.w - inset.r + 10;
+  const pins = items.flatMap((item, k) => {
+    const q = pt(item);
+    return q ? [{ item, number: k + 1, ...proj(q[0], q[1]) }] : [];
+  });
+  pins.sort((a, b) => Number(b.item.id === cur.id) - Number(a.item.id === cur.id));
 
   return (
     <main className="zone-page mt-page zone-enter" data-lang={lang} data-topic={topic.id}>
-      <div className="mt-viewport" ref={viewport}>
-        <div className="hall-stage" style={stageStyle}>
-          <img className="hall-bg" src={src} alt={t('illustration')} draggable={false} />
-        </div>
-        <div className="mt-scene-shade" aria-hidden="true" />
-        <div className="mt-item-pins">
-          {items.map((it, k) => {
-            const q = pt(it);
-            if (!q) return null;
-            const s = proj(q[0], q[1]);
-            if (!mobile && (s.left < visL || s.left > visR || s.top > vp.h - 205 || s.top < 70)) return null;
-            if (s.left < 0 || s.left > vp.w || s.top < 0 || s.top > vp.h) return null;
-            return (
-              <button key={it.id} className={`mt-item-pin ${it.id === cur.id ? 'on' : ''} ${hover === it.id ? 'hover' : ''} ${s.left + 44 + label(it).length * (lang === 'zh' ? 13 : 7.4) > (mobile ? vp.w : visR) ? 'flip' : ''}`} style={{ ...s, animationDelay: `${400 + k * 60}ms` }}
-                onClick={() => onItem(it.id)} onMouseEnter={() => setHover(it.id)} onMouseLeave={() => setHover(null)} aria-label={label(it)} aria-current={it.id === cur.id}>
-                <span>{k + 1}</span><em>{label(it)}</em>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <header className="zone-header hall-header">
-        <div className="zone-brand"><span className="zone-logo">{t('brand')}</span>
-          <Breadcrumb items={[title, `${t('topicNo', { x: topic.no })}: ${L(topic.short, lang)}`]} onHome={onBack} /></div>
-        {tools}
-      </header>
-      <div className="mt-back"><BackButton onClick={onRoom} label={t('backRoom')} /></div>
-
+      <VisitHeader items={[title, `${t('topicNo', { x: topic.no })}: ${L(topic.short, lang)}`]} onHome={onBack} tools={tools}
+        back={{ onClick: onRoom, label: t('backRoom') }} />
       <section className="mt-banner" aria-label={L(topic.title, lang)}>
         <small>{t('topicNo', { x: topic.no })}</small>
         <h1>{L(topic.title, lang)}</h1>
         <p>{L(topic.subtitle, lang)}</p>
       </section>
+      <div className="mt-layout">
+        <div className="mt-viewport" ref={viewport}>
+          <div className="hall-stage" style={stageStyle}>
+            <img className="hall-bg" src={src} alt={t('illustration')} draggable={false} />
+          </div>
+          <div className="scene-pins" role="group" aria-label={t('itemsOfTopic')}>
+            {visiblePins(pins, vp).map(({ item, number, left, top }) => (
+              <button type="button" key={item.id} className={`scene-pin visit-icon ${hover === item.id ? 'is-highlighted' : ''}`}
+                style={{ left, top }} onClick={() => onItem(item.id)} aria-label={label(item)}
+                title={label(item)} aria-current={item.id === cur.id}>{number}</button>
+            ))}
+          </div>
+        </div>
 
       <nav className="mt-list" aria-label={t('itemsOfTopic')}>
         <h2>{t('itemsOfTopic')}</h2>
-        <div className="mt-list-row" ref={list}>
+        <div className="mt-list-row">
           {items.map((it, k) => {
             const th = thumb(it);
             return (
-              <button key={it.id} className="mt-list-item" aria-current={it.id === cur.id} onClick={() => onItem(it.id)} style={{ animationDelay: `${120 + k * 60}ms` }}
+              <button key={it.id} className="mt-list-item visit-action" aria-current={it.id === cur.id} onClick={() => onItem(it.id)} style={{ animationDelay: `${120 + k * 60}ms` }}
                 onMouseEnter={() => setHover(it.id)} onMouseLeave={() => setHover(null)}>
                 <span className="mt-list-thumb" style={th ?? undefined} aria-hidden="true">{!th && <FileText size={22} />}</span>
                 <span className="mt-list-text"><strong>{label(it)}</strong>{it.needs_source && <em className="mt-badge"><AlertTriangle size={11} /> {t('needsSource')}</em>}</span>
@@ -488,18 +434,16 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
         </div>
       </nav>
 
-      <div className="mt-guide"><NarratorGuide narrator={narrator} /></div>
-
-      <aside className="mt-panel" key={`${cur.id}-${lang}`} aria-label={label(cur)}>
+      <aside className="mt-panel" aria-label={label(cur)}>
         <div className="mt-panel-head">
           <BookOpen size={26} aria-hidden="true" />
           <div><small>{t('topicNo', { x: topic.no })} · {t('itemOf', { a: idx + 1, b: items.length })}</small><h2>{label(cur)}</h2></div>
-          <span className="hall-panel-nav">
-            <button onClick={() => step(-1)} aria-label={t('prev')} title={t('prev')}><ChevronLeft size={18} /></button>
-            <button onClick={() => step(1)} aria-label={t('next')} title={t('next')}><ChevronRight size={18} /></button>
+          <span className="hall-panel-nav" role="group" aria-label={t('itemsOfTopic')}>
+            <button type="button" className="visit-icon" onClick={() => step(-1)} aria-label={t('prev')} title={t('prev')}><ChevronLeft size={18} /></button>
+            <button type="button" className="visit-icon" onClick={() => step(1)} aria-label={t('next')} title={t('next')}><ChevronRight size={18} /></button>
           </span>
         </div>
-        <div className="mt-panel-body">
+        <div className="mt-panel-body" key={`${cur.id}-${lang}`}>
           {needs && (
             <div className="mt-needs" role="note">
               <AlertTriangle size={18} aria-hidden="true" />
@@ -527,9 +471,14 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
         <NarrationBar id={`topic-${cur.id}`} text={`${label(cur)}. ${paras.join(' ')}`} voiceId={narrator.voice} />
       </aside>
 
-      <div className="mt-bottom">
-        <div className="mt-chat">{renderChat(suggestions, tr(lang, 'askAbout', { x: label(cur) }))}</div>
-        <TopicStrip hall={hall} current={topic.id} stripRef={strip} compact onPick={id => (id === topic.id ? undefined : onTopic(id))} />
+      </div>
+      <TopicStrip hall={hall} current={topic.id} onPick={id => (id === topic.id ? undefined : onTopic(id))} />
+      <div className="guide-row topic-guide">
+        <NarratorGuide narrator={narrator} />
+        {renderChat(suggestions, tr(lang, 'askAbout', { x: label(cur) }), {
+          ids: { zone_id: 'museum', topic_id: topic.id, item_id: cur.id },
+          label: label(cur),
+        })}
       </div>
     </main>
   );

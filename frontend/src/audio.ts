@@ -1,11 +1,10 @@
 // Bộ điều khiển âm thanh DUY NHẤT của ứng dụng: chỉ một tiếng phát tại một thời điểm.
-// Ưu tiên giọng ElevenLabs qua museum-guide (/api/narration/generate, có cache phía server);
-// nếu backend báo không có khoá / lỗi mạng thì lùi về giọng đọc của trình duyệt (speechSynthesis).
+// Giọng từ backend, với giọng cục bộ của trình duyệt khi ngôn ngữ còn khả dụng.
 // stopAll() được gọi ở MỌI lối thoát khu vực (về bản đồ, đổi khu, Back của trình duyệt, đóng tab).
 import { MG } from './mg';
 import { LANGS, type Lang } from './i18n';
 
-export type Engine = 'eleven' | 'browser' | 'file';
+export type Engine = 'local' | 'eleven' | 'browser' | 'file';
 export type AudioStatus = 'idle' | 'loading' | 'playing' | 'paused';
 export type AudioState = {
   status: AudioStatus; key: string | null; pos: number; dur: number; engine: Engine | null;
@@ -28,7 +27,7 @@ let fetchCtl: AbortController | null = null;
 let token = 0;
 let mouth: ReturnType<typeof setInterval> | null = null;
 let muted = false;
-const urlCache = new Map<string, string>();
+const urlCache = new Map<string, { url: string; engine: 'local' | 'eleven' }>();
 const supportsSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
 const CHARS_PER_SEC = 13.5;
 /** tốc độ đọc ước tính (ký tự/giây) – tiếng Trung đọc ít ký tự hơn mỗi giây */
@@ -83,6 +82,7 @@ export function resume() {
 }
 
 function playElement(my: number, key: string, url: string, engine: Engine, onFail?: () => void) {
+  const pendingPause = state.status === 'paused';
   const a = new Audio(url);
   el = a;
   a.preload = 'auto';
@@ -94,7 +94,7 @@ function playElement(my: number, key: string, url: string, engine: Engine, onFai
   a.onended = () => { if (my !== token) return; stopMouth(); releaseElement(); set({ status: 'idle', pos: 1, level: 0 }); };
   a.onerror = () => { if (my !== token) return; releaseElement(); if (onFail) onFail(); else stopAll(); };
   set({ key, engine, status: 'loading', pos: 0 });
-  if (muted) { set({ status: 'paused' }); return; }
+  if (muted || pendingPause) { set({ status: 'paused' }); return; }
   void a.play().catch((e: DOMException) => {
     if (my !== token || e.name === 'AbortError') return;
     // Trình duyệt chặn tự phát (chưa có thao tác của người dùng) → chờ người dùng bấm phát.
@@ -103,32 +103,38 @@ function playElement(my: number, key: string, url: string, engine: Engine, onFai
 }
 
 function speakBrowser(my: number, key: string, text: string, lang: Lang) {
-  if (!supportsSpeech) { set({ status: 'idle', key: null }); return; }
+  const locale = LANGS.find(l => l.id === lang)?.speech ?? lang;
+  const voices = supportsSpeech ? window.speechSynthesis.getVoices() : [];
+  const local = voices.filter(v => v.localService && v.lang.toLowerCase().split('-')[0] === lang);
+  const voice = local.find(v => v.lang.toLowerCase() === locale.toLowerCase()) ?? local[0];
+  if (!voice) { set({ status: 'idle', key, engine: null, fallback: false, ttsError: state.ttsError ?? 'tts_network_error' }); return; }
+  const paused = muted || state.status === 'paused';
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = LANGS.find(l => l.id === lang)?.speech ?? 'vi-VN';
+  u.lang = voice.lang;
+  u.voice = voice;
   u.rate = 0.95;
   utter = u;
   set({ key, engine: 'browser', status: 'loading', pos: 0, dur: text.length / cps(lang), fallback: true });
-  u.onstart = () => { if (my === token) { set({ status: 'playing' }); startMouth(); } };
+  u.onstart = () => { if (my === token && state.status !== 'paused') { set({ status: 'playing' }); startMouth(); } };
   u.onboundary = e => { if (my === token) set({ pos: e.charIndex / Math.max(1, text.length) }); };
   const end = () => { if (my !== token) return; utter = null; stopMouth(); set({ status: 'idle', pos: 1 }); };
   u.onend = end; u.onerror = end;
-  if (muted) { set({ status: 'paused' }); }
+  if (paused) set({ status: 'paused' });
   window.speechSynthesis.speak(u);
-  if (muted) window.speechSynthesis.pause(); else window.speechSynthesis.resume();
+  if (paused) window.speechSynthesis.pause(); else window.speechSynthesis.resume();
 }
 
 /** Đọc một đoạn văn. key dùng để biết thanh thuyết minh nào đang phát. */
 export async function speak(key: string, text: string, lang: Lang, voiceId?: string) {
   stopAll();
   const my = token;
-  const clean = text.replace(/\s+/g, ' ').trim().slice(0, 7900);
+  const clean = text.replace(/\[(?:S|I)\d+\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 7900);
   if (!clean) return;
   set({ key, status: 'loading', pos: 0, dur: clean.length / cps(lang), engine: null, fallback: false });
   const ck = `${lang}|${voiceId ?? ''}|${clean}`;
-  let url = urlCache.get(ck);
-  if (!url) {
+  let record = urlCache.get(ck);
+  if (!record) {
     const ctl = new AbortController();
     fetchCtl = ctl;
     try {
@@ -138,8 +144,13 @@ export async function speak(key: string, text: string, lang: Lang, voiceId?: str
       });
       if (my !== token) return;
       if (r.ok) {
-        const j = await r.json() as { audio_url?: string };
-        if (j.audio_url) { url = `${MG}${j.audio_url}`; urlCache.set(ck, url); }
+        const j = await r.json() as { audio_url?: string; provider?: string };
+        if (my !== token) return;
+        if (j.audio_url?.startsWith('/api/narration/')) {
+          record = { url: `${MG}${j.audio_url}`, engine: !j.provider || j.provider === 'elevenlabs' ? 'eleven' : 'local' };
+          if (urlCache.size >= 128) urlCache.delete(urlCache.keys().next().value!);
+          urlCache.set(ck, record);
+        }
       } else {
         const j = await r.json().catch(() => null) as { error?: { code?: string } } | null;
         if (my !== token) return;
@@ -153,7 +164,12 @@ export async function speak(key: string, text: string, lang: Lang, voiceId?: str
     }
   }
   if (my !== token) return;
-  if (url) playElement(my, key, url, 'eleven', () => { if (my === token) speakBrowser(my, key, clean, lang); });
+  if (record) playElement(my, key, record.url, record.engine, () => {
+    if (my !== token) return;
+    urlCache.delete(ck);
+    set({ ttsError: 'tts_network_error' });
+    speakBrowser(my, key, clean, lang);
+  });
   else speakBrowser(my, key, clean, lang);
 }
 

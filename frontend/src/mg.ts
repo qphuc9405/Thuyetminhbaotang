@@ -48,9 +48,11 @@ export type TopicsHall = {
 };
 export type MuseumZone = { kind: 'exhibition'; title: string; groups: Record<string, string>; n_exhibits: number; hall: Hall; topics: TopicsHall };
 export type ChatImage = { image_id: string; title: string; title_en?: string | null; title_zh?: string | null; thumb_url: string; image_url: string; caption?: string | null; time_period?: string };
+export type VisitContext = { zone_id: string; topic_id?: string; item_id?: string };
+export type ChatLocation = { ids: VisitContext; label: string };
 export type ChatResult = {
   answer: string; mode: string; insufficient_evidence: boolean;
-  sources: { label: string; source_title: string; source_type: string; printed_page: number | null; provision: string | null }[];
+  sources: { label: string; source_title: string; source_type: string; printed_page: number | null; provision: string | null; content?: string }[];
   images: ChatImage[];
 };
 
@@ -60,10 +62,10 @@ export async function mgGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export async function mgChat(message: string, language: Lang, sessionId: string, signal?: AbortSignal): Promise<ChatResult> {
+export async function mgChat(message: string, language: Lang, sessionId: string, signal?: AbortSignal, context?: VisitContext): Promise<ChatResult> {
   const r = await fetch(`${MG}/api/chat`, {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, language, session_id: sessionId }),
+    body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }) }),
   });
   if (!r.ok) throw new Error(`${r.status}`);
   return r.json() as Promise<ChatResult>;

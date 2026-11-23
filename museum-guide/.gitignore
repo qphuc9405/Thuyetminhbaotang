@@ -7,4 +7,12 @@ __pycache__/
 .pytest_cache/
 data/audio_cache/
 data/thumbs/
+data/models/
+data/chroma/
+data/runtime/
 data/processed/pages/
+*.kb-backups/
+*.kb.lock
+*.chroma/
+data/imports/
+data/rebuilds/

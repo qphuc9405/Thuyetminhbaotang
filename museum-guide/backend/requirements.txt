@@ -15,5 +15,9 @@ pillow>=10.0
 pytesseract>=0.3.10
 opencv-python-headless>=4.9
 imagehash>=4.3
-# --- Tuỳ chọn: dense embedding đa ngôn ngữ (cần tải model từ HuggingFace, cần Internet) ---
-# sentence-transformers>=3.0
+# --- TTS + inference và chỉ mục offline ---
+piper-tts>=1.8,<2
+onnxruntime>=1.20,<2
+chromadb>=1.5.9,<2
+tokenizers>=0.21,<1
+huggingface-hub>=1.0,<2

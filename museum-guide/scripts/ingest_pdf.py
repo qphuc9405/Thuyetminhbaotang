@@ -164,12 +164,14 @@ def process_page(args: tuple) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pdf", default=str(DEFAULT_PDF))
+    ap.add_argument("--pdf", default=str(DEFAULT_PDF), help="Chỉ dùng cho cuốn sách OCR spread của kho gốc.")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--scale", type=int, default=3)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--pages", help="vd 1-10 (tuỳ chọn, để thử)")
     a = ap.parse_args()
+    if Path(a.pdf).resolve() != DEFAULT_PDF.resolve():
+        ap.error("Dùng python -m app.knowledge_import cho PDF mới. Script này ghi vào thư mục OCR của sách gốc.")
 
     OCR_DIR.mkdir(parents=True, exist_ok=True)
     doc = pymupdf.open(a.pdf)

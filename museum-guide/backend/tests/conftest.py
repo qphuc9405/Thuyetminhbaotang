@@ -45,7 +45,8 @@ class FakeBackend:
         self.tts_calls.append({"url": str(request.url), "body": json.loads(request.content), "headers": dict(request.headers)})
         if self.tts_status != 200:
             return httpx.Response(self.tts_status, json={"detail": {"status": "quota_exceeded" if self.tts_status == 401 else "error"}})
-        return httpx.Response(200, content=b"ID3FAKEMP3" + bytes(len(self.tts_calls)))
+        audio = b"\x00\x00" * 120 if request.url.params.get("output_format") == "pcm_24000" else b"ID3FAKEMP3"
+        return httpx.Response(200, content=audio)
 
 
 def llm_json(answer: str, used=("S1",), images=(), insufficient=False, conf="high") -> dict:
@@ -68,7 +69,7 @@ def db_copy(tmp_path_factory):
 
 @pytest.fixture
 def settings(tmp_path, db_copy):
-    return Settings(database_url=f"sqlite:///{db_copy}", audio_cache_dir=str(tmp_path / "audio"), ollama_host="https://ollama.com", ollama_model="gpt-oss:120b-cloud", ollama_api_key=SecretStr("test-ollama-key-123456"), elevenlabs_api_key=SecretStr("test-eleven-key-123456"),
+    return Settings(offline_mode=False, tts_provider="elevenlabs", runtime_db_path=None, embedding_backend="tfidf", database_url=f"sqlite:///{db_copy}", audio_cache_dir=str(tmp_path / "audio"), ollama_host="https://ollama.com", ollama_model="gpt-oss:120b-cloud", ollama_api_key=SecretStr("test-ollama-key-123456"), elevenlabs_api_key=SecretStr("test-eleven-key-123456"),
                     llm_max_retries=2, llm_timeout_s=5, images_root=str(ROOT), cors_origins="http://localhost:5173")
 
 

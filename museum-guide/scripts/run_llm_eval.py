@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Đánh giá câu trả lời THẬT của hệ thống (cần backend đang chạy với OLLAMA_API_KEY). TỐN QUOTA – không chạy trong unit test.
+"""Đánh giá câu trả lời từ Ollama cục bộ qua backend đang chạy.
 
-    python scripts/run_llm_eval.py --base http://localhost:8000 [--limit 10]
+    python scripts/run_llm_eval.py [--limit 10] [--out /tmp/llm-eval]
 
-Ghi: docs/llm_eval/traces.jsonl (mỗi câu: câu hỏi, câu trả lời, nguồn, chế độ, cảnh báo, thời gian),
-     docs/llm_eval/summary.json (chỉ số tự động), docs/llm_eval/human_rating.csv (phiếu chấm tay).
+In kết quả ra terminal. Chỉ ghi traces.jsonl, summary.json và phiếu chấm tay khi có --out.
 Chỉ số tự động (proxy, không phải chân lý):
   - citation_page_accuracy: tỉ lệ nguồn được trích có trang/chunk thuộc kỳ vọng (câu trả lời được)
   - completeness_keywords: tỉ lệ must_include xuất hiện trong câu trả lời
@@ -18,11 +17,15 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import re
 import statistics
 import sys
 import time
 from pathlib import Path
+from contextlib import nullcontext
+from urllib.parse import urlparse
+from uuid import uuid4
 
 import httpx
 
@@ -41,24 +44,40 @@ def page_ok(s: dict, it: dict) -> bool:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(); ap.add_argument("--base", default="http://localhost:8000"); ap.add_argument("--limit", type=int, default=0); a = ap.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://127.0.0.1:8077")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--only", nargs="+", help="ID câu hỏi, giữ thứ tự trong bộ đánh giá")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+    if urlparse(a.base).hostname not in {"localhost", "127.0.0.1", "::1"}:
+        ap.error("Chỉ đánh giá qua backend loopback.")
     items = json.loads((ROOT / "tests/evaluation/rag_test_dataset.json").read_text(encoding="utf-8"))["items"]
+    if a.only:
+        items = [it for it in items if it["test_id"] in a.only]
     if a.limit: items = items[: a.limit]
-    out = ROOT / "docs/llm_eval"; out.mkdir(parents=True, exist_ok=True)
-    h = httpx.get(a.base + "/api/health", timeout=10).json()
-    if not h["llm"]["configured"]:
-        sys.exit("LLM chưa cấu hình (OLLAMA_API_KEY). Dừng để không tạo số liệu giả.")
+    if not items: ap.error("Không có câu hỏi phù hợp.")
+    out = a.out
+    if out: out.mkdir(parents=True, exist_ok=True)
     rows = []
-    with (out / "traces.jsonl").open("w", encoding="utf-8") as f:
+    with httpx.Client(base_url=a.base, timeout=200, trust_env=False) as client, (
+        (out / "traces.jsonl").open("w", encoding="utf-8") if out else nullcontext()
+    ) as f:
+        h = client.get("/api/health", timeout=10).raise_for_status().json()
+        if not h["llm"]["configured"] or not h.get("offline_mode"):
+            sys.exit("Backend cần bật chế độ offline và cấu hình Ollama cục bộ để đánh giá.")
         for it in items:
             t0 = time.perf_counter()
-            r = httpx.post(a.base + "/api/chat", json={"message": it["question"], "language": "auto", "session_id": "eval-" + it["test_id"]}, timeout=180).json()
+            response = client.post("/api/chat", json={"message": it["question"], "language": it["language"],
+                                                      "session_id": f"eval-{uuid4().hex}"}).raise_for_status()
+            timing = {key: float(value) for key, value in re.findall(r"(\w+);dur=([\d.]+)", response.headers.get("Server-Timing", ""))}
+            r = response.json()
             dt = time.perf_counter() - t0
             ans = r.get("answer", "")
             rec = {"test_id": it["test_id"], "question": it["question"], "category": it["category"], "answerable": it["answerable"], "latency_s": round(dt, 2), "model": h["llm"]["model"],
                    "mode": r.get("mode"), "profile": r.get("retrieval", {}).get("profile"), "answer": ans, "sources": r.get("sources", []), "warnings": r.get("warnings", []),
-                   "insufficient": r.get("insufficient_evidence"), "words": len(re.findall(r"\w+", ans))}
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                   "insufficient": r.get("insufficient_evidence"), "words": len(re.findall(r"\w+", ans)), "timing_ms": timing}
+            if f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             cited = [s for s in rec["sources"] if s.get("cited")]
             rec["cit_acc"] = (sum(page_ok(s, it) for s in cited) / len(cited)) if (cited and it["answerable"]) else None
             mi = it.get("must_include") or []
@@ -68,16 +87,28 @@ def main() -> None:
             rows.append(rec)
             print(it["test_id"], rec["mode"], rec["profile"], rec["words"], "w", f"{dt:.1f}s", rec["warnings"][:2])
     def mean(xs): xs = [x for x in xs if x is not None]; return round(statistics.mean(xs), 3) if xs else None
+    def timing_stats(xs):
+        seq = sorted(xs)
+        return {"n": len(seq), "median": round(statistics.median(seq), 2), "p95": round(seq[math.ceil(0.95 * len(seq)) - 1], 2)} if seq else None
     ans_rows = [x for x in rows if x["answerable"]]
     summary = {"n": len(rows), "model": h["llm"]["model"], "citation_page_accuracy": mean([x["cit_acc"] for x in ans_rows]), "completeness_keywords": mean([x["kw"] for x in ans_rows]),
                "abstention_accuracy": mean([float(x["abst_ok"]) for x in rows]), "language_match": mean([float(x["lang_ok"]) for x in rows]), "latency_s_mean": mean([x["latency_s"] for x in rows]),
                "words_by_profile": {p: mean([x["words"] for x in ans_rows if x["profile"] == p]) for p in {x["profile"] for x in ans_rows}},
                "warning_rate": mean([float(bool([w for w in x["warnings"] if not w.startswith("llm_error")])) for x in rows]),
-               "note": "Chỉ số tự động là proxy. Faithfulness/Naturalness/Readability cần chấm tay trong human_rating.csv."}
-    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
-    with (out / "human_rating.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f); w.writerow(["test_id", "question", "answer", "faithfulness_1_5", "relevance_1_5", "completeness_1_5", "naturalness_1_5", "readability_1_5", "violated_must_not_guess(y/n)", "notes"])
-        for x in rows: w.writerow([x["test_id"], x["question"], x["answer"], "", "", "", "", "", "", ""])
+               "n_answerable": len(ans_rows),
+               "abstention_unanswerable": mean([float(x["abst_ok"]) for x in rows if not x["answerable"]]),
+               "valid_label_rate": mean([float(not any(w.startswith("removed_unknown_citation_labels") for w in x["warnings"]))
+                                          for x in rows if x["mode"] == "llm" and x["sources"]]),
+               "timing_ms": {k: timing_stats(x["timing_ms"][k] for x in rows if k in x["timing_ms"] and
+                                            (k not in {"llm", "rerank"} or x["timing_ms"][k] > 0))
+                             for k in ("retrieval", "rerank", "llm", "total")},
+               "note": "Điểm tự động đối chiếu nhãn/nguồn. Độ trung thực từng mệnh đề và độ tự nhiên cần người chấm."}
+    if out:
+        (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+        with (out / "human_rating.csv").open("w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["test_id", "question", "answer", "faithfulness_1_5", "relevance_1_5", "completeness_1_5", "naturalness_1_5", "readability_1_5", "violated_must_not_guess(y/n)", "notes"])
+            for x in rows: writer.writerow([x["test_id"], x["question"], x["answer"], "", "", "", "", "", "", ""])
     print(json.dumps(summary, ensure_ascii=False, indent=1))
 
 

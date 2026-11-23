@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Dựng Knowledge Base: nạp sách (OCR) + ảnh + sự kiện + văn kiện ngoài vào SQLite và xuất JSON.
 
-Chạy (từ thư mục dự án):  python scripts/build_knowledge_base.py [--db data/museum.db] [--max-chars 900 --overlap 150]
+Chạy: python scripts/build_knowledge_base.py --output /path/to/new-bundle
+Tạo một bộ SQLite/JSON mới để đối chiếu. Kho đang chạy không được thay thế.
 Điều kiện: đã chạy scripts/ingest_pdf.py, scripts/detect_figures.py, scripts/match_images.py.
 """
 from __future__ import annotations
@@ -9,8 +10,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
@@ -28,7 +32,6 @@ from app.services.chunker import build_paragraphs, make_chunks  # noqa: E402
 from app.services.glossary import GLOSSARY  # noqa: E402
 from app.services.text_utils import detect_language, fold  # noqa: E402
 
-KB_DIR = ROOT / "knowledge_base"
 OCR_DIR = ROOT / "data/processed/ocr"
 # Trang cấu trúc (bìa, trang tên sách, trang ngăn Phần 1/2, MỤC LỤC, bìa sau): giữ trong bảng pages nhưng KHÔNG đưa vào chunk
 # (mục lục chứa tên mọi chương nên sẽ làm nhiễu retrieval).
@@ -79,11 +82,9 @@ def chapter_of(printed: int):
     return None
 
 
-def build(args) -> dict:
-    db_path = Path(args.db).resolve()
-    if db_path.exists():
-        db_path.unlink()
-    db_path.parent.mkdir(parents=True, exist_ok=True)
+def _build(args, directory: Path) -> dict:
+    db_path = directory / "museum.db"
+    export_dir = directory / "knowledge_base"
     engine = get_engine(f"sqlite:///{db_path}")
     Base.metadata.create_all(engine)
     report: dict = {"warnings": []}
@@ -298,16 +299,16 @@ def build(args) -> dict:
                               "title": dict(zip(("vi", "en", "zh"), ch["title"])), "lead": dict(zip(("vi", "en", "zh"), ch["lead"])),
                               "body": dict(zip(("vi", "en", "zh"), ch["body"])), "citations": cites,
                               "note": "Văn dẫn chuyện do nhóm biên soạn từ các trang được trích; bản en/zh là bản dịch của nhóm phát triển."})
-        KB_DIR.mkdir(exist_ok=True)
-        (KB_DIR / "story.json").write_text(json.dumps(story_out, ensure_ascii=False, indent=1), encoding="utf-8")
+        export_dir.mkdir()
+        (export_dir / "story.json").write_text(json.dumps(story_out, ensure_ascii=False, indent=1), encoding="utf-8")
         # --- mẩu chuyện thú vị (đợt bổ sung): kiểm tra anchor trích dẫn
         all_src = {x.source_id: {c.name: getattr(x, c.name) for c in M.Source.__table__.columns} for x in s.query(M.Source).all()}
         anecdotes = SUPP.build_anecdotes(root=ROOT, page_text=page_text, squash=squash, report=report, sources=all_src)
-        (KB_DIR / "anecdotes.json").write_text(json.dumps(anecdotes, ensure_ascii=False, indent=1), encoding="utf-8")
+        (export_dir / "anecdotes.json").write_text(json.dumps(anecdotes, ensure_ascii=False, indent=1), encoding="utf-8")
         report["n_anecdotes"] = len(anecdotes)
         exhibits, zones = SUPP.build_exhibits_and_zones(s, root=ROOT, page_text=page_text, squash=squash, report=report, sources=all_src, anecdotes=anecdotes)
-        (KB_DIR / "exhibits.json").write_text(json.dumps(exhibits, ensure_ascii=False, indent=1), encoding="utf-8")
-        (KB_DIR / "zones.json").write_text(json.dumps(zones, ensure_ascii=False, indent=1), encoding="utf-8")
+        (export_dir / "exhibits.json").write_text(json.dumps(exhibits, ensure_ascii=False, indent=1), encoding="utf-8")
+        (export_dir / "zones.json").write_text(json.dumps(zones, ensure_ascii=False, indent=1), encoding="utf-8")
         report["n_exhibits"] = len(exhibits)
         s.flush()
 
@@ -322,29 +323,52 @@ def build(args) -> dict:
         )
 
     # --- xuất JSON (kho tri thức dạng file, dễ audit/diff)
-    KB_DIR.mkdir(exist_ok=True)
     from sqlalchemy import select
     with session_scope() as s:
         def dump(model, name, skip=()):
             rows = s.scalars(select(model)).all()
             out = [{c.name: getattr(r, c.name) for c in model.__table__.columns if c.name not in skip} for r in rows]
-            (KB_DIR / f"{name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+            (export_dir / f"{name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
             return len(out)
         report["exported"] = {
             "sources": dump(M.Source, "sources"), "chapters": dump(M.Chapter, "chapters"), "topics": dump(M.Topic, "topics"),
             "pages": dump(M.Page, "pages", skip=("direct_text",)), "chunks": dump(M.Chunk, "chunks", skip=("folded",)),
             "images": dump(M.Image, "images", skip=("search_text",)), "events": dump(M.Event, "events"), "relations": dump(M.Relation, "relations"),
         }
-    (ROOT / "data/processed/build_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    engine.dispose()
+    (directory / "build_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     return report
+
+
+def build(args) -> dict:
+    output = Path(args.output).resolve()
+    if output.exists():
+        raise FileExistsError(f"Chọn thư mục xuất mới: {output}")
+    if not 0 <= args.overlap < args.max_chars:
+        raise ValueError("Cần 0 <= overlap < max-chars.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent, prefix=".kb-build-") as tmp:
+        staged = Path(tmp) / "bundle"
+        staged.mkdir()
+        report = _build(args, staged)
+        with closing(sqlite3.connect(staged / "museum.db")) as db:
+            if db.execute("PRAGMA quick_check").fetchall() != [("ok",)] or db.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("SQLite dựng thử không vượt qua kiểm tra toàn vẹn.")
+        if output.exists():
+            raise FileExistsError(f"Đường dẫn xuất đã có: {output}")
+        staged.rename(output)
+    return {**report, "output": str(output)}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default=str(ROOT / "data/museum.db"))
+    ap.add_argument("--output", required=True, help="Thư mục mới để xuất SQLite, JSON và báo cáo.")
     ap.add_argument("--max-chars", type=int, default=900)
     ap.add_argument("--overlap", type=int, default=150)
-    rep = build(ap.parse_args())
+    try:
+        rep = build(ap.parse_args())
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
     print(json.dumps(rep, ensure_ascii=False, indent=1))
     if rep["warnings"]:
         print("CẢNH BÁO:", *rep["warnings"], sep="\n  ")

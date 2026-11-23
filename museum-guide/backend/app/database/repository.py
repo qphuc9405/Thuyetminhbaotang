@@ -1,7 +1,7 @@
 """Truy vấn DB → dict thuần (tách tầng dữ liệu khỏi API/service)."""
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
 from . import models as M
@@ -12,7 +12,14 @@ def row_to_dict(r, skip=()) -> dict:
 
 
 def load_chunks(db: Session) -> list[dict]:
-    return [row_to_dict(c) for c in db.scalars(select(M.Chunk).order_by(M.Chunk.chunk_id)).all()]
+    query = (select(M.Chunk).join(M.Source)
+             .where(M.Chunk.verification_status.notin_(M.IMPORT_EXCLUDED), M.Source.verification_status.notin_(M.IMPORT_EXCLUDED))
+             .order_by(M.Chunk.chunk_id))
+    scopes = {}
+    if inspect(db.connection()).has_table(M.ImportedDocument.__tablename__):
+        for source_id, details in db.execute(select(M.ImportedDocument.source_id, M.ImportedDocument.details)):
+            scopes[source_id] = {key: details[key] for key in ("zone_id", "topic_id", "item_id") if details.get(key)}
+    return [{**row_to_dict(c), **scopes.get(c.source_id, {})} for c in db.scalars(query)]
 
 
 def load_images(db: Session) -> list[dict]:
@@ -26,7 +33,6 @@ def recent_messages(db: Session, session_id: str, limit: int = 6) -> list[dict]:
 
 def save_message(db: Session, session_id: str, role: str, content: str, language: str | None) -> None:
     db.add(M.ChatMessage(session_id=session_id, role=role, content=content[:4000], language=language))
-    db.commit()
 
 
 def chunk_image_links(db: Session) -> dict[str, list[tuple[str, str]]]:

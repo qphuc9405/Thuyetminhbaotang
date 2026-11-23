@@ -8,6 +8,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
 
+IMPORT_EXCLUDED = ("pending_review", "rejected", "withdrawn", "superseded")
+
 
 class Source(Base):
     __tablename__ = "sources"
@@ -90,6 +92,29 @@ class Chunk(Base):
     needs_review: Mapped[bool] = mapped_column(Boolean, default=False)
     config_id: Mapped[str] = mapped_column(String(32), default="default")
     __table_args__ = (Index("ix_chunks_pages", "source_id", "printed_page"),)
+
+
+class ImportedDocument(Base):
+    __tablename__ = "kb_import_documents"
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.source_id"), primary_key=True)
+    identity: Mapped[str] = mapped_column(String(64), unique=True)
+    file_hash: Mapped[str] = mapped_column(String(64))
+    content_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    revision: Mapped[str] = mapped_column(String(64))
+    chunk_ids: Mapped[list] = mapped_column(JSON)
+    details: Mapped[dict] = mapped_column(JSON)
+
+
+class ImportBatch(Base):
+    __tablename__ = "kb_import_batches"
+    sequence: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[str] = mapped_column(String(32), unique=True)
+    operation: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[str] = mapped_column(String(32))
+    report: Mapped[dict] = mapped_column(JSON)
+    before: Mapped[dict] = mapped_column(JSON)
+    rolled_back_at: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    rollback_backup: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class Image(Base):

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import VisitDialog from './VisitDialog';
 import { ArrowLeft, BookOpen, ChevronRight, Home, Images, Maximize2, X } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
 import NarrationBar from './Narration';
@@ -11,9 +11,22 @@ export function Breadcrumb({ items, onHome }: { items: string[]; onHome: () => v
   const t = useT();
   return (
     <nav className="zone-crumb" aria-label={t('crumbs')}>
-      <button onClick={onHome}><Home size={15} /> {t('map')}</button>
+      <button type="button" className="visit-action" onClick={onHome}><Home /> {t('map')}</button>
       {items.map((x, i) => <span key={i}> / <span aria-current={i === items.length - 1 ? 'page' : undefined}>{x}</span></span>)}
     </nav>
+  );
+}
+
+export function VisitHeader({ items, onHome, tools, back }: {
+  items: string[]; onHome: () => void; tools: ReactNode; back?: { onClick: () => void; label: string };
+}) {
+  const t = useT();
+  return (
+    <header className="zone-header">
+      <div className="zone-brand"><span className="zone-logo">{t('brand')}</span><Breadcrumb items={items} onHome={onHome} /></div>
+      {tools}
+      {back && <div className="zone-header-back"><BackButton onClick={back.onClick} label={back.label} /></div>}
+    </header>
   );
 }
 
@@ -58,25 +71,19 @@ export function useLoad<T>(path: string | null) {
 }
 
 export function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
-  return <button className="zone-back" onClick={onClick}><ArrowLeft size={18} /> {label}</button>;
+  return <button type="button" className="zone-back visit-action" onClick={onClick}><ArrowLeft size={18} /> {label}</button>;
 }
 
 /** Hộp thoại nổi dùng chung (hiện ra mềm, đóng bằng Esc / bấm nền). */
-export function Modal({ title, icon, onClose, children, wide = false }: { title: string; icon?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({ title, icon, onClose, children, wide = false, onMap = false }: {
+  title: string; icon?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean; onMap?: boolean;
+}) {
   const t = useT();
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
-  return createPortal(
-    <div className="modal-veil" onClick={onClose}>
-      <section className={`modal-card ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
-        <header className="modal-head">{icon}<h2>{title}</h2><button onClick={onClose} aria-label={t('close')} title={t('close')} autoFocus><X size={20} /></button></header>
-        <div className="modal-body">{children}</div>
-      </section>
-    </div>,
-    document.body,
+  return (
+    <VisitDialog title={title} className={`modal-card${wide ? ' wide' : ''}${onMap ? ' map-panel' : ''}`} onClose={onClose}>
+      <header className="modal-head">{icon}<h2>{title}</h2><button type="button" className="visit-icon" onClick={onClose} aria-label={t('close')} title={t('close')} data-dialog-focus><X /></button></header>
+      <div className="modal-body">{children}</div>
+    </VisitDialog>
   );
 }
 
@@ -94,8 +101,7 @@ export function PhotoGrid({ images, className = '' }: { images: MgImage[]; class
         {images.map((im, k) => (
           <button key={im.image_id} onClick={() => setI(k)} aria-label={`${t('enlarge')}: ${imgTitle(im, lang)}`} style={{ animationDelay: `${Math.min(k, 12) * 35}ms` }}>
             <img src={mgUrl(im.thumb_url)} alt={imgTitle(im, lang)} loading="lazy" />
-            <span className="photo-zoom" aria-hidden="true"><Maximize2 size={14} /></span>
-            <span className="photo-cap">{imgTitle(im, lang)}</span>
+            <span className="photo-cap"><span>{imgTitle(im, lang)}</span><Maximize2 size={15} aria-hidden="true" /></span>
           </button>
         ))}
       </div>
@@ -104,17 +110,17 @@ export function PhotoGrid({ images, className = '' }: { images: MgImage[]; class
   );
 }
 
-export function PhotosModal({ onClose }: { onClose: () => void }) {
+export function PhotosModal({ onClose, onMap }: { onClose: () => void; onMap?: boolean }) {
   const t = useT();
   const { data, error, retry } = useLoad<{ items: MgImage[] }>('/api/images?hide_variants=true&limit=200');
   return (
-    <Modal title={t('allPhotos')} icon={<Images size={22} />} onClose={onClose} wide>
+    <Modal title={t('allPhotos')} icon={<Images size={22} />} onClose={onClose} wide onMap={onMap}>
       {!data ? <Loading error={error} onRetry={retry} /> : <PhotoGrid images={data.items} />}
     </Modal>
   );
 }
 
-export function StoriesModal({ onClose, voice }: { onClose: () => void; voice?: string }) {
+export function StoriesModal({ onClose, voice, onMap }: { onClose: () => void; voice?: string; onMap?: boolean }) {
   const t = useT();
   const lang = useLang();
   const { data, error, retry } = useLoad<{ items: Anecdote[] }>('/api/anecdotes');
@@ -122,7 +128,7 @@ export function StoriesModal({ onClose, voice }: { onClose: () => void; voice?: 
   const cur = useMemo(() => data?.items.find(a => a.id === sel), [data, sel]);
   const close = () => { if (sel) stopAll(); onClose(); };
   return (
-    <Modal title={t('allStories')} icon={<BookOpen size={22} />} onClose={close} wide>
+    <Modal title={t('allStories')} icon={<BookOpen size={22} />} onClose={close} wide onMap={onMap}>
       {!data ? <Loading error={error} onRetry={retry} /> : !cur ? (
         <div className="story-grid">
           {data.items.map((a, k) => (

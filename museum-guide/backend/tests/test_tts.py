@@ -29,9 +29,16 @@ def test_tts04_long_text_split():
 
 
 def test_tts04_endpoint_segments(client):
+    import io
+    import wave
+
     text = " ".join(f"Câu số {i} nói về cột cờ Hiền Lương." for i in range(80))
     j = gen(client, text).json()
     assert j["segments"] == len(client.fake.tts_calls) and j["segments"] > 1
+    audio = client.get(j["audio_url"])
+    assert audio.headers["content-type"] == "audio/wav"
+    with wave.open(io.BytesIO(audio.content)) as wav:
+        assert wav.getframerate() == 24000 and wav.getnframes() == j["segments"] * 120
 
 
 def test_tts05_cache(client):
@@ -92,3 +99,31 @@ def test_language_code_fallback_on_422(client):
     import asyncio
     t = TTSService(client.app.state.settings, transport=httpx.MockTransport(h))
     assert asyncio.run(t.synthesize("x", "vi")) == b"ID3OK" and calls["n"] == 2
+
+
+def test_offline_never_calls_elevenlabs(settings):
+    import httpx
+    from app.core.exceptions import ConfigError
+    from app.services.tts_service import TTSService
+
+    provider = TTSService(settings.model_copy(update={"offline_mode": True}),
+                          transport=httpx.MockTransport(lambda _: pytest.fail("Gọi Cloud")))
+    with pytest.raises(ConfigError, match="offline"):
+        provider.resolve_voice("vi", None)
+
+
+def test_kokoro_language_and_loopback(settings):
+    import asyncio
+    import httpx
+    from app.core.exceptions import TTSUnavailable
+    from app.services.tts_service import TTSService
+
+    def handler(req):
+        assert req.url.host == "127.0.0.1" and req.url.path == "/v1/audio/speech"
+        assert b"zf_xiaobei" in req.content and b'"response_format":"wav"' in req.content
+        return httpx.Response(200, content=b"test")
+    tts = TTSService(settings.model_copy(update={"offline_mode": True, "tts_provider": "kokoro"}),
+                     transport=httpx.MockTransport(handler))
+    assert asyncio.run(tts.synthesize("你好", "zh")) == b"test"
+    with pytest.raises(TTSUnavailable):
+        tts.resolve_voice("zh", "af_sarah")

@@ -78,8 +78,6 @@ export function useZoneNavigation<Z extends CameraZone>(zones: Z[], callbacks: {
     }
     locked.current = true;
     callbacksRef.current.onStart();
-    // Cards on a small screen can be below the map; show the camera before zooming.
-    mapRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
     setNavigation({ phase: 'zooming', zone });
   };
   const backHome = () => {
@@ -97,7 +95,6 @@ export function useZoneNavigation<Z extends CameraZone>(zones: Z[], callbacks: {
       timer.current = setTimeout(() => finishEntry(navigation.zone!), CAMERA_MOTION.duration);
     } else if (navigation.phase === 'return-setup') {
       // Two paints make the remounted map's initial zoom visible before zooming out.
-      mapRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
       frames.current.push(requestAnimationFrame(() => {
         frames.current.push(requestAnimationFrame(() => {
           setNavigation(current => ({ ...current, phase: 'returning' }));
@@ -109,11 +106,15 @@ export function useZoneNavigation<Z extends CameraZone>(zones: Z[], callbacks: {
         setNavigation({ phase: 'idle', zone: null });
       }, CAMERA_MOTION.duration);
     } else if (navigation.phase === 'idle' && !activeRef.current && focusOnMap.current) {
-      const buttons = mapRef.current?.closest('main')?.querySelectorAll<HTMLButtonElement>(
-        `[data-zone="${focusOnMap.current}"]`,
-      );
-      Array.from(buttons || []).find(button => button.getClientRects().length > 0)?.focus({ preventScroll: true });
-      focusOnMap.current = null;
+      const id = focusOnMap.current;
+      frames.current.push(requestAnimationFrame(() => {
+        const main = mapRef.current?.closest('main');
+        const buttons = main?.querySelectorAll<HTMLButtonElement>(`[data-zone="${id}"]`);
+        const target = Array.from(buttons || []).find(button =>
+          button.getClientRects().length > 0 && getComputedStyle(button).visibility === 'visible');
+        (target ?? main?.querySelector<HTMLButtonElement>('[data-map-directory]'))?.focus({ preventScroll: true });
+        focusOnMap.current = null;
+      }));
     }
     return () => {
       clearTimeout(timer.current);

@@ -1,17 +1,24 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { BookOpen, CalendarDays, ChevronDown, ChevronRight, ChevronUp, ExternalLink, Image as ImageIcon, Landmark } from 'lucide-react';
 import NarrationBar from './Narration';
 import { useAudio } from './Narration';
 import { GuideBubble, NarratorGuide } from './Guide';
-import { BackButton, Breadcrumb, Loading, PhotoGrid, Sources, useLoad } from './common';
+import { Loading, PhotoGrid, Sources, VisitHeader, useLoad } from './common';
 import { speak } from './audio';
 import { narrators } from './guides';
 import { pick, tr, useLang, useT, ZONE_TEXT } from './i18n';
-import { mgUrl, type Citation, type MgImage, type PlaceZone, type StoryZone } from './mg';
+import { mgUrl, type ChatLocation, type Citation, type MgImage, type PlaceZone, type StoryZone } from './mg';
 import Lightbox from './Lightbox';
 
-type Common = { onBack: () => void; tools: ReactNode; renderChat: (suggestions: string[], placeholder: string) => ReactNode };
+type Common = { onBack: () => void; tools: ReactNode; renderChat: (suggestions: string[], placeholder: string, location?: ChatLocation) => ReactNode };
 type Item = { key: string; kicker: string; title: string; paras: string[]; cites: Citation[]; image?: MgImage; translated: boolean };
+
+const resourceTabs = [
+  { id: 'stories', label: 'tabStories', icon: BookOpen },
+  { id: 'timeline', label: 'tabTimeline', icon: CalendarDays },
+  { id: 'photos', label: 'tabPhotos', icon: ImageIcon },
+] as const;
+type ResourceTab = typeof resourceTabs[number]['id'];
 
 /** Đoạn văn có giới hạn: mặc định 2 đoạn, bấm "Đọc tiếp" để mở hết – chừa chỗ cho người hướng dẫn. */
 function Paras({ paras, id }: { paras: string[]; id: string }) {
@@ -38,7 +45,8 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
   const narrator = narrators[p.zoneId];
   const title = ZONE_TEXT[p.zoneId].title[lang];
   const { data, error, retry } = useLoad<StoryZone>(`/api/zones/${p.zoneId}`);
-  const [tab, setTab] = useState<'stories' | 'timeline' | 'photos'>('stories');
+  const [tab, setTab] = useState<ResourceTab>('stories');
+  const tabsId = useId();
   const [sel, setSel] = useState<string>('');
   const [lb, setLb] = useState<number | null>(null);
   const imgById = useMemo(() => new Map((data?.images ?? []).map(i => [i.image_id, i])), [data]);
@@ -60,11 +68,7 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
     <main className="zone-page story-zone zone-enter guided">
       <img className="zone-bg kenburns" src={bg} alt="" key={bg} />
       <div className="zone-bg-shade" />
-      <header className="zone-header">
-        <div className="zone-brand"><span className="zone-logo">{t('brand')}</span><Breadcrumb items={[title, cur?.title ?? '…']} onHome={p.onBack} /></div>
-        {p.tools}
-      </header>
-      <BackButton onClick={p.onBack} label={t('backMap')} />
+      <VisitHeader items={[title, cur?.title ?? '…']} onHome={p.onBack} tools={p.tools} back={{ onClick: p.onBack, label: t('backMap') }} />
 
       {!data ? <Loading error={error} onRetry={retry} /> : cur && (
         <>
@@ -76,35 +80,50 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
             <Sources cites={cur.cites} />
             {cur.translated && <p className="tr-note">{t('translationNote')}</p>}
             <NarrationBar id={`${p.zoneId}-${cur.key}`} text={`${cur.title}. ${cur.paras.join(' ')}`} voiceId={narrator.voice} />
+            {cur.image && (
+              <button className="story-photo-chip visit-action" onClick={() => setLb(0)} aria-label={t('enlarge')}>
+                <img src={mgUrl(cur.image.thumb_url)} alt="" /><span>{t('enlarge')}</span>
+              </button>
+            )}
           </section>
           <aside className="story-list-panel">
-            <div className="resource-tabs" role="tablist">
-              <button role="tab" aria-selected={tab === 'stories'} className={tab === 'stories' ? 'selected' : ''} onClick={() => setTab('stories')}><BookOpen size={16} /> {t('tabStories')}</button>
-              <button role="tab" aria-selected={tab === 'timeline'} className={tab === 'timeline' ? 'selected' : ''} onClick={() => setTab('timeline')}><CalendarDays size={16} /> {t('tabTimeline')}</button>
-              <button role="tab" aria-selected={tab === 'photos'} className={tab === 'photos' ? 'selected' : ''} onClick={() => setTab('photos')}><ImageIcon size={16} /> {t('tabPhotos')} ({data.images.length})</button>
+            <div className="resource-tabs" role="tablist" aria-label={t('resources')} onKeyDown={e => {
+              const offset = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+              if (!offset && e.key !== 'Home' && e.key !== 'End') return;
+              e.preventDefault();
+              const current = resourceTabs.findIndex(option => option.id === tab);
+              const index = e.key === 'Home' ? 0 : e.key === 'End' ? resourceTabs.length - 1 : (current + offset + resourceTabs.length) % resourceTabs.length;
+              setTab(resourceTabs[index].id);
+              e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]?.focus();
+            }}>
+              {resourceTabs.map(({ id, label, icon: Icon }) => (
+                <button type="button" role="tab" key={id} id={`${tabsId}-${id}`} aria-controls={`${tabsId}-panel`}
+                  aria-selected={id === tab} tabIndex={id === tab ? 0 : -1} onClick={() => setTab(id)}>
+                  <Icon size={16} aria-hidden="true" /> {t(label)}{id === 'photos' && ` (${data.images.length})`}
+                </button>
+              ))}
             </div>
-            <div className="story-list-body">
+            <div className="story-list-body" role="tabpanel" id={`${tabsId}-panel`} aria-labelledby={`${tabsId}-${tab}`}>
               {tab === 'stories' && stories.map((s, i) => (
-                <button key={s.key} className={`story-card ${cur.key === s.key ? 'chosen' : ''}`} onClick={() => setSel(s.key)}>
+                <button key={s.key} aria-current={cur.key === s.key} className={`story-card ${cur.key === s.key ? 'chosen' : ''}`} onClick={() => setSel(s.key)}>
                   <span className="story-index">0{i + 1}</span><span><small>{s.kicker}</small><strong>{s.title}</strong></span><ChevronRight size={18} />
                 </button>
               ))}
               {tab === 'timeline' && <ol className="zone-timeline">{events.map(e => (
-                <li key={e.key}><button className={cur.key === e.key ? 'chosen' : ''} onClick={() => setSel(e.key)}><b>{e.kicker}</b><span>{e.title}</span></button></li>
+                <li key={e.key}><button aria-current={cur.key === e.key} className={cur.key === e.key ? 'chosen' : ''} onClick={() => setSel(e.key)}><b>{e.kicker}</b><span>{e.title}</span></button></li>
               ))}</ol>}
               {tab === 'photos' && <PhotoGrid images={data.images} className="small" />}
             </div>
           </aside>
-          {cur.image && (
-            <button className="story-photo-chip" onClick={() => setLb(0)} aria-label={t('enlarge')}>
-              <img src={mgUrl(cur.image.thumb_url)} alt="" /><span>{t('enlarge')}</span>
-            </button>
-          )}
         </>
       )}
-      <div className="zone-guide"><NarratorGuide narrator={narrator} /></div>
-      <GuideBubble className="zone-bubble" speaking={audio.status === 'playing'} text={`${tr(lang, 'homeHello')} ${intro}.`} />
-      <div className="zone-chat">{p.renderChat(ZONE_TEXT[p.zoneId].questions[lang], tr(lang, 'askAbout', { x: title }))}</div>
+      <div className="guide-row zone-guide-row"><NarratorGuide narrator={narrator} />
+        <GuideBubble speaking={audio.status === 'playing'} text={`${tr(lang, 'homeHello')} ${intro}.`} />
+      </div>
+      <div className="zone-chat">{p.renderChat(ZONE_TEXT[p.zoneId].questions[lang], tr(lang, 'askAbout', { x: title }), {
+        ids: { zone_id: p.zoneId, item_id: cur?.key },
+        label: cur?.title ?? title,
+      })}</div>
       {lb !== null && cur?.image && <Lightbox items={[{ src: mgUrl(cur.image.image_url), title: cur.image.title_en && lang === 'en' ? cur.image.title_en : cur.image.title_zh && lang === 'zh' ? cur.image.title_zh : cur.image.title, caption: cur.image.caption, meta: cur.image.image_id }]} index={0} onIndex={() => {}} onClose={() => setLb(null)} />}
     </main>
   );
@@ -126,18 +145,14 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
     <main className="zone-page place-zone zone-enter guided">
       {im && <img className="zone-bg kenburns" src={im.url} alt="" key={im.url} />}
       <div className="zone-bg-shade" />
-      <header className="zone-header">
-        <div className="zone-brand"><span className="zone-logo">{t('brand')}</span><Breadcrumb items={[title]} onHome={p.onBack} /></div>
-        {p.tools}
-      </header>
-      <BackButton onClick={p.onBack} label={t('backMap')} />
+      <VisitHeader items={[title]} onHome={p.onBack} tools={p.tools} back={{ onClick: p.onBack, label: t('backMap') }} />
       {!data ? <Loading error={error} onRetry={retry} /> : (
         <>
-          <figure className="place-photo" key={im?.url}>
+          <figure className="place-photo">
             {im && <img src={im.url} alt={im.title} />}
             <figcaption>{im?.title}<small>{im?.credit}</small></figcaption>
-            {data.local_images.length > 1 && <div className="room-alts">{data.local_images.map((x, k) => (
-              <button key={x.url} className={k === i ? 'active' : ''} onClick={() => setI(k)} aria-label={x.title}><img src={x.url} alt="" /></button>
+            {data.local_images.length > 1 && <div className="room-alts" role="group" aria-label={t('photos')}>{data.local_images.map((x, k) => (
+              <button key={x.url} className={k === i ? 'active' : ''} onClick={() => setI(k)} aria-label={x.title} aria-pressed={k === i}><img src={x.url} alt="" /></button>
             ))}</div>}
           </figure>
           <aside className="exhibit-panel" key={lang}>
@@ -150,10 +165,14 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
           </aside>
         </>
       )}
-      <div className="zone-guide"><NarratorGuide narrator={narrator} /></div>
-      <GuideBubble className="zone-bubble" speaking={audio.status === 'playing'} text={`${tr(lang, 'homeHello')} ${subtitle || ZONE_TEXT[p.zoneId].short[lang]}.`}
+      <div className="guide-row zone-guide-row"><NarratorGuide narrator={narrator} />
+        <GuideBubble speaking={audio.status === 'playing'} text={`${tr(lang, 'homeHello')} ${subtitle || ZONE_TEXT[p.zoneId].short[lang]}.`}
         onListen={() => { if (data) void speak(`place-${p.zoneId}|${lang}`, `${title}. ${paras.join(' ')}`, lang, narrator.voice); }} />
-      <div className="zone-chat">{p.renderChat(ZONE_TEXT[p.zoneId].questions[lang], tr(lang, 'askAbout', { x: title }))}</div>
+      </div>
+      <div className="zone-chat">{p.renderChat(ZONE_TEXT[p.zoneId].questions[lang], tr(lang, 'askAbout', { x: title }), {
+        ids: { zone_id: p.zoneId },
+        label: title,
+      })}</div>
     </main>
   );
 }

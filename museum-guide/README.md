@@ -33,10 +33,10 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
    ```bash
    python scripts/ingest_pdf.py            # OCR 130 trang (~2 phút)
    python scripts/detect_figures.py && python scripts/match_images.py
-   python scripts/build_knowledge_base.py  # nạp sách, ảnh, sự kiện, văn kiện Genève, quan hệ
+   python scripts/build_knowledge_base.py --output data/rebuilds/kho-goc-kiem-tra
    python scripts/verify_extraction.py --write-doc
    ```
-   Chỉ mục truy xuất được dựng trong bộ nhớ khi khởi động (~1 giây); không cần bước vector DB riêng.
+   Lệnh dựng xuất SQLite và JSON vào một thư mục mới. Để bổ sung tài liệu vào kho đang dùng hoặc đồng bộ Chroma, xem [Hướng dẫn Import Knowledge Base](../KNOWLEDGE_IMPORT_GUIDE.md).
 6. **Chạy:**
    ```bash
    cd frontend && npm install && npm run build      # backend sẽ phục vụ frontend/dist
@@ -55,5 +55,5 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
 | `llm_model_not_found` | Dùng `gpt-oss:120b` (không `-cloud`) khi host là ollama.com |
 | `tts_quota_exceeded` / `tts_rate_limited` | Hết credit/giới hạn tốc độ; chatbot vẫn chạy, audio được cache nên không tốn lại |
 | TTS lỗi voice | Gói Free chỉ dùng voice premade; đặt `ELEVENLABS_VOICE_*` |
-| Ảnh/trang trống | Chạy `python scripts/build_knowledge_base.py`; kiểm tra `data/raw/archive2` có 34 ảnh |
+| Ảnh/trang trống | Kiểm tra `data/raw/archive2` có 34 ảnh và đối chiếu bản dựng riêng theo hướng dẫn Import Knowledge Base |
 | OCR sai dấu | Hiện tượng bình thường của bản scan độ phân giải thấp; văn bản gốc được giữ nguyên, tìm kiếm chịu lỗi dấu |

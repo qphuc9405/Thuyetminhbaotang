@@ -34,7 +34,7 @@ export const zones: Zone[] = [
     short: 'Cây cầu lịch sử trên sông Bến Hải',
     description: 'Cầu Hiền Lương bắc qua sông Bến Hải, gắn với thời kỳ giới tuyến quân sự tạm thời sau Hiệp định Genève năm 1954. Trong không gian tham quan này, khách có thể tìm hiểu những câu chuyện về cây cầu và hai bờ giới tuyến.',
     accent: '#d7b26b',
-    image: '/home-reference-soldier.png',
+    image: '/bridge-3d.png',
     hotspot: {
       x: 32,
       y: 38,
@@ -71,7 +71,7 @@ export const zones: Zone[] = [
     short: 'Không gian tư liệu, hình ảnh và hiện vật',
     description: 'Không gian giới thiệu lịch sử đôi bờ Hiền Lương – Bến Hải qua tài liệu, hình ảnh và hiện vật. Dữ liệu hiện tại chỉ dùng cho bản demo frontend; danh mục hiện vật thực tế cần được bảo tàng xác nhận.',
     accent: '#e8cb92',
-    image: '/home-reference-soldier.png',
+    image: '/museum-3d.png',
     hotspot: {
       x: 13.2,
       y: 60.5,
@@ -108,7 +108,7 @@ export const zones: Zone[] = [
     short: 'Biểu tượng chủ quyền và khát vọng thống nhất',
     description: 'Kỳ đài Hiền Lương nằm ở bờ Bắc sông Bến Hải. Cột cờ và lá cờ Tổ quốc là những hình ảnh tiêu biểu gắn với ý chí thống nhất non sông.',
     accent: '#e2b46b',
-    image: '/home-reference-soldier.png',
+    image: '/flag-3d.png',
     hotspot: {
       x: 74,
       y: 70,
@@ -145,7 +145,7 @@ export const zones: Zone[] = [
     short: 'Thông điệp về hòa bình và đoàn tụ',
     description: 'Tượng đài Khát vọng thống nhất thuộc không gian di tích ở bờ Nam sông Bến Hải, thể hiện ước vọng đoàn tụ của dân tộc trong những năm chia cắt.',
     accent: '#dcb87b',
-    image: '/home-reference-soldier.png',
+    image: '/monument-3d.png',
     hotspot: {
       x: 34.3,
       y: 10.8,

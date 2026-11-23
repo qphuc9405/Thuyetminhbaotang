@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Loader2, Pause, Volume2, VolumeX } from 'lucide-react';
 import { cps, getAudio, setMuted, speak, subscribe, toggle, type AudioState } from './audio';
 import { useLang, useT, type Key } from './i18n';
 
@@ -19,7 +19,7 @@ export function useAudio(): AudioState {
 
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-/** Thanh thuyết minh: giọng ElevenLabs (qua museum-guide), lùi về giọng trình duyệt khi không có. */
+/** Thanh điều khiển giọng đọc và trạng thái chuyển sang giọng trình duyệt. */
 export default function NarrationBar({ id, text, voiceId, autoPlay = true, compact = false }: {
   id: string; text: string; voiceId?: string; autoPlay?: boolean; compact?: boolean;
 }) {
@@ -45,21 +45,21 @@ export default function NarrationBar({ id, text, voiceId, autoPlay = true, compa
   return (
     <div className={`narration-bar ${compact ? 'compact' : ''}`} data-state={status}
       title={mine && a.engine === 'browser' && a.fallback ? t('browserVoice') : mine && a.blocked ? t('tapToPlay') : undefined}>
-      <button className="narration-play" onClick={() => toggle(key, text, lang, voiceId)} aria-label={playing || loading ? t('pause') : t('play')} title={playing || loading ? t('pause') : t('play')}>
-        {loading ? <Loader2 size={20} className="spin" /> : playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+      <button type="button" className="narration-play" onClick={() => toggle(key, text, lang, voiceId)} aria-label={playing || loading ? t('pause') : t('play')} title={playing || loading ? t('pause') : t('play')}>
+        {loading ? <Loader2 size={20} className="spin" /> : playing ? <Pause size={20} fill="currentColor" /> : <Volume2 size={20} />}
       </button>
       <div className="narration-wave" aria-hidden="true">
         {bars.map((h, i) => <i key={i} style={{ height: `${h * 100}%`, animationDelay: `${(i % 9) * 70}ms` }} className={i / bars.length <= pos ? 'done' : ''} />)}
       </div>
       <span className="narration-time">{fmt(pos * total)} / {fmt(total)}</span>
-      <button className="narration-mute" onClick={() => setMuted(!a.muted)} aria-label={a.muted ? t('soundOff') : t('soundOn')} title={a.muted ? t('soundOff') : t('soundOn')}>
+      <button type="button" className="narration-mute visit-icon" aria-pressed={a.muted} onClick={() => setMuted(!a.muted)} aria-label={a.muted ? t('soundOff') : t('soundOn')} title={a.muted ? t('soundOff') : t('soundOn')}>
         {a.muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
       </button>
       {mine && loading && <small className="narration-note">{t('narrationLoading')}</small>}
       {mine && a.blocked && <small className="narration-note">{t('tapToPlay')}</small>}
-      {mine && a.fallback && <small className="narration-note subtle" role="status">
-        {t(a.ttsError ? ttsMessages[a.ttsError] ?? 'browserVoice' : 'browserVoice')}{' '}
-        <button type="button" onClick={() => void speak(key, text, lang, voiceId)}>{t('retryVoice')}</button>
+      {mine && (a.fallback || a.ttsError) && <small className="narration-note subtle" role="status">
+        {t(a.fallback ? (a.ttsError ? ttsMessages[a.ttsError] ?? 'browserVoice' : 'browserVoice') : 'voiceUnavailable')}{' '}
+        <button type="button" className="visit-action" onClick={() => void speak(key, text, lang, voiceId)}>{t('retryVoice')}</button>
       </small>}
     </div>
   );

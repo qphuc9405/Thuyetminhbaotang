@@ -181,9 +181,15 @@ def test_log_redaction():
 
 
 def test_no_secrets_in_repository():
+    import subprocess
+
     pat = re.compile(r"(sk_[A-Za-z0-9]{20,}|[0-9a-f]{32}\.[A-Za-z0-9_\-]{20,}|(?i:api[_-]?key)\s*=\s*['\"]?[A-Za-z0-9]{24,})")
+    files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                           cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
+    assert "backend/.env" not in files
     bad = []
-    for p in ROOT.rglob("*"):
+    for name in filter(None, files):
+        p = ROOT / name
         if p.is_file() and p.suffix in {".py", ".ts", ".tsx", ".json", ".md", ".yml", ".example", ".env", ".html"} and "node_modules" not in p.parts and ".git" not in p.parts and "data" not in p.parts[len(ROOT.parts):][:1]:
             try:
                 t = p.read_text(encoding="utf-8", errors="ignore")
@@ -194,4 +200,47 @@ def test_no_secrets_in_repository():
             if pat.search(t):
                 bad.append(str(p))
     assert not bad, bad
-    assert not (ROOT / "backend/.env").exists()
+
+
+def test_persistent_chroma_inserts_updates_and_deletes(settings, tmp_path, monkeypatch, index_and_chunks):
+    import numpy as np
+    from app.services import embedding_service as vectors
+
+    class Embed:
+        name = "test-e5"
+
+        def encode(self, texts, prefix):
+            assert prefix in {"query", "passage"}
+            return np.array([[1.0, 0.0] if "cầu" in text else [0.0, 1.0] for text in texts], dtype=np.float32)
+
+    monkeypatch.setattr(vectors, "model_revision", lambda _: "test-model-rev")
+    monkeypatch.setattr(vectors, "E5Embedder", lambda _: Embed())
+    config = settings.model_copy(update={"vector_db_path": tmp_path / "chroma"})
+    first, second, third = index_and_chunks[1][:3]
+    one, two = {**first, "content": "cây cầu"}, {**second, "content": "dòng sông"}
+    assert vectors.update_chroma(config, [one, two])["upserted"] == 2
+    assert vectors.update_chroma(config, [one, two])["upserted"] == 0
+    idx = vectors.DenseIndex(config, [one, two])
+    assert list(idx.scores("cầu", 1, None)) == [one["chunk_id"]]
+    assert list(idx.scores("cầu", 1, [two["chunk_id"]])) == [two["chunk_id"]]
+    changed = {**one, "content": "cầu Hiền Lương"}
+    result = vectors.update_chroma(config, [changed, third])
+    assert (result["records"], result["upserted"], result["removed"]) == (2, 2, 1)
+    assert two["chunk_id"] not in vectors.DenseIndex(config, [changed, third]).collection.get()["ids"]
+
+
+def test_optional_retrievers_fail_back_to_lexical(index_and_chunks):
+    from app.services.retrieval_service import RetrievalIndex
+
+    class Broken:
+        name = "broken"
+
+        def scores(self, *_):
+            raise RuntimeError("unavailable")
+
+    baseline, chunks = index_and_chunks
+    index = RetrievalIndex(chunks, Broken(), neural=Broken())
+    query = "Cầu Hiền Lương sơn hai màu vào thời gian nào?"
+    hits, qp = index.search(query)
+    assert qp["mode"] == "sparse" and not qp["reranked"]
+    assert [h.chunk_id for h in hits] == [h.chunk_id for h in baseline.search(query)[0]]

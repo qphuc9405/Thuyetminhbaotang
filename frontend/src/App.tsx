@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronRight, Copy, Globe2, Image as ImageIcon, MapPin, Maximize, Minimize, Share2, Volume2, VolumeX, X } from 'lucide-react';
+import { BookOpen, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Volume2, X } from 'lucide-react';
 import { zones, type Zone, type ZoneId } from './data';
-import { mediaByZone } from './media';
 import { narrators } from './guides';
 import MuseumTopics from './Museum';
 import { MapCamera } from './MapCamera';
@@ -10,24 +9,56 @@ import { suggestedQuestions } from './suggestedQuestions';
 import { PlaceView, StoryZoneView } from './Zones';
 import ChatDock, { type Talk } from './ChatDock';
 import { NarratorGuide } from './Guide';
-import { PhotosModal, StoriesModal } from './common';
 import { useAudio } from './Narration';
-import { playFile, setMuted, speak, stopAll } from './audio';
-import { mgChat } from './mg';
+import { Modal, PhotosModal, StoriesModal } from './common';
+import VisitToolbar from './VisitToolbar';
+import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
+import { mgChat, type ChatLocation, type VisitContext } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
-const sessionId = `tm-${Math.random().toString(36).slice(2, 10)}`;
+const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
 const homeAudioSource = '/audio/home-introduction.mp3';
+type HomePanel = 'narration' | 'photos' | 'stories' | 'assistant' | 'places' | Zone | null;
 
 const savedLang = (): Lang => {
   try { const v = localStorage.getItem('tm-lang'); if (v === 'vi' || v === 'en' || v === 'zh') return v; } catch { /* storage có thể bị chặn */ }
   return 'vi';
 };
 
+function HomeNarrationButton({ lang }: { lang: Lang }) {
+  const audio = useAudio();
+  const key = `home-intro|${lang}`;
+  const playing = audio.key === key && (audio.status === 'playing' || audio.status === 'loading');
+  const label = tr(lang, playing ? 'pause' : 'homeIntro');
+
+  const activate = () => {
+    if (lang !== 'vi') {
+      toggle(key, tr(lang, 'homeIntroText'), lang, narrators.home.voice);
+      return;
+    }
+    const current = getAudio();
+    if (current.key === key && (current.status === 'playing' || current.status === 'loading')) {
+      pause();
+      return;
+    }
+    if (current.muted) setMuted(false);
+    if (current.key === key && current.status === 'paused') {
+      if (!current.muted) resume();
+      return;
+    }
+    playFile(key, homeAudioSource);
+  };
+
+  return (
+    <button type="button" className="visit-action home-narration" data-playing={playing} onClick={activate}>
+      {playing ? <Pause aria-hidden="true" /> : <Volume2 aria-hidden="true" />}{label}
+    </button>
+  );
+}
+
 export default function App() {
-  const [homePanel, setHomePanel] = useState<'none' | 'photos' | 'stories'>('none');
+  const [homePanel, setHomePanel] = useState<HomePanel>(null);
   const [lang, setLangState] = useState<Lang>(savedLang);
-  const [langMenu, setLangMenu] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -35,29 +66,40 @@ export default function App() {
   const [chatBusy, setChatBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
-  const audio = useAudio();
   const { active, openZone, backHome, mapRef, navigation, busy } = useZoneNavigation<Zone>(zones, {
     onStart: () => resetLocation(),
-    onNavigate: () => { resetLocation(); setHomePanel('none'); setNotice(''); },
+    onNavigate: () => { resetLocation(); setHomePanel(null); setNotice(''); },
   });
   const chatRequest = useRef<AbortController | null>(null);
+  const chatSession = useRef({ scope: '', id: newSession() });
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((k: Parameters<typeof tr>[1], v?: Record<string, string | number>) => tr(lang, k, v), [lang]);
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang; }, [lang]);
 
-  /** Rời một khu vực (bất kỳ đường nào): tắt âm thanh, huỷ chat đang chờ, xoá hội thoại. */
-  const resetLocation = () => {
-    stopAll();
+  const resetChat = useCallback(() => {
     chatRequest.current?.abort();
     chatRequest.current = null;
+    chatSession.current.id = newSession();
+    if (getAudio().key?.startsWith('chat:')) stopAll();
     setChatBusy(false);
     setTalks([]);
     setQuery('');
+  }, []);
+
+  const changeChatScope = useCallback((scope: string) => {
+    if (chatSession.current.scope === scope) return;
+    chatSession.current.scope = scope;
+    resetChat();
+  }, [resetChat]);
+
+  /** Rời khu vực: tắt âm thanh và hủy hội thoại, kể cả yêu cầu đang chờ. */
+  const resetLocation = () => {
+    stopAll();
+    resetChat();
   };
 
   const setLang = (next: Lang) => {
-    setLangMenu(false);
     if (next === lang) return;
     stopAll(); // giọng đang đọc là ngôn ngữ cũ
     setLangState(next);
@@ -65,20 +107,7 @@ export default function App() {
     setNotice(tr(next, 'langChanged'));
   };
 
-  const playHomeNarration = () => {
-    if (lang === 'vi') playFile('home-intro|vi', homeAudioSource);
-    else void speak(`home-intro|${lang}`, tr(lang, 'homeIntroText'), lang, narrators.home.voice);
-  };
-
   useEffect(() => () => { stopAll(); chatRequest.current?.abort(); if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
-
-  useEffect(() => {
-    if (!langMenu) return;
-    const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest?.('.lang-switch')) setLangMenu(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setLangMenu(false); };
-    window.addEventListener('mousedown', close); window.addEventListener('keydown', esc);
-    return () => { window.removeEventListener('mousedown', close); window.removeEventListener('keydown', esc); };
-  }, [langMenu]);
 
   useEffect(() => {
     if (!notice) return;
@@ -118,21 +147,22 @@ export default function App() {
     } catch { setNotice(t('copyFail')); }
   };
 
-  const send = async (question = query) => {
+  const send = async (question = query, context?: VisitContext) => {
     const clean = question.trim();
-    if (!clean || chatBusy) return;
+    if (!clean || chatRequest.current) return;
     setTalks(cur => [...cur, { role: 'user', text: clean }]);
     setQuery('');
     setChatBusy(true);
     const controller = new AbortController();
     chatRequest.current = controller;
     try {
-      const result = await mgChat(clean, lang, sessionId, controller.signal);
+      const result = await mgChat(clean, lang, chatSession.current.id, controller.signal, context);
       if (controller.signal.aborted) return;
       setTalks(cur => [...cur, {
-        role: 'assistant', text: result.answer,
+        role: 'assistant', text: result.answer, language: lang, insufficient: result.insufficient_evidence,
         sources: result.sources.map(s => `[${s.label}] ${s.printed_page ? `${s.source_title} – ${lang === 'zh' ? `第${s.printed_page}页` : lang === 'en' ? `p.${s.printed_page}` : `tr.${s.printed_page}`}` : `${s.source_title}${s.provision ? ` – ${s.provision}` : ''}`}`),
         images: result.images,
+        excerpts: result.mode === 'extractive_fallback' ? result.sources.flatMap(s => s.content ? [`[${s.label}] ${s.content}`] : []) : undefined,
       }]);
     } catch {
       if (controller.signal.aborted) return;
@@ -147,105 +177,104 @@ export default function App() {
     const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition;
     if (!Recognition) { setNotice(t('noSpeechInput')); return; }
     const recognition = new Recognition();
+    if (!('processLocally' in recognition)) { setNotice(t('noSpeechInput')); return; }
+    recognition.processLocally = true;
     recognition.lang = LANGS.find(l => l.id === lang)?.speech ?? 'vi-VN';
     recognition.onresult = (event: any) => setQuery(event.results[0][0].transcript);
-    recognition.start();
+    recognition.onerror = () => setNotice(t('noSpeechInput'));
+    try { recognition.start(); } catch { setNotice(t('noSpeechInput')); }
   };
 
-  const renderChat = (suggestions: string[], placeholder: string, className = '') => (
-    <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q)} onMic={speechInput}
-      onClear={() => { chatRequest.current?.abort(); setChatBusy(false); setTalks([]); }} suggestions={suggestions} placeholder={placeholder} className={className} />
+  const renderChat = (suggestions: string[], placeholder: string, location?: ChatLocation, className = '') => (
+    <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q, location?.ids)} onMic={speechInput}
+      onClear={resetChat} onScopeChange={changeChatScope} location={location} suggestions={suggestions} placeholder={placeholder} className={className} />
   );
 
-  const curLang = LANGS.find(l => l.id === lang)!;
-  const renderTools = (home = false) => (
-    <div className={`visit-toolbar ${home ? 'visit-toolbar--home' : 'visit-toolbar--zone'} state-toolbar`} role="group" aria-label={t('tools')}>
-      <button onClick={() => setMuted(!audio.muted)} aria-pressed={!audio.muted} data-state={audio.muted ? 'off' : 'on'} aria-label={audio.muted ? t('soundOff') : t('soundOn')} title={audio.muted ? t('soundOff') : t('soundOn')}>
-        {audio.muted ? <VolumeX /> : <Volume2 />}<span className="tool-label">{audio.muted ? t('soundOff') : t('soundOn')}</span>
-      </button>
-      <button onClick={toggleFullscreen} aria-pressed={fullscreen} aria-label={fullscreen ? t('exitFullscreen') : t('fullscreen')} title={fullscreen ? t('exitFullscreen') : t('fullscreen')}>
-        {fullscreen ? <Minimize /> : <Maximize />}<span className="tool-label">{fullscreen ? t('exitFullscreen') : t('fullscreen')}</span>
-      </button>
-      <span className="lang-switch">
-        <button onClick={() => setLangMenu(v => !v)} aria-haspopup="menu" aria-expanded={langMenu} aria-label={`${t('language')}: ${curLang.label}`} title={`${t('language')}: ${curLang.label}`}>
-          <Globe2 /><span className="lang-short">{curLang.short}</span><span className="tool-label">{curLang.label}</span>
-        </button>
-        {langMenu && (
-          <span className="toolbar-language-menu" role="menu" aria-label={t('language')}>
-            {LANGS.map(l => (
-              <button key={l.id} role="menuitemradio" aria-checked={l.id === lang} className={l.id === lang ? 'on' : ''} onClick={() => setLang(l.id)}>
-                <b>{l.short}</b><span>{l.label}</span>{l.id === lang && <Check size={15} />}
-              </button>
-            ))}
-          </span>
-        )}
-      </span>
-      <button onClick={share} disabled={sharing} aria-busy={sharing} aria-label={t('share')} title={t('share')}><Share2 /><span className="tool-label">{t('share')}</span></button>
-      <button onClick={copy} data-state={copied ? 'success' : 'idle'} aria-label={copied ? t('copied') : t('copy')} title={copied ? t('copied') : t('copy')}>
-        {copied ? <Check /> : <Copy />}<span className="tool-label" aria-live="polite">{copied ? t('copied') : t('copy')}</span>
-      </button>
-    </div>
-  );
+  const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
+    onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} />;
 
-  const toast = notice && <button className="notice toast" onClick={() => setNotice('')} key={notice}>{notice}<X size={16} /></button>;
+  const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
 
   let page;
   if (!active) {
+    const closePanel = () => setHomePanel(null);
+    const panelTools = [
+      { id: 'narration', label: t('mapNarration'), Icon: Volume2 },
+      { id: 'photos', label: t('mapArchive'), Icon: ImageIcon },
+      { id: 'stories', label: t('stories'), Icon: BookOpen },
+      { id: 'assistant', label: t('mapAssistant'), Icon: MessageCircle },
+      { id: 'places', label: t('mapPlaces'), Icon: MapPin },
+    ] as const;
     page = (
       <main className={`home-page ${lang !== 'vi' ? 'tr' : ''} ${busy ? 'camera-busy' : ''}`} data-phase={navigation.phase} aria-busy={busy} {...(busy ? { inert: '' } : {})}>
-        <header className="adaptive-home-heading"><span>{t('homeKicker')}</span><h1>{t('homeTitle')}</h1><p>{t('homeLead')}</p></header>
-        {renderTools(true)}
-        <MapCamera zone={navigation.zone} phase={navigation.phase} stageRef={mapRef} alt={zones.map(z => zt(z.id).title[lang]).join(', ')}>
-          <div className="home-hitboxes">
-            {zones.map(zone => (
-              <button key={zone.id} data-zone={zone.id} className={`hotspot ${zone.id} home-place-card`} onClick={() => openZone(zone)} aria-label={t('explore', { x: zt(zone.id).title[lang] })}>
-                <img src={mediaByZone[zone.id].hero.url} alt="" />
-                <span className="home-place-card-text"><strong>{zt(zone.id).title[lang]}</strong><span>{zt(zone.id).short[lang]}</span></span>
-                <ChevronRight className="home-place-arrow" size={16} aria-hidden="true" />
+        <MapCamera zone={navigation.zone} phase={navigation.phase} stageRef={mapRef}
+          alt={zones.map(z => zt(z.id).title[lang]).join(', ')}
+          header={<header className="home-heading">
+            <div className="home-branding"><span>{t('homeKicker')}</span><h1>{t('homeTitle')}</h1></div>
+            {tools}
+          </header>}
+          destinationsLabel={t('chooseDestination')} portrait={<NarratorGuide narrator={narrators.home} />}
+          markers={zones.map(zone => {
+            const label = zt(zone.id).title[lang];
+            return { id: zone.id, ...zone.hotspot, label, image: zone.image, description: zt(zone.id).short[lang],
+              actionLabel: t('explore', { x: label }), onPreview: () => setHomePanel(zone), onSelect: () => openZone(zone) };
+          })}>
+          <nav className="home-resources" aria-label={t('resources')}>
+            {panelTools.map(({ id, label, Icon }) => (
+              <button key={id} type="button" className={id === 'assistant' ? 'visit-action map-assistant' : 'visit-action'}
+                aria-haspopup="dialog" aria-label={label} title={label}
+                data-map-directory={id === 'places' ? '' : undefined} onClick={() => setHomePanel(id)}>
+                <Icon aria-hidden="true" /><span>{label}</span>
+                {id === 'stories' && <span className="map-compact-label">{t('tabStories')}</span>}
               </button>
             ))}
-            {zones.map(zone => (
-              <button key={`pin-${zone.id}`} className={`home-map-pin ${zone.id} ${navigation.zone?.id === zone.id ? 'pin-active' : ''}`} style={{ left: `${zone.hotspot.x}%`, top: `${zone.hotspot.y}%` }}
-                onClick={() => openZone(zone)} aria-label={zt(zone.id).title[lang]} title={zt(zone.id).title[lang]}>
-                <MapPin aria-hidden="true" />
-              </button>
-            ))}
-          </div>
+          </nav>
         </MapCamera>
-        <NarratorGuide narrator={narrators.home} className="home-soldier-guide" />
-        <button className="home-guide-bubble" onClick={playHomeNarration} aria-label={t('homeIntro')}>
-          <span><strong>{t('homeHello')}</strong>{t('homeBubble')}</span>
-          <span className="home-guide-sound" aria-hidden="true"><i /><i /><i /><i /></span>
-        </button>
-        <nav className="adaptive-destinations" aria-label={t('chooseDestination')}>
-          {zones.map(zone => (
-            <button key={zone.id} data-zone={zone.id} onClick={() => openZone(zone)}>
-              <img src={mediaByZone[zone.id].hero.url} alt="" loading="lazy" />
-              <span><strong>{zt(zone.id).title[lang]}</strong><small>{zt(zone.id).short[lang]}</small></span>
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          ))}
-        </nav>
-        <div className="home-bottom-hitboxes">
-          <button onClick={() => setHomePanel('photos')} aria-label={t('photos')}><ImageIcon /><span>{t('photos')}</span></button>
-          <button onClick={() => setHomePanel('stories')} aria-label={t('stories')}><BookOpen /><span>{t('stories')}</span></button>
-        </div>
-        {renderChat(lang === 'vi' ? [...suggestedQuestions.home] : [], t('askPlaceholder'), 'home-chat')}
-        {homePanel === 'photos' && <PhotosModal onClose={() => setHomePanel('none')} />}
-        {homePanel === 'stories' && <StoriesModal onClose={() => setHomePanel('none')} voice={narrators.home.voice} />}
+        {homePanel !== 'assistant' && toast}
+        {homePanel === 'narration' && <Modal title={t('mapNarration')} icon={<Volume2 />} onClose={closePanel} onMap>
+          <div className="map-panel-copy"><HomeNarrationButton lang={lang} /><p>{t('homeIntroText')}</p></div>
+        </Modal>}
+        {homePanel === 'photos' && <PhotosModal onClose={closePanel} onMap />}
+        {homePanel === 'stories' && <StoriesModal onClose={closePanel} voice={narrators.home.voice} onMap />}
+        {homePanel === 'assistant' && <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closePanel} onMap>
+          {toast}
+          {renderChat(lang === 'vi' ? [...suggestedQuestions.home] : [], t('askPlaceholder'), undefined, 'home-chat')}
+        </Modal>}
+        {(homePanel === 'places' || (homePanel && typeof homePanel === 'object')) && (
+          <Modal title={homePanel === 'places' ? t('chooseDestination') : zt(homePanel.id).title[lang]} icon={<MapPin />} onClose={closePanel} onMap>
+            {homePanel === 'places' ? (
+              <div className="map-place-list">
+                {zones.map(zone => (
+                  <button key={zone.id} type="button" className="home-place-card" onClick={() => setHomePanel(zone)}>
+                    <img src={zone.image} alt="" /><span><strong>{zt(zone.id).title[lang]}</strong><small>{zt(zone.id).short[lang]}</small></span>
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="map-panel-copy">
+                <img className="map-place-image" src={homePanel.image} alt={zt(homePanel.id).title[lang]} />
+                <p>{lang === 'vi' ? homePanel.description : zt(homePanel.id).short[lang]}</p>
+                <button type="button" className="visit-action" onClick={() => { closePanel(); openZone(homePanel); }}>
+                  {t('explore', { x: zt(homePanel.id).title[lang] })}<ChevronRight aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </Modal>
+        )}
       </main>
     );
   } else {
-    const common = { onBack: backHome, tools: renderTools(), renderChat: (s: string[], ph: string) => renderChat(s, ph) };
+    const common = { onBack: backHome, tools, renderChat };
     page = (
       <>
         {active.id === 'museum' && <MuseumTopics {...common} />}
-        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView {...common} zoneId={active.id} background={mediaByZone[active.id].hero.url} />}
+        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView {...common} zoneId={active.id} background={active.image} />}
         {(active.id === 'monument' || active.id === 'union') && <PlaceView {...common} zoneId={active.id} />}
       </>
     );
   }
-  return <LangContext.Provider value={lang}>{page}{toast}</LangContext.Provider>;
+  return <LangContext.Provider value={lang}>{active && toast}{page}</LangContext.Provider>;
 }
 
