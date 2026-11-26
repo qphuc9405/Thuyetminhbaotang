@@ -1,0 +1,566 @@
+{
+  "original_urls": 21,
+  "supplemental_urls": 4,
+  "documents": [
+    {
+      "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+      "refs": [
+        "00_tu_lieu_chung/NGUON_CHUNG.md:7",
+        "01_cau_hien_luong_song_ben_hai/NGUON_CAU.md:7",
+        "02_ky_dai_hien_luong/NGUON_KY_DAI.md:7",
+        "03_nha_trung_bay/NGUON_TRUNG_BAY.md:8",
+        "04_ben_do/NGUON_BEN_DO.md:8",
+        "05_tuong_dai_khat_vong_thong_nhat/NGUON_TUONG_DAI.md:7"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.483404+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+      "sha256": "e98c0b64c54f082060bc58cdc54d46ed342477953b7e8a5f9739627dd6e9a9ef",
+      "size": 45721,
+      "format": "html",
+      "archive": "originals/ho-so-cuc-di-san.html",
+      "state": "reviewed_verified",
+      "note": "Đã giữ bản gốc cục bộ.",
+      "doc_key": "ho-so-di-san",
+      "stages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "url": "https://chinhphu.vn/?classid=2&docid=213363&pageid=27160",
+      "refs": [
+        "00_tu_lieu_chung/NGUON_CHUNG.md:16"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.483672+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://chinhphu.vn/?classid=2&docid=213363&pageid=27160",
+      "sha256": "4f5e5ebff514b7e0364ec645f5fb8f879ea2578dee90724817c1b05ac9a8dd10",
+      "size": 84941,
+      "format": "html",
+      "archive": "captures/quyet-dinh-756-ho-so.html",
+      "canonical_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/4/756-ttg.signed.pdf",
+      "state": "catalog_record",
+      "note": "Trang hồ sơ hành chính và đường dẫn đến PDF ký số."
+    },
+    {
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/4/756-ttg.signed.pdf",
+      "refs": [
+        "00_tu_lieu_chung/NGUON_CHUNG.md:17"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.483920+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/4/756-ttg.signed.pdf",
+      "sha256": "02ed32c43d235c882b96428a068293d1e2522b4d2b518535dbcef666f0f0244c",
+      "size": 824495,
+      "format": "pdf",
+      "archive": "originals/756-ttg.signed.pdf",
+      "state": "reviewed_verified",
+      "note": "Đã giữ bản gốc cục bộ.",
+      "doc_key": "quyet-dinh-756-qd-ttg",
+      "stages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "url": "https://vietnamtourism.vn/index.php/tourism/items/2135",
+      "refs": [
+        "00_tu_lieu_chung/NGUON_CHUNG.md:24",
+        "05_tuong_dai_khat_vong_thong_nhat/NGUON_TUONG_DAI.md:16"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.484213+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://vietnamtourism.vn/index.php/tourism/items/2135",
+      "sha256": "18c39f014476dc6179e6ea33a59b3c6520a220c451f2be5a7ffa22bd63dd3253",
+      "size": 75094,
+      "format": "html",
+      "canonical_url": "https://csdl.vietnamtourism.gov.vn/dest/?item=272",
+      "state": "duplicate_content",
+      "note": "28 đoạn nguyên văn giống bản CSDL ngành Du lịch, gồm các đoạn chuyên mục về di tích."
+    },
+    {
+      "url": "https://dulich.quangtri.gov.vn/vi/ditichdoibohienluongbenhai",
+      "refs": [
+        "00_tu_lieu_chung/NGUON_CHUNG.md:30",
+        "01_cau_hien_luong_song_ben_hai/NGUON_CAU.md:29"
+      ],
+      "accessed_at": "2026-11-24T16:23:36.230044+00:00",
+      "status": "fetched_for_review",
+      "initial_failure": "HTTPSConnectionPool(host='dulich.quangtri.gov.vn', port=443): Max retries exceeded with url: /vi/ditichdoibohienluongbenhai (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
+      "http_status": 200,
+      "sha256": "80948b71cb0c24cfcad589e8bd4d541d5dd3814a1715ade5d3c966934d546015",
+      "size": 1280609,
+      "format": "html",
+      "resolved_url": "https://dulich.quangtri.gov.vn/vi/ditichdoibohienluongbenhai",
+      "recovery": "Bổ sung chứng thư trung gian từ AIA, kiểm tra với trust store hệ thống, giữ xác thực TLS.",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "du-lich-quang-tri-doi-bo",
+      "stages": [
+        1
+      ]
+    },
+    {
+      "url": "https://baochinhphu.vn/bao-quan-tu-bo-di-tich-lich-su-quoc-gia-dac-biet-doi-bo-hien-luong-ben-hai-102250414163448921.htm",
+      "refs": [
+        "00_tu_lieu_chung/NGUON_CHUNG.md:37"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.487145+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://baochinhphu.vn/bao-quan-tu-bo-di-tich-lich-su-quoc-gia-dac-biet-doi-bo-hien-luong-ben-hai-102250414163448921.htm",
+      "sha256": "a861ed0f61645888dc09cf0a217ab0d15db926ad840e5076f502b044c5bcf5b6",
+      "size": 347534,
+      "format": "html",
+      "archive": "originals/bao-dien-tu-chinh-phu-756.html",
+      "state": "reviewed_verified",
+      "note": "Đã giữ bản gốc cục bộ.",
+      "doc_key": "bao-chinh-phu-756",
+      "stages": [
+        1
+      ]
+    },
+    {
+      "url": "https://csdl.vietnamtourism.gov.vn/dest/?item=272",
+      "refs": [
+        "01_cau_hien_luong_song_ben_hai/NGUON_CAU.md:15"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.487670+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://csdl.vietnamtourism.gov.vn/dest/?item=272",
+      "sha256": "051dcc639704df74a0e11d2ee7bba1f1fa9fd31f3c16d8bf172f93f3d4b99032",
+      "size": 69271,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "csdl-du-lich-272",
+      "stages": [
+        1,
+        5
+      ]
+    },
+    {
+      "url": "https://nvsk.vnanet.vn/print/cau-hien-luong-bieu-tuong-cho-khat-vong-thong-nhat-non-song-163434.vna",
+      "refs": [
+        "01_cau_hien_luong_song_ben_hai/NGUON_CAU.md:23",
+        "02_ky_dai_hien_luong/NGUON_KY_DAI.md:22"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.488262+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://nvsk.vnanet.vn/print/cau-hien-luong-bieu-tuong-cho-khat-vong-thong-nhat-non-song-163434.vna",
+      "sha256": "3ab912e6b6b9b43cb1f2a8cebdbfb1492dfebb537ba1b8a153ce70a60a88ee9d",
+      "size": 32452,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "ttxvn-163434",
+      "stages": [
+        1,
+        2
+      ]
+    },
+    {
+      "url": "https://www.qdnd.vn/ho-so-su-kien/dai-tuong-vo-nguyen-giap/doi-bo-hien-luong-chuyen-xua-con-nho-260570",
+      "refs": [
+        "02_ky_dai_hien_luong/NGUON_KY_DAI.md:14"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.488745+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://www.qdnd.vn/ho-so-su-kien/dai-tuong-vo-nguyen-giap/doi-bo-hien-luong-chuyen-xua-con-nho-260570",
+      "sha256": "e24d91e735c258d1cd18f56c3658c4dca723de29de2cc58bd00ec49f28341bb6",
+      "size": 114953,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "qdnd-chuyen-xua",
+      "stages": [
+        2
+      ]
+    },
+    {
+      "url": "https://nhandan.vn/le-thuong-co-dau-cau-hien-luong-post537024.html",
+      "refs": [
+        "02_ky_dai_hien_luong/NGUON_KY_DAI.md:28"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.489138+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://nhandan.vn/le-thuong-co-dau-cau-hien-luong-post537024.html",
+      "sha256": "91bc0c6b2b2176f27c262ac2deda864f87587ee9bdbe450e964b2e08a71a7e46",
+      "size": 98816,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "nhandan-thuong-co-2011",
+      "stages": [
+        2
+      ]
+    },
+    {
+      "url": "https://vovworld.vn/vi-VN/media/nha-trung-bay-vi-tuyen-17-va-khat-vong-thong-nhat-tri-an-qua-khu-gin-giu-hoa-binh-hom-nay-2236290.vov5",
+      "refs": [
+        "03_nha_trung_bay/NGUON_TRUNG_BAY.md:16"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.607470+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://vovworld.vn/vi-VN/media/nha-trung-bay-vi-tuyen-17-va-khat-vong-thong-nhat-tri-an-qua-khu-gin-giu-hoa-binh-hom-nay-2236290.vov5",
+      "sha256": "c7ef671f20fe84c30e7b9d3e7c8b7a72c7695facf9bd01678e8ba2e6c7f1988a",
+      "size": 105240,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "vov5-nha-trung-bay",
+      "stages": [
+        3
+      ]
+    },
+    {
+      "url": "https://treaty.mofa.gov.vn/vi-vn/tim-kiem/?page=191",
+      "refs": [
+        "03_nha_trung_bay/NGUON_TRUNG_BAY.md:25"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.689641+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://treaty.mofa.gov.vn/vi-vn/tim-kiem/?page=191",
+      "sha256": "c48bc39bff85aa571d9427f3d0d40b053177ccd5cc7e6f8267df76b91aad7809",
+      "size": 62774,
+      "format": "html",
+      "canonical_url": "https://treaty.mofa.gov.vn/content/api/files/attachment/ca144995-d8b5-4cbd-a7f0-b452b8aa5726",
+      "state": "catalog_record",
+      "note": "Danh mục Bộ Ngoại giao xác nhận mã HB4524 và NB837."
+    },
+    {
+      "url": "https://treaty.mofa.gov.vn/content/api/files/attachment/ca144995-d8b5-4cbd-a7f0-b452b8aa5726",
+      "refs": [
+        "03_nha_trung_bay/NGUON_TRUNG_BAY.md:26"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.748289+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://treaty.mofa.gov.vn/content/api/files/attachment/ca144995-d8b5-4cbd-a7f0-b452b8aa5726",
+      "sha256": "a06947acc63088d566748703c2892146886a85cdf288d373f71b30e15771f086",
+      "size": 26319008,
+      "format": "pdf",
+      "archive": "originals/treaty-mofa-HB4524.pdf",
+      "state": "reviewed_verified",
+      "note": "Đã giữ bản gốc cục bộ.",
+      "doc_key": "mofa-hb4524",
+      "stages": [
+        3
+      ]
+    },
+    {
+      "url": "https://treaty.mofa.gov.vn/content/api/files/attachment/b9015f50-2bfd-44d8-a931-999d42d52bd0",
+      "refs": [
+        "03_nha_trung_bay/NGUON_TRUNG_BAY.md:27"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.801828+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://treaty.mofa.gov.vn/content/api/files/attachment/b9015f50-2bfd-44d8-a931-999d42d52bd0",
+      "sha256": "ec88cbdaabd87339dfd81812b2a37d0cb093f01dd48088b24305689709ea3b4e",
+      "size": 11017769,
+      "format": "pdf",
+      "canonical_url": "https://treaty.mofa.gov.vn/content/api/files/attachment/ca144995-d8b5-4cbd-a7f0-b452b8aa5726",
+      "state": "needs_review",
+      "note": "Danh mục ghi dịch không chính thức. Bản tải thực tế chủ yếu là tiếng Pháp, nhiều trang trùng với phần tiếng Pháp của HB4524. Cần xác nhận ấn bản với cơ quan lưu trữ."
+    },
+    {
+      "url": "https://baotanglichsuquocgia.vn/vi/Articles/3090/74799/khai-mac-trien-lam-hiep-djinh-gio-ne-vo-ve-djinh-chi-chien-su-o-viet-nam-moc-son-lich-su-cua-nen-ngoai-giao-cach-mang-viet-nam.html",
+      "refs": [
+        "03_nha_trung_bay/NGUON_TRUNG_BAY.md:33"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.819179+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://baotanglichsuquocgia.vn/vi/Articles/3090/74799/khai-mac-trien-lam-hiep-djinh-gio-ne-vo-ve-djinh-chi-chien-su-o-viet-nam-moc-son-lich-su-cua-nen-ngoai-giao-cach-mang-viet-nam.html",
+      "sha256": "c2b1a5680c5d644657093cf332b90b6f8823d5e623ac7890167c83d7ebd7cf5a",
+      "size": 82393,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "btlsqg-trien-lam-geneve",
+      "stages": [
+        3
+      ]
+    },
+    {
+      "url": "https://baotanglichsuquocgia.vn/DataFiles/2020/10/News/thong%20bao%20khoa%20hoc/Phan%20Tuan%20Dung%20-%20Cuoc%20chien%20am%20thanh....pdf",
+      "refs": [
+        "03_nha_trung_bay/NGUON_TRUNG_BAY.md:40"
+      ],
+      "accessed_at": "2026-11-24T16:12:24.846241+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://baotanglichsuquocgia.vn/DataFiles/2020/10/News/thong%20bao%20khoa%20hoc/Phan%20Tuan%20Dung%20-%20Cuoc%20chien%20am%20thanh....pdf",
+      "sha256": "2e861232804092b5c431ba619a4f42b7f8379e4a835e3f637a237bc552e7059c",
+      "size": 1545465,
+      "format": "pdf",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy. Ấn bản 2020 có một số phần trùng bài năm 2022 (SRC005). Chỉ thêm hai mục có vị trí trang in đã đối chiếu và bối cảnh riêng.",
+      "doc_key": "phan-tuan-dung-2020",
+      "stages": [
+        3
+      ]
+    },
+    {
+      "url": "https://dulich.quangtri.gov.vn/vi/tungluat",
+      "refs": [
+        "04_ben_do/NGUON_BEN_DO.md:15"
+      ],
+      "accessed_at": "2026-11-24T16:23:36.753426+00:00",
+      "status": "fetched_for_review",
+      "initial_failure": "HTTPSConnectionPool(host='dulich.quangtri.gov.vn', port=443): Max retries exceeded with url: /vi/tungluat (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))",
+      "http_status": 200,
+      "sha256": "63e5dc7a449ec28413954df7a9ee7c9dc43fd6cb695aa6da5ffa381c626e1ee1",
+      "size": 1262235,
+      "format": "html",
+      "resolved_url": "https://dulich.quangtri.gov.vn/vi/tungluat",
+      "recovery": "Bổ sung chứng thư trung gian từ AIA, kiểm tra với trust store hệ thống, giữ xác thực TLS.",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "du-lich-quang-tri-tung-luat",
+      "stages": [
+        4
+      ]
+    },
+    {
+      "url": "https://www.quangtri.gov.vn/tin-tuc/phe-duyet-du-an-tu-bo-ton-tao-chong-xuong-cap-di-tich-quoc-gia-dac-biet-ben-do-tung-luat-ben-do-b-xa-cua-tung",
+      "refs": [
+        "04_ben_do/NGUON_BEN_DO.md:21"
+      ],
+      "accessed_at": "2026-11-24T16:12:25.016472+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://www.quangtri.gov.vn/tin-tuc/phe-duyet-du-an-tu-bo-ton-tao-chong-xuong-cap-di-tich-quoc-gia-dac-biet-ben-do-tung-luat-ben-do-b-xa-cua-tung",
+      "sha256": "c7fe2ac11accf56358415f0fe293462ade48b8e10a9c549b071995a2f3ea0f1b",
+      "size": 277524,
+      "format": "html",
+      "archive": "originals/quang-tri-ben-do-tung-luat.html",
+      "state": "reviewed_verified",
+      "note": "Đã giữ bản gốc cục bộ.",
+      "doc_key": "quang-tri-1949-ben-do",
+      "stages": [
+        4
+      ]
+    },
+    {
+      "url": "https://vinhlinh.quangtri.gov.vn/chi-tiet/-/view-article/1/1647698331609/1742443981048",
+      "refs": [
+        "04_ben_do/NGUON_BEN_DO.md:27"
+      ],
+      "accessed_at": "2026-11-24T16:12:25.126645+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://vinhlinh.quangtri.gov.vn/chi-tiet/-/view-article/1/1647698331609/1742443981048",
+      "sha256": "e3c13e5b208190880e2953f14d09a8c6fe586fda90f15910846969add1f75fce",
+      "size": 108455,
+      "format": "html",
+      "archive": "captures/vinh-linh-ben-do.html",
+      "canonical_url": "https://special.nhandan.vn/di-tim-ben-do-liet-si-ben-ven-bo-Hien-Luong/index.html",
+      "state": "republished_link",
+      "note": "Trang cổng xã trích lời dẫn và liên kết tới phóng sự gốc Báo Nhân Dân, tái sử dụng mã WEB014."
+    },
+    {
+      "url": "https://vov.vn/di-san/tham-cau-hien-luong-va-on-lai-khat-vong-thong-nhat-non-song-1043230.vov",
+      "refs": [
+        "05_tuong_dai_khat_vong_thong_nhat/NGUON_TUONG_DAI.md:23"
+      ],
+      "accessed_at": "2026-11-24T16:12:25.160128+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://vov.vn/di-san/tham-cau-hien-luong-va-on-lai-khat-vong-thong-nhat-non-song-1043230.vov",
+      "sha256": "251294258904f6d5eaeecb656897b893c000500b00563aabce8570f5d0645150",
+      "size": 247305,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "vov-tham-cau",
+      "stages": [
+        5
+      ]
+    },
+    {
+      "url": "https://scov.gov.vn/dat-nuoc-con-nguoi/dat-nuoc-viet-nam/ben-cau-hien-luong.html",
+      "refs": [
+        "05_tuong_dai_khat_vong_thong_nhat/NGUON_TUONG_DAI.md:29"
+      ],
+      "accessed_at": "2026-11-24T16:12:25.320829+00:00",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "resolved_url": "https://scov.gov.vn/dat-nuoc-con-nguoi/dat-nuoc-viet-nam/ben-cau-hien-luong.html",
+      "sha256": "5ef8b9ee1f3119b0ddd9a828ba8cf84280c04f23c67455e4359238fbd7627cd1",
+      "size": 77703,
+      "format": "html",
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "scov-ben-cau",
+      "stages": [
+        5
+      ]
+    },
+    {
+      "url": "https://special.nhandan.vn/di-tim-ben-do-liet-si-ben-ven-bo-Hien-Luong/index.html",
+      "resolved_url": "https://special.nhandan.vn/di-tim-ben-do-liet-si-ben-ven-bo-Hien-Luong/index.html",
+      "status": "fetched_for_review",
+      "http_status": 200,
+      "refs": [
+        "04_ben_do/NGUON_BEN_DO.md:27 → Bài gốc theo Cổng Vĩnh Linh, WEB014"
+      ],
+      "accessed_at": "2026-11-24T16:30:07.646629+00:00",
+      "format": "html",
+      "sha256": "ad145673fba90c6d67eadc4bea825bd15897d3944cc67a6c160f96c8ed044270",
+      "size": 553770,
+      "state": "reviewed_verified",
+      "note": "Đã đối chiếu bản tải về. Chỉ dùng dữ kiện diễn giải có dẫn nguồn trong kho chạy.",
+      "doc_key": "nhandan-ben-do-liet-si",
+      "stages": [
+        4
+      ]
+    },
+    {
+      "url": "https://www.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311",
+      "refs": [
+        "04_ben_do/NGUON_BEN_DO.md:21 → Tệp quyết định đính kèm"
+      ],
+      "accessed_at": "2026-11-24T16:31:06.013282+00:00",
+      "http_status": 404,
+      "resolved_url": "https://www.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311",
+      "status": "pending_download",
+      "reason": "404 Client Error:  for url: https://www.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311",
+      "state": "pending_download",
+      "note": "URL đính kèm trên www.quangtri.gov.vn trả HTTP 404. Bản PDF ký số cùng quyết định đã tải qua máy chủ www1 của tỉnh.",
+      "canonical_url": "https://www1.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311"
+    },
+    {
+      "url": "https://www1.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311",
+      "refs": [
+        "04_ben_do/NGUON_BEN_DO.md:21 → Tệp quyết định đính kèm"
+      ],
+      "accessed_at": "2026-11-24T16:39:58.549876+00:00",
+      "http_status": 200,
+      "resolved_url": "https://www1.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311",
+      "status": "fetched_for_review",
+      "sha256": "8ee480d6fb61b0d125a0d64e6a81b025af6c62913d5e7e8b58be01198a4647e9",
+      "size": 1520360,
+      "format": "pdf",
+      "archive": "originals/qd-1949-ben-do-tung-luat.pdf",
+      "state": "reviewed_verified",
+      "note": "Đã giữ bản gốc cục bộ.",
+      "doc_key": "quang-tri-qd-1949-original",
+      "stages": [
+        4
+      ]
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_c%E1%BA%A7u_Hi%E1%BB%81n_L%C6%B0%C6%A1ng_b%E1%BB%9D_b%E1%BA%AFc_-_panoramio_(1).jpg",
+      "state": "reviewed_verified",
+      "accessed_at": "2026-11-24",
+      "format": "jpeg",
+      "sha256": "e90e6bcd2e9f8bbf82b15c2959cfc8194c2cba331595a7d68b901b0d94be9c21",
+      "doc_key": "anh-cong-cau-2010",
+      "stages": [
+        1
+      ],
+      "archive": "originals/cong-cau-2010.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/C%E1%BB%95ng_c%E1%BA%A7u_Hi%E1%BB%81n_L%C6%B0%C6%A1ng_b%E1%BB%9D_b%E1%BA%AFc_-_panoramio_%281%29.jpg",
+      "rights_url": "https://creativecommons.org/licenses/by/3.0/",
+      "author": "ChieuTimViet",
+      "note": "Bản JPEG gốc đã đối chiếu checksum của Commons và nội dung ảnh. Chụp 18/11/2010."
+    }
+  ],
+  "needs_review": [
+    {
+      "claim": "bridge_reconstruction_dates_and_dimensions",
+      "detail": "Hồ sơ Cục Di sản, bài Bên cầu Hiền Lương và bài SRC003 ghi các mốc hoặc số đo khác nhau. Đối chiếu hồ sơ nghiệm thu để xác định hạng mục, giai đoạn và kích thước đo.",
+      "sources": [
+        "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "https://scov.gov.vn/dat-nuoc-con-nguoi/dat-nuoc-viet-nam/ben-cau-hien-luong.html"
+      ],
+      "verification_status": "needs_review"
+    },
+    {
+      "claim": "historic_bridge_capacity",
+      "detail": "Cơ sở dữ liệu ngành Du lịch và TTXVN nêu tải trọng 18 tấn cho cầu năm 1952, SRC001 trang in 183 ghi 10 tấn. Cần đối chiếu tài liệu thiết kế hoặc hồ sơ lưu trữ trước khi khẳng định một số duy nhất.",
+      "sources": [
+        "https://csdl.vietnamtourism.gov.vn/dest/?item=272",
+        "https://nvsk.vnanet.vn/print/cau-hien-luong-bieu-tuong-cho-khat-vong-thong-nhat-non-song-163434.vna"
+      ],
+      "verification_status": "needs_review"
+    },
+    {
+      "claim": "current_flagpole_height",
+      "detail": "Phân biệt số 28 m trong hồ sơ di sản với các cột thời kỳ lịch sử và số đo hiện trạng. Cần hồ sơ thiết kế hoặc đo xác nhận.",
+      "sources": [
+        "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "https://www.qdnd.vn/ho-so-su-kien/dai-tuong-vo-nguyen-giap/doi-bo-hien-luong-chuyen-xua-con-nho-260570"
+      ],
+      "verification_status": "needs_review"
+    },
+    {
+      "claim": "hall_present_bank",
+      "detail": "Hồ sơ xếp hạng ghi bờ Nam, VOV5 và quy hoạch 756 ghi bờ Bắc. Cần bản đồ/hồ sơ theo thời kỳ và xác nhận của đơn vị quản lý.",
+      "sources": [
+        "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/4/756-ttg.signed.pdf",
+        "https://vovworld.vn/vi-VN/media/nha-trung-bay-vi-tuyen-17-va-khat-vong-thong-nhat-tri-an-qua-khu-gin-giu-hoa-binh-hom-nay-2236290.vov5"
+      ],
+      "verification_status": "needs_review"
+    },
+    {
+      "claim": "hall_inventory_and_image_rights",
+      "detail": "Chưa có kiểm kê cập nhật, mã hiện vật hoặc quyền tái phát hành ảnh VOV5 và ảnh bài nghiên cứu. Chú thích chỉ xác nhận điều từng nguồn mô tả.",
+      "sources": [
+        "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "https://vovworld.vn/vi-VN/media/nha-trung-bay-vi-tuyen-17-va-khat-vong-thong-nhat-tri-an-qua-khu-gin-giu-hoa-binh-hom-nay-2236290.vov5",
+        "https://baotanglichsuquocgia.vn/DataFiles/2020/10/News/thong%20bao%20khoa%20hoc/Phan%20Tuan%20Dung%20-%20Cuoc%20chien%20am%20thanh....pdf"
+      ],
+      "verification_status": "needs_review"
+    },
+    {
+      "claim": "ferry_map_coordinates",
+      "detail": "Chưa có căn cứ liên kết điểm bản đồ ứng dụng với các bến lịch sử, nhất là bến C. Hồi ức chỉ được trích theo nhân chứng.",
+      "sources": [
+        "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/4/756-ttg.signed.pdf",
+        "https://special.nhandan.vn/di-tim-ben-do-liet-si-ben-ven-bo-Hien-Luong/index.html"
+      ],
+      "verification_status": "needs_review"
+    },
+    {
+      "claim": "tung_luat_project_completion",
+      "detail": "Quyết định 1949 nêu phê duyệt và kế hoạch. Chưa có văn bản nghiệm thu.",
+      "sources": [
+        "https://www.quangtri.gov.vn/tin-tuc/phe-duyet-du-an-tu-bo-ton-tao-chong-xuong-cap-di-tich-quoc-gia-dac-biet-ben-do-tung-luat-ben-do-b-xa-cua-tung",
+        "https://www1.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311"
+      ],
+      "verification_status": "needs_review"
+    },
+    {
+      "claim": "treaty_nb837_edition",
+      "detail": "Nhãn bản dịch không chính thức trong danh mục và ngôn ngữ bản tải cần được đối chiếu với cơ quan lưu trữ. Dùng HB4524 cho các đoạn văn kiện nhập mới.",
+      "sources": [
+        "https://treaty.mofa.gov.vn/vi-vn/tim-kiem/?page=191",
+        "https://treaty.mofa.gov.vn/content/api/files/attachment/ca144995-d8b5-4cbd-a7f0-b452b8aa5726",
+        "https://treaty.mofa.gov.vn/content/api/files/attachment/b9015f50-2bfd-44d8-a931-999d42d52bd0"
+      ],
+      "verification_status": "needs_review"
+    }
+  ]
+}

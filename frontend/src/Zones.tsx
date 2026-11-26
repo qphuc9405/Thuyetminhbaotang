@@ -7,10 +7,10 @@ import { Loading, PhotoGrid, Sources, VisitHeader, useLoad } from './common';
 import { speak } from './audio';
 import { narrators } from './guides';
 import { pick, tr, useLang, useT, ZONE_TEXT } from './i18n';
-import { mgUrl, type ChatLocation, type Citation, type MgImage, type PlaceZone, type StoryZone } from './mg';
+import { mgUrl, type Citation, type MgImage, type PlaceZone, type StoryZone, type VisitContext } from './mg';
 import Lightbox from './Lightbox';
 
-type Common = { onBack: () => void; tools: ReactNode; renderChat: (suggestions: string[], placeholder: string, location?: ChatLocation) => ReactNode };
+type Common = { onBack: () => void; tools: ReactNode; renderChat: (placeholder: string, context: VisitContext) => ReactNode };
 type Item = { key: string; kicker: string; title: string; paras: string[]; cites: Citation[]; image?: MgImage; translated: boolean };
 
 const resourceTabs = [
@@ -120,9 +120,8 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
       <div className="guide-row zone-guide-row"><NarratorGuide narrator={narrator} />
         <GuideBubble speaking={audio.status === 'playing'} text={`${tr(lang, 'homeHello')} ${intro}.`} />
       </div>
-      <div className="zone-chat">{p.renderChat(ZONE_TEXT[p.zoneId].questions[lang], tr(lang, 'askAbout', { x: title }), {
-        ids: { zone_id: p.zoneId, item_id: cur?.key },
-        label: cur?.title ?? title,
+      <div className="zone-chat">{p.renderChat(tr(lang, 'askAbout', { x: title }), {
+        zone_id: p.zoneId, item_id: cur?.key,
       })}</div>
       {lb !== null && cur?.image && <Lightbox items={[{ src: mgUrl(cur.image.image_url), title: cur.image.title_en && lang === 'en' ? cur.image.title_en : cur.image.title_zh && lang === 'zh' ? cur.image.title_zh : cur.image.title, caption: cur.image.caption, meta: cur.image.image_id }]} index={0} onIndex={() => {}} onClose={() => setLb(null)} />}
     </main>
@@ -169,9 +168,8 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
         <GuideBubble speaking={audio.status === 'playing'} text={`${tr(lang, 'homeHello')} ${subtitle || ZONE_TEXT[p.zoneId].short[lang]}.`}
         onListen={() => { if (data) void speak(`place-${p.zoneId}|${lang}`, `${title}. ${paras.join(' ')}`, lang, narrator.voice); }} />
       </div>
-      <div className="zone-chat">{p.renderChat(ZONE_TEXT[p.zoneId].questions[lang], tr(lang, 'askAbout', { x: title }), {
-        ids: { zone_id: p.zoneId },
-        label: title,
+      <div className="zone-chat">{p.renderChat(tr(lang, 'askAbout', { x: title }), {
+        zone_id: p.zoneId,
       })}</div>
     </main>
   );

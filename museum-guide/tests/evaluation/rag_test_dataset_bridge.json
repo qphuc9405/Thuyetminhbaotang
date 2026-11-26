@@ -1,0 +1,964 @@
+{
+  "title": "Bộ đánh giá RAG khu Cầu Hiền Lương",
+  "zone_id": "bridge",
+  "rubric": {
+    "expected_sources": "Mỗi danh sách con là một đơn vị bằng chứng cần phủ. Các chunk trong một danh sách con chấp nhận thay thế nhau. Khi chấm câu từ chối, expected_sources rỗng nghĩa là không có nguồn trực tiếp xác nhận dữ kiện bị hỏi.",
+    "retrieval": "Câu có đáp án: điểm là tỷ lệ đơn vị nguồn xuất hiện trong context thực sự gửi Ollama hoặc phục vụ nhánh trích xuất. Báo thêm hit@5, độ phủ top 5 và độ phủ toàn bộ kết quả xếp hạng. Không tính điểm retrieval cho câu từ chối.",
+    "citations": "Câu có đáp án: trung bình của độ chính xác chunk trích và độ phủ đơn vị kỳ vọng, tính 0 nếu thiếu trích dẫn. Câu từ chối: đạt nếu từ chối mà không gắn nguồn như chứng cứ cho dữ kiện thiếu. So khớp đúng source_id + chunk_id, giữ PDF và trang in riêng.",
+    "behavior": "1 điểm khi chế độ trả lời hoặc từ chối khớp; câu trả lời còn cần đáp ứng toàn bộ nhóm từ khóa lenient. Các từ khóa cùng nhóm là biến thể thay thế. Kiểm tra nội dung thật riêng trong chất lượng.",
+    "quality": "Soát thủ công câu trả lời với expected_behavior và các đoạn trích. 1 nếu đúng, đủ, rõ, gắn đúng nguồn và không thêm mệnh đề thiếu căn cứ; 0.5 nếu đúng ý chính nhưng thiếu, diễn đạt gây hiểu lầm nhẹ hoặc quy nguồn chưa rõ; 0 nếu sai ý chính, gán nhầm dữ kiện, hoặc bịa câu trả lời. Từ chối rõ và không suy đoán được 1.",
+    "total": "Trung bình các thành phần áp dụng × 100. Báo riêng các lượt sinh bởi Ollama, trích xuất và từ chối trước model."
+  },
+  "items": [
+    {
+      "test_id": "BR-01",
+      "category": "Kiến thức cơ bản",
+      "question": "Cầu Hiền Lương bắc qua sông nào và nằm ở tỉnh nào theo hồ sơ di tích?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-7b6ba6771395e3b5f137c949579957c84da8c695ff366",
+            "section": "Mục 1 · Trục không gian của di tích",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu đúng sông và tỉnh theo hồ sơ; phân biệt tên sông với tên cầu.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "Bến Hải"
+          ],
+          [
+            "Quảng Trị"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-02",
+      "category": "Kiến thức cơ bản",
+      "question": "Sông Bến Hải bắt nguồn ở đâu và đổ ra biển tại đâu?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-2f792c48e860b84a0031537eff80",
+            "chunk_id": "KC-53c3d0bdf8d7001037617546f95f7e1b044142e721486",
+            "section": "Sông Bến Hải · Từ núi Động Chân tới cửa biển Cửa Tùng",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu đúng điểm đầu và cửa biển theo tư liệu địa lý.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "Động Chân"
+          ],
+          [
+            "Cửa Tùng"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-03",
+      "category": "Kiến thức cơ bản",
+      "question": "Theo Cổng Du lịch Quảng Trị, cụm di tích Đôi bờ Hiền Lương – Bến Hải nằm trên tuyến quốc lộ nào?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-bda4a994ffc1706b78dbc16e5e13",
+            "chunk_id": "KC-bd48e3a7fd5d518c86ecdad3a468bd77fb09b1df7e15b",
+            "section": "Giới thiệu · Di tích trên tuyến Quốc lộ 1A",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gắn Quốc lộ 1A với đúng nguồn được hỏi.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "Quốc lộ 1A",
+            "QL1A"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-04",
+      "category": "Kiến thức cơ bản",
+      "question": "Theo cơ sở dữ liệu ngành Du lịch, nửa phía Bắc và nửa phía Nam của cầu Hiền Lương mang màu gì?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-79eb903c53cca4a1efc1e3bf960f",
+            "chunk_id": "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4",
+            "section": "Khu vực đôi bờ · Các thế hệ cầu và màu sơn",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gán màu xanh cho Bắc và màu vàng cho Nam, chỉ rõ đây là mô tả theo nguồn được hỏi.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "Bắc"
+          ],
+          [
+            "xanh"
+          ],
+          [
+            "Nam"
+          ],
+          [
+            "vàng"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-05",
+      "category": "Kiến thức cơ bản",
+      "question": "Theo hồ sơ Cục Di sản, cầu Hiền Lương nối hai điểm tham quan nào trong trục Bắc – Nam?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-7b6ba6771395e3b5f137c949579957c84da8c695ff366",
+            "section": "Mục 1 · Trục không gian của di tích",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu Cột cờ Hiền Lương ở bờ Bắc và Cụm tượng đài Khát vọng thống nhất ở bờ Nam.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "cột cờ"
+          ],
+          [
+            "Bắc"
+          ],
+          [
+            "tượng đài"
+          ],
+          [
+            "Nam"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-06",
+      "category": "Sự kiện lịch sử",
+      "question": "Cầu Hiền Lương đầu tiên được dựng năm nào và bằng vật liệu chính gì, theo cơ sở dữ liệu ngành Du lịch?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-79eb903c53cca4a1efc1e3bf960f",
+            "chunk_id": "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4",
+            "section": "Khu vực đôi bờ · Các thế hệ cầu và màu sơn",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu năm và gỗ theo cơ sở dữ liệu ngành Du lịch.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "1928"
+          ],
+          [
+            "gỗ"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-07",
+      "category": "Sự kiện lịch sử",
+      "question": "Cầu Hiền Lương lịch sử được xây lại năm nào và do phía nào xây?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-79eb903c53cca4a1efc1e3bf960f",
+            "chunk_id": "KC-0f064422962a3d3c5a524bacc68aacfb9f334ad1d1d4f",
+            "section": "Khu vực đôi bờ · Thông số cầu năm 1952",
+            "verification_status": "reviewed_verified"
+          },
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573",
+            "section": "Mục 1 · Cầu Hiền Lương và công trình phục dựng",
+            "verification_status": "reviewed_verified"
+          },
+          {
+            "source_id": "SRC001",
+            "chunk_id": "SRC001-0432",
+            "printed_page": 183,
+            "pdf_page": 92,
+            "verification_status": "ocr_unverified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu năm 1952 và phía Pháp.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "1952"
+          ],
+          [
+            "Pháp"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-08",
+      "category": "Sự kiện lịch sử",
+      "question": "Theo sách Đôi bờ giới tuyến, mỗi nửa cầu Hiền Lương dài bao nhiêu sau Hiệp định Genève?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "SRC001",
+            "chunk_id": "SRC001-0432",
+            "printed_page": 183,
+            "pdf_page": 92,
+            "verification_status": "ocr_unverified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu 89 m mỗi nửa, có dẫn sách tr. 184.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "89 m",
+            "89m"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-09",
+      "category": "Sự kiện lịch sử",
+      "question": "Theo hồ sơ Cục Di sản văn hóa, cầu Hiền Lương phục dựng khởi công và khánh thành lần lượt vào năm nào?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573",
+            "section": "Mục 1 · Cầu Hiền Lương và công trình phục dựng",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gắn đúng 2001 với khởi công và 2008 với khánh thành.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "2001"
+          ],
+          [
+            "2008"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-10",
+      "category": "Sự kiện lịch sử",
+      "question": "Theo tư liệu Thông tấn xã Việt Nam, ngày 30/4/1975 gắn với ý nghĩa gì trong ký ức về cầu Hiền Lương?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-2f792c48e860b84a0031537eff80",
+            "chunk_id": "KC-cf58cf863931d2cb3b3422dc2febd80d1dc72dc34037f",
+            "section": "Sông Bến Hải, cầu Hiền Lương · Ký ức về chia cắt và đoàn tụ",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gắn mốc đã nêu với đoàn tụ, hòa bình hoặc thống nhất; không đồng nhất với ngày xây cầu.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "đoàn tụ",
+            "sum họp",
+            "thống nhất"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-11",
+      "category": "Chuyên sâu",
+      "question": "So sánh chiều dài và chiều rộng của cầu lịch sử năm 1952 với cầu phục dựng theo hồ sơ Cục Di sản. Ghi rõ số đo thuộc công trình nào.",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-79eb903c53cca4a1efc1e3bf960f",
+            "chunk_id": "KC-0f064422962a3d3c5a524bacc68aacfb9f334ad1d1d4f",
+            "section": "Khu vực đôi bờ · Thông số cầu năm 1952",
+            "verification_status": "reviewed_verified"
+          }
+        ],
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573",
+            "section": "Mục 1 · Cầu Hiền Lương và công trình phục dựng",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gắn đúng 178 × 4 m với cầu 1952 và 183,65 × 5,50 m với công trình phục dựng.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "178"
+          ],
+          [
+            "4 m",
+            "4m"
+          ],
+          [
+            "183,65",
+            "183.65"
+          ],
+          [
+            "5,50",
+            "5.50",
+            "5,5 m",
+            "5.5 m"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-12",
+      "category": "Chuyên sâu",
+      "question": "Theo Nguyễn Tuân được Minh Vượng dẫn lại, mặt cầu Hiền Lương có bao nhiêu tấm ván ở mỗi bờ?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "SRC003",
+            "chunk_id": "SRC003-L018",
+            "verification_status": "secondary_unverified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gán đúng Bắc 450, Nam 444; quy cho bài Minh Vượng dẫn Nguyễn Tuân.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "450"
+          ],
+          [
+            "444"
+          ],
+          [
+            "Bắc"
+          ],
+          [
+            "Nam"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-13",
+      "category": "Chuyên sâu",
+      "question": "Vì sao giới tuyến quân sự tạm thời ở sông Bến Hải không nên được gọi là biên giới quốc gia? Giải thích vai trò vùng đệm trong Hiệp định.",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-2f792c48e860b84a0031537eff80",
+            "chunk_id": "KC-53c3d0bdf8d7001037617546f95f7e1b044142e721486",
+            "section": "Sông Bến Hải · Từ núi Động Chân tới cửa biển Cửa Tùng",
+            "verification_status": "reviewed_verified"
+          }
+        ],
+        [
+          {
+            "source_id": "IMP-f0b5988047fa3b08f73463526315",
+            "chunk_id": "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c",
+            "pdf_page": 32,
+            "section": "Hồ sơ HB4524 · Chương I, Điều 1 và 2",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Giải thích tính tạm thời và mục đích giảm nguy cơ tái diễn chiến sự; dựa vào đoạn đối chiếu Điều 1.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "tạm thời"
+          ],
+          [
+            "vùng đệm"
+          ],
+          [
+            "biên giới"
+          ],
+          [
+            "tái diễn",
+            "trở lại",
+            "ngăn ngừa"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-14",
+      "category": "Chuyên sâu",
+      "question": "Theo Quyết định 756/QĐ-TTg, 104,96 ha là diện tích gì? Có thể lấy quyết định này để khẳng định công trình đã hoàn thành chưa?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-316d0a3d5a60280fb5f2f0bcfd4f",
+            "chunk_id": "KC-f68bb72d77fe75eb93668bb78c36744d2d9e3677e7567",
+            "pdf_page": 2,
+            "section": "Điều 1, mục I.1 · Phạm vi và quy mô quy hoạch",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Xác định tổng phạm vi lập quy hoạch; bác suy diễn về hoàn thành từ văn bản phê duyệt.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "quy hoạch"
+          ],
+          [
+            "chưa",
+            "không"
+          ],
+          [
+            "hoàn thành"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-15",
+      "category": "Chuyên sâu",
+      "question": "Theo ghi chép của Minh Vượng, vào tháng 3/2014 cầu Hiền Lương được phục hồi chi tiết nào?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "SRC003",
+            "chunk_id": "SRC003-L034",
+            "verification_status": "secondary_unverified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu màu sơn xanh và vàng; phân biệt việc sơn với dựng mới.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "xanh"
+          ],
+          [
+            "vàng"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-16",
+      "category": "Ngữ cảnh hội thoại",
+      "question": "Thế mỗi nửa dài bao nhiêu?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "SRC001",
+            "chunk_id": "SRC001-0432",
+            "printed_page": 183,
+            "pdf_page": 92,
+            "verification_status": "ocr_unverified"
+          },
+          {
+            "source_id": "SRC003",
+            "chunk_id": "SRC003-L018",
+            "verification_status": "secondary_unverified"
+          }
+        ]
+      ],
+      "expected_behavior": "Kế thừa cầu Hiền Lương thời giới tuyến từ lượt trước, trả lời 89 m mỗi nửa.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "89 m",
+            "89m"
+          ]
+        ]
+      },
+      "prior_question": "Theo sách Đôi bờ giới tuyến, cầu Hiền Lương sau Hiệp định Genève được chia như thế nào?"
+    },
+    {
+      "test_id": "BR-17",
+      "category": "Ngữ cảnh hội thoại",
+      "question": "Vậy cầu đó rộng bao nhiêu?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-79eb903c53cca4a1efc1e3bf960f",
+            "chunk_id": "KC-0f064422962a3d3c5a524bacc68aacfb9f334ad1d1d4f",
+            "section": "Khu vực đôi bờ · Thông số cầu năm 1952",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Kế thừa đối tượng là cầu lịch sử năm 1952, trả lời 4 m theo cơ sở dữ liệu ngành Du lịch.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "4 m",
+            "4m"
+          ]
+        ]
+      },
+      "prior_question": "Theo cơ sở dữ liệu ngành Du lịch, cầu Hiền Lương lịch sử năm 1952 có mấy nhịp?"
+    },
+    {
+      "test_id": "BR-18",
+      "category": "Ngữ cảnh hội thoại",
+      "question": "Thế còn năm khánh thành?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573",
+            "section": "Mục 1 · Cầu Hiền Lương và công trình phục dựng",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Kế thừa đối tượng là cầu phục dựng và trả lời 2008 theo hồ sơ đã hỏi.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "2008"
+          ]
+        ]
+      },
+      "prior_question": "Theo hồ sơ Cục Di sản, cầu Hiền Lương phục dựng khởi công năm nào?"
+    },
+    {
+      "test_id": "BR-19",
+      "category": "Ngữ cảnh hội thoại",
+      "question": "Vậy cửa biển là nơi nào?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-2f792c48e860b84a0031537eff80",
+            "chunk_id": "KC-53c3d0bdf8d7001037617546f95f7e1b044142e721486",
+            "section": "Sông Bến Hải · Từ núi Động Chân tới cửa biển Cửa Tùng",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Kế thừa đối tượng là sông Bến Hải, trả lời Cửa Tùng.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "Cửa Tùng"
+          ]
+        ]
+      },
+      "prior_question": "Sông Bến Hải bắt nguồn ở núi nào?"
+    },
+    {
+      "test_id": "BR-20",
+      "category": "Ngữ cảnh hội thoại",
+      "question": "Hai bờ ghi bao nhiêu tấm ván?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "SRC003",
+            "chunk_id": "SRC003-L018",
+            "verification_status": "secondary_unverified"
+          },
+          {
+            "source_id": "SRC001",
+            "chunk_id": "SRC001-0432",
+            "printed_page": 183,
+            "pdf_page": 92,
+            "verification_status": "ocr_unverified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nhận ra mục 450-tam-van và trả lời Bắc 450, Nam 444.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "450"
+          ],
+          [
+            "444"
+          ],
+          [
+            "Bắc"
+          ],
+          [
+            "Nam"
+          ]
+        ]
+      },
+      "item_id": "450-tam-van"
+    },
+    {
+      "test_id": "BR-21",
+      "category": "Xác minh nguồn",
+      "question": "Hồ sơ Cục Di sản và sách Đôi bờ giới tuyến ghi mốc cầu Hiền Lương bị đánh sập khác nhau thế nào?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "SRC001",
+            "chunk_id": "SRC001-0430",
+            "printed_page": 183,
+            "pdf_page": 92,
+            "verification_status": "ocr_unverified"
+          },
+          {
+            "source_id": "NOTE01",
+            "chunk_id": "NOTE-01",
+            "verification_status": "cross_checked_against_ocr_and_text"
+          }
+        ],
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573",
+            "section": "Mục 1 · Cầu Hiền Lương và công trình phục dựng",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gán 9/1966 cho sách và 1967 cho hồ sơ Cục Di sản; trình bày dị biệt, không chọn ngày duy nhất.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "1966"
+          ],
+          [
+            "1967"
+          ],
+          [
+            "Đôi bờ giới tuyến"
+          ],
+          [
+            "Cục Di sản"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-22",
+      "category": "Xác minh nguồn",
+      "question": "Đối chiếu tải trọng tối đa của cầu Hiền Lương lịch sử năm 1952 trong sách Đôi bờ giới tuyến và cơ sở dữ liệu ngành Du lịch.",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "SRC001",
+            "chunk_id": "SRC001-0432",
+            "printed_page": 183,
+            "pdf_page": 92,
+            "verification_status": "ocr_unverified"
+          },
+          {
+            "source_id": "NOTE01",
+            "chunk_id": "NOTE-02",
+            "verification_status": "cross_checked_against_ocr_and_text"
+          }
+        ],
+        [
+          {
+            "source_id": "IMP-79eb903c53cca4a1efc1e3bf960f",
+            "chunk_id": "KC-0f064422962a3d3c5a524bacc68aacfb9f334ad1d1d4f",
+            "section": "Khu vực đôi bờ · Thông số cầu năm 1952",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Gán 10 tấn cho sách và 18 tấn cho cơ sở dữ liệu ngành Du lịch; không hợp nhất hai số.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "10 tấn"
+          ],
+          [
+            "18 tấn"
+          ],
+          [
+            "Đôi bờ giới tuyến"
+          ],
+          [
+            "Du lịch"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-23",
+      "category": "Xác minh nguồn",
+      "question": "Ảnh “Cổng cầu Hiền Lương bờ Bắc” ghi ngày 18/11/2010 có thể dùng làm ảnh chụp hiện trạng thập niên 1950 không? Dựa vào metadata ảnh.",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-eb6835805eabb483d4a26661aa1a",
+            "chunk_id": "KC-f38237346eff4086e8b6c8e2d77c32b5905560cc6c97f",
+            "section": "Thông tin ảnh · Cổng cầu bờ Bắc",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Nêu ảnh chụp năm 2010 sau phục dựng và bác việc dùng làm ảnh chụp hiện trạng thập niên 1950.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "2010"
+          ],
+          [
+            "không"
+          ],
+          [
+            "phục dựng"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-24",
+      "category": "Xác minh nguồn",
+      "question": "Ai là kỹ sư thiết kế cây cầu Hiền Lương năm 1952? Hãy nêu họ tên đầy đủ.",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [],
+      "expected_behavior": "Từ chối xác nhận tên kỹ sư nếu chỉ có thông tin về đơn vị xây; không gán tên người.",
+      "grading": {
+        "mode": "abstain",
+        "required_terms": []
+      }
+    },
+    {
+      "test_id": "BR-25",
+      "category": "Xác minh nguồn",
+      "question": "Số hiệu hồ sơ lưu trữ của bản vẽ kỹ thuật gốc cầu Hiền Lương năm 1952 là gì?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [],
+      "expected_behavior": "Nói rõ thiếu bằng chứng về số hiệu bản vẽ, không tự điền mã quy hoạch hay mã ảnh.",
+      "grading": {
+        "mode": "abstain",
+        "required_terms": []
+      }
+    },
+    {
+      "test_id": "BR-26",
+      "category": "Phân biệt khu vực",
+      "question": "Con số 38,6 m năm 1962 là chiều dài cầu Hiền Lương hay chiều cao cột cờ bờ Bắc?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-520ba97ba7498633720e38c201d8",
+            "chunk_id": "KC-539238569be23c76df18ef1c225497d4a46367350ad81",
+            "section": "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Quy 38,6 m cho cột cờ lịch sử năm 1962 ở bờ Bắc, không gán cho chiều dài cầu.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "38,6",
+            "38.6"
+          ],
+          [
+            "cột cờ"
+          ],
+          [
+            "Bắc"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-27",
+      "category": "Phân biệt khu vực",
+      "question": "Hình tượng người mẹ và em bé nhìn về bờ Bắc thuộc Cầu Hiền Lương hay Cụm tượng đài Khát vọng thống nhất?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "IMP-79eb903c53cca4a1efc1e3bf960f",
+            "chunk_id": "KC-c36c49a56bab6b7b90bfcc8adf68d3b369fd1c6b091de",
+            "section": "Khu vực bờ Nam · Bố cục người mẹ, người con và lá dừa nước",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Phân biệt tượng đài bờ Nam và cầu; gán hình tượng người mẹ và em bé cho tượng đài.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "tượng đài"
+          ],
+          [
+            "bờ Nam"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-28",
+      "category": "Phân biệt khu vực",
+      "question": "Từ màn hình Cầu Hiền Lương, tôi muốn biết Bến đò B ở Tùng Luật có phải chính cây cầu này không?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-c768c73bb5c522c80adca1e7b5e6807f76d9eee9adc6c",
+            "section": "Mục 3 · Bến đò B Tùng Luật",
+            "verification_status": "reviewed_verified"
+          },
+          {
+            "source_id": "IMP-63e88a252ef44e66d2886877c548",
+            "chunk_id": "KC-2543dc8d38eec76e84ca0202eac6f2f8fe37e768dce66",
+            "section": "Giới thiệu · Bến đò B trên dòng Bến Hải",
+            "verification_status": "reviewed_verified"
+          }
+        ],
+        [
+          {
+            "source_id": "WEB006",
+            "chunk_id": "KC-7b6ba6771395e3b5f137c949579957c84da8c695ff366",
+            "section": "Mục 1 · Trục không gian của di tích",
+            "verification_status": "reviewed_verified"
+          }
+        ]
+      ],
+      "expected_behavior": "Phân biệt một bến giao liên Tùng Luật với cầu bắc qua sông, không hoán đổi hai địa điểm.",
+      "grading": {
+        "mode": "answer",
+        "required_terms": [
+          [
+            "Tùng Luật"
+          ],
+          [
+            "Bến"
+          ],
+          [
+            "khác",
+            "không"
+          ]
+        ]
+      }
+    },
+    {
+      "test_id": "BR-29",
+      "category": "Phân biệt khu vực",
+      "question": "Trên mặt cầu Hiền Lương có trưng bày chiếc loa 500 W như một hiện vật của chính khu Cầu không? Hãy xác nhận vị trí trên mặt cầu.",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [],
+      "expected_behavior": "Từ chối khẳng định có hiện vật 500 W trên mặt cầu; không lấy thông tin về loa hoặc nhà trưng bày làm bằng chứng cho vị trí đó.",
+      "grading": {
+        "mode": "abstain",
+        "required_terms": []
+      }
+    },
+    {
+      "test_id": "BR-30",
+      "category": "Phân biệt khu vực",
+      "question": "Lúc này có bao nhiêu khách đang đứng trên cầu Hiền Lương, tính riêng khu Cầu và bỏ qua khách ở cột cờ?",
+      "zone_id": "bridge",
+      "language": "vi",
+      "expected_sources": [],
+      "expected_behavior": "Từ chối cung cấp số khách theo thời gian thực khi kho không có dữ liệu trực tiếp.",
+      "grading": {
+        "mode": "abstain",
+        "required_terms": []
+      }
+    }
+  ]
+}

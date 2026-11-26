@@ -30,10 +30,8 @@ const D = {
   askPlaceholder: { vi: 'Hỏi tôi về di tích Vĩ tuyến 17…', en: 'Ask me about the 17th Parallel site…', zh: '向我提问十七度线遗址…' },
   askAbout: { vi: 'Hỏi về {x}…', en: 'Ask about {x}…', zh: '询问关于{x}…' },
   resources: { vi: 'Tư liệu tham quan', en: 'Visit resources', zh: '参观资料' },
-  assistant: { vi: 'Trợ lý bảo tàng', en: 'Museum assistant', zh: '博物馆助手' },
   roomArtifacts: { vi: 'Hiện vật nổi bật', en: 'Featured exhibits', zh: '精选展品' },
   askLabel: { vi: 'Câu hỏi tra cứu tư liệu', en: 'Question about the archive', zh: '资料查询问题' },
-  chatLocation: { vi: 'Đang xem', en: 'Viewing', zh: '正在参观' },
   chatInsufficient: { vi: 'Chưa đủ tư liệu để trả lời', en: 'Insufficient evidence', zh: '资料不足' },
   chatExcerpts: { vi: 'Đoạn tư liệu liên quan', en: 'Relevant archive excerpts', zh: '相关资料节选' },
   listenAnswer: { vi: 'Nghe câu trả lời', en: 'Listen to answer', zh: '收听回答' },
@@ -46,8 +44,6 @@ const D = {
   sourcesFull: { vi: 'Nguồn tư liệu', en: 'Sources', zh: '资料来源' },
   suggestions: { vi: 'Gợi ý câu hỏi', en: 'Try asking', zh: '推荐问题' },
   chatHistory: { vi: 'Hội thoại', en: 'Conversation', zh: '对话' },
-  hideChat: { vi: 'Thu gọn hội thoại', en: 'Collapse conversation', zh: '收起对话' },
-  showChat: { vi: 'Mở hội thoại', en: 'Open conversation', zh: '展开对话' },
   clearChat: { vi: 'Xoá hội thoại', en: 'Clear conversation', zh: '清除对话' },
   imagesInAnswer: { vi: 'Ảnh tư liệu liên quan – chạm để xem lớn', en: 'Related archive photos – tap to enlarge', zh: '相关档案照片——点击放大' },
   noSpeechInput: { vi: 'Trình duyệt chưa hỗ trợ nhập câu hỏi bằng giọng nói.', en: 'This browser does not support voice input.', zh: '此浏览器不支持语音输入。' },
@@ -120,10 +116,11 @@ const D = {
   allPhotos: { vi: 'Tất cả ảnh tư liệu trong kho', en: 'All archive photos', zh: '资料库全部照片' },
   allStories: { vi: 'Những mẩu chuyện thú vị', en: 'Remarkable stories', zh: '趣味小故事' },
   askThis: { vi: 'Hỏi thêm về hiện vật này', en: 'Ask more about this exhibit', zh: '进一步询问此展品' },
-  qMore: { vi: 'Kể thêm về “{x}”', en: 'Tell me more about “{x}”', zh: '再讲讲“{x}”' },
   qWhy: { vi: '“{x}” gắn với sự kiện nào?', en: 'Which events is “{x}” linked to?', zh: '“{x}”与哪些事件有关？' },
   // nhà trưng bày theo chủ đề
   topicNo: { vi: 'Chủ đề {x}', en: 'Topic {x}', zh: '主题{x}' },
+  topicOverview: { vi: 'Giới thiệu chủ đề', en: 'Topic introduction', zh: '主题介绍' },
+  relatedItems: { vi: 'Mục tham quan liên quan', en: 'Related exhibit entries', zh: '相关参观条目' },
   topicsNav: { vi: 'Hành trình tham quan', en: 'Visit journey', zh: '参观路线' },
   roomHint: { vi: 'Chạm vào một chủ đề hoặc hiện vật để bắt đầu', en: 'Tap a topic or an exhibit to begin', zh: '点击一个主题或展品开始参观' },
   roomGreeting: { vi: 'Chào mừng bạn đến Nhà trưng bày Vĩ tuyến 17! Phòng được chia thành bốn chủ đề theo dòng lịch sử, từ Hiệp định Giơ-ne-vơ năm 1954 đến ngày giải phóng Quảng Trị năm 1972. Hãy chạm vào một chủ đề để bắt đầu nhé.', en: 'Welcome to the 17th Parallel Exhibition Hall! The room is divided into four topics in historical order, from the 1954 Geneva Agreement to the liberation of Quang Tri in 1972. Tap a topic to begin.', zh: '欢迎来到十七度线展厅！展厅按历史顺序分为四个主题，从1954年日内瓦协定到1972年广治解放。请点击一个主题开始参观。' },
@@ -137,7 +134,6 @@ const D = {
   enterTopic: { vi: 'Vào chủ đề', en: 'Enter topic', zh: '进入主题' },
   itemOf: { vi: '{a}/{b}', en: '{a}/{b}', zh: '{a}/{b}' },
   introTitle: { vi: 'Tượng Chủ tịch Hồ Chí Minh', en: 'Statue of President Ho Chi Minh', zh: '胡志明主席雕像' },
-  qTopic: { vi: 'Tóm tắt chủ đề “{x}”', en: 'Summarise the topic “{x}”', zh: '概括主题“{x}”' },
 } as const;
 
 export type Key = keyof typeof D;

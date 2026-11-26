@@ -6,6 +6,8 @@ cần được ánh xạ sang thuật ngữ tiếng Việt của kho tri thức.
 """
 from __future__ import annotations
 
+import re
+
 from .text_utils import fold
 
 GLOSSARY = [
@@ -37,6 +39,12 @@ GLOSSARY = [
     ("vinhlinh", ["vĩnh linh"], ["vinh linh"], ["永灵"]),
     ("giolinh", ["gio linh"], ["gio linh"], ["嘉灵"]),
     ("cuatung", ["cửa tùng"], ["cua tung"], ["门松", "咸松"]),
+    ("ferry_landing", ["bến đò"], ["ferry landing", "ferry crossing"], ["渡口"]),
+    ("ferry_a", ["bến đò a", "bến a"], ["ferry landing a", "landing a"], ["a号渡口"]),
+    ("ferry_b", ["bến đò b", "bến b", "tùng luật"], ["ferry landing b", "landing b", "tung luat"], ["b号渡口", "松律"]),
+    ("ferry_c", ["bến đò c", "bến c", "bến lũy"], ["ferry landing c", "landing c"], ["c号渡口"]),
+    ("unification_monument", ["tượng đài khát vọng thống nhất", "cụm tượng đài"],
+     ["aspiration for unification monument", "unification monument"], ["统一愿望纪念碑", "统一纪念碑"]),
     ("question_why", [], ["why", "reason"], ["为什么", "为何", "原因"]),
     ("year1965", ["1965"], ["1965"], ["1965"]),
     ("people_life", ["cuộc sống", "đời sống", "nhân dân", "đồng bào", "gia đình", "chồng bắc vợ nam"], ["daily life", "civilians", "families", "residents"], ["生活", "百姓", "家庭", "人民"]),
@@ -47,6 +55,14 @@ GLOSSARY = [
 _INDEX = [(k, [fold(x) for x in vi], [fold(x) for x in en], zh) for k, vi, en, zh in GLOSSARY]
 
 
+def _matches(key, text, vi, en, zh):
+    if key.startswith("ferry_"):
+        return any(re.search(rf"\b{re.escape(term)}\b", text) for term in vi + en) or any(term in text for term in zh)
+    return (any(term in text for term in en if len(term) > 2)
+            or any(term in text for term in vi if len(term) > 3)
+            or any(term in text for term in zh))
+
+
 def match_groups(query: str) -> list[tuple[str, list[str]]]:
     """Các nhóm khái niệm glossary khớp truy vấn: [(khoá, [cụm đã bỏ dấu (vi + en)])]. Dùng để đo độ phủ theo KHÁI NIỆM."""
     f = fold(query)
@@ -54,8 +70,7 @@ def match_groups(query: str) -> list[tuple[str, list[str]]]:
     for key, vi_f, en_f, zh in _INDEX:
         if key == "question_why":
             continue
-        matched = any(t and (f"{t}" in f) for t in en_f if len(t) > 2) or any(z in query for z in zh) or any(t and t in f for t in vi_f if len(t) > 3)
-        if matched:
+        if _matches(key, f, vi_f, en_f, zh):
             out.append((key, [t for t in vi_f + en_f if len(t) >= 3]))
     return out
 
@@ -66,10 +81,7 @@ def expand_query(query: str) -> tuple[str, list[str]]:
     hits: list[str] = []
     extra: list[str] = []
     for key, vi_f, en_f, zh in _INDEX:
-        matched = any(t and (f"{t}" in f) for t in en_f if len(t) > 2) or any(z in query for z in zh) or any(
-            t and t in f for t in vi_f if len(t) > 3
-        )
-        if matched and key not in ("question_why",):
+        if key != "question_why" and _matches(key, f, vi_f, en_f, zh):
             hits.append(key)
             extra.extend(vi_f + en_f)
     return (f + " " + " ".join(extra)).strip(), hits

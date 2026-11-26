@@ -117,6 +117,22 @@ def test_mixed_pdf_uses_text_layer_ocr_and_physical_pages(tmp_path, monkeypatch)
     assert parsed.metadata.author == "Nhóm thử nghiệm"
 
 
+def test_import_rejects_mismatched_visit_scope_and_curated_original(archive, tmp_path, capsys):
+    path = document(tmp_path / "sample.json")
+    payload = json.loads(path.read_text())
+    payload["metadata"]["topic_id"] = "topic-2"
+    path.write_text(json.dumps(payload))
+    before = archive.read_bytes()
+    assert main(["--db", str(archive), "check", str(path)]) == 1
+    assert "museum/topic-2/hiep-dinh" in capsys.readouterr().err
+    assert main(["--db", str(archive), "import", str(path), "--apply"]) == 1
+    assert archive.read_bytes() == before
+
+    original = ROOT / "data/raw/supplement_docs/01abc224-attachment.txt"
+    assert main(["--db", str(archive), "check", str(original)]) == 1
+    assert "đã có mã nguồn" in capsys.readouterr().err
+
+
 def test_preview_is_read_only_and_import_is_idempotent(archive, tmp_path, capsys):
     path = document(tmp_path / "sample.json")
     before_hash = hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -228,6 +244,41 @@ def test_imported_source_is_retrieved_and_cited_through_fastapi(archive, tmp_pat
         assert result["mode"] == "llm" and "tủ số 47" in result["answer"]
         assert any(s["source_id"] == source and s["cited"] and s["printed_page"] == 12
                    and s["section"] == "Vị trí lưu trữ" for s in result["sources"])
+
+
+def test_enrich_existing_source_with_scoped_sections_and_rollback(archive, tmp_path):
+    url = "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974"
+    backups = tmp_path / "backups"
+    before = snapshot(archive)
+    path = tmp_path / "scoped.json"
+    path.write_text(json.dumps({
+        "metadata": {"key": "scoped-test", "title": "Hồ sơ thử nghiệm", "url": url,
+                     "existing_source_id": "WEB006", "accessed_at": "2026-11-24",
+                     "section_scopes": {
+                         "Mục thử I": {"zone_id": "bridge", "area_id": "cau"},
+                         "Mục thử II": {"zone_id": "museum", "topic_id": "topic-3",
+                                        "item_id": "do-du-kich", "area_id": "ben_do"},
+                     }},
+        "sections": [{"title": "Mục thử I", "pdf_page": 3, "text": SAMPLE},
+                     {"title": "Mục thử II", "text": "Tư liệu khác về bến đò thử nghiệm Aureolin."}],
+    }), encoding="utf-8")
+    report = store.import_files(archive, [path], 900, backups)
+    assert report["files"][0]["action"] == "enrich"
+    with store.read_store(archive) as db:
+        assert not any(c["source_id"] == "WEB006" for c in load_chunks(db))
+    approval = store.set_review(archive, "WEB006", store.APPROVED, "Thử nghiệm", "", backups)
+    with store.read_store(archive) as db:
+        chunks = {c["area_id"]: c for c in load_chunks(db) if c["source_id"] == "WEB006"}
+    assert chunks["cau"]["source_url"] == url and chunks["cau"]["pdf_page"] == 3
+    assert chunks["ben_do"]["topic_id"] == "topic-3" and chunks["ben_do"]["item_id"] == "do-du-kich"
+    with TestClient(create_app(Settings(database_url=f"sqlite:///{archive}", embedding_backend="tfidf",
+                                        runtime_db_path=tmp_path / "state.db"))) as api:
+        hits = api.get("/api/search", params={"q": "Aureolin", "area_id": "ben_do", "topic_id": "topic-3"}).json()["results"]
+        assert [(hit["area_id"], hit["source_url"]) for hit in hits] == [("ben_do", url)]
+    assert not store.import_files(archive, [path], 900, backups)["batch_id"]
+    store.rollback_batch(archive, approval["batch_id"], backups)
+    store.rollback_batch(archive, report["batch_id"], backups)
+    assert snapshot(archive) == before
 
 
 def test_chroma_incremental_skips_unchanged_and_metadata_only(tmp_path, monkeypatch):

@@ -13,7 +13,7 @@ import { useAudio } from './Narration';
 import { Modal, PhotosModal, StoriesModal } from './common';
 import VisitToolbar from './VisitToolbar';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
-import { mgChat, type ChatLocation, type VisitContext } from './mg';
+import { mgChat, type VisitContext } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
@@ -185,9 +185,9 @@ export default function App() {
     try { recognition.start(); } catch { setNotice(t('noSpeechInput')); }
   };
 
-  const renderChat = (suggestions: string[], placeholder: string, location?: ChatLocation, className = '') => (
-    <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q, location?.ids)} onMic={speechInput}
-      onClear={resetChat} onScopeChange={changeChatScope} location={location} suggestions={suggestions} placeholder={placeholder} className={className} />
+  const renderChat = (placeholder: string, context?: VisitContext, suggestions?: string[], className = '') => (
+    <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q, context)} onMic={speechInput}
+      onClear={resetChat} onScopeChange={changeChatScope} context={context} suggestions={suggestions} placeholder={placeholder} className={className} />
   );
 
   const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
@@ -239,7 +239,7 @@ export default function App() {
         {homePanel === 'stories' && <StoriesModal onClose={closePanel} voice={narrators.home.voice} onMap />}
         {homePanel === 'assistant' && <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closePanel} onMap>
           {toast}
-          {renderChat(lang === 'vi' ? [...suggestedQuestions.home] : [], t('askPlaceholder'), undefined, 'home-chat')}
+          {renderChat(t('askPlaceholder'), undefined, lang === 'vi' ? [...suggestedQuestions.home] : [], 'home-chat')}
         </Modal>}
         {(homePanel === 'places' || (homePanel && typeof homePanel === 'object')) && (
           <Modal title={homePanel === 'places' ? t('chooseDestination') : zt(homePanel.id).title[lang]} icon={<MapPin />} onClose={closePanel} onMap>

@@ -1,0 +1,837 @@
+{
+  "documents": [
+    {
+      "metadata": {
+        "key": "ho-so-di-san",
+        "title": "Di tích lịch sử Đôi bờ Hiền Lương - Bến Hải",
+        "publisher": "Cục Di sản văn hóa",
+        "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "classification": "reference",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 e98c0b64c54f082060bc58cdc54d46ed342477953b7e8a5f9739627dd6e9a9ef. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "existing_source_id": "WEB006"
+      },
+      "sections": [
+        {
+          "title": "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề",
+          "text": "Hồ sơ Cục Di sản văn hóa mô tả hai không gian của Nhà trưng bày Vĩ tuyến 17 và khát vọng thống nhất: gian khánh tiết có tượng Chủ tịch Hồ Chí Minh và phù điêu, gian trưng bày có bốn nhóm nội dung. Các chủ đề lần lượt nói về Hiệp định Giơ-ne-vơ và giới tuyến, cuộc đấu tranh của người dân Vĩnh Linh, cuộc đấu tranh ở phía Nam vĩ tuyến 17, và giai đoạn sau giải phóng Quảng Trị năm 1972. Con số 53 tài liệu, hiện vật thuộc mô tả của hồ sơ, chưa có kiểm kê cập nhật."
+        },
+        {
+          "title": "Mục 1 · Chủ đề 4, thời kỳ sau giải phóng Quảng Trị",
+          "text": "Chủ đề 4 của Nhà trưng bày theo hồ sơ Cục Di sản văn hóa đặt trọng tâm vào Vĩ tuyến 17 sau giải phóng Quảng Trị năm 1972. Đó là lựa chọn nội dung và mốc mở đầu chủ đề, khác với ngày 30/4/1975 gắn với thống nhất đất nước.",
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-4"
+          }
+        },
+        {
+          "title": "Mục 1 · Địa điểm Nhà trưng bày theo hồ sơ xếp hạng",
+          "text": "Cục Di sản văn hóa mô tả Nhà trưng bày Vĩ tuyến 17 và khát vọng thống nhất ở bờ Nam. Phóng sự ảnh VOV5 năm 2025 mô tả bờ Bắc và Quyết định 756/QĐ-TTg trang PDF 3 xếp nhà trưng bày trong phân vùng bờ Bắc. Các nguồn công khai có cách mô tả khác nhau. Chưa đủ căn cứ xác nhận vị trí hiện trạng chỉ từ hồ sơ này."
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "mofa-hb4524",
+        "title": "Hiệp định đình chỉ chiến sự ở Việt Nam · Hồ sơ HB4524",
+        "publisher": "Bộ Ngoại giao · Cơ sở dữ liệu Điều ước quốc tế",
+        "url": "https://treaty.mofa.gov.vn/content/api/files/attachment/ca144995-d8b5-4cbd-a7f0-b452b8aa5726",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "classification": "primary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 a06947acc63088d566748703c2892146886a85cdf288d373f71b30e15771f086. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "document_date": "1954-07-20"
+      },
+      "sections": [
+        {
+          "title": "Hồ sơ HB4524 · Chương I, Điều 1 và 2",
+          "text": "Điều 1 của Hiệp định đình chỉ chiến sự ở Việt Nam đặt giới tuyến quân sự tạm thời giữa hai vùng tập kết; Quân đội nhân dân Việt Nam tập kết ở phía Bắc, lực lượng Liên hiệp Pháp ở phía Nam. Một khu phi quân sự rộng tối đa 5 km mỗi phía được lập để làm vùng đệm, nhằm tránh sự cố dẫn đến tái diễn chiến sự. Điều 2 quy định tổng thời hạn di chuyển lực lượng tới vùng tập kết không quá 300 ngày kể từ khi hiệp định có hiệu lực.",
+          "pdf_page": 32,
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-1",
+            "item_id": "hiep-dinh"
+          }
+        },
+        {
+          "title": "Hồ sơ HB4524 · Chương I, Điều 3 đến 5",
+          "text": "Điều 3 Hiệp định đình chỉ chiến sự ở Việt Nam quy định ở những đoạn giới tuyến trùng đường sông, khi mỗi bờ do một bên kiểm soát, đường thủy được mở cho giao thông dân sự hai bên và Ban Liên hợp đặt thể lệ. Điều 4 quy định cách kéo đường giới tuyến quân sự vào lãnh hải. Điều 5 quy định đưa lực lượng và vật tư quân sự ra khỏi khu phi quân sự trong 25 ngày kể từ ngày hiệp định có hiệu lực.",
+          "pdf_page": 33,
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-1",
+            "item_id": "hiep-dinh"
+          }
+        },
+        {
+          "title": "Hồ sơ HB4524 · Chương I, Điều 6",
+          "text": "Điều 6 Hiệp định đình chỉ chiến sự ở Việt Nam nêu yêu cầu cho phép rõ ràng của Ban Liên hợp để quân nhân hoặc thường dân qua giới tuyến quân sự tạm thời. Điều khoản bắt đầu ở trang PDF 33 và câu kết thúc tại trang PDF 34 của hồ sơ HB4524.",
+          "pdf_page": 34,
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-1",
+            "item_id": "hiep-dinh"
+          }
+        },
+        {
+          "title": "Hồ sơ HB4524 · Chương I, Điều 7",
+          "text": "Điều 7 Hiệp định đình chỉ chiến sự ở Việt Nam nêu các ngoại lệ được vào khu phi quân sự gồm người phụ trách hành chính dân sự và cứu tế, và người được Ban Liên hợp cho phép rõ ràng.",
+          "pdf_page": 34,
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-1",
+            "item_id": "hiep-dinh"
+          }
+        },
+        {
+          "title": "Hồ sơ HB4524 · Ký kết, ngôn ngữ và hiệu lực",
+          "text": "Trang cuối bản tiếng Pháp trong hồ sơ HB4524 ghi văn kiện lập tại Genève lúc 24 giờ ngày 20/7/1954, giờ Genève. Văn bản tiếng Pháp và tiếng Việt có giá trị như nhau. Trang ký ghi Tạ Quang Bửu nhân danh Bộ Tổng tư lệnh Quân đội nhân dân Việt Nam, và tướng Delteil nhân danh Bộ Tổng chỉ huy quân đội Liên hiệp Pháp ở Đông Dương. Trang này cũng ghi mốc hiệu lực 24 giờ ngày 22/7/1954, giờ Genève.",
+          "pdf_page": 55,
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-1",
+            "item_id": "hiep-dinh"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "vov5-nha-trung-bay",
+        "title": "Nhà trưng bày “Vĩ tuyến 17 và khát vọng thống nhất”: Tri ân quá khứ, gìn giữ hòa bình hôm nay",
+        "publisher": "VOV5",
+        "url": "https://vovworld.vn/vi-VN/media/nha-trung-bay-vi-tuyen-17-va-khat-vong-thong-nhat-tri-an-qua-khu-gin-giu-hoa-binh-hom-nay-2236290.vov5",
+        "source_type": "WEB_ARTICLE",
+        "classification": "secondary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 c7ef671f20fe84c30e7b9d3e7c8b7a72c7695facf9bd01678e8ba2e6c7f1988a. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn."
+      },
+      "sections": [
+        {
+          "title": "Thuyết minh ảnh · Gian khánh tiết và hiện vật phát thanh",
+          "text": "Phóng sự ảnh VOV5 tháng 7/2025 ghi gian khánh tiết đặt tượng Chủ tịch Hồ Chí Minh. Các chú thích ảnh giới thiệu hình ảnh người mẹ vá cờ, một ngôi sao bằng đồng và một loa phát thanh; bài không cung cấp mã kiểm kê. Phóng sự mô tả nhà trưng bày ở bờ Bắc. Hồ sơ Cục Di sản văn hóa mô tả bờ Nam, vì vậy cần xác nhận hiện trạng với đơn vị quản lý."
+        },
+        {
+          "title": "Thuyết minh ảnh · Nam Bắc sum họp",
+          "text": "Chú thích phóng sự ảnh VOV5 gọi một bức ảnh tại Nhà trưng bày Vĩ tuyến 17 là Nam Bắc sum họp. Bức ảnh gợi niềm vui đoàn tụ của những gia đình chịu chia cắt trong thời kỳ giới tuyến. Chú thích không nêu danh tính người trong ảnh, tác giả hoặc thời điểm ảnh được chụp.",
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-4"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "btlsqg-trien-lam-geneve",
+        "title": "Khai mạc Triển lãm Hiệp định Giơ-ne-vơ về đình chỉ chiến sự ở Việt Nam",
+        "publisher": "Bảo tàng Lịch sử Quốc gia",
+        "url": "https://baotanglichsuquocgia.vn/vi/Articles/3090/74799/khai-mac-trien-lam-hiep-djinh-gio-ne-vo-ve-djinh-chi-chien-su-o-viet-nam-moc-son-lich-su-cua-nen-ngoai-giao-cach-mang-viet-nam.html",
+        "source_type": "WEB_ARTICLE",
+        "classification": "secondary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 c2b1a5680c5d644657093cf332b90b6f8823d5e623ac7890167c83d7ebd7cf5a. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "document_date": "2024-07-15",
+        "author": "Thu Nhuần"
+      },
+      "sections": [
+        {
+          "title": "Khai mạc · Triển lãm Giơ-ne-vơ tại Hà Nội năm 2024",
+          "text": "Triển lãm chuyên đề về Hiệp định Giơ-ne-vơ khai mạc ngày 15/7/2024 tại Bảo tàng Lịch sử Quốc gia, số 25 Tông Đản, Hà Nội, do Bộ Ngoại giao và Bộ Văn hóa, Thể thao và Du lịch phối hợp. Hơn 120 ảnh, tài liệu và hiện vật được chia thành ba phần, từ bối cảnh trước hội nghị đến thi hành hiệp định, thống nhất và phát triển. Đây là triển lãm ở Hà Nội, không xác minh hiện vật hiện có tại Nhà trưng bày ở Quảng Trị.",
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-1"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "phan-tuan-dung-2020",
+        "title": "Cuộc chiến âm thanh bên cầu Hiền Lương lịch sử",
+        "publisher": "Bảo tàng Lịch sử Quốc gia · Thông báo khoa học",
+        "url": "https://baotanglichsuquocgia.vn/DataFiles/2020/10/News/thong%20bao%20khoa%20hoc/Phan%20Tuan%20Dung%20-%20Cuoc%20chien%20am%20thanh....pdf",
+        "source_type": "ACADEMIC_RESEARCH",
+        "classification": "research",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 2e861232804092b5c431ba619a4f42b7f8379e4a835e3f637a237bc552e7059c. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "document_date": "2020",
+        "author": "Phan Tuấn Dũng"
+      },
+      "sections": [
+        {
+          "title": "Trang in 107 · Nội dung phát thanh từ bờ Bắc",
+          "text": "Phan Tuấn Dũng mô tả hệ thống phát thanh ở bờ Bắc sông Bến Hải của một thời kỳ gồm 5 cụm trên khoảng 1.500 m, mỗi cụm có 24 loa theo bài nghiên cứu. Bên cạnh chương trình của Đài Tiếng nói Việt Nam và Đài Truyền thanh Vĩnh Linh, còn có ca nhạc, ngâm thơ, kể vè, kịch và dân ca. Các chương trình có chức năng thông tin, văn hóa và kết nối người nghe qua giới tuyến.",
+          "pdf_page": 3,
+          "printed_page": 107,
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-2",
+            "item_id": "choi-loa"
+          }
+        },
+        {
+          "title": "Trang in 108 · Các hệ thống loa hai bờ và mốc năm 1965",
+          "text": "Bài nghiên cứu của Phan Tuấn Dũng mô tả hệ thống loa từ hai bờ Hiền Lương trong thời kỳ chia cắt. Tác giả ghi nhận ở bờ Nam cũng có các cụm loa phát thanh. Theo bài, các hệ thống phát thanh hai bờ ngừng hoạt động năm 1965 khi chiến tranh phá hoại mở rộng. Đây là mốc do tác giả nêu, không áp dụng cho các cấu kiện hoặc hệ thống phục dựng sau chiến tranh.",
+          "pdf_page": 4,
+          "printed_page": 108,
+          "scope": {
+            "zone_id": "museum",
+            "topic_id": "topic-3"
+          }
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "quyet-dinh-756-qd-ttg",
+        "title": "Quyết định 756/QĐ-TTg về quy hoạch Di tích Đôi bờ Hiền Lương - Bến Hải",
+        "publisher": "Cổng Thông tin điện tử Chính phủ",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/4/756-ttg.signed.pdf",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "classification": "primary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 02ed32c43d235c882b96428a068293d1e2522b4d2b518535dbcef666f0f0244c. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "document_date": "2025-04-14",
+        "author": "Thủ tướng Chính phủ"
+      },
+      "sections": [
+        {
+          "title": "Điều 1, mục II.1.b · Nhà trưng bày trong phân vùng bờ Bắc",
+          "text": "Quyết định 756/QĐ-TTg trang PDF 3 liệt kê Nhà trưng bày Vĩ tuyến 17 và khát vọng thống nhất trong khu vực bảo vệ II của cụm di tích bờ Bắc. Tài liệu là văn bản quy hoạch. Trang này không thay thế việc xác nhận địa chỉ và hiện trạng với đơn vị quản lý, đặc biệt khi hồ sơ Cục Di sản mô tả bờ Nam.",
+          "pdf_page": 3
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "q": "Nhà trưng bày Vĩ tuyến 17 có mấy không gian chính theo Cục Di sản?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "hai",
+          "2"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Gian khánh tiết Nhà trưng bày đặt tượng ai?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "ho chi minh"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Hồ sơ Cục Di sản mô tả mấy chủ đề Nhà trưng bày?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "bon",
+          "4"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Khu trưng bày có những chủ đề lớn nào theo hồ sơ di sản?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "geneve",
+          "gio ne vo"
+        ],
+        [
+          "vinh linh"
+        ],
+        [
+          "1972"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Chủ đề 4 Nhà trưng bày lấy mốc giải phóng Quảng Trị nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Chủ đề 4, thời kỳ sau giải phóng Quảng Trị"
+      ],
+      "expect": [
+        [
+          "1972"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-4"
+      }
+    },
+    {
+      "q": "Chủ đề 4 Nhà trưng bày mở bằng mốc nào, khác với thống nhất năm 1975 ra sao?",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Chủ đề 4, thời kỳ sau giải phóng Quảng Trị"
+      ],
+      "expect": [
+        [
+          "1972"
+        ],
+        [
+          "1975"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-4"
+      }
+    },
+    {
+      "q": "Điều 1 Hiệp định đình chỉ chiến sự quy định lực lượng hai bên tập kết về phía nào?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "bac"
+        ],
+        [
+          "nam"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Khu phi quân sự trong Điều 1 Hiệp định Genève tối đa rộng bao nhiêu về mỗi bên?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "5"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Vì sao Điều 1 Hiệp định Genève đặt khu phi quân sự cạnh giới tuyến tạm thời?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "vung dem",
+          "tranh"
+        ],
+        [
+          "chien su",
+          "xung dot"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Theo Điều 2, hạn tối đa di chuyển lực lượng về vùng tập kết từ khi hiệp định có hiệu lực là bao nhiêu ngày?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "300"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Có đúng Hiệp định Genève quy định khu phi quân sự rộng 20 km mỗi phía không?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "5"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "What was the maximum width of the demilitarized zone on each side under Article 1?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "5",
+          "five"
+        ]
+      ],
+      "lang": "en",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Điều 3 Hiệp định đình chỉ chiến sự quy định hoạt động gì trên đường sông giới tuyến?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 3 đến 5"
+      ],
+      "expect": [
+        [
+          "dan su"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Theo Điều 5 Hiệp định, bao nhiêu ngày để rời khỏi khu phi quân sự?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 3 đến 5"
+      ],
+      "expect": [
+        [
+          "25"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Theo Điều 6 Hiệp định, cơ quan nào được phép cho người qua giới tuyến?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 6"
+      ],
+      "expect": [
+        [
+          "ban lien hop",
+          "uy ban lien hop"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Điều 7 Hiệp định nêu ngoại lệ nào khi vào khu phi quân sự?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 7"
+      ],
+      "expect": [
+        [
+          "dan su"
+        ],
+        [
+          "cuu te"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Trang ký hồ sơ HB4524 ghi lập Hiệp định đình chỉ chiến sự ở Việt Nam ngày nào, giờ Genève?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Ký kết, ngôn ngữ và hiệu lực"
+      ],
+      "expect": [
+        [
+          "20"
+        ],
+        [
+          "7"
+        ],
+        [
+          "1954"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC002"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Ai ký văn kiện đình chỉ chiến sự ở Việt Nam trong hồ sơ HB4524?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Ký kết, ngôn ngữ và hiệu lực"
+      ],
+      "expect": [
+        [
+          "ta quang buu"
+        ],
+        [
+          "delteil"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC002"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Những bản ngôn ngữ nào có giá trị như nhau trên trang ký HB4524?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Ký kết, ngôn ngữ và hiệu lực"
+      ],
+      "expect": [
+        [
+          "phap"
+        ],
+        [
+          "viet"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC002"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "HB4524文件记载的签署日期是哪一天？",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Ký kết, ngôn ngữ và hiệu lực"
+      ],
+      "expect": [
+        [
+          "1954"
+        ],
+        [
+          "20"
+        ]
+      ],
+      "lang": "zh",
+      "baseline": [
+        "DOC002"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Triển lãm Hiệp định Giơ-ne-vơ tại Bảo tàng Lịch sử Quốc gia khai mạc khi nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Khai mạc · Triển lãm Giơ-ne-vơ tại Hà Nội năm 2024"
+      ],
+      "expect": [
+        [
+          "15"
+        ],
+        [
+          "7"
+        ],
+        [
+          "2024"
+        ]
+      ],
+      "lang": "vi",
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Triển lãm Hiệp định Giơ-ne-vơ năm 2024 ở Quảng Trị đúng không?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Khai mạc · Triển lãm Giơ-ne-vơ tại Hà Nội năm 2024"
+      ],
+      "expect": [
+        [
+          "ha noi"
+        ]
+      ],
+      "lang": "vi",
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Nghiên cứu của Phan Tuấn Dũng nêu những loại chương trình nào từ loa bờ Bắc?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Trang in 107 · Nội dung phát thanh từ bờ Bắc"
+      ],
+      "expect": [
+        [
+          "ca nhac",
+          "dan ca",
+          "ngam tho",
+          "kich"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC005"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-2"
+      }
+    },
+    {
+      "q": "Trang 107 bài Phan Tuấn Dũng mô tả bao nhiêu cụm loa ở bờ Bắc?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Trang in 107 · Nội dung phát thanh từ bờ Bắc"
+      ],
+      "expect": [
+        [
+          "5",
+          "nam"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC005"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-2"
+      }
+    },
+    {
+      "q": "Nghiên cứu Phan Tuấn Dũng cho biết hệ thống loa hai bờ ngừng hoạt động năm nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Trang in 108 · Các hệ thống loa hai bờ và mốc năm 1965"
+      ],
+      "expect": [
+        [
+          "1965"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC005"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-3"
+      }
+    },
+    {
+      "q": "Chú thích ảnh Nam Bắc sum họp nói tới niềm vui gì?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Thuyết minh ảnh · Nam Bắc sum họp"
+      ],
+      "expect": [
+        [
+          "doan tu",
+          "sum hop"
+        ]
+      ],
+      "lang": "vi",
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-4"
+      }
+    },
+    {
+      "q": "Quyết định 756 xếp Nhà trưng bày trong khu vực bảo vệ nào của cụm bờ Bắc?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Điều 1, mục II.1.b · Nhà trưng bày trong phân vùng bờ Bắc"
+      ],
+      "expect": [
+        [
+          "ii",
+          "2"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Phóng sự ảnh VOV5 cho thấy những tư liệu về lá cờ và loa nào tại Nhà trưng bày?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Thuyết minh ảnh · Gian khánh tiết và hiện vật phát thanh"
+      ],
+      "expect": [
+        [
+          "ngoi sao",
+          "co"
+        ],
+        [
+          "loa"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Nhà trưng bày hiện có bao nhiêu hiện vật sau lần kiểm kê tuần này?",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "vi"
+    },
+    {
+      "q": "What is the exact accession number of the loudspeaker shown in the VOV5 photo?",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "en"
+    }
+  ],
+  "sample": [
+    1,
+    5,
+    11,
+    12,
+    17,
+    19,
+    22,
+    26,
+    29,
+    30
+  ]
+}

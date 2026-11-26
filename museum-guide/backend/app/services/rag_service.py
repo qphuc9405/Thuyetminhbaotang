@@ -79,6 +79,22 @@ MSG = {
 _FOLLOWUP = re.compile(r"^(?:(?:còn|thế|vậy|và|then|and|what about|how about)\b|那|还有)|kỹ hơn|kĩ hơn|chi tiết hơn|vừa (đề cập|nói|kể)|sự kiện (đó|này|trên)|tell me more|more detail|that event|详细一点|刚才|这个事件", re.I)
 _YEAR = re.compile(r"(?<!\d)((?:18|19|20|21)\d{2})(?!\d)")
 _LABEL = re.compile(r"\[(S\d+|I\d+)\]")
+_LIVE_TIME = re.compile(
+    r"\b(?:hom nay|ngay mai|tuan nay|tuan toi|bay gio|hien nay|luc nay|thoi gian thuc|"
+    r"today|tomorrow|this (?:week|afternoon|morning)|current(?:ly)?|real[- ]time|live)\b|"
+    r"今天|明天|本周|现在|当前|实时"
+)
+_LIVE_DETAIL = re.compile(
+    r"\b(?:kiem ke|gio mo cua|gio dong cua|gia ve|ban ve|thanh toan|luong khach|so luong khach|"
+    r"thoi tiet|toc do gio|ticket(?:s| prices?)?|opening hours|inventory|visitor count|weather|wind speed)\b|"
+    r"售票|票价|开放时间|游客数量|盘点|气温|风速"
+)
+_HALL = re.compile(r"\bnha trung bay\b|\bexhibition (?:hall|house)\b|展馆|展览馆")
+_BANK_QUESTION = re.compile(r"\b(?:bo nao|bo bac hay bo nam|bo nam hay bo bac|o dau|vi tri|where|which bank)\b|哪一岸|哪边|在哪里|北岸还是南岸")
+_ATTRIBUTED_LOCATION = re.compile(r"\b(?:theo|according to)\b.{0,100}(?:cuc di san|quyet dinh 756|vov5)|根据.{0,70}(?:756|vov5)")
+_FERRY_CODE = re.compile(r"\b(?:ben (?:do )?|ferry landing )([abc])\b|([abc])号渡口")
+_FERRY_NAME = re.compile(r"\b(?:ten la gi|ten gi|ten nao|goi la gi|what is the name|called)\b|叫什么|名称")
+_FERRY_SECTION = re.compile(r"Mục 3 · Bến đò ([ABC]) (.+)")
 
 
 @dataclass
@@ -162,6 +178,16 @@ def validate_llm_output(raw_text: str, ctx: BuiltContext, message: str) -> dict:
     if ungrounded:
         warnings.append("ungrounded_years:" + ",".join(ungrounded))
         conf = "low"
+    cited_chunks = [ctx.source_map[label] for label in cited_s]
+    if any(chunk.get("area_id") for chunk in cited_chunks):
+        cited_years = set(_YEAR.findall(" ".join(
+            " ".join(chunk.get(key) or "" for key in ("content", "source_title", "section", "publication_date"))
+            for chunk in cited_chunks
+        )))
+        uncited = sorted(set(_YEAR.findall(answer)) - cited_years)
+        if uncited:
+            warnings.append("years_missing_from_cited_sources:" + ",".join(uncited))
+            conf = "low"
     if not insufficient and not cited_s:
         warnings.append("no_valid_citations")
         conf = "low"
@@ -177,12 +203,63 @@ class RagService:
         self.min_cov, self.min_cos = min_cov, min_cos
         self._answer_cache: OrderedDict = OrderedDict()
 
+    def _scoped_archive_answer(self, query: str, lang: str) -> RagResult | None:
+        if _HALL.search(query) and _BANK_QUESTION.search(query) and not _ATTRIBUTED_LOCATION.search(query):
+            evidence = [
+                chunk for chunk in self.index.chunks
+                if chunk.get("area_id") == "nha_trung_bay"
+                and chunk["verification_status"] == "reviewed_verified"
+                and (chunk.get("section") or "").startswith((
+                    "Mục 1 · Địa điểm Nhà trưng bày", "Điều 1, mục II.1.b · Nhà trưng bày",
+                    "Thuyết minh ảnh · Gian khánh tiết",
+                ))
+            ]
+            if len(evidence) == 3:
+                explanation = {
+                    "vi": "Hồ sơ xếp hạng của Cục Di sản ghi bờ Nam. Quy hoạch 756 và phóng sự VOV5 nêu bờ Bắc. Kho chưa đủ căn cứ để xác nhận vị trí hiện trạng.",
+                    "en": "The Department of Cultural Heritage dossier describes the south bank. Planning decision 756 and the VOV5 report describe the north bank. The archive cannot confirm the present location.",
+                    "zh": "文化遗产局的档案记载为南岸，第756号规划决定和VOV5报道记载为北岸。现有资料不足以确认展馆目前的位置。",
+                }[lang]
+                ctx = build_context(evidence, [], compact=True)
+                return RagResult(self._payload(explanation, lang, self._sources(ctx, list(ctx.source_map)),
+                                               [], "low", True, "abstain", [], {"backend": self.index.backend}, []),
+                                 {"mode": "abstain", "reason": "conflicting_location_sources"})
+        match = _FERRY_CODE.search(query)
+        if not match or not _FERRY_NAME.search(query):
+            return None
+        code = (match[1] or match[2]).upper()
+        for chunk in self.index.chunks:
+            if chunk.get("area_id") != "ben_do" or chunk["verification_status"] != "reviewed_verified":
+                continue
+            section = _FERRY_SECTION.fullmatch(chunk.get("section") or "")
+            if not section or section[1] != code:
+                continue
+            name = section[2]
+            answer = {
+                "vi": f"Theo hồ sơ Cục Di sản văn hóa, bến đò {code} là {name}. [S1]",
+                "en": f"The Department of Cultural Heritage dossier identifies ferry landing {code} as {name}. [S1]",
+                "zh": f"根据文化遗产局的档案，{code}号渡口是{name}渡口。[S1]",
+            }[lang]
+            ctx = build_context([chunk], [], compact=True)
+            return RagResult(self._payload(answer, lang, self._sources(ctx, ["S1"]), [], "high", False, "extractive",
+                                           [], {"backend": self.index.backend}, []),
+                             {"mode": "extractive", "reason": "matched_verified_ferry_name"})
+        return None
+
     # ---- public
     async def answer(self, message: str, language: str, history: list[dict] | None = None,
                      visit: VisitScope | None = None) -> RagResult:
         t0 = time.perf_counter()
         history = history or []
         lang = language if language in ("vi", "en", "zh") else detect_language(message)
+        query = fold(message)
+        if _LIVE_TIME.search(query) and _LIVE_DETAIL.search(query):
+            return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", [],
+                                           {"backend": self.index.backend}, []),
+                             {"mode": "abstain", "reason": "live_data_outside_archive"})
+        scoped_answer = self._scoped_archive_answer(query, lang)
+        if scoped_answer is not None:
+            return scoped_answer
         fast = self.s.local_llm and self.s.local_fast_mode
         explicit_reference = bool(visit and HERE.search(message))
         past_questions = [entry["content"][:600] for entry in history if entry["role"] == "user"]
@@ -282,7 +359,9 @@ class RagService:
             return RagResult(self._fallback(lang, ctx, retrieval_meta, "llm_invalid_response"), trace)
         if v["insufficient_evidence"]:
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "llm", v["warnings"], retrieval_meta, []), trace)
-        if "no_valid_citations" in v["warnings"] or any(w.startswith("ungrounded_years:") for w in v["warnings"]):
+        if "no_valid_citations" in v["warnings"] or any(
+            w.startswith(("ungrounded_years:", "years_missing_from_cited_sources:")) for w in v["warnings"]
+        ):
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", v["warnings"], retrieval_meta, []), trace)
         if item_reference and not anchors.intersection(v["cited_sources"]):
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain",
@@ -338,6 +417,7 @@ class RagService:
             res.append({"label": label, "source_id": c["source_id"], "source_title": c["source_title"], "source_type": c["source_type"], "chunk_id": c["chunk_id"],
                         "pdf_page": c.get("pdf_page"), "pdf_page_end": c.get("pdf_page_end"), "printed_page": c.get("printed_page"), "printed_page_end": c.get("printed_page_end"),
                         "provision": c.get("provision"), "chapter": c.get("chapter"), "section": c.get("section"),
+                        "source_url": c.get("source_url"), "publisher": c.get("publisher"), "area_id": c.get("area_id"),
                         "content": c["content"][:700], "verification_status": c.get("verification_status"), "cited": is_cited})
         return res
 

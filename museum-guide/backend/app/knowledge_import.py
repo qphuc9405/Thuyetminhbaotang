@@ -45,6 +45,8 @@ def status(db, source_id: str | None, batch_id: str | None, limit: int) -> dict:
         result["documents"].append({
             "source_id": source.source_id, "title": source.title, "author": source.author, "publisher": source.publisher,
             "url": source.url, "language": source.language, "source_type": source.source_type,
+            "accessed_at": source.accessed_date, "publication_date": source.document_date,
+            "section_scopes": document.details.get("section_scopes", {}),
             "review_status": source.verification_status, "active_chunks": len(document.chunk_ids),
             "file_hash": document.file_hash, "content_hash": document.content_hash,
             **{k: document.details[k] for k in ("filename", "origin", "zone_id", "topic_id", "item_id", "review")},
@@ -150,7 +152,8 @@ def main(argv: list[str] | None = None) -> int:
         if cmd in {"check", "import"} and not 200 <= args.max_chars <= 2000:
             raise ValueError("--max-chars cần nằm trong khoảng 200–2000.")
         if cmd == "import":
-            result = store.import_files(path, args.files, args.max_chars, backup_dir)
+            result = store.import_files(path, args.files, args.max_chars, backup_dir,
+                                        Path(s.images_root) / "knowledge_base/zones.json")
         elif cmd in {"review", "withdraw"}:
             statuses = {"approved": store.APPROVED, "pending": store.PENDING, "rejected": store.REJECTED}
             value = store.WITHDRAWN if cmd == "withdraw" else statuses[args.status]
@@ -164,7 +167,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             with store.read_store(path) as db:
                 if cmd == "check":
-                    documents, report = store.plan(db, args.files, args.max_chars)
+                    documents, report = store.plan(db, args.files, args.max_chars,
+                                                   Path(s.images_root) / "knowledge_base/zones.json")
                     result = {"files": report, "would_write": len(documents)}
                 elif cmd == "status":
                     result = status(db, args.source, args.batch, max(1, min(args.limit, 100)))

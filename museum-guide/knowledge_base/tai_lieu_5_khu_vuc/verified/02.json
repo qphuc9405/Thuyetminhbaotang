@@ -1,0 +1,674 @@
+{
+  "documents": [
+    {
+      "metadata": {
+        "key": "ho-so-di-san",
+        "title": "Di tích lịch sử Đôi bờ Hiền Lương - Bến Hải",
+        "publisher": "Cục Di sản văn hóa",
+        "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "classification": "reference",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 e98c0b64c54f082060bc58cdc54d46ed342477953b7e8a5f9739627dd6e9a9ef. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "existing_source_id": "WEB006"
+      },
+      "sections": [
+        {
+          "title": "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích",
+          "text": "Kỳ đài Hiền Lương nằm ở bờ Bắc sông Bến Hải. Hồ sơ Cục Di sản văn hóa mô tả kỳ đài gồm phần đài nâng cao và phần cột 28 m, ghép từ 6 đoạn thép ống. Các thanh thép trên thân cột tạo thành thang. Hệ thống dây cáp, ròng rọc và tời phục vụ treo cờ. Số đo 28 m nói về phần cột trong hồ sơ này, không đồng nhất với cột lịch sử năm 1962 hoặc kết quả đo hiện trạng."
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "qdnd-chuyen-xua",
+        "title": "Đôi bờ Hiền Lương chuyện xưa còn nhớ",
+        "publisher": "Báo Quân đội nhân dân",
+        "url": "https://www.qdnd.vn/ho-so-su-kien/dai-tuong-vo-nguyen-giap/doi-bo-hien-luong-chuyen-xua-con-nho-260570",
+        "source_type": "WEB_ARTICLE",
+        "classification": "secondary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 e24d91e735c258d1cd18f56c3658c4dca723de29de2cc58bd00ec49f28341bb6. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "author": "Ngô Minh"
+      },
+      "sections": [
+        {
+          "title": "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957",
+          "text": "Ngô Minh ghi nhận ngày 10/8/1954, Đồn Hiền Lương dựng cột cờ ở bờ Bắc bằng cây phi lao, cao 12 m. Tháng 7/1957, bài viết ghi một cột thép ống cao 34,5 m, treo lá cờ 108 m² và có ngôi sao đồng trên đỉnh. Đó là các cột ở những thời điểm khác nhau, trong diễn biến tranh đua về cột cờ ở giới tuyến."
+        },
+        {
+          "title": "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967",
+          "text": "Theo Báo Quân đội nhân dân, cột cờ Hiền Lương ở bờ Bắc năm 1962 cao 38,6 m, mang lá cờ 134 m² nặng khoảng 15 kg. Báo ghi cột lịch sử này bị bom đánh gãy năm 1967. Người giữ cờ đã dựng lại cột gỗ trong thời chiến với các độ cao thấp hơn, khoảng 12–18 m. Các số đo này thuộc từng cột lịch sử."
+        },
+        {
+          "title": "Những người giữ cờ · Nguyễn Thị Diệm và Nguyễn Đức Lãng",
+          "text": "Báo Quân đội nhân dân nhắc đến bà Nguyễn Thị Diệm và ông Nguyễn Đức Lãng trong câu chuyện may, vá và bảo vệ lá cờ. Bài viết ghi ông Lãng từng ra Hà Nội nhận cờ và có tham gia việc chuẩn bị cờ tại Vĩnh Linh. Việc thay, vá cờ giúp kỳ đài tiếp tục làm biểu tượng tinh thần cho người dân đôi bờ."
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "ttxvn-163434",
+        "title": "Cầu Hiền Lương - biểu tượng cho khát vọng thống nhất non sông",
+        "publisher": "Thông tấn xã Việt Nam",
+        "url": "https://nvsk.vnanet.vn/print/cau-hien-luong-bieu-tuong-cho-khat-vong-thong-nhat-non-song-163434.vna",
+        "source_type": "WEB_ARTICLE",
+        "classification": "secondary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 3ab912e6b6b9b43cb1f2a8cebdbfb1492dfebb537ba1b8a153ce70a60a88ee9d. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "document_date": "2025-03-14"
+      },
+      "sections": [
+        {
+          "title": "Cầu Hiền Lương · Ký ức về người vá cờ",
+          "text": "Thông tấn xã Việt Nam kể bà Nguyễn Thị Diệm ở lại trong thời chiến để vá cờ thay vì sơ tán. Lá cờ ở đầu cầu Hiền Lương trở thành biểu tượng tinh thần của sự đoàn kết và niềm mong đợi thống nhất. Giai thoại về người vá cờ giúp giải thích ý nghĩa của kỳ đài đối với người dân trong thời kỳ giới tuyến."
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "nhandan-thuong-co-2011",
+        "title": "Lễ thượng cờ đầu cầu Hiền Lương",
+        "publisher": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/le-thuong-co-dau-cau-hien-luong-post537024.html",
+        "source_type": "WEB_ARTICLE",
+        "classification": "secondary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 91bc0c6b2b2176f27c262ac2deda864f87587ee9bdbe450e964b2e08a71a7e46. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "document_date": "2011-04-30"
+      },
+      "sections": [
+        {
+          "title": "Lễ thượng cờ ngày 30 tháng 4 năm 2011",
+          "text": "Ngày 30/4/2011, tại Kỳ đài Hiền Lương, Quảng Trị tổ chức lễ thượng cờ mở đầu chuỗi hoạt động kỷ niệm thống nhất đất nước và 39 năm giải phóng Quảng Trị. Sau nghi thức kéo cờ là lễ tiếp nhận đá chủ quyền và cây bàng quả vuông từ Trường Sa. Tỉnh cũng tổ chức đua thuyền trên sông Bến Hải trong dịp đó. Đây là chương trình năm 2011 được Báo Nhân Dân ghi lại."
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "key": "quyet-dinh-756-qd-ttg",
+        "title": "Quyết định 756/QĐ-TTg về quy hoạch Di tích Đôi bờ Hiền Lương - Bến Hải",
+        "publisher": "Cổng Thông tin điện tử Chính phủ",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/4/756-ttg.signed.pdf",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "classification": "primary",
+        "language": "vi",
+        "accessed_at": "2026-11-24",
+        "origin": "Đối chiếu bản gốc SHA-256 02ed32c43d235c882b96428a068293d1e2522b4d2b518535dbcef666f0f0244c. Nội dung biên soạn có xác định phạm vi và vị trí trích dẫn.",
+        "document_date": "2025-04-14",
+        "author": "Thủ tướng Chính phủ"
+      },
+      "sections": [
+        {
+          "title": "Điều 1, mục II.1 · Khu vực bảo vệ I của cụm di tích bờ Bắc",
+          "text": "Quyết định 756/QĐ-TTg liệt kê cột cờ Hiền Lương trong khu vực bảo vệ I của cụm di tích bờ Bắc. Danh mục cũng có cầu Hiền Lương, nhà Liên hợp, hệ thống loa phóng thanh và đồn công an. Đây là căn cứ về thành phần và phạm vi bảo vệ theo quy hoạch, không phải hồ sơ đo chiều cao.",
+          "pdf_page": 3
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "q": "Hồ sơ Cục Di sản mô tả Kỳ đài Hiền Lương gồm những phần nào?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "dai"
+        ],
+        [
+          "cot"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Hồ sơ Cục Di sản ghi phần cột Kỳ đài Hiền Lương cao bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "28"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Phần cột 28 m trong hồ sơ Cục Di sản ghép từ bao nhiêu đoạn thép ống?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "6",
+          "sau"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Cáp, ròng rọc và tời ở Kỳ đài Hiền Lương phục vụ việc gì?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "treo co",
+          "keo co"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Kỳ đài Hiền Lương thuộc bờ nào của sông Bến Hải theo hồ sơ di sản?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "bo bac"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Hồ sơ Cục Di sản ghi 28 m. Có thể lấy đó làm chiều cao cột Hiền Lương năm 1962 không?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "28"
+        ],
+        [
+          "1962",
+          "38,6",
+          "38.6"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Which bank of the Bến Hải is the Hiền Lương flagpole on?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "north"
+        ]
+      ],
+      "lang": "en",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Báo Quân đội nhân dân ghi cột cờ phi lao ở Hiền Lương dựng ngày nào năm 1954?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "10"
+        ],
+        [
+          "8"
+        ],
+        [
+          "1954"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cột cờ bằng phi lao được Báo Quân đội nhân dân ghi năm 1954 cao bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "12"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Theo bài của Ngô Minh, cột cờ Hiền Lương tháng 7/1957 cao bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "34,5",
+          "34.5"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Lá cờ trên cột dựng tháng 7/1957 rộng bao nhiêu mét vuông theo Ngô Minh?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "108"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Theo bài Ngô Minh, so sánh chất liệu cột cờ Hiền Lương năm 1954 và tháng 7/1957.",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "phi lao"
+        ],
+        [
+          "thep"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cột thép ống tháng 7/1957 đã cao 38,6 m, đúng không theo Ngô Minh?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "34,5",
+          "34.5"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cột lịch sử Hiền Lương cao 38,6 m được dựng năm nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967"
+      ],
+      "expect": [
+        [
+          "1962"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Cờ năm 1962 trên cột lịch sử Hiền Lương rộng bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967"
+      ],
+      "expect": [
+        [
+          "134"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Lá cờ 134 m² năm 1962 nặng bao nhiêu kg theo Báo Quân đội nhân dân?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967"
+      ],
+      "expect": [
+        [
+          "15"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Cột cờ Hiền Lương cao 38,6 m bị đánh gãy vào năm nào?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967"
+      ],
+      "expect": [
+        [
+          "1967"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Báo Quân đội nhân dân ghi cách người giữ cờ Hiền Lương khôi phục cột sau biến cố 1967 như thế nào?",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967"
+      ],
+      "expect": [
+        [
+          "go"
+        ],
+        [
+          "12",
+          "18"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "1962年的贤良桥北岸旗杆有多高？",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967"
+      ],
+      "expect": [
+        [
+          "38.6",
+          "38,6"
+        ]
+      ],
+      "lang": "zh",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Hai người may, vá cờ Hiền Lương được Báo Quân đội nhân dân nhắc tên là ai?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Những người giữ cờ · Nguyễn Thị Diệm và Nguyễn Đức Lãng"
+      ],
+      "expect": [
+        [
+          "nguyen thi diem"
+        ],
+        [
+          "nguyen duc lang"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Ông Nguyễn Đức Lãng từng tới đâu để nhận cờ cho Hiền Lương?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Những người giữ cờ · Nguyễn Thị Diệm và Nguyễn Đức Lãng"
+      ],
+      "expect": [
+        [
+          "ha noi"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "TTXVN kể bà Nguyễn Thị Diệm ở lại giới tuyến Hiền Lương làm việc gì?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Cầu Hiền Lương · Ký ức về người vá cờ"
+      ],
+      "expect": [
+        [
+          "va co"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Câu chuyện người vá cờ Hiền Lương gợi lên ý nghĩa gì của lá cờ?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Cầu Hiền Lương · Ký ức về người vá cờ"
+      ],
+      "expect": [
+        [
+          "doan ket",
+          "thong nhat",
+          "tinh than"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Báo Nhân Dân ghi lễ thượng cờ Hiền Lương năm 2011 được tổ chức ngày nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Lễ thượng cờ ngày 30 tháng 4 năm 2011"
+      ],
+      "expect": [
+        [
+          "30"
+        ],
+        [
+          "4"
+        ],
+        [
+          "2011"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Lễ thượng cờ Hiền Lương ngày 30/4/2011 mở đầu dịp kỷ niệm nào?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Lễ thượng cờ ngày 30 tháng 4 năm 2011"
+      ],
+      "expect": [
+        [
+          "thong nhat",
+          "giai phong"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Quảng Trị tiếp nhận những gì từ Trường Sa sau lễ thượng cờ Hiền Lương năm 2011?",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Lễ thượng cờ ngày 30 tháng 4 năm 2011"
+      ],
+      "expect": [
+        [
+          "da"
+        ],
+        [
+          "bang"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Có thể dùng bài lễ thượng cờ Hiền Lương năm 2011 để khẳng định lịch hiện nay giống hệt không?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Lễ thượng cờ ngày 30 tháng 4 năm 2011"
+      ],
+      "expect": [
+        [
+          "2011"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cột cờ Hiền Lương thuộc khu vực bảo vệ I hay II của cụm bờ Bắc theo Quyết định 756?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Điều 1, mục II.1 · Khu vực bảo vệ I của cụm di tích bờ Bắc"
+      ],
+      "expect": [
+        [
+          "bao ve i"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Ngày mai ở Kỳ đài Hiền Lương có bán vé ưu tiên cho đoàn 24 khách không?",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "vi"
+    },
+    {
+      "q": "今天贤良桥旗台旁边的实时温度是多少？",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "zh"
+    }
+  ],
+  "sample": [
+    2,
+    6,
+    7,
+    10,
+    14,
+    19,
+    24,
+    29,
+    30
+  ]
+}

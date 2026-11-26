@@ -13,9 +13,14 @@ from sqlalchemy import create_engine, delete, inspect, or_, select
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import Session
 
+from ..config import ROOT
+from ..services.document_import import Parsed, chunk_rows, parse, read_input
+from ..services.visit_context import ContextManager
 from . import models as M
 from .repository import row_to_dict
-from ..services.document_import import Parsed, chunk_rows, parse, read_input
+
+ZONES_PATH = ROOT / "knowledge_base/zones.json"
+RESEARCH_ROOT = ROOT / "research_sources"
 
 PENDING = "pending_review"
 APPROVED = "reviewed_verified"
@@ -108,7 +113,7 @@ def registry(db: Session) -> list[M.ImportedDocument]:
     return list(db.scalars(select(M.ImportedDocument).order_by(M.ImportedDocument.source_id))) if tables_ready(db) else []
 
 
-def plan(db: Session, paths: list[Path], max_chars: int) -> tuple[list[Parsed], list[dict]]:
+def plan(db: Session, paths: list[Path], max_chars: int, zones_path: Path = ZONES_PATH) -> tuple[list[Parsed], list[dict]]:
     current = registry(db)
     identities = {doc.identity: doc for doc in current}
     hashes = {doc.content_hash: doc.source_id for doc in current}
@@ -116,23 +121,62 @@ def plan(db: Session, paths: list[Path], max_chars: int) -> tuple[list[Parsed], 
     batch_urls: dict[str, str] = {}
     prepared: list[Parsed] = []
     seen: dict[str, Parsed] = {}
+    seen_sources: set[str] = set()
     report: list[dict] = []
+    scopes = None
+
+    def validate_scope(path: Path, zone: str | None, topic: str | None, item: str | None) -> None:
+        nonlocal scopes
+        if zone is None:
+            return
+        if scopes is None:
+            scopes = ContextManager(zones_path, [], {})
+        if not scopes.has_scope(zone, topic, item):
+            location = "/".join(value for value in (zone, topic, item) if value)
+            raise ValueError(f"{path.name}: vị trí tham quan không hợp lệ ({location}) trong {zones_path.name}.")
+
+    def validate_sections(path: Path, sections: dict) -> None:
+        for scope in sections.values():
+            validate_scope(path, scope["zone_id"], scope.get("topic_id"), scope.get("item_id"))
+
     for path in paths:
+        resolved = path.resolve()
+        if resolved.is_relative_to(RESEARCH_ROOT) and (
+            "originals" in resolved.relative_to(RESEARCH_ROOT).parts or resolved.name in {"README.md", "SOURCES.md"}
+        ):
+            raise ValueError(f"{path.name}: mục lục hoặc bản gốc đã có mã nguồn, hãy dùng nguồn hiện có.")
         data = read_input(path, max_chars)
         if same := inputs.get(data[3]):
             # Same bytes, overrides and parser: bypass OCR even when the file has been copied.
+            validate_scope(path, same.details.get("zone_id"), same.details.get("topic_id"), same.details.get("item_id"))
+            validate_sections(path, same.details.get("section_scopes", {}))
             source = db.get(M.Source, same.source_id)
             report.append({"file": path.name, "source_id": same.source_id, "action": "unchanged",
                            "title": source.title, "language": source.language, "chunks": len(same.chunk_ids),
                            "review_status": source.verification_status, "pdf_pages": same.details["pages"]})
             continue
         doc = parse(path, data, max_chars)
+        meta = doc.metadata
+        validate_scope(path, meta.zone_id, meta.topic_id, meta.item_id)
+        validate_sections(path, meta.model_dump()["section_scopes"])
         old = identities.get(doc.identity)
+        if old and old.source_id != doc.source_id:
+            raise ValueError(f"{path.name}: không thể đổi mã nguồn của định danh đã nhập.")
+        if meta.existing_source_id:
+            source = db.get(M.Source, doc.source_id)
+            if not source or not meta.url or source.url != meta.url:
+                raise ValueError(f"{path.name}: mã nguồn hiện có phải khớp chính xác URL và định danh.")
+            if not old and (any(row.source_id == doc.source_id for row in current) or db.scalar(
+                select(M.Chunk.chunk_id).where(M.Chunk.source_id == doc.source_id).limit(1)
+            )):
+                raise ValueError(f"{path.name}: nguồn hiện có đã chứa đoạn văn hoặc do lô khác quản lý.")
         if prev := seen.get(doc.identity):
             if prev.revision != doc.revision:
                 raise ValueError(f"Hai phiên bản dùng cùng mã nguồn trong một lô: {doc.source_id}.")
             report.append({**doc.summary(), "action": "duplicate"})
             continue
+        if doc.source_id in seen_sources:
+            raise ValueError(f"Hai định danh dùng cùng mã nguồn trong một lô: {doc.source_id}.")
         duplicate = hashes.get(doc.content_hash)
         if duplicate and duplicate != doc.source_id:
             if old:
@@ -147,27 +191,30 @@ def plan(db: Session, paths: list[Path], max_chars: int) -> tuple[list[Parsed], 
                     raise ValueError(f"{doc.source_id}: URL đã thuộc nguồn {known}.")
                 report.append({**doc.summary(), "source_id": known, "action": "duplicate_url"})
                 continue
-        if not old and db.get(M.Source, doc.source_id):
+        if not old and not meta.existing_source_id and db.get(M.Source, doc.source_id):
             raise ValueError(f"ID đã tồn tại ngoài importer: {doc.source_id}.")
         if old and old.revision == doc.revision:
             report.append({**doc.summary(), "action": "unchanged"})
             continue
         seen[doc.identity] = doc
+        seen_sources.add(doc.source_id)
         hashes[doc.content_hash] = doc.source_id
         if doc.metadata.url:
             batch_urls[doc.metadata.url] = doc.source_id
         prepared.append(doc)
-        report.append({**doc.summary(), "action": "update" if old else "add"})
+        action = "update" if old else "enrich" if meta.existing_source_id else "add"
+        report.append({**doc.summary(), "action": action})
     return prepared, report
 
 
 def _snapshot(db: Session, source_id: str) -> dict | None:
     document = db.get(M.ImportedDocument, source_id)
-    if document is None:
-        return None
     source = db.get(M.Source, source_id)
+    if source is None:
+        return None
     chunks = db.scalars(select(M.Chunk).where(M.Chunk.source_id == source_id))
-    return {"document": row_to_dict(document), "source": row_to_dict(source), "chunks": [row_to_dict(c) for c in chunks]}
+    return {"document": row_to_dict(document) if document else None,
+            "source": row_to_dict(source), "chunks": [row_to_dict(c) for c in chunks]}
 
 
 def _apply_doc(db: Session, doc: Parsed) -> dict:
@@ -179,10 +226,19 @@ def _apply_doc(db: Session, doc: Parsed) -> dict:
     for cid in retired:
         existing[cid].verification_status = SUPERSEDED
         existing[cid].needs_review = True
-    db.merge(M.Source(source_id=sid, title=meta.title, author=meta.author, publisher=meta.publisher,
-                      source_type=meta.source_type, classification=meta.classification, url=meta.url,
-                      language=meta.language, document_date=meta.document_date, access_status="local_import",
-                      verification_status=PENDING, notes=meta.origin))
+    source = db.get(M.Source, sid) or M.Source(source_id=sid)
+    source.title = meta.title
+    source.source_type = meta.source_type
+    source.classification = meta.classification
+    source.language = meta.language
+    source.access_status = "local_import"
+    source.verification_status = PENDING
+    for key, value in {"author": meta.author, "publisher": meta.publisher, "url": meta.url,
+                       "document_date": meta.document_date, "accessed_date": meta.accessed_at,
+                       "notes": meta.origin}.items():
+        if value is not None or not meta.existing_source_id:
+            setattr(source, key, value)
+    db.add(source)
     db.flush()
     for values in rows.values():
         old_chunk = existing.get(values["chunk_id"])
@@ -193,6 +249,8 @@ def _apply_doc(db: Session, doc: Parsed) -> dict:
     details = {"filename": doc.path.name, "input_hash": doc.input_hash, "origin": meta.origin,
                "zone_id": meta.zone_id, "topic_id": meta.topic_id, "item_id": meta.item_id,
                "pages": doc.pages, "review": None}
+    if meta.section_scopes:
+        details["section_scopes"] = meta.model_dump()["section_scopes"]
     db.merge(M.ImportedDocument(source_id=sid, identity=doc.identity, file_hash=doc.file_hash,
                                  content_hash=doc.content_hash, revision=doc.revision,
                                  chunk_ids=list(rows), details=details))
@@ -204,11 +262,11 @@ def _journal(db, batch_id, operation, report, before):
     db.add(M.ImportBatch(batch_id=batch_id, operation=operation, created_at=now(), report=report, before=before))
 
 
-def import_files(path: Path, files: list[Path], max_chars: int, backup_dir: Path) -> dict:
+def import_files(path: Path, files: list[Path], max_chars: int, backup_dir: Path, zones_path: Path = ZONES_PATH) -> dict:
     with write_store(path) as db:
-        documents, listing = plan(db, files, max_chars)
+        documents, listing = plan(db, files, max_chars, zones_path)
         report = {"files": listing, "sources_added": sum(x["action"] == "add" for x in listing),
-                  "sources_updated": sum(x["action"] == "update" for x in listing), "chunks_added": 0,
+                  "sources_updated": sum(x["action"] in {"update", "enrich"} for x in listing), "chunks_added": 0,
                   "chunks_retired": 0, "chunks_reused": 0, "batch_id": None}
         if documents:
             batch_id = uuid.uuid4().hex
@@ -284,7 +342,10 @@ def rollback_batch(path: Path, batch_id: str, backup_dir: Path) -> dict:
                 report["sources_removed"].append(source_id)
             else:
                 db.merge(M.Source(**snapshot["source"]))
-                db.merge(M.ImportedDocument(**snapshot["document"]))
+                if snapshot["document"] is None:
+                    db.execute(delete(M.ImportedDocument).where(M.ImportedDocument.source_id == source_id))
+                else:
+                    db.merge(M.ImportedDocument(**snapshot["document"]))
                 for chunk in snapshot["chunks"]:
                     db.merge(M.Chunk(**chunk))
                 report["sources_restored"].append(source_id)

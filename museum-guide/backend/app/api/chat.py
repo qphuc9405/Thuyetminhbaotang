@@ -46,7 +46,8 @@ async def chat(req: ChatRequest, request: Request, response: Response, db: Sessi
 
 
 @router.get("/search")
-def search(q: str, request: Request, k: int = 6, source_type: str | None = None, chapter: str | None = None):
+def search(q: str, request: Request, k: int = 6, source_type: str | None = None, chapter: str | None = None,
+           area_id: str | None = None, topic_id: str | None = None):
     """Chỉ truy xuất (không gọi LLM) – dùng để kiểm tra/ debug retrieval."""
     if not q.strip() or len(q) > 400:
         from fastapi import HTTPException
@@ -55,6 +56,8 @@ def search(q: str, request: Request, k: int = 6, source_type: str | None = None,
     flt = {}
     if source_type: flt["source_types"] = [source_type]
     if chapter: flt["chapter_ids"] = [chapter]
+    if area_id: flt["area_id"] = area_id
+    if topic_id: flt["topic_id"] = topic_id
     hits, qp = st.index.search(q, k=min(max(k, 1), 20), flt=flt or None)
     out = []
     for h in hits:
@@ -62,6 +65,7 @@ def search(q: str, request: Request, k: int = 6, source_type: str | None = None,
         out.append({"chunk_id": h.chunk_id, "score": h.score, "coverage": h.coverage, "components": h.components, "source_id": c["source_id"], "source_title": c["source_title"],
                     "source_type": c["source_type"], "chapter": c["chapter"], "pdf_page": c["pdf_page"], "printed_page": c["printed_page"], "printed_page_end": c["printed_page_end"],
                     "provision": c.get("provision"), "section": c.get("section"),
+                    "source_url": c.get("source_url"), "area_id": c.get("area_id"), "topic_id": c.get("topic_id"),
                     "verification_status": c.get("verification_status"), "content": c["content"]})
     return {"query": q, "language": qp["language"], "glossary_hits": qp["glossary_hits"],
             "mode": qp.get("mode", "sparse"), "rerank_ms": qp.get("rerank_ms", 0), "results": out}

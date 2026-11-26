@@ -3202,6 +3202,114 @@
       "image_url": "/api/images/IMG035/file",
       "medium_url": "/api/images/IMG035/file?size=medium",
       "thumb_url": "/api/images/IMG035/file?size=thumb"
+     },
+     "overview": {
+      "intro": {
+       "vi": "Đọc Hiệp định đình chỉ chiến sự ngày 20 tháng 7 năm 1954 cùng Tuyên bố cuối cùng ngày hôm sau để hiểu giới tuyến quân sự tạm thời được xác lập ra sao. Bản đồ khu phi quân sự cho thấy quy định trên văn bản được thể hiện trên thực địa như thế nào.",
+       "en": "Read the 20 July 1954 ceasefire agreement alongside the Final Declaration issued the next day to see how the provisional military line was established. The demilitarized-zone map shows how those provisions were applied on the ground.",
+       "zh": "将1954年7月20日的停战协定与次日发表的《最后宣言》对照阅读，可以了解临时军事分界线如何划定。非军事区地图展示了书面规定如何落实到实地。"
+      },
+      "story_title": {
+       "vi": "Từ phụ lục bản đồ đến việc qua giới tuyến",
+       "en": "From the map annex to crossing the line",
+       "zh": "从地图附件到越过分界线"
+      },
+      "story": {
+       "vi": "Phụ lục hiệp định mô tả giới tuyến từ cửa biển Cửa Tùng dọc theo sông Bến Hải. Người muốn qua giới tuyến phải được Ủy ban Liên hiệp cho phép theo Điều 6. Trong Tuyên bố cuối cùng, đoạn 6 xác định đường phân giới không phải biên giới chính trị hay lãnh thổ. Ba chi tiết này giúp đọc bản đồ và mục giấy thông hành trong cùng bối cảnh.",
+       "en": "The agreement’s annex traces the line from the Cua Tung river mouth along the Ben Hai River. Under Article 6, crossing required authorization from the Joint Commission. Paragraph 6 of the Final Declaration says the line was not a political or territorial boundary. Together these details put the map and the travel-pass entry in context.",
+       "zh": "协定附件写明，分界线从松口河口沿边海河延伸。根据第六条，越线须经联合委员会许可。《最后宣言》第六段指出，分界线并非政治或领土边界。对照这三处文字，就能理解地图与通行证条目为何放在一起。"
+      },
+      "narration": {
+       "vi": "Hãy bắt đầu với bản đồ khu phi quân sự. Tìm cửa biển Cửa Tùng và lần theo sông Bến Hải về phía tây. Sau đó mở văn bản Hiệp định và mục giấy thông hành để thấy một đường kẻ trên bản đồ đã đi vào đời sống qua những quy định về qua lại.",
+       "en": "Start with the demilitarized-zone map. Find the Cua Tung river mouth and follow the Ben Hai westward. Then open the agreement and the travel-pass entry to see how a line on the map shaped daily crossings.",
+       "zh": "请先看非军事区地图。找到松口河口，再沿边海河向西看。接着打开协定文本和通行证条目，了解地图上的一条线如何通过通行规定影响日常生活。"
+      },
+      "item_ids": [
+       "hiep-dinh",
+       "ban-do",
+       "thong-hanh"
+      ],
+      "images": [
+       {
+        "image_id": "BKFIG04",
+        "title": "Bản đồ khu phi quân sự – Vĩ tuyến 17 năm 1957",
+        "title_en": "Map of the demilitarized zone – 17th parallel, 1957",
+        "title_zh": "1957年十七度线非军事区地图",
+        "caption": "Bản đồ khu phi quân sự – Vĩ tuyến 17 năm 1957 (Nguồn: Trung tâm Lưu trữ Quốc gia II, Tp. Hồ Chí Minh, kí hiệu TĐB 664/4; đọc từ chữ dọc cạnh bản đồ, có thể chưa đầy đủ)",
+        "kind": "book_figure",
+        "time_period": "Theo chú thích sách (nếu có)",
+        "image_url": "/api/images/BKFIG04/file",
+        "medium_url": "/api/images/BKFIG04/file?size=medium",
+        "thumb_url": "/api/images/BKFIG04/file?size=thumb"
+       },
+       {
+        "image_id": "IMG035",
+        "title": "Hội nghị Genève 1954 – phòng họp các phái đoàn",
+        "title_en": "1954 Geneva Conference – delegations in session",
+        "title_zh": "1954年日内瓦会议——代表团会场",
+        "caption": null,
+        "kind": "archive_photo",
+        "time_period": "1954 (chưa xác minh)",
+        "image_url": "/api/images/IMG035/file",
+        "medium_url": "/api/images/IMG035/file?size=medium",
+        "thumb_url": "/api/images/IMG035/file?size=thumb"
+       }
+      ],
+      "citations": [
+       {
+        "source_id": "SRC001",
+        "source_title": "Đôi bờ giới tuyến (1954–1967)",
+        "source_type": "BOOK",
+        "verified_anchor": null,
+        "printed_page": 53,
+        "provision": null
+       },
+       {
+        "source_id": "SRC006",
+        "source_title": "Archive_4.zip – ảnh bổ sung (16 ảnh duy nhất; kèm 'Archive 3.zip' lồng bên trong chứa 10 bản trùng byte)",
+        "source_type": "ARCHIVAL_PHOTO",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Chưa xác định, Chưa xác định",
+        "url": null
+       },
+       {
+        "source_id": "DOC001",
+        "source_title": "Agreement on the Cessation of Hostilities in Viet-Nam (Hiệp định đình chỉ chiến sự ở Việt Nam), 20/7/1954",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Yale Law School – Avalon Project, 1954-07-20",
+        "url": "https://avalon.law.yale.edu/20th_century/inch001.asp"
+       },
+       {
+        "source_id": "DOC002",
+        "source_title": "Final Declaration of the Geneva Conference on the Problem of Restoring Peace in Indo-China (Tuyên bố cuối cùng), 21/7/1954",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Yale Law School – Avalon Project, 1954-07-21",
+        "url": "https://avalon.law.yale.edu/20th_century/inch005.asp"
+       },
+       {
+        "source_id": "DOC003",
+        "source_title": "FRUS 1952–1954, Vol. XVI (The Geneva Conference), Document 1035: Agreement on the Cessation of Hostilities in Vietnam (IC/42 Rev.2)",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "US Government Printing Office (1981); history.state.gov, 1954-07-20 (văn bản); 1981 (ấn bản FRUS)",
+        "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1035"
+       },
+       {
+        "source_id": "DOC004",
+        "source_title": "FRUS 1952–1954, Vol. XVI, Document 1038: The Final Declaration on Indochina",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "US Government Printing Office (1981); history.state.gov, 1954-07-21",
+        "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1038"
+       }
+      ]
      }
     },
     {
@@ -3720,6 +3828,103 @@
       "image_url": "/api/images/IMG037/file",
       "medium_url": "/api/images/IMG037/file?size=medium",
       "thumb_url": "/api/images/IMG037/file?size=thumb"
+     },
+     "overview": {
+      "intro": {
+       "vi": "Ở Vĩnh Linh, địa đạo gắn với việc bảo vệ dân làng dưới bom đạn, còn hệ thống truyền thanh giữ tiếng nói của bờ Bắc trên giới tuyến. Dụng cụ đào, mảnh bom và sơ đồ loa giúp đọc những cách người dân bám làng và duy trì sinh hoạt.",
+       "en": "In Vinh Linh, tunnels sheltered villagers from bombing while broadcasting kept the north bank’s voice on the air. Tunnel tools, bomb fragments and the loudspeaker diagram show how people stayed in their villages and kept daily life going.",
+       "zh": "在永灵，地道为村民躲避轰炸提供庇护，广播则让北岸的声音传到分界线上。掘洞工具、炸弹碎片和扩音系统示意图，帮助参观者了解当地人如何坚守村庄、维持生活。"
+      },
+      "story_title": {
+       "vi": "Những ngày đào thử ở Vịnh Mốc",
+       "en": "The first trial dig at Vinh Moc",
+       "zh": "永木地道的试掘"
+      },
+      "story": {
+       "vi": "Trong chuyên đề của Báo Nhân Dân, ông Hồ Văn Triêm nhớ lại buổi đào thử ở Vịnh Mốc. Ông cùng ba đoàn viên tham gia nhóm đào thử, trong khi Đồn 140 triển khai một mũi khác. Kết quả sau hai ngày khiến nhóm tin rằng có thể tiếp tục. Lời kể ghi lại một quyết định của cả làng từ góc nhìn của người trực tiếp cầm cuốc.",
+       "en": "In a Nhan Dan feature, Ho Van Triem recalls the trial dig at Vinh Moc. He joined three other youth members in the trial team while Post 140 started work on another approach. After two days, the results convinced the team it could go on. His account records a village decision through the eyes of someone who did the digging.",
+       "zh": "在《人民报》的专题报道中，Hồ Văn Triêm 回忆了永木地道的试掘。他与另外三名团员参加试掘，第140哨所同时从另一处开工。两天后的结果使试掘小组有了继续挖掘的信心。这段回忆从亲历者的视角记录了村庄的共同决定。"
+      },
+      "narration": {
+       "vi": "Ở Vịnh Mốc, ông Hồ Văn Triêm cùng ba đoàn viên đào thử địa đạo. Sau hai ngày, kết quả cho họ niềm tin để tiếp tục. Bây giờ, mời bạn nhìn sơ đồ phóng thanh hai bờ và mở mục loa 500 oát để tìm hiểu cách tiếng nói vẫn vang lên trên mặt đất.",
+       "en": "At Vinh Moc, Ho Van Triem and three other youth members carried out a trial dig. After two days, the results gave them confidence to continue. Now look at the diagram of the loudspeakers on the two banks and open the 500-watt speaker entry to find out how broadcasting continued above ground.",
+       "zh": "在永木，Hồ Văn Triêm 和另外三名团员参加了地道试掘。两天后的结果使他们有了继续挖掘的信心。现在请看看两岸广播系统图，再打开五百瓦扩音器条目，了解地面上的广播如何持续。"
+      },
+      "item_ids": [
+       "dia-dao",
+       "bom-dan",
+       "choi-loa"
+      ],
+      "images": [
+       {
+        "image_id": "BKFIG08",
+        "title": "Sơ đồ hệ thống phóng thanh Bến Hải (2 bờ Nam Bắc)",
+        "title_en": "Diagram of the Ben Hai broadcasting system (both banks)",
+        "title_zh": "边海河广播系统示意图（南北两岸）",
+        "caption": "Sơ đồ hệ thống loa phát thanh ở đôi bờ Hiền Lương (Nguồn: Trung tâm Lưu trữ Quốc gia … – chú thích bị cắt trong OCR)",
+        "kind": "book_figure",
+        "time_period": "Theo chú thích sách (nếu có)",
+        "image_url": "/api/images/BKFIG08/file",
+        "medium_url": "/api/images/BKFIG08/file?size=medium",
+        "thumb_url": "/api/images/BKFIG08/file?size=thumb"
+       },
+       {
+        "image_id": "IMG041",
+        "title": "Cụm loa phát thanh bên bờ Bắc",
+        "title_en": "Loudspeaker cluster on the northern bank",
+        "title_zh": "北岸扩音器组",
+        "caption": "Cụm loa phát thanh bên bờ Bắc.",
+        "kind": "archive_photo",
+        "time_period": "Chưa xác định",
+        "image_url": "/api/images/IMG041/file",
+        "medium_url": "/api/images/IMG041/file?size=medium",
+        "thumb_url": "/api/images/IMG041/file?size=thumb"
+       }
+      ],
+      "citations": [
+       {
+        "source_id": "SRC001",
+        "source_title": "Đôi bờ giới tuyến (1954–1967)",
+        "source_type": "BOOK",
+        "verified_anchor": null,
+        "printed_page": 112,
+        "provision": null
+       },
+       {
+        "source_id": "SRC001",
+        "source_title": "Đôi bờ giới tuyến (1954–1967)",
+        "source_type": "BOOK",
+        "verified_anchor": true,
+        "printed_page": 202,
+        "provision": null
+       },
+       {
+        "source_id": "SRC005",
+        "source_title": "Hệ thống loa phóng thanh bên bờ Bắc cầu Hiền Lương (bài viết nhân kỷ niệm 47 năm giải phóng miền Nam, 30/4/2022)",
+        "source_type": "SECONDARY_ARTICLE",
+        "verified_anchor": true,
+        "printed_page": null,
+        "provision": "dòng 18"
+       },
+       {
+        "source_id": "SRC006",
+        "source_title": "Archive_4.zip – ảnh bổ sung (16 ảnh duy nhất; kèm 'Archive 3.zip' lồng bên trong chứa 10 bản trùng byte)",
+        "source_type": "ARCHIVAL_PHOTO",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Chưa xác định, Chưa xác định",
+        "url": null
+       },
+       {
+        "source_id": "WEB011",
+        "source_title": "Vịnh Mốc: Huyền thoại của lũy thép, lũy hoa (Báo Nhân Dân, chuyên đề)",
+        "source_type": "WEB_ARTICLE",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Báo Nhân Dân, Chưa xác định",
+        "url": "https://special.nhandan.vn/Vinh-Moc-huyen-thoai-luy-thep-luy-hoa/index.html"
+       }
+      ]
      }
     },
     {
@@ -4350,6 +4555,95 @@
       "image_url": "/api/images/BKFIG10/file",
       "medium_url": "/api/images/BKFIG10/file?size=medium",
       "thumb_url": "/api/images/BKFIG10/file?size=thumb"
+     },
+     "overview": {
+      "intro": {
+       "vi": "Nhìn từ Gio Linh và các làng bờ Nam, giới tuyến hiện ra qua những việc cụ thể: giữ liên lạc với người thân và tổ chức vượt sông. Bưu thiếp ghi lại đường liên lạc của các gia đình. Tư liệu về bến đò giúp hiểu vai trò của du kích và người chèo đò.",
+       "en": "Seen from Gio Linh and the south-bank villages, the demarcation line shaped how people kept in touch with relatives and crossed the river. Postcards record family contact. Accounts of the ferry landings show the roles of guerrillas and boat crews.",
+       "zh": "从由灵和南岸村庄望去，分界线影响着亲人之间的联系，也影响着渡河的方式。明信片留下了家庭联系的踪迹，渡口资料则帮助理解游击队员与船工的作用。"
+      },
+      "story_title": {
+       "vi": "Đi tìm dấu bến đò C",
+       "en": "Looking for the traces of Landing C",
+       "zh": "寻找C渡口的踪迹"
+      },
+      "story": {
+       "vi": "Khi trở lại Tùng Luật năm 2024, phóng viên Báo Nhân Dân nghe bà Ngô Thị Thọ nhắc đến một bến khác với bến chở bộ đội mà bà từng làm việc. Đó là bến C, nơi đưa thương binh và liệt sĩ từ bờ Nam về bờ Bắc. Dấu bến đã mờ theo thời gian. Lời kể của bà dẫn nhóm phóng viên tìm thêm nhân chứng ở làng Cổ Mỹ để đối chiếu vị trí.",
+       "en": "On a 2024 visit to Tung Luat, Nhan Dan reporters heard Ngo Thi Tho recall a landing other than the one where she ferried soldiers. At Landing C, boats brought wounded and fallen soldiers from the south to the north bank. The landing’s traces had faded. Her account led the reporters to seek other witnesses in Co My village to check its location.",
+       "zh": "2024年，《人民报》记者重访松律时，吴氏寿提到一处与她当年运送部队的渡口不同的渡口。船只在C渡口把伤员和牺牲的战士从南岸送回北岸。如今渡口痕迹已淡去，她的讲述引导记者到古美村寻找其他见证者，核对旧址。"
+      },
+      "narration": {
+       "vi": "Hãy nhìn bức bưu thiếp trong sách rồi mở câu chuyện bến đò. Đặt hai tư liệu cạnh nhau, ta thấy những cách khác nhau để giữ liên lạc qua sông Bến Hải. Trong câu chuyện bến C, lời kể của người chèo đò còn giúp lần lại một địa điểm đã mờ dấu.",
+       "en": "Look at the postcard reproduced in the book, then open the ferry story. The two records show different ways of staying connected across the Ben Hai. At Landing C, a ferrywoman’s account also helps trace a place whose marks have faded.",
+       "zh": "请先看书中印载的明信片，再打开渡口故事。两种资料展示了人们维系边海河两岸联系的不同方式。在C渡口的故事中，船工的回忆还帮助人们追寻一处已难辨认的旧址。"
+      },
+      "item_ids": [
+       "do-du-kich",
+       "thu-tu",
+       "nam-bac"
+      ],
+      "images": [
+       {
+        "image_id": "BKFIG10",
+        "title": "Bưu thiếp trao đổi giữa nhân dân hai miền Nam – Bắc (1955–1965)",
+        "title_en": "Postcards exchanged between people of the two zones (1955–1965)",
+        "title_zh": "南北两地人民交换的明信片（1955–1965）",
+        "caption": "Một bưu thiếp trao đổi giữa nhân dân hai miền Nam – Bắc trong những năm 1955 – 1965 (Nguồn: Tư liệu của Nhà sưu tập tem Trần Trọng Khải, ở Thành phố Hồ Chí Minh gửi cho tác giả)",
+        "kind": "book_figure",
+        "time_period": "Theo chú thích sách (nếu có)",
+        "image_url": "/api/images/BKFIG10/file",
+        "medium_url": "/api/images/BKFIG10/file?size=medium",
+        "thumb_url": "/api/images/BKFIG10/file?size=thumb"
+       },
+       {
+        "image_id": "IMG039",
+        "title": "Cầu Hiền Lương nhìn từ phía Nam (1964)",
+        "title_en": "Hien Luong bridge seen from the south (1964)",
+        "title_zh": "从南岸看贤良桥（1964）",
+        "caption": "Cầu Hiền Lương nhìn từ phía Nam, năm 1964.",
+        "kind": "archive_photo",
+        "time_period": "Theo chú thích trong bài SRC003: 1964 (chưa xác minh)",
+        "image_url": "/api/images/IMG039/file",
+        "medium_url": "/api/images/IMG039/file?size=medium",
+        "thumb_url": "/api/images/IMG039/file?size=thumb"
+       }
+      ],
+      "citations": [
+       {
+        "source_id": "SRC001",
+        "source_title": "Đôi bờ giới tuyến (1954–1967)",
+        "source_type": "BOOK",
+        "verified_anchor": null,
+        "printed_page": 153,
+        "provision": null
+       },
+       {
+        "source_id": "SRC003",
+        "source_title": "Về lịch sử cầu Hiền Lương (bài viết nhân dịp kỷ niệm 40 năm giải phóng miền Nam)",
+        "source_type": "SECONDARY_ARTICLE",
+        "verified_anchor": true,
+        "printed_page": null,
+        "provision": "dòng 73"
+       },
+       {
+        "source_id": "SRC006",
+        "source_title": "Archive_4.zip – ảnh bổ sung (16 ảnh duy nhất; kèm 'Archive 3.zip' lồng bên trong chứa 10 bản trùng byte)",
+        "source_type": "ARCHIVAL_PHOTO",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Chưa xác định, Chưa xác định",
+        "url": null
+       },
+       {
+        "source_id": "WEB014",
+        "source_title": "Đi tìm bến đò liệt sĩ bên bờ Hiền Lương (Báo Nhân Dân, chuyên đề)",
+        "source_type": "WEB_ARTICLE",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Báo Nhân Dân, 2024",
+        "url": "https://special.nhandan.vn/di-tim-ben-do-liet-si-ben-ven-bo-Hien-Luong/index.html"
+       }
+      ]
      }
     },
     {
@@ -4682,7 +4976,106 @@
        "documented": false
       }
      ],
-     "cover": null
+     "cover": {
+      "image_id": "IMG045",
+      "title": "Cầu Hiền Lương hai màu nhìn từ trên cao (ảnh hiện đại)",
+      "title_en": "Aerial view of the two-coloured Hien Luong bridge (contemporary photo)",
+      "title_zh": "俯瞰双色贤良桥（当代照片）",
+      "caption": null,
+      "kind": "contemporary_photo",
+      "time_period": "Thời nay (ảnh màu chụp trên cao); năm chụp chưa xác định",
+      "image_url": "/api/images/IMG045/file",
+      "medium_url": "/api/images/IMG045/file?size=medium",
+      "thumb_url": "/api/images/IMG045/file?size=thumb"
+     },
+     "overview": {
+      "intro": {
+       "vi": "Năm 1972 là bước ngoặt của Quảng Trị. Mốc 30 tháng 4 năm 1975 đặt những đổi thay ở đôi bờ trong tiến trình thống nhất đất nước. Chủ đề theo dấu hai việc diễn ra song song ở địa phương: người dân nối lại việc qua sông và khôi phục đất canh tác ở Gio Linh.",
+       "en": "The events of 1972 marked a turning point for Quang Tri. The 30 April 1975 milestone places the changes on the two banks in the national reunification story. This topic follows two local efforts: restoring river crossings and reclaiming farmland in Gio Linh.",
+       "zh": "1972年是广治的转折点。1975年4月30日这一节点把两岸的变化放进国家统一的历程。本主题关注当地同时开展的两件事：恢复过河往来，以及在由灵复垦农田。"
+      },
+      "story_title": {
+       "vi": "Chuyến đò trở lại với đời thường",
+       "en": "When the ferry returned to everyday life",
+       "zh": "渡船重回日常生活"
+      },
+      "story": {
+       "vi": "Báo Nhân Dân kể rằng khi việc đi lại giữa hai bờ được nối lại, vợ chồng ông Nguyễn Hải Nam và bà Nguyễn Thị Sính chở nhiều thanh niên qua sông để gặp gỡ. Câu chuyện nối với những đám cưới qua cầu sau năm 1973. Trong khi đó, tư liệu về Gio Linh ghi lại công việc rà phá bom mìn và khai hoang để có thể trở lại đồng ruộng.",
+       "en": "Nhan Dan recounts that when crossings resumed, ferryman Nguyen Hai Nam and his wife Nguyen Thi Sinh carried young people across the river to meet each other. Their story leads into the weddings that crossed the bridge after 1973. Records from Gio Linh, meanwhile, describe mine clearance and land reclamation so farming could resume.",
+       "zh": "《人民报》记载，两岸恢复往来后，Nguyễn Hải Nam 与妻子 Nguyễn Thị Sính 摆渡，送许多年轻人过河相会。这段经历与1973年后过桥迎亲的故事相连。与此同时，由灵的资料记下了人们为重新耕作而开展的排雷和复垦工作。"
+      },
+      "narration": {
+       "vi": "Từ câu chuyện Dốc Miếu năm 1972, mời bạn chuyển sang những chuyến đò đời thường và công việc tái thiết ở Gio Linh. Bức ảnh chụp cầu hai màu là ảnh di tích ngày nay. Xem ảnh cùng các nguồn bên dưới để phân biệt cảnh hiện tại với những mốc lịch sử được kể.",
+       "en": "From the story of Doc Mieu in 1972, move on to everyday ferry trips and reconstruction in Gio Linh. The two-coloured bridge photograph shows the site in modern times. Read it alongside the sources below to distinguish the present-day scene from the historical events.",
+       "zh": "请从1972年的狗庙故事，转到重返日常生活的渡船和由灵的重建工作。双色桥照片拍摄的是今天的遗址。请结合下方资料，区分眼前的景象与讲述中的历史事件。"
+      },
+      "item_ids": [
+       "doc-mieu",
+       "sum-hop",
+       "tai-thiet"
+      ],
+      "images": [
+       {
+        "image_id": "IMG045",
+        "title": "Cầu Hiền Lương hai màu nhìn từ trên cao (ảnh hiện đại)",
+        "title_en": "Aerial view of the two-coloured Hien Luong bridge (contemporary photo)",
+        "title_zh": "俯瞰双色贤良桥（当代照片）",
+        "caption": null,
+        "kind": "contemporary_photo",
+        "time_period": "Thời nay (ảnh màu chụp trên cao); năm chụp chưa xác định",
+        "image_url": "/api/images/IMG045/file",
+        "medium_url": "/api/images/IMG045/file?size=medium",
+        "thumb_url": "/api/images/IMG045/file?size=thumb"
+       }
+      ],
+      "citations": [
+       {
+        "source_id": "SRC006",
+        "source_title": "Archive_4.zip – ảnh bổ sung (16 ảnh duy nhất; kèm 'Archive 3.zip' lồng bên trong chứa 10 bản trùng byte)",
+        "source_type": "ARCHIVAL_PHOTO",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Chưa xác định, Chưa xác định",
+        "url": null
+       },
+       {
+        "source_id": "WEB017",
+        "source_title": "Màu xanh trên “vành đai trắng” (Báo Nhân Dân, chuyên đề)",
+        "source_type": "WEB_ARTICLE",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Báo Nhân Dân, 26/8/2024",
+        "url": "https://special.nhandan.vn/-xanh-tren-vanh-dai-trang-Gio-Linh/index.html"
+       },
+       {
+        "source_id": "WEB019",
+        "source_title": "Sông Bến Hải chảy về phía tương lai (Báo Nhân Dân, chuyên đề)",
+        "source_type": "WEB_ARTICLE",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Báo Nhân Dân, Chưa xác định",
+        "url": "https://special.nhandan.vn/song-Ben-Hai-chay-ve-phia-tuong-lai/index.html"
+       },
+       {
+        "source_id": "WEB009",
+        "source_title": "Vĩ tuyến 17 và thao thức khát vọng hòa bình (Báo Sài Gòn Giải Phóng)",
+        "source_type": "WEB_ARTICLE",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "Báo Sài Gòn Giải Phóng, 2024",
+        "url": "https://www.sggp.org.vn/vi-tuyen-17-va-thao-thuc-khat-vong-hoa-binh-post750165.html"
+       },
+       {
+        "source_id": "WEB004",
+        "source_title": "Cầu Hiền Lương sau trùng tu (VnExpress, phóng sự ảnh)",
+        "source_type": "WEB_ARTICLE",
+        "verified_anchor": null,
+        "printed_page": null,
+        "provision": "VnExpress, Chưa xác định",
+        "url": "https://vnexpress.net/cau-hien-luong-sau-trung-tu-5041222.html"
+       }
+      ]
+     }
     }
    ],
    "artifacts": [

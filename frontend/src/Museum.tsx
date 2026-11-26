@@ -2,17 +2,17 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { AlertTriangle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, Image as ImageIcon, Landmark, MapPin } from 'lucide-react';
 import NarrationBar, { useAudio } from './Narration';
 import { GuideBubble, NarratorGuide } from './Guide';
-import { Loading, PhotoGrid, PhotosModal, Sources, StoriesModal, VisitHeader, useLoad } from './common';
+import { Loading, Modal, PhotoGrid, PhotosModal, Sources, StoriesModal, VisitHeader, useLoad } from './common';
 import { speak, stopAll } from './audio';
 import { visiblePins } from './MapCamera';
 import { narrators } from './guides';
 import { pick, tr, useLang, useT, ZONE_TEXT, type Lang } from './i18n';
-import { mgUrl, type ChatLocation, type L3, type MuseumZone, type Topic, type TopicItem, type TopicsHall } from './mg';
+import { mgUrl, type L3, type MuseumZone, type Topic, type TopicItem, type TopicsHall, type VisitContext } from './mg';
 
 export type MuseumProps = {
   onBack: () => void;
   tools: ReactNode;
-  renderChat: (suggestions: string[], placeholder: string, location?: ChatLocation) => ReactNode;
+  renderChat: (placeholder: string, context: VisitContext) => ReactNode;
 };
 
 const ZOOM_MS = 900;
@@ -223,7 +223,6 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
   };
   const introParas = pick(hall.intro.paragraphs, lang) ?? [];
   const shown = expanded ? introParas : introParas.slice(0, 2);
-  const suggestions = ZONE_TEXT.museum.questions[lang];
   const speaking = audio.status === 'playing';
   const focusIntro = intro ? proj(hall.intro.focus[0], hall.intro.focus[1]) : null;
 
@@ -298,9 +297,8 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
         <button type="button" className="visit-action" onClick={() => setModal('photos')}><ImageIcon />{t('photos')}</button>
         <button type="button" className="visit-action" onClick={() => setModal('stories')}><BookOpen />{t('stories')}</button>
       </div>
-      {renderChat(suggestions, tr(lang, 'askAbout', { x: title }), {
-        ids: { zone_id: 'museum', item_id: intro ? hall.intro.id : undefined },
-        label: intro ? L(hall.intro.label, lang) : title,
+      {renderChat(tr(lang, 'askAbout', { x: title }), {
+        zone_id: 'museum', item_id: intro ? hall.intro.id : undefined,
       })}
 
       {modal === 'photos' && <PhotosModal onClose={() => setModal(null)} />}
@@ -344,6 +342,8 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
   const vp = useViewport(viewport, topic.id);
   const [expanded, setExpanded] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const overview = topic.overview;
   const items = topic.items;
   const cur: TopicItem = items.find(i => i.id === itemId) ?? items[0];
   const idx = items.indexOf(cur);
@@ -382,13 +382,16 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
     const q = pt(it);
     return q ? crop(src, q[0], q[1], scene ? 4 : 6) : null;
   };
-  const suggestions = [tr(lang, 'qMore', { x: label(cur) }), tr(lang, 'qTopic', { x: L(topic.short, lang) })];
   const stageStyle: CSSProperties = {
     width: cam.W, height: cam.H,
     transform: `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.s})`,
     transition: reduce ? 'none' : `transform ${ZOOM_MS}ms cubic-bezier(.65,0,.35,1)`,
   };
   const needs = cur.needs_source;
+  const closeOverview = () => {
+    stopAll();
+    setOverviewOpen(false);
+  };
   const pins = items.flatMap((item, k) => {
     const q = pt(item);
     return q ? [{ item, number: k + 1, ...proj(q[0], q[1]) }] : [];
@@ -403,6 +406,14 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
         <small>{t('topicNo', { x: topic.no })}</small>
         <h1>{L(topic.title, lang)}</h1>
         <p>{L(topic.subtitle, lang)}</p>
+        {overview && (
+          <button type="button" className="visit-action mt-overview-button" aria-haspopup="dialog" onClick={() => {
+            stopAll();
+            setOverviewOpen(true);
+          }}>
+            <BookOpen size={16} aria-hidden="true" /> {t('topicOverview')}
+          </button>
+        )}
       </section>
       <div className="mt-layout">
         <div className="mt-viewport" ref={viewport}>
@@ -475,11 +486,34 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
       <TopicStrip hall={hall} current={topic.id} onPick={id => (id === topic.id ? undefined : onTopic(id))} />
       <div className="guide-row topic-guide">
         <NarratorGuide narrator={narrator} />
-        {renderChat(suggestions, tr(lang, 'askAbout', { x: label(cur) }), {
-          ids: { zone_id: 'museum', topic_id: topic.id, item_id: cur.id },
-          label: label(cur),
+        {renderChat(tr(lang, 'askAbout', { x: label(cur) }), {
+          zone_id: 'museum', topic_id: topic.id, item_id: cur.id,
         })}
       </div>
+      {overview && overviewOpen && (
+        <Modal title={t('topicOverview')} icon={<BookOpen size={22} aria-hidden="true" />} onClose={closeOverview}>
+          <div className="mt-overview-content">
+            <div className="exhibit-text"><p>{L(overview.intro, lang)}</p></div>
+            <NarrationBar id={`overview-${topic.id}`} text={L(overview.narration, lang)}
+              voiceId={narrator.voice} autoPlay={false} compact />
+            <h3 className="panel-h2">{L(overview.story_title, lang)}</h3>
+            <div className="exhibit-text"><p>{L(overview.story, lang)}</p></div>
+            <PhotoGrid images={overview.images} className="small" />
+            <Sources cites={overview.citations} />
+            <nav className="hall-actions" aria-label={t('relatedItems')}>
+              {overview.item_ids.map(id => {
+                const related = items.find(it => it.id === id);
+                return related && (
+                  <button type="button" className="visit-action" key={id} onClick={() => {
+                    closeOverview();
+                    onItem(id);
+                  }}>{label(related)}</button>
+                );
+              })}
+            </nav>
+          </div>
+        </Modal>
+      )}
     </main>
   );
 }

@@ -37,9 +37,14 @@ export type TopicItem = {
   room: [number, number] | null; scene: [number, number] | null;
   needs_source: boolean; needs_note: L3 | null; links: WebLink[]; documented: boolean;
 };
+export type TopicOverview = {
+  intro: L3; story_title: L3; story: L3; narration: L3;
+  item_ids: string[]; images: MgImage[]; citations: Citation[];
+};
 export type Topic = {
   id: string; no: number; short: L3; title: L3; subtitle: L3; room: [number, number]; focus: [number, number, number];
   scene: { src: string; width: number; height: number } | null; items: TopicItem[]; cover: MgImage | null;
+  overview?: TopicOverview;
 };
 export type TopicsHall = {
   background: string; width: number; height: number;
@@ -49,7 +54,6 @@ export type TopicsHall = {
 export type MuseumZone = { kind: 'exhibition'; title: string; groups: Record<string, string>; n_exhibits: number; hall: Hall; topics: TopicsHall };
 export type ChatImage = { image_id: string; title: string; title_en?: string | null; title_zh?: string | null; thumb_url: string; image_url: string; caption?: string | null; time_period?: string };
 export type VisitContext = { zone_id: string; topic_id?: string; item_id?: string };
-export type ChatLocation = { ids: VisitContext; label: string };
 export type ChatResult = {
   answer: string; mode: string; insufficient_evidence: boolean;
   sources: { label: string; source_title: string; source_type: string; printed_page: number | null; provision: string | null; content?: string }[];

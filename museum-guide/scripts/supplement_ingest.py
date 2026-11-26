@@ -500,9 +500,22 @@ def build_topics(*, cite, img, ex_by_id, hall, sources, report) -> dict:
     topics = []
     for t in CT.TOPICS:
         items = [item(t, it) for it in t["items"]]
+        overview = CT.TOPIC_OVERVIEWS[t["id"]]
+        item_ids = overview["items"]
+        if not set(item_ids) <= {i["id"] for i in items} or len(item_ids) != len(set(item_ids)):
+            raise ValueError(f"{t['id']}: mục liên quan phải là ID duy nhất trong chủ đề.")
+        overview_images = [img(i) for i in overview["images"]]
+        if not overview_images or any(im is None for im in overview_images):
+            raise ValueError(f"{t['id']}: thiếu ảnh giới thiệu đã đăng ký.")
+        overview_cites = [cite(*c) for c in overview["cites"]] + [cite(sid, None, None, None) for sid in overview["web"]]
+        overview_out = {
+            **{key: tri(overview[key]) for key in ("intro", "story_title", "story", "narration")},
+            "item_ids": item_ids, "images": overview_images, "citations": uniq(overview_cites),
+        }
         topics.append({"id": t["id"], "no": t["no"], "short": tri(t["short"]), "title": tri(t["title"]), "subtitle": tri(t["subtitle"]),
                        "room": list(t["room"]), "focus": list(t["focus"]), "scene": t.get("scene"), "items": items,
-                       "cover": next((i["images"][0] for i in items if i["images"]), None)})
+                       "cover": next((i["images"][0] for i in items if i["images"]), overview_images[0]),
+                       "overview": overview_out})
     intro = CT.INTRO
     intro_out = {"id": intro["id"], "label": tri(intro["label"]), "room": list(intro["room"]), "focus": list(intro["focus"]),
                  "paragraphs": intro["paras"], "citations": uniq([c for e in intro["exhibits"] if e in ex_by_id for c in ex_by_id[e]["citations"]] + [cite(*c) for c in intro["cites"]]),

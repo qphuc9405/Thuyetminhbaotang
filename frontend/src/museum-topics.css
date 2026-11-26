@@ -55,6 +55,8 @@
 .mt-banner small { color: var(--gold); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
 .mt-banner h1 { margin: 4px 0; color: #ffeec7; font: 600 clamp(22px, 2.4vw, 34px)/1.2 Georgia, serif; }
 .mt-banner p { margin: 0; color: #f1dfb6; font-style: italic; }
+.mt-overview-button { margin-top: 10px; }
+.mt-overview-content { display: grid; gap: 12px; }
 .mt-layout { grid-template-columns: minmax(164px, 17%) minmax(0, 1fr) minmax(305px, 32%); grid-template-areas: "items scene detail"; }
 .mt-viewport { grid-area: scene; }
 .mt-list {

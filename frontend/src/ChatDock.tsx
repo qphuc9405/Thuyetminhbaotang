@@ -1,7 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Loader2, Maximize2, MessageCircle, Mic, Pause, Play, SendHorizontal, Trash2 } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { BookOpen, Loader2, Maximize2, Mic, Pause, Play, SendHorizontal, Trash2 } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
-import { imgTitle, mgUrl, type ChatImage, type ChatLocation } from './mg';
+import { imgTitle, mgUrl, type ChatImage, type VisitContext } from './mg';
 import { useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
 import { toggle } from './audio';
@@ -10,20 +10,18 @@ export type Talk = { role: 'user' | 'assistant'; text: string; sources?: string[
   language?: Lang; excerpts?: string[]; insufficient?: boolean };
 
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
-export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, onScopeChange, location, suggestions = [], placeholder, className = '' }: {
+export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, onScopeChange, context, suggestions = [], placeholder, className = '' }: {
   talks: Talk[]; busy: boolean; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void; onMic: () => void;
-  onScopeChange: (scope: string) => void; location?: ChatLocation; suggestions?: string[]; placeholder: string; className?: string;
+  onScopeChange: (scope: string) => void; context?: VisitContext; suggestions?: string[]; placeholder: string; className?: string;
 }) {
   const t = useT();
   const lang = useLang();
   const audio = useAudio();
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
   const [elapsed, setElapsed] = useState(0);
   const [lb, setLb] = useState<{ items: LbItem[]; i: number } | null>(null);
   const hist = useRef<HTMLDivElement>(null);
-  const scope = [location?.ids.zone_id, location?.ids.topic_id, location?.ids.item_id].join('/');
-  const expanded = location ? open : talks.length > 0 || busy;
+  const scope = [context?.zone_id, context?.topic_id, context?.item_id].join('/');
+  const expanded = talks.length > 0 || busy;
 
   useLayoutEffect(() => { onScopeChange(scope); setLb(null); }, [onScopeChange, scope]);
 
@@ -37,7 +35,6 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
 
   const send = (question?: string) => {
     if (!(question ?? query).trim() || busy) return;
-    if (location) setOpen(true);
     onSend(question);
   };
   useEffect(() => {
@@ -57,30 +54,20 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
 
   return (
     <section className={`chat-dock2 ${className}`} aria-label={t('askLabel')}>
-      {location && (
-        <div className="chat-heading">
-          <button type="button" className="visit-action chat-toggle" onClick={() => setOpen(v => !v)} aria-controls={panelId} aria-expanded={open}
-            title={t(open ? 'hideChat' : 'showChat')}>
-            <MessageCircle />{t('assistant')}{open ? <ChevronUp /> : <ChevronDown />}
-          </button>
-          <small className="chat-context">{t('chatLocation')} · {location.label}</small>
-        </div>
-      )}
-      <div id={panelId} className="chat-panel" hidden={!expanded}>
-        <div className="chat-panel-head">
-          <strong>{t('chatHistory')} <small>({talks.filter(x => x.role === 'user').length})</small></strong>
-          {talks.length > 0 && <button type="button" className="visit-icon" onClick={onClear} aria-label={t('clearChat')} title={t('clearChat')}><Trash2 size={17} /></button>}
-        </div>
-        {expanded && (
-            <div className="chat-history2" ref={hist} aria-live="polite">
-              {talks.length === 0 && <p className="chat-empty">{placeholder}</p>}
-              {talks.map((talk, k) => {
-                const key = `chat:${scope}:${k}`;
-                const mine = audio.key === key;
-                const loading = mine && audio.status === 'loading';
-                const playing = mine && audio.status === 'playing';
-                const listeningLabel = t(loading || playing ? 'pause' : 'listenAnswer');
-                return (
+      {expanded && (
+        <div className="chat-panel">
+          <div className="chat-panel-head">
+            <strong>{t('chatHistory')} <small>({talks.filter(x => x.role === 'user').length})</small></strong>
+            {talks.length > 0 && <button type="button" className="visit-icon" onClick={onClear} aria-label={t('clearChat')} title={t('clearChat')}><Trash2 size={17} /></button>}
+          </div>
+          <div className="chat-history2" ref={hist} aria-live="polite">
+            {talks.map((talk, k) => {
+              const key = `chat:${scope}:${k}`;
+              const mine = audio.key === key;
+              const loading = mine && audio.status === 'loading';
+              const playing = mine && audio.status === 'playing';
+              const listeningLabel = t(loading || playing ? 'pause' : 'listenAnswer');
+              return (
                 <div className={`chat-msg ${talk.role} ${talk.error ? 'error' : ''}`} key={k}>
                   <p>{talk.text}</p>
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
@@ -112,19 +99,18 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
                     </div>
                   )}
                 </div>
-                );
-              })}
-              {busy && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
-            </div>
-          )}
-      </div>
-      {location && suggested}
+              );
+            })}
+            {busy && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
+          </div>
+        </div>
+      )}
       <form className="chat-form2" onSubmit={e => { e.preventDefault(); send(); }}>
         <button type="button" className="chat-mic" onClick={onMic} aria-label={t('voiceInput')} title={t('voiceInput')}><Mic size={20} /></button>
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder={placeholder} aria-label={t('askLabel')} maxLength={800} />
         <button type="submit" className="chat-send" disabled={busy || !query.trim()} aria-label={t('send')} title={t('send')}><SendHorizontal size={19} aria-hidden="true" /></button>
       </form>
-      {!location && suggested}
+      {suggested}
       {lb && <Lightbox items={lb.items} index={lb.i} onIndex={i => setLb(v => (v ? { ...v, i } : v))} onClose={() => setLb(null)} />}
     </section>
   );

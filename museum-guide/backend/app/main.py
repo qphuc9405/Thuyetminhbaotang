@@ -36,6 +36,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         source_engine = get_engine(settings.database_url)
         with session_scope() as db:
             chunks, imgs, links = R.load_chunks(db), R.load_images(db), R.chunk_image_links(db)
+            event_links = R.event_chunk_links(db)
         if not chunks:
             raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem KNOWLEDGE_IMPORT_GUIDE.md.")
         app.state.settings = settings
@@ -45,7 +46,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         app.state.llm = llm or LLMService(settings)
         app.state.tts = tts or TTSService(settings)
         app.state.narration = NarrationService(settings, app.state.tts)
-        app.state.visits = ContextManager(Path(settings.images_root) / "knowledge_base/zones.json", chunks, links)
+        app.state.visits = ContextManager(Path(settings.images_root) / "knowledge_base/zones.json", chunks, links, event_links)
         app.state.rag = RagService(settings, app.state.index, app.state.image_index, app.state.llm, {i["image_id"]: i for i in imgs}, links)
         log.info("Sẵn sàng: %d chunk, %d ảnh, retrieval=%s", len(chunks), len(imgs), app.state.index.backend)
         try:

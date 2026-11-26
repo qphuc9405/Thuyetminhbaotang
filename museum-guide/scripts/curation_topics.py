@@ -336,6 +336,100 @@ TOPICS = [
         ]),
 ]
 
+# Giới thiệu cấp chủ đề, dẫn tới các mục đã có trong tuyến.
+TOPIC_OVERVIEWS = {
+    "topic-1": {
+        "intro": (
+            "Đọc Hiệp định đình chỉ chiến sự ngày 20 tháng 7 năm 1954 cùng Tuyên bố cuối cùng ngày hôm sau để hiểu giới tuyến quân sự tạm thời được xác lập ra sao. Bản đồ khu phi quân sự cho thấy quy định trên văn bản được thể hiện trên thực địa như thế nào.",
+            "Read the 20 July 1954 ceasefire agreement alongside the Final Declaration issued the next day to see how the provisional military line was established. The demilitarized-zone map shows how those provisions were applied on the ground.",
+            "将1954年7月20日的停战协定与次日发表的《最后宣言》对照阅读，可以了解临时军事分界线如何划定。非军事区地图展示了书面规定如何落实到实地。",
+        ),
+        "story_title": ("Từ phụ lục bản đồ đến việc qua giới tuyến", "From the map annex to crossing the line", "从地图附件到越过分界线"),
+        "story": (
+            "Phụ lục hiệp định mô tả giới tuyến từ cửa biển Cửa Tùng dọc theo sông Bến Hải. Người muốn qua giới tuyến phải được Ủy ban Liên hiệp cho phép theo Điều 6. Trong Tuyên bố cuối cùng, đoạn 6 xác định đường phân giới không phải biên giới chính trị hay lãnh thổ. Ba chi tiết này giúp đọc bản đồ và mục giấy thông hành trong cùng bối cảnh.",
+            "The agreement’s annex traces the line from the Cua Tung river mouth along the Ben Hai River. Under Article 6, crossing required authorization from the Joint Commission. Paragraph 6 of the Final Declaration says the line was not a political or territorial boundary. Together these details put the map and the travel-pass entry in context.",
+            "协定附件写明，分界线从松口河口沿边海河延伸。根据第六条，越线须经联合委员会许可。《最后宣言》第六段指出，分界线并非政治或领土边界。对照这三处文字，就能理解地图与通行证条目为何放在一起。",
+        ),
+        "narration": (
+            "Hãy bắt đầu với bản đồ khu phi quân sự. Tìm cửa biển Cửa Tùng và lần theo sông Bến Hải về phía tây. Sau đó mở văn bản Hiệp định và mục giấy thông hành để thấy một đường kẻ trên bản đồ đã đi vào đời sống qua những quy định về qua lại.",
+            "Start with the demilitarized-zone map. Find the Cua Tung river mouth and follow the Ben Hai westward. Then open the agreement and the travel-pass entry to see how a line on the map shaped daily crossings.",
+            "请先看非军事区地图。找到松口河口，再沿边海河向西看。接着打开协定文本和通行证条目，了解地图上的一条线如何通过通行规定影响日常生活。",
+        ),
+        "items": ["hiep-dinh", "ban-do", "thong-hanh"],
+        "images": ["BKFIG04", "IMG035"],
+        "cites": [("SRC001", 53, None, None), ("SRC006", None, None, None)],
+        "web": ["DOC001", "DOC002", "DOC003", "DOC004"],
+    },
+    "topic-2": {
+        "intro": (
+            "Ở Vĩnh Linh, địa đạo gắn với việc bảo vệ dân làng dưới bom đạn, còn hệ thống truyền thanh giữ tiếng nói của bờ Bắc trên giới tuyến. Dụng cụ đào, mảnh bom và sơ đồ loa giúp đọc những cách người dân bám làng và duy trì sinh hoạt.",
+            "In Vinh Linh, tunnels sheltered villagers from bombing while broadcasting kept the north bank’s voice on the air. Tunnel tools, bomb fragments and the loudspeaker diagram show how people stayed in their villages and kept daily life going.",
+            "在永灵，地道为村民躲避轰炸提供庇护，广播则让北岸的声音传到分界线上。掘洞工具、炸弹碎片和扩音系统示意图，帮助参观者了解当地人如何坚守村庄、维持生活。",
+        ),
+        "story_title": ("Những ngày đào thử ở Vịnh Mốc", "The first trial dig at Vinh Moc", "永木地道的试掘"),
+        "story": (
+            "Trong chuyên đề của Báo Nhân Dân, ông Hồ Văn Triêm nhớ lại buổi đào thử ở Vịnh Mốc. Ông cùng ba đoàn viên tham gia nhóm đào thử, trong khi Đồn 140 triển khai một mũi khác. Kết quả sau hai ngày khiến nhóm tin rằng có thể tiếp tục. Lời kể ghi lại một quyết định của cả làng từ góc nhìn của người trực tiếp cầm cuốc.",
+            "In a Nhan Dan feature, Ho Van Triem recalls the trial dig at Vinh Moc. He joined three other youth members in the trial team while Post 140 started work on another approach. After two days, the results convinced the team it could go on. His account records a village decision through the eyes of someone who did the digging.",
+            "在《人民报》的专题报道中，Hồ Văn Triêm 回忆了永木地道的试掘。他与另外三名团员参加试掘，第140哨所同时从另一处开工。两天后的结果使试掘小组有了继续挖掘的信心。这段回忆从亲历者的视角记录了村庄的共同决定。",
+        ),
+        "narration": (
+            "Ở Vịnh Mốc, ông Hồ Văn Triêm cùng ba đoàn viên đào thử địa đạo. Sau hai ngày, kết quả cho họ niềm tin để tiếp tục. Bây giờ, mời bạn nhìn sơ đồ phóng thanh hai bờ và mở mục loa 500 oát để tìm hiểu cách tiếng nói vẫn vang lên trên mặt đất.",
+            "At Vinh Moc, Ho Van Triem and three other youth members carried out a trial dig. After two days, the results gave them confidence to continue. Now look at the diagram of the loudspeakers on the two banks and open the 500-watt speaker entry to find out how broadcasting continued above ground.",
+            "在永木，Hồ Văn Triêm 和另外三名团员参加了地道试掘。两天后的结果使他们有了继续挖掘的信心。现在请看看两岸广播系统图，再打开五百瓦扩音器条目，了解地面上的广播如何持续。",
+        ),
+        "items": ["dia-dao", "bom-dan", "choi-loa"],
+        "images": ["BKFIG08", "IMG041"],
+        "cites": [("SRC001", 112, None, None), ("SRC001", 202, None, "1.362 lần"), ("SRC005", None, 18, "6KvA"),
+                  ("SRC006", None, None, None)],
+        "web": ["WEB011"],
+    },
+    "topic-3": {
+        "intro": (
+            "Nhìn từ Gio Linh và các làng bờ Nam, giới tuyến hiện ra qua những việc cụ thể: giữ liên lạc với người thân và tổ chức vượt sông. Bưu thiếp ghi lại đường liên lạc của các gia đình. Tư liệu về bến đò giúp hiểu vai trò của du kích và người chèo đò.",
+            "Seen from Gio Linh and the south-bank villages, the demarcation line shaped how people kept in touch with relatives and crossed the river. Postcards record family contact. Accounts of the ferry landings show the roles of guerrillas and boat crews.",
+            "从由灵和南岸村庄望去，分界线影响着亲人之间的联系，也影响着渡河的方式。明信片留下了家庭联系的踪迹，渡口资料则帮助理解游击队员与船工的作用。",
+        ),
+        "story_title": ("Đi tìm dấu bến đò C", "Looking for the traces of Landing C", "寻找C渡口的踪迹"),
+        "story": (
+            "Khi trở lại Tùng Luật năm 2024, phóng viên Báo Nhân Dân nghe bà Ngô Thị Thọ nhắc đến một bến khác với bến chở bộ đội mà bà từng làm việc. Đó là bến C, nơi đưa thương binh và liệt sĩ từ bờ Nam về bờ Bắc. Dấu bến đã mờ theo thời gian. Lời kể của bà dẫn nhóm phóng viên tìm thêm nhân chứng ở làng Cổ Mỹ để đối chiếu vị trí.",
+            "On a 2024 visit to Tung Luat, Nhan Dan reporters heard Ngo Thi Tho recall a landing other than the one where she ferried soldiers. At Landing C, boats brought wounded and fallen soldiers from the south to the north bank. The landing’s traces had faded. Her account led the reporters to seek other witnesses in Co My village to check its location.",
+            "2024年，《人民报》记者重访松律时，吴氏寿提到一处与她当年运送部队的渡口不同的渡口。船只在C渡口把伤员和牺牲的战士从南岸送回北岸。如今渡口痕迹已淡去，她的讲述引导记者到古美村寻找其他见证者，核对旧址。",
+        ),
+        "narration": (
+            "Hãy nhìn bức bưu thiếp trong sách rồi mở câu chuyện bến đò. Đặt hai tư liệu cạnh nhau, ta thấy những cách khác nhau để giữ liên lạc qua sông Bến Hải. Trong câu chuyện bến C, lời kể của người chèo đò còn giúp lần lại một địa điểm đã mờ dấu.",
+            "Look at the postcard reproduced in the book, then open the ferry story. The two records show different ways of staying connected across the Ben Hai. At Landing C, a ferrywoman’s account also helps trace a place whose marks have faded.",
+            "请先看书中印载的明信片，再打开渡口故事。两种资料展示了人们维系边海河两岸联系的不同方式。在C渡口的故事中，船工的回忆还帮助人们追寻一处已难辨认的旧址。",
+        ),
+        "items": ["do-du-kich", "thu-tu", "nam-bac"],
+        "images": ["BKFIG10", "IMG039"],
+        "cites": [("SRC001", 153, None, None), ("SRC003", None, 73, "Cầu Hiền Lương nhìn từ phía Nam"),
+                  ("SRC006", None, None, None)],
+        "web": ["WEB014"],
+    },
+    "topic-4": {
+        "intro": (
+            "Năm 1972 là bước ngoặt của Quảng Trị. Mốc 30 tháng 4 năm 1975 đặt những đổi thay ở đôi bờ trong tiến trình thống nhất đất nước. Chủ đề theo dấu hai việc diễn ra song song ở địa phương: người dân nối lại việc qua sông và khôi phục đất canh tác ở Gio Linh.",
+            "The events of 1972 marked a turning point for Quang Tri. The 30 April 1975 milestone places the changes on the two banks in the national reunification story. This topic follows two local efforts: restoring river crossings and reclaiming farmland in Gio Linh.",
+            "1972年是广治的转折点。1975年4月30日这一节点把两岸的变化放进国家统一的历程。本主题关注当地同时开展的两件事：恢复过河往来，以及在由灵复垦农田。",
+        ),
+        "story_title": ("Chuyến đò trở lại với đời thường", "When the ferry returned to everyday life", "渡船重回日常生活"),
+        "story": (
+            "Báo Nhân Dân kể rằng khi việc đi lại giữa hai bờ được nối lại, vợ chồng ông Nguyễn Hải Nam và bà Nguyễn Thị Sính chở nhiều thanh niên qua sông để gặp gỡ. Câu chuyện nối với những đám cưới qua cầu sau năm 1973. Trong khi đó, tư liệu về Gio Linh ghi lại công việc rà phá bom mìn và khai hoang để có thể trở lại đồng ruộng.",
+            "Nhan Dan recounts that when crossings resumed, ferryman Nguyen Hai Nam and his wife Nguyen Thi Sinh carried young people across the river to meet each other. Their story leads into the weddings that crossed the bridge after 1973. Records from Gio Linh, meanwhile, describe mine clearance and land reclamation so farming could resume.",
+            "《人民报》记载，两岸恢复往来后，Nguyễn Hải Nam 与妻子 Nguyễn Thị Sính 摆渡，送许多年轻人过河相会。这段经历与1973年后过桥迎亲的故事相连。与此同时，由灵的资料记下了人们为重新耕作而开展的排雷和复垦工作。",
+        ),
+        "narration": (
+            "Từ câu chuyện Dốc Miếu năm 1972, mời bạn chuyển sang những chuyến đò đời thường và công việc tái thiết ở Gio Linh. Bức ảnh chụp cầu hai màu là ảnh di tích ngày nay. Xem ảnh cùng các nguồn bên dưới để phân biệt cảnh hiện tại với những mốc lịch sử được kể.",
+            "From the story of Doc Mieu in 1972, move on to everyday ferry trips and reconstruction in Gio Linh. The two-coloured bridge photograph shows the site in modern times. Read it alongside the sources below to distinguish the present-day scene from the historical events.",
+            "请从1972年的狗庙故事，转到重返日常生活的渡船和由灵的重建工作。双色桥照片拍摄的是今天的遗址。请结合下方资料，区分眼前的景象与讲述中的历史事件。",
+        ),
+        "items": ["doc-mieu", "sum-hop", "tai-thiet"],
+        "images": ["IMG045"],
+        "cites": [("SRC006", None, None, None)],
+        "web": ["WEB017", "WEB019", "WEB009", "WEB004"],
+    },
+}
+
 # Ba hiện vật lớn đặt giữa phòng → mở thẳng hiện vật trong chủ đề
 ROOM_ARTIFACTS = [
     dict(id="me-va-co", topic="topic-3", room=(30.7, 81.4), label=("Mẹ Vĩnh Linh vá cờ", "Mothers mending the flag", "母亲补国旗")),

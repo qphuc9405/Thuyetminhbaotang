@@ -4,6 +4,7 @@ import json
 import pytest
 
 from app.core.security import looks_like_injection, neutralize_context
+from app.schemas import VisitContext
 from app.services.context_builder import build_context
 from app.services.rag_service import MSG, validate_llm_output
 from app.services.text_utils import detect_language
@@ -47,6 +48,18 @@ def test_gr05_hal03_ungrounded_year_flagged(client):
     assert any(w.startswith("ungrounded_years:1999") for w in j["warnings"]) and j["confidence"] == "low"
 
 
+def test_year_from_uncited_passage_does_not_support_reviewed_citation():
+    from app.services.context_builder import BuiltContext
+
+    ctx = BuiltContext("", {
+        "S1": {"content": "Khánh thành năm 2008.", "area_id": "cau_hien_luong_song_ben_hai"},
+        "S2": {"content": "Năm 2005 là mốc khác trong khu di tích."},
+    }, {}, False, [])
+    completion = llm_json("Khánh thành năm 2005 [S1].", used=("S1",))["message"]["content"]
+    result = validate_llm_output(completion, ctx, "")
+    assert "years_missing_from_cited_sources:2005" in result["warnings"]
+
+
 def test_llm03_llm_reports_insufficient(client):
     client.fake.llm_script.append(llm_json("Ngữ cảnh không đủ thông tin.", used=(), insufficient=True, conf="low"))
     j = chat(client, "Cột cờ Hiền Lương có bao nhiêu đèn điện?").json()
@@ -58,6 +71,17 @@ def test_llm04_hal01_out_of_domain_abstains_without_llm_call(client):
     assert j["mode"] == "abstain" and j["insufficient_evidence"] is True and j["sources"] == []
     assert client.fake.llm_calls == []  # không tốn quota
     assert j["answer"] == MSG["insufficient"]["en"]
+
+
+@pytest.mark.parametrize(("question", "lang"), [
+    ("Nhà trưng bày hiện có bao nhiêu hiện vật sau khi kiểm kê tuần này?", "vi"),
+    ("What are the current ticket prices for the ferry landing?", "en"),
+    ("今天贤良桥的实时风速是多少？", "zh"),
+])
+def test_current_operational_facts_are_not_inferred_from_archive(client, question, lang):
+    result = chat(client, question, lang).json()
+    assert result["mode"] == "abstain" and result["answer"] == MSG["insufficient"][lang]
+    assert result["sources"] == [] and client.fake.llm_calls == []
 
 
 def test_visit_context_resolves_exhibit_and_isolates_history(client):
@@ -86,6 +110,18 @@ def test_visit_context_does_not_authorize_out_of_scope_question(client):
     answer = client.post("/api/chat", json={"context": {"zone_id": "museum", "topic_id": "topic-1", "item_id": "hiep-dinh"},
                                            "message": "Who won the 2018 football world cup?", "language": "en"}).json()
     assert answer["insufficient_evidence"] and not client.fake.llm_calls
+
+
+def test_visit_context_uses_line_ranges_and_event_relations(client):
+    visits = client.app.state.visits
+    paint = visits.resolve(VisitContext(zone_id="bridge", item_id="cau-hai-mau"), "vi")
+    assert {"SRC004-L011", "SRC004-L020"} <= paint.anchor_ids
+    loudspeaker = visits.resolve(VisitContext(zone_id="museum", topic_id="topic-2", item_id="choi-loa"), "vi")
+    hall = visits.resolve(VisitContext(zone_id="museum"), "vi")
+    assert "SRC004-L041" in loudspeaker.anchor_ids <= hall.anchor_ids
+    assert "SRC004-L020" not in loudspeaker.anchor_ids
+    signing = visits.resolve(VisitContext(zone_id="bridge", item_id="EV-X01"), "vi")
+    assert "KX001" in signing.anchor_ids
 
 
 def test_deictic_answer_requires_an_exhibit_source(client):

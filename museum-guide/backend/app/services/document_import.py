@@ -33,6 +33,14 @@ def checksum(value) -> str:
     return digest(json.dumps(value, ensure_ascii=False, sort_keys=True).encode())
 
 
+class SectionScope(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    area_id: str = Field(pattern=r"^[\w-]{1,64}$")
+    zone_id: str = Field(pattern=r"^[\w-]{1,64}$")
+    topic_id: str | None = Field(default=None, pattern=r"^[\w-]{1,64}$")
+    item_id: str | None = Field(default=None, pattern=r"^[\w-]{1,64}$")
+
+
 class Metadata(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     key: str | None = Field(default=None, max_length=512)
@@ -49,6 +57,9 @@ class Metadata(BaseModel):
     topic_id: str | None = Field(default=None, pattern=r"^[\w-]{1,64}$")
     item_id: str | None = Field(default=None, pattern=r"^[\w-]{1,64}$")
     first_printed_page: int | None = Field(default=None, ge=1)
+    accessed_at: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    existing_source_id: str | None = Field(default=None, pattern=r"^[\w-]{1,32}$")
+    section_scopes: dict[str, SectionScope] = Field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -64,6 +75,7 @@ class JsonSection(BaseModel):
     title: str | None = Field(default=None, max_length=500)
     text: str
     printed_page: int | None = Field(default=None, ge=1)
+    pdf_page: int | None = Field(default=None, ge=1)
 
 
 class JsonDocument(BaseModel):
@@ -87,7 +99,7 @@ class Parsed:
 
     @property
     def source_id(self) -> str:
-        return f"IMP-{self.identity[:28]}"
+        return self.metadata.existing_source_id or f"IMP-{self.identity[:28]}"
 
     def summary(self) -> dict:
         return {"file": self.path.name, "source_id": self.source_id, "title": self.metadata.title,
@@ -300,7 +312,7 @@ def parse(path: Path, data: tuple[bytes, dict, str, str], max_chars: int) -> Par
             for part in document.sections:
                 sections.headings.clear()
                 sections.heading(1, part.title or "")
-                sections.lines(part.text, printed_page=part.printed_page)
+                sections.lines(part.text, pdf_page=part.pdf_page, printed_page=part.printed_page)
         else:
             sections.lines(document.text or "")
     elif ext == ".pdf":
@@ -325,13 +337,17 @@ def parse(path: Path, data: tuple[bytes, dict, str, str], max_chars: int) -> Par
         raise ValueError("first_printed_page chỉ áp dụng PDF.")
     if metadata.zone_id is None and (metadata.topic_id or metadata.item_id):
         raise ValueError("topic_id và item_id cần zone_id.")
+    if set(metadata.section_scopes) - {part.section for part in sections.parts}:
+        raise ValueError("section_scopes chứa tên mục không có trong văn bản.")
     metadata.title = metadata.title or path.stem.replace("_", " ")
     metadata.language = metadata.language or detect_language(" ".join(p.text for p in sections.parts)[:10000])
     chunks = chunks_for(sections.parts, max_chars)
     # Bản sao đổi tên/đổi metadata vẫn có cùng nội dung. Vị trí trích dẫn thuộc revision.
     content_hash = digest(" ".join(p.text for p in sections.parts).encode())
     identity = checksum(["key", metadata.key] if metadata.key else ["path", str(path.resolve())])
-    revision = checksum([FORMAT_VERSION, metadata.model_dump(), [asdict(c) for c in chunks]])
+    values = metadata.model_dump(exclude={"accessed_at", "existing_source_id", "section_scopes"})
+    values.update(metadata.model_dump(include={"accessed_at", "existing_source_id", "section_scopes"}, exclude_defaults=True))
+    revision = checksum([FORMAT_VERSION, values, [asdict(c) for c in chunks]])
     return Parsed(path, metadata, identity, file_hash, input_hash, content_hash, revision, chunks, pages)
 
 

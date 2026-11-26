@@ -12,14 +12,24 @@ def row_to_dict(r, skip=()) -> dict:
 
 
 def load_chunks(db: Session) -> list[dict]:
-    query = (select(M.Chunk).join(M.Source)
+    query = (select(M.Chunk, M.Source.url, M.Source.author, M.Source.publisher,
+                    M.Source.document_date, M.Source.accessed_date).join(M.Source)
              .where(M.Chunk.verification_status.notin_(M.IMPORT_EXCLUDED), M.Source.verification_status.notin_(M.IMPORT_EXCLUDED))
              .order_by(M.Chunk.chunk_id))
     scopes = {}
     if inspect(db.connection()).has_table(M.ImportedDocument.__tablename__):
         for source_id, details in db.execute(select(M.ImportedDocument.source_id, M.ImportedDocument.details)):
-            scopes[source_id] = {key: details[key] for key in ("zone_id", "topic_id", "item_id") if details.get(key)}
-    return [{**row_to_dict(c), **scopes.get(c.source_id, {})} for c in db.scalars(query)]
+            scopes[source_id] = details
+    result = []
+    for chunk, url, author, publisher, date, accessed in db.execute(query):
+        details = scopes.get(chunk.source_id, {})
+        scope = details.get("section_scopes", {}).get(chunk.section) or details
+        row = row_to_dict(chunk)
+        if details:
+            row.update({key: scope[key] for key in ("area_id", "zone_id", "topic_id", "item_id") if scope.get(key)})
+            row.update(source_url=url, author=author, publisher=publisher, publication_date=date, accessed_at=accessed)
+        result.append(row)
+    return result
 
 
 def load_images(db: Session) -> list[dict]:
@@ -44,3 +54,15 @@ def chunk_image_links(db: Session) -> dict[str, list[tuple[str, str]]]:
     for k in out:
         out[k].sort(key=lambda x: 0 if x[1] != "topic_corroborated" else 1)
     return out
+
+
+def event_chunk_links(db: Session) -> dict[str, set[str]]:
+    query = select(M.Relation.from_id, M.Relation.to_id).where(
+        M.Relation.from_type == "event",
+        M.Relation.to_type == "chunk",
+        M.Relation.relation.in_(("evidenced_by", "documented_by_external_source")),
+    )
+    links: dict[str, set[str]] = {}
+    for event_id, chunk_id in db.execute(query):
+        links.setdefault(event_id, set()).add(chunk_id)
+    return links

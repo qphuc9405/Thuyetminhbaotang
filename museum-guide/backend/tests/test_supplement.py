@@ -9,6 +9,7 @@ import unicodedata
 
 import pytest
 
+from app.schemas import VisitContext
 from tests.conftest import ROOT, llm_json
 
 SUPP_IMAGES = [f"IMG{n:03d}" for n in range(35, 51)]
@@ -294,8 +295,14 @@ def test_museum_topics_four_topics_sourced(client):
     assert set(t["needs_label"]) == {"vi", "en", "zh"}
     ids = set()
     for tp in tops:
+        overview = tp["overview"]
+        assert set(overview["item_ids"]) <= {i["id"] for i in tp["items"]}
+        assert overview["item_ids"] and len(overview["item_ids"]) == len(set(overview["item_ids"]))
+        assert overview["images"] and overview["citations"]
+        assert all(c.get("verified_anchor") is not False for c in overview["citations"])
         for l in ("vi", "en", "zh"):
             assert tp["title"][l] and tp["short"][l] and tp["subtitle"][l]
+            assert all(overview[key][l] for key in ("intro", "story_title", "story", "narration"))
         for it in tp["items"]:
             assert it["id"] not in ids; ids.add(it["id"])
             n = len(it["paragraphs"]["vi"])
@@ -318,4 +325,12 @@ def test_museum_topics_four_topics_sourced(client):
     # giấy thông hành: đúng thuật ngữ, trang 48
     th = next(i for i in tops[0]["items"] if i["id"] == "thong-hanh")
     assert any(c.get("printed_page") == 48 for c in th["citations"])
+    assert tops[3]["overview"]["images"][0]["kind"] == "contemporary_photo"
     assert {a["topic"] for a in t["artifacts"]} <= {x["id"] for x in tops}
+
+    visits = client.app.state.visits
+    topic = visits.resolve(VisitContext(zone_id="museum", topic_id="topic-1"), "vi")
+    agreement = visits.resolve(VisitContext(zone_id="museum", topic_id="topic-1", item_id="hiep-dinh"), "vi")
+    assert "KX005" in topic.anchor_ids
+    assert "KX005" not in agreement.anchor_ids
+    assert "KX001" in agreement.anchor_ids

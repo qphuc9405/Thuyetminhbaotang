@@ -158,7 +158,9 @@ class RetrievalIndex:
         """Danh từ riêng (viết hoa, không đứng đầu câu) KHÔNG xuất hiện trong kho và không thuộc glossary -> câu hỏi nhắc thực thể ngoài kho."""
         gl = " ".join(" ".join(a) for _, a in match_groups(query))
         out = []
-        words = [w for w in re.findall(r"[\wÀ-ỹ]+", query) if w[0].isupper() and len(w) > 2]
+        # Các mã như B号渡口 viết liền với chữ Hán thuộc glossary, không phải tên Latin lạ.
+        words = [w for w in re.findall(r"\w+", query)
+                 if w[0].isupper() and len(w) > 2 and not re.search(r"[一-鿿]", w)]
         for w in words:
             f = fold(w)
             if len(f) >= 3 and f not in self.vocab and f not in gl and f not in GENERIC_Q and f not in STOP:
@@ -173,6 +175,12 @@ class RetrievalIndex:
             if flt.get("source_ids") and c["source_id"] not in flt["source_ids"]: m[i] = False; continue
             if flt.get("source_types") and c["source_type"] not in flt["source_types"]: m[i] = False; continue
             if flt.get("chapter_ids") and c["chapter_id"] not in flt["chapter_ids"]: m[i] = False; continue
+            if flt.get("area_id") and c.get("area_id") != flt["area_id"]:
+                m[i] = False
+                continue
+            if flt.get("topic_id") and c.get("topic_id") != flt["topic_id"]:
+                m[i] = False
+                continue
             if flt.get("language") and c["language"] != flt["language"]: m[i] = False; continue
             pa, pb = flt.get("printed_from"), flt.get("printed_to")
             if (pa or pb) and c["printed_page"] is not None:
@@ -275,6 +283,21 @@ class RetrievalIndex:
         # nếu một ghi chú nằm trong nhóm đầu (2k) thì gắn thêm đúng 1 ghi chú vào CUỐI danh sách để LLM thấy chỗ các nguồn khác nhau.
         if not qp["reranked"]:
             notes = [i for i in order[: max(2 * k, 10)] if self.chunks[i]["source_type"] == "CURATOR_NOTE"][:1]
+        if boost_ids and not anchor_ids and not flt:
+            scoped = []
+            dense_scores = comps.get("dense")
+            for i in order:
+                chunk = self.chunks[i]
+                if chunk["chunk_id"] not in boost_ids or not chunk.get("area_id") or chunk["verification_status"] != "reviewed_verified":
+                    continue
+                coverage = self.concept_coverage(qp, i)
+                similarity = float(dense_scores[i]) if dense_scores is not None else 0.0
+                if coverage >= 0.45 or similarity >= 0.80:
+                    scored = float(fused[i]) + 0.04 * coverage + 0.18 * max(0.0, similarity - 0.70)
+                    scoped.append((scored, i))
+            # Giữ hạng đầu toàn kho và dành tối đa hai chỗ cho nguồn đã đối chiếu của điểm đang xem.
+            promoted = [i for _, i in sorted(scoped, reverse=True) if i not in order[:1]][:2]
+            order = order[:1] + promoted + [i for i in order[1:] if i not in promoted]
         order = [i for i in order if self.chunks[i]["source_type"] != "CURATOR_NOTE"][:k] + notes
         hits = []
         for rnk, i in enumerate(order, 1):

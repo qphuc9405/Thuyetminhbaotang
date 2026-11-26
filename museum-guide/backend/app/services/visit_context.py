@@ -14,6 +14,7 @@ HERE = re.compile(
     r"(?:hiện vật|đồ vật|chủ đề|nơi|khu vực|câu chuyện) này|ở đây|tại đây|"
     r"this (?:artifact|exhibit|item|room|place|topic|story)|\bhere\b|"
     r"这个展品|这件展品|这里|这个主题|这件文物", re.I)
+LINE_RANGE = re.compile(r"dòng (\d+)(?:[–-](\d+))?")
 
 
 @dataclass(frozen=True)
@@ -39,17 +40,29 @@ def _matches_citation(chunk: dict, refs: list[dict]) -> bool:
         if page is not None:
             if first is not None and first <= page <= (chunk.get("printed_page_end") or first):
                 return True
-        elif ref.get("provision") == chunk.get("provision") and ref.get("provision"):
+            continue
+        provision = ref.get("provision")
+        chunk_provision = chunk.get("provision")
+        if provision and provision == chunk_provision:
             return True
-        elif ref.get("url") and chunk.get("source_type") == "HISTORICAL_DOCUMENT":
+        ref_lines = LINE_RANGE.fullmatch(provision or "")
+        chunk_lines = LINE_RANGE.fullmatch(chunk_provision or "")
+        if ref_lines and chunk_lines:
+            first, last = chunk_lines.groups()
+            ref_first, ref_last = ref_lines.groups()
+            if int(first) <= int(ref_last or ref_first) and int(ref_first) <= int(last or first):
+                return True
+        if ref.get("url") and chunk.get("source_type") == "HISTORICAL_DOCUMENT":
             # Nguồn của tủ trưng bày có thể trỏ cả văn kiện, còn SQLite lưu từng điều.
             return True
     return False
 
 
 class ContextManager:
-    def __init__(self, path: Path, chunks: list[dict], image_links: dict[str, list[tuple[str, str]]]):
+    def __init__(self, path: Path, chunks: list[dict], image_links: dict[str, list[tuple[str, str]]],
+                 event_links: dict[str, set[str]] | None = None):
         self.scopes: dict[tuple, tuple[dict, frozenset[str], frozenset[str]]] = {}
+        event_links = event_links or {}
         try:
             zones = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -68,7 +81,8 @@ class ContextManager:
             notes = {note for n in evidence for note in n.get("notes", [])}
             linked = {cid for cid, values in image_links.items()
                       if any(im in images and basis != "topic_corroborated" for im, basis in values)}
-            anchors = frozenset(c["chunk_id"] for c in chunks if _matches_citation(c, refs) or (
+            event_chunks = {cid for n in evidence for cid in event_links.get(n.get("event_id", ""), ())}
+            anchors = frozenset(c["chunk_id"] for c in chunks if c["chunk_id"] in event_chunks or _matches_citation(c, refs) or (
                 c.get("zone_id") == zone and (topic is None or c.get("topic_id") == topic)
                 and (item is None or c.get("item_id") == item)
             ))
@@ -88,9 +102,20 @@ class ContextManager:
                 intro = hall["intro"]
                 add(zone_id, None, intro["id"], intro, [intro])
                 for topic in hall["topics"]:
-                    add(zone_id, topic["id"], None, topic, topic["items"])
+                    add(zone_id, topic["id"], None, topic, [topic.get("overview") or {}, *topic["items"]])
                     for item in topic["items"]:
                         add(zone_id, topic["id"], item["id"], item, [item])
+                # Khu Nhà trưng bày dùng bằng chứng của gian khánh tiết và cả bốn chủ đề.
+                parent = (zone_id, None, None)
+                label, related, anchors = self.scopes[parent]
+                for (scope_zone, _, _), (_, child_related, child_anchors) in self.scopes.items():
+                    if scope_zone == zone_id:
+                        related |= child_related
+                        anchors |= child_anchors
+                self.scopes[parent] = label, related, anchors
+
+    def has_scope(self, zone: str, topic: str | None, item: str | None) -> bool:
+        return (zone, topic, item) in self.scopes
 
     def resolve(self, ids: VisitContext | None, language: str) -> VisitScope | None:
         if ids is None:

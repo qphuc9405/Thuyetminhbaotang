@@ -28,8 +28,14 @@ const HALL = {
     intro: { id: 'khanh-tiet', label: { vi: 'Tượng Chủ tịch Hồ Chí Minh', en: 'Statue of President Ho Chi Minh', zh: '胡志明主席雕像' }, room: [52, 36], focus: [52, 40, 1.8],
       paragraphs: { vi: ['Giới thiệu một.', 'Giới thiệu hai.'], en: ['Intro.', 'Two.'], zh: ['介绍。', '二。'] }, citations: [cite], images: [img('IMG035')] },
     topics: [
-      topic(1, 'Chia cắt', '分隔', [titem('hiep-dinh', 'Văn bản Hiệp định', 'Agreement text', '协定文本'),
-        titem('thong-hanh', 'Giấy thông hành', 'Passes', '通行证', { needs_source: true, images: [], needs_note: { vi: 'Chưa có ảnh giấy thông hành.', en: 'No photo.', zh: '无照片。' } })]),
+      {
+        ...topic(1, 'Chia cắt', '分隔', [titem('hiep-dinh', 'Văn bản Hiệp định', 'Agreement text', '协定文本'),
+          titem('thong-hanh', 'Giấy thông hành', 'Passes', '通行证', { needs_source: true, images: [], needs_note: { vi: 'Chưa có ảnh giấy thông hành.', en: 'No photo.', zh: '无照片。' } })]),
+        overview: {
+          intro: { vi: 'Giới thiệu về giới tuyến.' }, story_title: { vi: 'Một câu chuyện từ bản đồ' }, story: { vi: 'Câu chuyện qua giới tuyến.' },
+          narration: { vi: 'Mời bạn xem bản đồ.' }, item_ids: ['thong-hanh'], images: [img('IMG035')], citations: [cite],
+        },
+      },
       topic(2, 'Lũy thép', '钢铁堡垒', [titem('dia-dao', 'Dụng cụ đào địa đạo', 'Tunnel tools', '挖地道工具'), titem('choi-loa', 'Cuộc chiến chọi loa', 'Loudspeaker contest', '斗喇叭')]),
       topic(3, 'Khát vọng thống nhất', '统一的渴望', [titem('choi-co', 'Chọi cờ', 'Flag contest', '斗旗')]),
       topic(4, 'Giải phóng – Hồi sinh', '解放与新生', [titem('sum-hop', 'Đôi bờ sum họp', 'Reunited', '团圆', { images: [], links: [{ source_id: 'WEB019', title: 'Bài', publisher: 'Báo Nhân Dân', url: 'https://example.org/a', access_status: 'read_full_article' }] })]),
@@ -201,6 +207,29 @@ describe('bộ điều khiển âm thanh', () => {
 });
 
 describe('Nhà trưng bày theo 4 chủ đề', () => {
+  it('đọc, nghe giới thiệu chủ đề và mở đúng mục liên quan', async () => {
+    const request = mockFetch({ tts: 'ok' });
+    window.location.hash = '#museum/topic-1/hiep-dinh';
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Giới thiệu chủ đề' }));
+    const dialog = screen.getByRole('dialog', { name: 'Giới thiệu chủ đề' });
+    const panel = within(dialog);
+    expect(panel.getByText('Giới thiệu về giới tuyến.')).toBeTruthy();
+    expect(panel.getByRole('heading', { name: 'Một câu chuyện từ bản đồ' })).toBeTruthy();
+    expect(panel.getByRole('img', { name: 'Ảnh IMG035' })).toBeTruthy();
+    expect(panel.getByTitle(cite.source_title)).toBeTruthy();
+    const callsForOverview = () => request.mock.calls.filter(([url, options]) =>
+      String(url).endsWith('/api/narration/generate') && String(options?.body).includes('Mời bạn xem bản đồ.'));
+    expect(callsForOverview()).toHaveLength(0);
+    fireEvent.click(panel.getByRole('button', { name: 'Phát thuyết minh' }));
+    await waitFor(() => expect(callsForOverview()).toHaveLength(1));
+    fireEvent.click(panel.getByRole('button', { name: 'Giấy thông hành' }));
+    expect(screen.queryByRole('dialog', { name: 'Giới thiệu chủ đề' })).toBeNull();
+    expect(window.location.hash).toBe('#museum/topic-1/thong-hanh');
+    expect(screen.getByRole('complementary', { name: 'Giấy thông hành' })).toBeTruthy();
+    expect(getAudio().key).not.toMatch(/^overview-/);
+  });
+
   it('phòng chính có 4 chủ đề; bấm chủ đề → phóng vào trang chủ đề; Esc về phòng thì tắt tiếng; về bản đồ cũng tắt tiếng', async () => {
     mockFetch();
     window.location.hash = '#museum';
@@ -284,6 +313,9 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     render(<App />);
     await screen.findAllByRole('button', { name: /^Chủ đề \d: / });
     const input = screen.getByRole('textbox', { name: /Câu hỏi tra cứu/ });
+    expect(screen.queryByRole('button', { name: 'Trợ lý bảo tàng' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Gợi ý câu hỏi' })).toBeNull();
+    expect(screen.queryByText(/^Hội thoại/)).toBeNull();
     fireEvent.change(input, { target: { value: 'Đấu loa?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
     expect(await screen.findByText('Câu trả lời có ảnh.')).toBeTruthy();
@@ -294,6 +326,10 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     expect(within(dlg).getByText('2 / 2')).toBeTruthy();
     fireEvent.keyDown(dlg, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá hội thoại' }));
+    expect(screen.queryByText(CHAT.answer)).toBeNull();
+    expect(screen.queryByText(/^Hội thoại/)).toBeNull();
+    expect(screen.getByRole('textbox', { name: /Câu hỏi tra cứu/ })).toBe(input);
   });
 });
 
@@ -306,6 +342,8 @@ describe('Các khu khác', () => {
     expect(await screen.findByRole('heading', { name: 'The two-coloured bridge' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /Soldier guide at Hien Luong Bridge/ })).toBeTruthy();
     expect(screen.getByPlaceholderText('Ask about Hien Luong Bridge…')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Museum assistant' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Try asking' })).toBeNull();
     speech.cancel.mockClear();
     await act(async () => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(speech.cancel).toHaveBeenCalled(); // Back của trình duyệt cũng tắt tiếng
