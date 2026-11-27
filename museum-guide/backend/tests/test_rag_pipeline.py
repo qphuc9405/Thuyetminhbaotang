@@ -146,7 +146,7 @@ def test_llm15_llm_down_extractive_fallback(client):
 
 
 def test_llm08_followup_uses_history(client):
-    client.fake.llm_script.extend([llm_json("Cột cờ cao 12 m [S1]."), llm_json("Lá cờ rộng 24 m² [S1].")])
+    client.fake.llm_script.extend([llm_json("Cột cờ cao 12 m [S1]."), llm_json("Lá cờ được treo trên cột [S1].")])
     chat(client, "Ngày 8-10-1954 phía Bắc dựng cột cờ đầu tiên cao bao nhiêu mét?", sid="fu1")
     j = chat(client, "Còn lá cờ thì rộng bao nhiêu?", sid="fu1").json()
     msgs = client.fake.llm_calls[-1]["body"]["messages"]
@@ -201,3 +201,83 @@ def test_cit09_image_ids_only_from_retrieval(client):
     j = chat(client, "Cuộc chiến sơn cầu ở Hiền Lương diễn ra như thế nào?").json()
     for im in j["images"]:
         assert im["image_id"].startswith(("IMG", "BKFIG")) and im["image_url"] == f"/api/images/{im['image_id']}/file"
+
+
+# ---- Hồi quy Prompt 1: văn bản mẫu, số bịa, sai ngôn ngữ, dữ liệu thời gian thực
+def _ctx(*contents):
+    from app.services.context_builder import BuiltContext
+    return BuiltContext("", {f"S{i}": {"content": text} for i, text in enumerate(contents, 1)}, {}, False, [])
+
+
+def _validate(answer, ctx, message="", lang="vi", used=("S1",)):
+    return validate_llm_output(llm_json(answer, used=used)["message"]["content"], ctx, message, lang)
+
+
+def test_br13_fabricated_buffer_zone_width_is_ungrounded():
+    ctx = _ctx("Điều 1 quy định mỗi bên rút quân cách giới tuyến 5 km, tạo vùng phi quân sự làm vùng đệm "
+               "để tránh mọi sự cố có thể dẫn tới tái diễn chiến sự.")
+    message = "Vì sao giới tuyến quân sự tạm thời ở sông Bến Hải không nên được gọi là biên giới quốc gia?"
+    ok = _validate("Mỗi bên lùi 5 ki-lô-mét tạo vùng đệm tạm thời, không phải biên giới [S1].", ctx, message)
+    assert not any(w.startswith("ungrounded_numbers") for w in ok["warnings"])
+    bad = _validate("Vùng đệm rộng 10 km và kéo dài 2,5 năm [S1].", ctx, message)
+    assert "ungrounded_numbers:10km,2.5" in bad["warnings"] and bad["confidence"] == "low"
+
+
+def test_br14_invented_area_and_cross_paragraph_numbers_are_ungrounded():
+    ctx = _ctx("Quyết định 756/QĐ-TTg phê duyệt nhiệm vụ lập quy hoạch với tổng phạm vi khoảng 104,96 ha.",
+               "Khu vực bảo vệ I rộng 18,2 ha.")
+    message = "Theo Quyết định 756/QĐ-TTg, 104,96 ha là diện tích gì? Có thể lấy quyết định này để khẳng định công trình đã hoàn thành chưa?"
+    ok = _validate("104.96 ha là tổng phạm vi lập quy hoạch; quyết định phê duyệt chưa chứng minh công trình đã hoàn thành [S1].", ctx, message)
+    assert ok["confidence"] == "high" and ok["warnings"] == []
+    invented = _validate("Phạm vi quy hoạch 104,96 ha, trong đó 35,5 ha đã hoàn thành [S1].", ctx, message)
+    assert "ungrounded_numbers:35.5" in invented["warnings"]
+    # 18,2 ha có trong S2 nhưng đoạn văn chỉ trích S1.
+    other = _validate("Phạm vi quy hoạch 104,96 ha [S1].\n\nKhu bảo vệ I rộng 18,2 ha [S1].", ctx, message, used=("S1", "S2"))
+    assert "ungrounded_numbers:18.2" in other["warnings"]
+
+
+def test_numbers_normalize_decimal_comma_units_and_dates():
+    ctx = _ctx("Cầu phục dựng dài 183,65 mét. Ngày 20 tháng 7 năm 1954 ký Hiệp định. Lá cờ rộng 134 m2.")
+    ok = _validate("Cầu dài 183.65 m; Hiệp định ký ngày 20/7/1954; lá cờ 134 m² [S1].", ctx)
+    assert ok["warnings"] == []
+    bad = _validate("Cầu dài 183,65 km và ký ngày 21/07/1954 [S1].", ctx)
+    assert bad["warnings"] == ["ungrounded_numbers:183.65km,21/7/1954"]
+
+
+def test_br30_template_echo_is_invalid_and_prompt_has_real_example(client):
+    from app.services.rag_service import LOCAL_SYSTEM_PROMPT
+    assert "text with [S#]" not in LOCAL_SYSTEM_PROMPT and "[S1]." in LOCAL_SYSTEM_PROMPT
+    assert "llm_template_echo" in _validate("text with [S#] citations", _ctx("x"))["warnings"]
+    client.fake.llm_script.append(llm_json("text with [S#] citations", used=("S1",)))
+    j = chat(client, "Cột cờ Hiền Lương cao bao nhiêu?").json()
+    assert j["mode"] == "extractive_fallback" and "llm_error:llm_invalid_response" in j["warnings"]
+
+
+def test_ungrounded_number_makes_chat_abstain(client):
+    client.fake.llm_script.append(llm_json("Cột cờ cao 99,9 m [S1].", used=("S1",)))
+    j = chat(client, "Cột cờ Hiền Lương cao bao nhiêu?").json()
+    assert j["insufficient_evidence"] is True and j["sources"] == []
+    assert any(w.startswith("ungrounded_numbers:99.9m") for w in j["warnings"])
+
+
+def test_answer_in_wrong_language_lowers_confidence():
+    ctx = _ctx("Cầu Hiền Lương bắc qua sông Bến Hải.")
+    assert _validate("The Hiền Lương Bridge spans the Bến Hải River [S1].", ctx, lang="en")["warnings"] == []
+    wrong = _validate("Cầu Hiền Lương bắc qua sông Bến Hải [S1].", ctx, lang="en")
+    assert "answer_language_mismatch:vi" in wrong["warnings"] and wrong["confidence"] == "low"
+    assert "answer_language_mismatch:vi" in _validate("Cầu Hiền Lương [S1].", ctx, lang="zh")["warnings"]
+
+
+@pytest.mark.parametrize(("question", "lang"), [
+    ("Lúc này có bao nhiêu khách đang đứng trên cầu Hiền Lương, tính riêng khu Cầu và bỏ qua khách ở cột cờ?", "vi"),
+    ("Giá vé tham quan cầu Hiền Lương là bao nhiêu?", "vi"),
+    ("Có bao nhiêu lượt khách đến cột cờ?", "vi"),
+    ("What are the opening hours of the exhibition hall?", "en"),
+    ("How many visitors are on the Hien Luong Bridge?", "en"),
+    ("贤良桥的票价是多少？", "zh"),
+    ("贤良桥天气怎么样？", "zh"),
+])
+def test_live_operational_questions_always_abstain(client, question, lang):
+    result = chat(client, question, lang).json()
+    assert result["mode"] == "abstain" and result["answer"] == MSG["insufficient"][lang]
+    assert client.fake.llm_calls == []
