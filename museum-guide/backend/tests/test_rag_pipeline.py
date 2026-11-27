@@ -281,3 +281,16 @@ def test_live_operational_questions_always_abstain(client, question, lang):
     result = chat(client, question, lang).json()
     assert result["mode"] == "abstain" and result["answer"] == MSG["insufficient"][lang]
     assert client.fake.llm_calls == []
+
+
+def test_compact_context_keeps_sentences_with_question_terms():
+    from app.services.context_builder import build_context
+    from app.services.rag_service import focus_terms
+
+    filler = "Đoạn mở đầu nói về bối cảnh chung của khu di tích và không chứa đáp án. " * 6
+    chunk = {"chunk_id": "c1", "source_id": "SRC003", "source_type": "BOOK", "source_title": "Sách",
+             "content": filler + "Mặt cầu bờ Bắc có 450 tấm ván, bờ Nam có 444 tấm ván.",
+             "verification_status": "secondary_unverified", "printed_page": 5}
+    ctx = build_context([chunk], [], max_chars=3100, compact=True, focus=focus_terms("Mặt cầu có bao nhiêu tấm ván?"))
+    assert "450 tấm ván" in ctx.source_map["S1"]["content"]
+    assert len(ctx.source_map["S1"]["content"]) <= 520

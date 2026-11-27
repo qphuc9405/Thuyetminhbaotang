@@ -53,3 +53,75 @@ Kết quả: `test_rag_pipeline.py` đạt 37/37. Toàn bộ backend đạt 162/
 
 - Cả hai lần chạy đều không có câu cần trả lời nào bị cổng bằng chứng chặn. **BR-14 qua cổng** và đạt ở cả hai lần, nên chưa có căn cứ đo được để nới `evidence_ok`.
 - Ba câu cần từ chối là BR-24 (tên kỹ sư 1952), BR-25 (số hiệu hồ sơ bản vẽ) và BR-29 (loa 500 W trên mặt cầu) vẫn được trả lời bằng câu trích không liên quan ở nhánh trích xuất. Đây là lỗi **không chặn**, không phải chặn nhầm. Cần một cổng cho nhánh trích xuất ở Prompt 3.
+
+## Prompt 2: nhập 3 nguồn ưu tiên (27/11/2026)
+
+Kho: `museum-guide/data/imports/project-completion/knowledge/museum-five-zones.db` (theo `DATABASE_URL`). Tất cả nguồn đang ở trạng thái `pending_review`, nên **chưa vào truy xuất**. Chunk mặc định tối đa 900 ký tự.
+
+| source_id | Nguồn | Loại | Chunk | Phạm vi nhập |
+| --- | --- | --- | ---: | --- |
+| `IMP-1ee1a373f13086803a840a08c9c9` | Tài liệu tuyên truyền 70 năm truyền thống Vĩnh Linh, Ban Tuyên giáo HU Vĩnh Linh, 07/02/2024 | SECONDARY_ARTICLE | 17 | Tr.1 (đoạn giới tuyến), mục II, III, IV (tr.3–6). Bỏ phần địa lý, dân cư và phần sau 1975. Đoạn cột cờ năm 1962 tách thành mục riêng, gắn khu `flag`. |
+| `IMP-09cd1bad4da9a85634422c486b38` | Nguyễn Chí Hiếu, "Vai trò của hậu phương Vĩnh Linh… 1965–1975", TC Khoa học ĐH Huế 133(6D), 2024 | ACADEMIC_RESEARCH | 38 | Phần nội dung tiếng Việt, trang in 78–86. Bỏ tóm tắt, abstract và tài liệu tham khảo. Không gắn khu. |
+| `IMP-d0b1af73b4affb3e6b5c5ae69a4e` | Google Arts & Culture, "Hien Luong Bridge: The Connection of Love" (Quang Binh Tourism Department) | WEB_ARTICLE (en) | 7 | **Tóm tắt dữ kiện do nhóm viết, không chép nguyên văn**, kèm URL. Mục cầu gắn khu `bridge`, mục cột cờ gắn khu `flag`, mục tượng đài gắn khu `monument`. |
+| `IMP-e2d528a2a8fdf86d522127c370ee` | Ghi chú đối chiếu (nhóm phát triển) | CURATOR_NOTE | 3 | Xem bên dưới. |
+
+Hai batch: `dc0eaf1d3f6d449680429600a04c7f5b` (3 nguồn) và `03562d3c36624d47a73b5471ddbfd06e` (ghi chú). Backup nằm trong `museum-five-zones.db.kb-backups/`.
+
+Tệp:
+
+- PDF gốc ở `museum-guide/research_sources/shared/originals/`: `VinhLinh70nam_BanTuyenGiao_2024.pdf`, `HauPhuongVinhLinh_NguyenChiHieu_2024.pdf`.
+- JSON đã nhập ở `museum-guide/research_sources/shared/prepared/`. Văn bản tách bằng `pdftotext -layout`. Mỗi mục được chia theo trang, giữ trang PDF và trang in (bài báo: trang in = trang PDF + 76).
+- Toàn văn 65 chunk để duyệt: `museum-guide/research_sources/shared/prepared/REVIEW_CHUNKS_2026-11-27.md`.
+
+Thay đổi code: thêm `CURATOR_NOTE` vào `SOURCE_TYPES` trong `backend/app/services/document_import.py`. Trước đó CLI không nhận loại này, dù truy xuất và context đã xử lý riêng ghi chú. `tests/test_knowledge_import.py` đạt 10/10.
+
+### Ghi chú đối chiếu (`IMP-e2d528a2a8fdf86d522127c370ee`), không chọn bên nào
+
+1. **Lá cờ trên cột 38,6 m năm 1962** (khu `flag`):
+   - Kho đang ghi lá cờ **134 m²** (SRC001 tr.188, SRC003 dòng 77, QĐND `IMP-520b…`).
+   - Nguồn 1 ghi lá cờ **108 m²** (tr.4).
+2. **Cột cờ hiện nay** (khu `flag`):
+   - Nguồn 3 ghi **28 m**, gồm 6 ống thép.
+   - Cột năm 1962 cao **38,6 m**, nên đây là hai cột khác nhau.
+   - Ngoài ra, VnExpress (WX005) ghi cột hiện nay **38,6 m** theo mẫu 1962. Các nguồn vênh nhau cả về cột hiện nay.
+3. **Chiều dài cầu phục dựng** (khu `bridge`):
+   - Nguồn 3 và SRC003 (dòng 34) ghi **182,97 m**.
+   - Cục Di sản (WEB006) ghi **183,65 m**.
+   - NOTE-02 cho biết biển trong ảnh IMG038 ghi 183,8 m.
+
+### Lệnh người dùng cần chạy sau khi đối chiếu bản gốc
+
+Chạy trong `museum-guide/backend`. Lệnh `reindex` cần backend đã dừng.
+
+```bash
+kb() { ../../.venv/bin/python -m app.knowledge_import "$@"; }
+for S in IMP-1ee1a373f13086803a840a08c9c9 IMP-09cd1bad4da9a85634422c486b38 IMP-d0b1af73b4affb3e6b5c5ae69a4e IMP-e2d528a2a8fdf86d522127c370ee; do
+  kb review "$S" --status approved --reviewer "<tên người duyệt>" --note "Đã đối chiếu bản gốc và số trang" --apply
+done
+kb reindex --apply
+kb indexed IMP-1ee1a373f13086803a840a08c9c9 --query "cột cờ mới bằng thép cao 38,6m"
+kb indexed IMP-09cd1bad4da9a85634422c486b38 --query "hậu phương Vĩnh Linh"
+kb indexed IMP-d0b1af73b4affb3e6b5c5ae69a4e --query "182.97 m"
+```
+
+Nếu không duyệt một nguồn, dùng `kb review <ID> --status rejected --apply`. Muốn hoàn tác lô gần nhất thì dùng `kb rollback`. Sau khi duyệt, chạy lại eval Cầu để xem ảnh hưởng tới điểm số trước Prompt 3.
+
+## Prompt 3: truy xuất, sinh câu trả lời, đa ngôn ngữ (27/11/2026)
+
+Các nguồn Prompt 2 vẫn `pending_review`, nên kho truy xuất không đổi so với Prompt 1. Mốc mới chạy lại trên cùng code.
+
+**Cách đo độ trễ.** Mỗi lần chạy, model được gỡ khỏi RAM trước (`keep_alive: 0`) để không dùng lại cache prompt của lần chạy trước. Với cách này, mốc có p50 4,2 s chứ không phải 0,7 s như khi chạy nóng (`p3_base.jsonl`). Mọi dòng dưới đây đều đo nguội. Tệp nằm trong `museum-guide/data/runtime/eval/`.
+
+| Mục | Tệp | Điểm | Trích dẫn | Từ chối đúng | Từ chối nhầm | p50 / p95 | Câu sai | Quyết định |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Mốc P3 | `p3_base_cold.jsonl` | 15/30 | 0,692 | 1/4 | 0/26 | 4,2 s / 8,5 s | 08, 11, 12, 13, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 29 | |
+| 1. Context | `p3_1_context_cold.jsonl` | 18/30 | 0,798 | 2/4 | 0/26 | 5,8 s / 9,7 s | 11, 13, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28 | Giữ |
+
+### Ghi chú từng mục
+
+1. **Context.**
+   - Nguyên nhân chính: nhánh chọn câu trích xuất chỉ giữ chunk `reviewed_verified`. Chunk sách đúng ở hạng 1–5 bị loại khỏi context, như SRC001-0432 (BR-08), SRC003-L018 (BR-12) và SRC003-L034 (BR-15).
+   - Sửa: nhánh trích xuất giữ 5 đoạn đầu theo thứ tự truy xuất (`LOCAL_CONTEXT_CHUNKS`), nên đoạn hạng 1 luôn có mặt và đứng đầu. Các hàm bằng chứng trực tiếp (bờ, chủ đề, năm xây, cột cờ) vẫn chỉ dùng chunk đã duyệt. Câu trích từ chunk chưa duyệt có `confidence = medium`, không phải `high`. Nhãn xác minh vẫn đi kèm nguồn.
+   - Chế độ compact cắt mỗi đoạn theo các câu chứa nhiều từ khoá câu hỏi nhất (`context_builder.focused_excerpt`, tối đa 520 ký tự), không cắt 900 ký tự đầu nữa. Đường LLM local giữ trần 2400 ký tự (có test độ trễ ràng buộc) và cũng dùng cách cắt này, nên vừa 4–5 đoạn thay vì khoảng 3.
+   - BR-12 đạt (450/444 tấm ván). BR-08 và BR-15 cũng đạt. BR-29 chuyển sang từ chối đúng.
+   - BR-28 chuyển sang sai, nhưng ở mốc nó đạt nhờ chữ "không" trong "trục không gian", tức trùng chữ khi chấm. Câu trả lời mới nói đúng về bến Tùng Luật.
