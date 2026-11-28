@@ -3,6 +3,7 @@ import VisitDialog from './VisitDialog';
 import { ArrowLeft, BookOpen, ChevronRight, Home, Images, Maximize2, X } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
 import NarrationBar from './Narration';
+import { type Entry } from './visitPortalApi';
 import { stopAll } from './audio';
 import { citeLabel, imgTitle, mgGet, mgUrl, uniqueCites, type Anecdote, type Citation, type MgImage } from './mg';
 import { pick, useLang, useT } from './i18n';
@@ -68,6 +69,29 @@ export function useLoad<T>(path: string | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, n]);
   return { data, error, retry: () => setN(x => x + 1) };
+}
+
+export function EditorialNotice({ zone }: { zone: string }) {
+  const lang = useLang();
+  const { data } = useLoad<{ items?: Entry[] }>(`/api/editorial/${zone}`);
+  if (!data?.items?.length) return null;
+  return (
+    <details className="editorial-notice">
+      <summary>{ { vi: 'Tư liệu và thông tin bổ sung', en: 'Additional visitor information', zh: '补充参观信息' }[lang] }</summary>
+      {data.items.map(entry => <article key={entry.id}>
+        <strong>{entry.evidence?.title ?? entry.title}</strong>
+        {entry.evidence && <>
+          <p lang="vi">{entry.evidence.content}</p>
+          <small>{[entry.evidence.source_title,
+            entry.evidence.printed_page != null ? `tr. ${entry.evidence.printed_page}` : entry.evidence.pdf_page != null ? `PDF ${entry.evidence.pdf_page}` : null,
+            entry.evidence.provision ?? entry.evidence.section].filter(Boolean).join(' · ')}</small>
+        </>}
+        {entry.kind === 'zone' && <p>{entry.text}</p>}
+        {entry.kind === 'source' && entry.url && /^https?:\/\//i.test(entry.url) &&
+          <p><a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.url}</a></p>}
+      </article>)}
+    </details>
+  );
 }
 
 export function BackButton({ onClick, label }: { onClick: () => void; label: string }) {

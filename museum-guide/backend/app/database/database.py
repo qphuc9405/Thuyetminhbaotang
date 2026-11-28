@@ -47,14 +47,36 @@ def get_session() -> Iterator[Session]:
 
 
 def runtime_sessions(path, source_engine):
-    if path is None:
-        return sessionmaker(bind=source_engine, expire_on_commit=False)
     from .models import ChatMessage, Narration
+    from .visitor_models import OPERATIONAL_TABLES
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
-    Base.metadata.create_all(engine, tables=[ChatMessage.__table__, Narration.__table__])
+    engine = source_engine
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch(mode=0o600, exist_ok=True)
+        path.chmod(0o600)
+        engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
+
+        @event.listens_for(engine, "connect")
+        def enable_foreign_keys(connection, _):
+            connection.execute("PRAGMA foreign_keys=ON")
+
+    Base.metadata.create_all(engine, tables=[ChatMessage.__table__, Narration.__table__, *OPERATIONAL_TABLES])
+    add_missing_columns(engine)
     return sessionmaker(bind=engine, expire_on_commit=False)
+
+
+def add_missing_columns(engine):
+    """Additive migration for runtime SQLite files created before a nullable column existed."""
+    from .visitor_models import OPERATIONAL_TABLES
+
+    with engine.begin() as connection:
+        for table in OPERATIONAL_TABLES:
+            present = {row[1] for row in connection.exec_driver_sql(f'PRAGMA table_info("{table.name}")')}
+            for column in table.columns:
+                if column.name not in present and column.nullable:
+                    kind = column.type.compile(dialect=engine.dialect)
+                    connection.exec_driver_sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {kind}')
 
 
 def get_runtime_session(request: Request) -> Iterator[Session]:

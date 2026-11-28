@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import chat, documents, health, images, narration, story, timeline, topics
+from .api import accounts, chat, documents, editorial, health, images, narration, story, tickets, timeline, topics
 from .config import Settings, get_settings
 from .core.exceptions import AppError
 from .core.logging import setup_logging
@@ -40,6 +40,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         if not chunks:
             raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem KNOWLEDGE_IMPORT_GUIDE.md.")
         app.state.settings = settings
+        app.state.account_limits = accounts.AccountLimits()
         app.state.runtime_sessions = runtime_sessions(settings.runtime_db_path, source_engine)
         app.state.index = create_retrieval(settings, chunks)
         app.state.image_index = ImageIndex(imgs)
@@ -47,7 +48,8 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         app.state.tts = tts or TTSService(settings)
         app.state.narration = NarrationService(settings, app.state.tts)
         app.state.visits = ContextManager(Path(settings.images_root) / "knowledge_base/zones.json", chunks, links, event_links)
-        app.state.rag = RagService(settings, app.state.index, app.state.image_index, app.state.llm, {i["image_id"]: i for i in imgs}, links)
+        app.state.rag = RagService(settings, app.state.index, app.state.image_index, app.state.llm, {i["image_id"]: i for i in imgs}, links,
+                                   visits=app.state.visits)
         log.info("Sẵn sàng: %d chunk, %d ảnh, retrieval=%s", len(chunks), len(imgs), app.state.index.backend)
         try:
             yield
@@ -63,6 +65,8 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
     async def limit_body(request: Request, call_next):
         cl = request.headers.get("content-length")
         limit = settings.max_narration_request_bytes if request.url.path == "/api/narration/generate" else settings.max_request_bytes
+        if request.url.path == "/api/tickets/scan":
+            limit = tickets.UPLOAD_LIMIT + 4096
         if cl and cl.isdigit() and int(cl) > limit:
             return JSONResponse({"error": {"code": "request_too_large", "message": "Yêu cầu quá lớn."}}, status_code=413)
         return await call_next(request)
@@ -76,7 +80,8 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         errs = [{"loc": [str(x) for x in er["loc"]], "msg": er["msg"]} for er in e.errors()]
         return JSONResponse({"error": {"code": "validation_error", "message": "Dữ liệu không hợp lệ.", "details": errs}}, status_code=422)
 
-    for r in (health.router, chat.router, images.router, topics.router, timeline.router, documents.router, narration.router, story.router):
+    for r in (health.router, chat.router, images.router, topics.router, timeline.router, documents.router, narration.router, story.router,
+              accounts.router, tickets.router, editorial.router):
         app.include_router(r)
 
     # Production: phục vụ frontend đã build (frontend/dist) cùng origin -> không cần CORS/proxy. Dev dùng `npm run dev`.

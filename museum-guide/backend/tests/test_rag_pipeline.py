@@ -294,3 +294,20 @@ def test_compact_context_keeps_sentences_with_question_terms():
     ctx = build_context([chunk], [], max_chars=3100, compact=True, focus=focus_terms("Mặt cầu có bao nhiêu tấm ván?"))
     assert "450 tấm ván" in ctx.source_map["S1"]["content"]
     assert len(ctx.source_map["S1"]["content"]) <= 520
+
+
+def test_evidence_gate_dense_rescue_needs_coverage_phrase_and_similarity():
+    from app.services.rag_service import evidence_ok
+    from app.services.retrieval_service import Hit
+
+    def hit(cov, dense, phrase=2):
+        return Hit(chunk_id="c", score=0.1, rank=1, components={"dense": dense}, coverage=cov,
+                   gate={"strong": False, "group_cov": 0.0, "phrase": phrase})
+
+    kw = {"min_cov": 0.5, "min_cos": 0.06, "dense_min": 0.85, "dense_cov": 0.7}
+    assert evidence_ok([hit(0.74, 0.854)], **kw)              # RAG-011: Quyết định 11/QĐ
+    assert not evidence_ok([hit(0.74, 0.84)], **kw)
+    assert not evidence_ok([hit(0.60, 0.90)], **kw)
+    assert not evidence_ok([hit(0.74, 0.90, phrase=0)], **kw)
+    assert not evidence_ok([hit(0.74, 0.90)], **{**kw, "dense_min": None})  # sparse: giữ luật cũ
+    assert not evidence_ok([hit(0.90, 0.90)], **kw, unknown_entities=["Xyz"])

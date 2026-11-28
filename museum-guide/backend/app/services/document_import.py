@@ -20,7 +20,8 @@ FORMATS = {".pdf", ".docx", ".txt", ".md", ".markdown", ".json"}
 MAX_FILE_BYTES = 64 * 1024 * 1024
 FORMAT_VERSION = 1
 SOURCE_TYPES = {"IMPORTED_DOCUMENT", "BOOK", "HISTORICAL_DOCUMENT", "ACADEMIC_RESEARCH",
-                "MUSEUM_DESCRIPTION", "REFERENCE_WORK", "SECONDARY_ARTICLE", "WEB_ARTICLE"}
+                "MUSEUM_DESCRIPTION", "REFERENCE_WORK", "SECONDARY_ARTICLE", "WEB_ARTICLE",
+                "CURATOR_NOTE"}
 HEADING = re.compile(r"^\s*(?:(#{1,6})\s+(.+?)\s*#*|((?:Chương|Phần|Mục|Điều|Chapter|Section)\s+[\wIVX]+(?:[.\s:]|$).{0,140}))\s*$", re.I)
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 

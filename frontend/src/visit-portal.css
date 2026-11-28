@@ -1,0 +1,35 @@
+.visit-portal { display:grid; gap: 12px; color:inherit; }
+.visit-portal :is(h3,p) { margin: 3px 0; }
+.portal-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.portal-form { display:grid; gap:10px; }
+.portal-form label { display:grid; gap:4px; min-width:0; }
+.portal-form label.portal-checkbox { display:flex; align-items:center; }
+.portal-form :is(input, select, textarea, button), .portal-actions button {
+  padding:8px 10px; min-height:38px; color:inherit; background:#112b32;
+  border:1px solid #749398; border-radius:6px; font:inherit; max-width:100%;
+}
+.portal-form input[type=checkbox] { min-height:initial; }
+.portal-form button, .portal-actions button { cursor:pointer; }
+.portal-form button:hover, .portal-actions button:hover, .portal-actions button[aria-pressed=true] { background:#26525d; }
+.portal-form button:disabled, .portal-actions button:disabled { opacity:.56; cursor:default; }
+.portal-account { overflow-wrap:anywhere; }
+.portal-inline { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+.portal-inline label { flex:1 1 9rem; }
+.portal-card, .portal-admin form, .portal-stat {
+  display:grid; gap:8px; border:1px solid #536f73; border-radius:8px; padding:12px; margin-block:6px;
+}
+.portal-qr { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.portal-qr img { background:white; border-radius:4px; }
+.portal-stat { display:flex; flex-wrap:wrap; gap:12px; }
+.portal-error { color:#ffb9aa; }
+.portal-form blockquote { margin:0; padding:8px; border-left:2px solid #9ab0b5; }
+.editorial-notice { margin-block:8px; padding:6px 10px; border-left:2px solid currentColor; overflow-wrap:anywhere; }
+.editorial-notice summary { cursor:pointer; font-weight:600; }
+.editorial-notice article { margin-block:8px; }
+.editorial-notice p { margin:3px 0; }
+.portal-types { display:flex; flex-wrap:wrap; gap:10px; margin:0; padding:10px; border:1px solid #536f73; border-radius:8px; }
+.portal-types legend { padding-inline:4px; }
+.portal-types label { flex:1 1 9rem; }
+.portal-day { display:grid; gap:6px; }
+.portal-day table { width:100%; border-collapse:collapse; }
+.portal-day :is(th, td) { padding:4px 6px; text-align:left; border-bottom:1px solid #3d5a5f; }

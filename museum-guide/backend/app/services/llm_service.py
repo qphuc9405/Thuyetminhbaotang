@@ -61,7 +61,8 @@ class LLMService:
             raise ConfigError("Ollama chưa xác nhận model có trọng số cục bộ.", code="ollama_offline_config")
         self._local_model_verified_until = time.monotonic() + 60
 
-    async def chat(self, messages: list[dict], *, json_mode: bool = True, temperature: float = 0.1, max_tokens: int = 1200) -> LLMResult:
+    async def chat(self, messages: list[dict], *, json_mode: bool = True, temperature: float = 0.1, max_tokens: int = 1200,
+                   output_schema: dict | None = None) -> LLMResult:
         self._check_config()
         url = self.s.ollama_host.rstrip("/") + "/api/chat"
         headers = {"Content-Type": "application/json"}
@@ -71,7 +72,7 @@ class LLMService:
         body = {"model": self.model, "messages": messages, "stream": False,
                 "options": {"temperature": temperature, "num_predict": max_tokens}}
         if json_mode:
-            body["format"] = "json"
+            body["format"] = output_schema or "json"
         if self.s.local_llm:
             body["keep_alive"] = "30m"
             body["options"]["num_ctx"] = self.s.llm_context_tokens

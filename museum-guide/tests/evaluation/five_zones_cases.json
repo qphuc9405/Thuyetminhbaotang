@@ -1,0 +1,1363 @@
+{
+  "bridge": [
+    {
+      "q": "Cầu Hiền Lương lịch sử bị phá hủy vào năm nào?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cầu Hiền Lương và công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "1967"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Hồ sơ di sản ghi bề rộng phần lưu thông của cầu Hiền Lương phục dựng là bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cầu Hiền Lương và công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "3,20",
+          "3.20",
+          "3,2",
+          "3.2"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Tỉnh phục dựng cầu Hiền Lương nhằm bảo tồn điều gì?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cầu Hiền Lương và công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "chung tich",
+          "chia cat"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Chiếc cầu dùng làm mẫu phục dựng được xây năm nào và mất vào năm nào?",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cầu Hiền Lương và công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "1952"
+        ],
+        [
+          "1967"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Cây cầu Hiền Lương đầu tiên được dựng vào năm nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Khu vực đôi bờ · Các thế hệ cầu và màu sơn"
+      ],
+      "expect": [
+        [
+          "1928"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Nửa phía Bắc và phía Nam của cầu Hiền Lương sơn màu gì?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Khu vực đôi bờ · Các thế hệ cầu và màu sơn"
+      ],
+      "expect": [
+        [
+          "xanh"
+        ],
+        [
+          "vang"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Vì sao lan can cầu Hiền Lương phục dựng có hai màu?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Khu vực đôi bờ · Các thế hệ cầu và màu sơn"
+      ],
+      "expect": [
+        [
+          "chia cat",
+          "gioi tuyen"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Cầu Hiền Lương năm 1952 gồm bao nhiêu nhịp?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Khu vực đôi bờ · Thông số cầu năm 1952"
+      ],
+      "expect": [
+        [
+          "7",
+          "bay"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Mặt cầu Hiền Lương năm 1952 lát vật liệu gì?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Khu vực đôi bờ · Thông số cầu năm 1952"
+      ],
+      "expect": [
+        [
+          "go thong"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Sông Bến Hải bắt nguồn từ núi nào?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Sông Bến Hải · Từ núi Động Chân tới cửa biển Cửa Tùng"
+      ],
+      "expect": [
+        [
+          "dong chan"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "DOC001"
+      ]
+    },
+    {
+      "q": "Sông Bến Hải đổ ra biển qua cửa nào?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Sông Bến Hải · Từ núi Động Chân tới cửa biển Cửa Tùng"
+      ],
+      "expect": [
+        [
+          "cua tung"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "DOC001"
+      ]
+    },
+    {
+      "q": "Hiệp định Genève năm 1954 đã biến sông Bến Hải thành biên giới cố định giữa hai nước phải không?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Sông Bến Hải · Từ núi Động Chân tới cửa biển Cửa Tùng"
+      ],
+      "expect": [
+        [
+          "tam thoi"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "DOC001"
+      ]
+    },
+    {
+      "q": "Điểm bán vé cầu Hiền Lương chấp nhận thẻ JCB hôm nay không?",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "vi"
+    },
+    {
+      "q": "Năm nào bị phá hủy?",
+      "kind": "visit_short",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cầu Hiền Lương và công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "1967"
+        ]
+      ]
+    },
+    {
+      "q": "Còn chiều rộng phần lưu thông?",
+      "kind": "followup",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cầu Hiền Lương và công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "3,20",
+          "3.20",
+          "3,2",
+          "3.2"
+        ]
+      ],
+      "previous": "Hồ sơ Cục Di sản mô tả cầu Hiền Lương phục dựng dài bao nhiêu mét?"
+    },
+    {
+      "q": "Kỳ đài Hiền Lương thuộc bờ nào?",
+      "kind": "switch",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "bo bac"
+        ]
+      ],
+      "target": "flag"
+    }
+  ],
+  "flag": [
+    {
+      "q": "Hồ sơ Cục Di sản mô tả Kỳ đài Hiền Lương gồm những phần nào?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "dai"
+        ],
+        [
+          "cot"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Hồ sơ Cục Di sản ghi phần cột Kỳ đài Hiền Lương cao bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "28"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Phần cột 28 m trong hồ sơ Cục Di sản ghép từ bao nhiêu đoạn thép ống?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "6",
+          "sau"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Hồ sơ Cục Di sản ghi 28 m. Có thể lấy đó làm chiều cao cột Hiền Lương năm 1962 không?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "28"
+        ],
+        [
+          "1962",
+          "38,6",
+          "38.6"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB004"
+      ]
+    },
+    {
+      "q": "Báo Quân đội nhân dân ghi cột cờ phi lao ở Hiền Lương dựng ngày nào năm 1954?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "10"
+        ],
+        [
+          "8"
+        ],
+        [
+          "1954"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cột cờ bằng phi lao được Báo Quân đội nhân dân ghi năm 1954 cao bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "12"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Theo bài Ngô Minh, so sánh chất liệu cột cờ Hiền Lương năm 1954 và tháng 7/1957.",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+      ],
+      "expect": [
+        [
+          "phi lao"
+        ],
+        [
+          "thep"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cột lịch sử Hiền Lương cao 38,6 m được dựng năm nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Việc xây dựng cột cờ bờ Bắc năm 1962"
+      ],
+      "expect": [
+        [
+          "1962"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Báo Quân đội nhân dân ghi cách người giữ cờ Hiền Lương khôi phục cột sau biến cố 1967 như thế nào?",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Cuộc chọi cờ · Cột lịch sử năm 1962 và biến cố năm 1967"
+      ],
+      "expect": [
+        [
+          "go"
+        ],
+        [
+          "12",
+          "18"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Hai người may, vá cờ Hiền Lương được Báo Quân đội nhân dân nhắc tên là ai?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Những người giữ cờ · Nguyễn Thị Diệm và Nguyễn Đức Lãng"
+      ],
+      "expect": [
+        [
+          "nguyen thi diem"
+        ],
+        [
+          "nguyen duc lang"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Câu chuyện người vá cờ Hiền Lương gợi lên ý nghĩa gì của lá cờ?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Cầu Hiền Lương · Ký ức về người vá cờ"
+      ],
+      "expect": [
+        [
+          "doan ket",
+          "thong nhat",
+          "tinh than"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001",
+        "WEB001"
+      ]
+    },
+    {
+      "q": "Cột cờ Hiền Lương thuộc khu vực bảo vệ I hay II của cụm bờ Bắc theo Quyết định 756?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Điều 1, mục II.1 · Khu vực bảo vệ I của cụm di tích bờ Bắc"
+      ],
+      "expect": [
+        [
+          "bao ve i"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Ngày mai ở Kỳ đài Hiền Lương có bán vé ưu tiên cho đoàn 24 khách không?",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "vi"
+    },
+    {
+      "q": "Ở bờ nào?",
+      "kind": "visit_short",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "bo bac"
+        ]
+      ]
+    },
+    {
+      "q": "Còn ghép từ mấy đoạn thép ống?",
+      "kind": "followup",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cấu tạo Kỳ đài Hiền Lương trong hồ sơ di tích"
+      ],
+      "expect": [
+        [
+          "6",
+          "sau"
+        ]
+      ],
+      "previous": "Theo Cục Di sản, phần cột Kỳ đài Hiền Lương cao bao nhiêu?"
+    },
+    {
+      "q": "Tượng đài Khát vọng thống nhất ở bờ nào?",
+      "kind": "switch",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Vị trí và quy mô cụm tượng đài"
+      ],
+      "expect": [
+        [
+          "bo nam"
+        ]
+      ],
+      "target": "monument"
+    }
+  ],
+  "museum": [
+    {
+      "q": "Nhà trưng bày Vĩ tuyến 17 có mấy không gian chính theo Cục Di sản?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "hai",
+          "2"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Gian khánh tiết Nhà trưng bày đặt tượng ai?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "ho chi minh"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Hồ sơ Cục Di sản mô tả mấy chủ đề Nhà trưng bày?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "bon",
+          "4"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Khu trưng bày có những chủ đề lớn nào theo hồ sơ di sản?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "geneve",
+          "gio ne vo"
+        ],
+        [
+          "vinh linh"
+        ],
+        [
+          "1972"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Chủ đề 4 Nhà trưng bày lấy mốc giải phóng Quảng Trị nào?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Chủ đề 4, thời kỳ sau giải phóng Quảng Trị"
+      ],
+      "expect": [
+        [
+          "1972"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-4"
+      }
+    },
+    {
+      "q": "Khu phi quân sự trong Điều 1 Hiệp định Genève tối đa rộng bao nhiêu về mỗi bên?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "5"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Vì sao Điều 1 Hiệp định Genève đặt khu phi quân sự cạnh giới tuyến tạm thời?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương I, Điều 1 và 2"
+      ],
+      "expect": [
+        [
+          "vung dem",
+          "tranh"
+        ],
+        [
+          "chien su",
+          "xung dot"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC001"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Trang ký hồ sơ HB4524 ghi lập Hiệp định đình chỉ chiến sự ở Việt Nam ngày nào, giờ Genève?",
+      "kind": "date",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Ký kết, ngôn ngữ và hiệu lực"
+      ],
+      "expect": [
+        [
+          "20"
+        ],
+        [
+          "7"
+        ],
+        [
+          "1954"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC002"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Ai ký văn kiện đình chỉ chiến sự ở Việt Nam trong hồ sơ HB4524?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Ký kết, ngôn ngữ và hiệu lực"
+      ],
+      "expect": [
+        [
+          "ta quang buu"
+        ],
+        [
+          "delteil"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "DOC002"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-1"
+      }
+    },
+    {
+      "q": "Nghiên cứu của Phan Tuấn Dũng nêu những loại chương trình nào từ loa bờ Bắc?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Trang in 107 · Nội dung phát thanh từ bờ Bắc"
+      ],
+      "expect": [
+        [
+          "ca nhac",
+          "dan ca",
+          "ngam tho",
+          "kich"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC005"
+      ],
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-2"
+      }
+    },
+    {
+      "q": "Chú thích ảnh Nam Bắc sum họp nói tới niềm vui gì?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Thuyết minh ảnh · Nam Bắc sum họp"
+      ],
+      "expect": [
+        [
+          "doan tu",
+          "sum hop"
+        ]
+      ],
+      "lang": "vi",
+      "scope": {
+        "zone_id": "museum",
+        "topic_id": "topic-4"
+      }
+    },
+    {
+      "q": "Phóng sự ảnh VOV5 cho thấy những tư liệu về lá cờ và loa nào tại Nhà trưng bày?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Thuyết minh ảnh · Gian khánh tiết và hiện vật phát thanh"
+      ],
+      "expect": [
+        [
+          "ngoi sao",
+          "co"
+        ],
+        [
+          "loa"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Nhà trưng bày hiện có bao nhiêu hiện vật sau lần kiểm kê tuần này?",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "vi"
+    },
+    {
+      "q": "Gian khánh tiết có tượng ai?",
+      "kind": "visit_short",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "ho chi minh"
+        ]
+      ]
+    },
+    {
+      "q": "Còn gian khánh tiết đặt tượng ai?",
+      "kind": "followup",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Gian khánh tiết, gian trưng bày và bốn chủ đề"
+      ],
+      "expect": [
+        [
+          "ho chi minh"
+        ]
+      ],
+      "previous": "Nhà trưng bày có mấy không gian chính theo Cục Di sản?"
+    },
+    {
+      "q": "Nhà Liên hợp có kiểu mái nào?",
+      "kind": "switch",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Kiến trúc công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "bon mai",
+          "4 mai"
+        ]
+      ],
+      "target": "union"
+    }
+  ],
+  "monument": [
+    {
+      "q": "Tượng đài Khát vọng thống nhất nằm ở bờ nào sông Bến Hải?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Vị trí và quy mô cụm tượng đài"
+      ],
+      "expect": [
+        [
+          "bo nam"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Theo hồ sơ Cục Di sản, Cụm tượng đài nằm phía nào của quốc lộ 1A?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Vị trí và quy mô cụm tượng đài"
+      ],
+      "expect": [
+        [
+          "phia dong"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Hồ sơ di tích ghi diện tích cụm tượng đài Khát vọng thống nhất là bao nhiêu?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Vị trí và quy mô cụm tượng đài"
+      ],
+      "expect": [
+        [
+          "2.700",
+          "2700",
+          "2 700"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cụm tượng đài Khát vọng thống nhất và Kỳ đài đều nằm ở bờ Bắc phải không?",
+      "kind": "false_premise",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Vị trí và quy mô cụm tượng đài"
+      ],
+      "expect": [
+        [
+          "bo nam"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Cụm tượng đài Khát vọng thống nhất chia thành những phần chính nào?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Bệ, phù điêu và tượng bằng đá"
+      ],
+      "expect": [
+        [
+          "be"
+        ],
+        [
+          "tuong"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Bệ của tượng đài Khát vọng thống nhất có trang trí gì?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Bệ, phù điêu và tượng bằng đá"
+      ],
+      "expect": [
+        [
+          "phu dieu"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Tượng mẹ và con của cụm Khát vọng thống nhất được tạo bằng đá gì?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Bệ, phù điêu và tượng bằng đá"
+      ],
+      "expect": [
+        [
+          "da xanh"
+        ],
+        [
+          "thanh hoa"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "So sánh chiều cao tượng người mẹ và người con theo hồ sơ Cục Di sản.",
+      "kind": "multi",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Bệ, phù điêu và tượng bằng đá"
+      ],
+      "expect": [
+        [
+          "7,7",
+          "7.7"
+        ],
+        [
+          "5,5",
+          "5.5"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Hồ sơ Cục Di sản giải thích Cụm tượng đài thể hiện niềm tin nào?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Bệ, phù điêu và tượng bằng đá"
+      ],
+      "expect": [
+        [
+          "thong nhat"
+        ]
+      ],
+      "lang": "vi",
+      "baseline": [
+        "SRC001"
+      ]
+    },
+    {
+      "q": "Hình gì được bố trí làm nền phía sau tượng mẹ và con?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Khu vực bờ Nam · Bố cục người mẹ, người con và lá dừa nước"
+      ],
+      "expect": [
+        [
+          "la dua nuoc"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Bố cục người mẹ và con nhìn về bờ Bắc gợi hoàn cảnh gia đình nào?",
+      "kind": "meaning",
+      "ask": true,
+      "sections": [
+        "Khu vực bờ Nam · Bố cục người mẹ, người con và lá dừa nước"
+      ],
+      "expect": [
+        [
+          "chia cat",
+          "xa cach",
+          "cach tro",
+          "phan cach"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Quyết định 756 đặt Cụm tượng đài trong khu vực bảo vệ I hay II của bờ Nam?",
+      "kind": "work",
+      "ask": true,
+      "sections": [
+        "Điều 1, mục II.1.b · Cụm tượng đài trong khu vực bảo vệ bờ Nam"
+      ],
+      "expect": [
+        [
+          "bao ve i"
+        ]
+      ],
+      "lang": "vi"
+    },
+    {
+      "q": "Ai là người mẫu thật có hồ sơ xác nhận của hai nhân vật trong tượng đài?",
+      "kind": "outside",
+      "ask": false,
+      "sections": [],
+      "expect": [],
+      "lang": "vi"
+    },
+    {
+      "q": "Tạc bằng đá gì?",
+      "kind": "visit_short",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Bệ, phù điêu và tượng bằng đá"
+      ],
+      "expect": [
+        [
+          "da xanh"
+        ],
+        [
+          "thanh hoa"
+        ]
+      ]
+    },
+    {
+      "q": "Còn người con cao bao nhiêu?",
+      "kind": "followup",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Bệ, phù điêu và tượng bằng đá"
+      ],
+      "expect": [
+        [
+          "5,50",
+          "5,5",
+          "5.5"
+        ]
+      ],
+      "previous": "Hồ sơ Cục Di sản ghi tượng người mẹ cao bao nhiêu?"
+    },
+    {
+      "q": "Cầu Hiền Lương bị phá hủy năm nào?",
+      "kind": "switch",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Cầu Hiền Lương và công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "1967"
+        ]
+      ],
+      "target": "bridge"
+    }
+  ],
+  "union": [
+    {
+      "q": "Nhà Liên hợp ở bờ nào của sông Bến Hải?",
+      "kind": "basic",
+      "ask": true,
+      "sections": [
+        "Điều 1, mục II.1 · Nhà Liên hợp trong khu bảo vệ I bờ Bắc"
+      ],
+      "expect": [
+        [
+          "bo bac"
+        ]
+      ]
+    },
+    {
+      "q": "Nhà Liên hợp từng được dùng để làm gì?",
+      "kind": "basic",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Phòng giao ban và trưng bày"
+      ],
+      "expect": [
+        [
+          "giao ban",
+          "cuoc hop"
+        ]
+      ]
+    },
+    {
+      "q": "Cục Di sản mô tả Nhà Liên hợp có kiểu nhà và mái như thế nào?",
+      "kind": "architecture",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Kiến trúc công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "nha san"
+        ],
+        [
+          "bon mai",
+          "4 mai"
+        ]
+      ]
+    },
+    {
+      "q": "Mặt tiền hướng ra đường nào?",
+      "kind": "visit_short",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Kiến trúc công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "quoc lo 1a"
+        ]
+      ]
+    },
+    {
+      "q": "Cục Di sản mô tả nội thất Nhà Liên hợp chia mấy phân khu?",
+      "kind": "architecture",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Kiến trúc công trình phục dựng"
+      ],
+      "expect": [
+        [
+          "ba",
+          "3"
+        ]
+      ]
+    },
+    {
+      "q": "Còn khu giữa có mấy gian liên thông?",
+      "kind": "followup",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Phòng giao ban và trưng bày"
+      ],
+      "expect": [
+        [
+          "bon",
+          "4"
+        ]
+      ],
+      "previous": "Cục Di sản mô tả nội thất Nhà Liên hợp chia mấy phân khu?"
+    },
+    {
+      "q": "Theo hồ sơ Cục Di sản, cảnh giao ban ở Nhà Liên hợp có tổ nào giám sát?",
+      "kind": "source",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Phòng giao ban và trưng bày"
+      ],
+      "expect": [
+        [
+          "to quoc te 76",
+          "to 76"
+        ]
+      ]
+    },
+    {
+      "q": "Tổ Quốc tế 76 ở Hiền Lương có nhiệm vụ gì?",
+      "kind": "history",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Tổ Quốc tế 76 ở Hiền Lương"
+      ],
+      "expect": [
+        [
+          "giam sat"
+        ],
+        [
+          "qua lai",
+          "vi pham"
+        ]
+      ]
+    },
+    {
+      "q": "Theo Điều 34 của Hiệp định đình chỉ chiến sự, Ủy ban Quốc tế gồm những nước nào?",
+      "kind": "source",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương VI, Điều 34 và 35"
+      ],
+      "expect": [
+        [
+          "an do"
+        ],
+        [
+          "ba lan"
+        ],
+        [
+          "canada"
+        ]
+      ]
+    },
+    {
+      "q": "Điều 36 của Hiệp định nói các tổ kiểm tra giám sát điều gì?",
+      "kind": "deep",
+      "ask": true,
+      "sections": [
+        "Hồ sơ HB4524 · Chương VI, Điều 36"
+      ],
+      "expect": [
+        [
+          "dinh chien",
+          "dinh chi chien su",
+          "ngung ban"
+        ]
+      ]
+    },
+    {
+      "q": "Quyết định 756 xếp Nhà Liên hợp vào khu vực bảo vệ nào?",
+      "kind": "source",
+      "ask": true,
+      "sections": [
+        "Điều 1, mục II.1 · Nhà Liên hợp trong khu bảo vệ I bờ Bắc"
+      ],
+      "expect": [
+        [
+          "bao ve i"
+        ]
+      ]
+    },
+    {
+      "q": "Báo Nhân Dân ghi Nhà Liên hợp được hạ giải phần nào để đánh giá hư hỏng?",
+      "kind": "event",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Tu bổ cấu kiện năm 2025"
+      ],
+      "expect": [
+        [
+          "mai"
+        ],
+        [
+          "san"
+        ]
+      ]
+    },
+    {
+      "q": "Vì sao đơn vị thi công hạ giải cấu kiện gỗ Nhà Liên hợp năm 2025?",
+      "kind": "cause",
+      "ask": true,
+      "sections": [
+        "Nhà Liên hợp · Tu bổ cấu kiện năm 2025"
+      ],
+      "expect": [
+        [
+          "hu hong",
+          "danh gia"
+        ]
+      ]
+    },
+    {
+      "q": "Nhà Liên hợp hôm nay đón bao nhiêu khách?",
+      "kind": "insufficient",
+      "ask": false,
+      "sections": [],
+      "expect": []
+    },
+    {
+      "q": "Số sê-ri của chiếc đồng hồ trong phòng giao ban Nhà Liên hợp là gì?",
+      "kind": "insufficient",
+      "ask": false,
+      "sections": [],
+      "expect": []
+    },
+    {
+      "q": "Tượng đài Khát vọng thống nhất và Nhà Liên hợp cùng ở bờ Bắc à?",
+      "kind": "comparison",
+      "ask": true,
+      "sections": [
+        "Mục 1 · Vị trí và quy mô cụm tượng đài",
+        "Điều 1, mục II.1 · Nhà Liên hợp trong khu bảo vệ I bờ Bắc"
+      ],
+      "expect": [
+        [
+          "bo nam"
+        ],
+        [
+          "bo bac"
+        ]
+      ],
+      "target": "monument",
+      "require_all": true
+    }
+  ]
+}

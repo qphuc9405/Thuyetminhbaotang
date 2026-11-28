@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "key": "curator-note-doi-chieu-nguon-2024-vinh-linh-google-arts",
+    "title": "Ghi chú đối chiếu nguồn: cột cờ và chiều dài cầu phục dựng (nhóm phát triển biên soạn)",
+    "author": "Nhóm phát triển dự án",
+    "origin": "Ghi chú đối chiếu (CURATOR_NOTE) do nhóm phát triển biên soạn ngày 27/11/2026 khi nhập ba nguồn IMP-1ee1a373f13086803a840a08c9c9, IMP-09cd1bad4da9a85634422c486b38 và IMP-d0b1af73b4affb3e6b5c5ae69a4e. Ghi chú chỉ nêu lại số liệu của từng nguồn kèm vị trí, không kết luận nguồn nào đúng.",
+    "language": "vi",
+    "source_type": "CURATOR_NOTE",
+    "classification": "reference",
+    "document_date": "2026-11-27",
+    "accessed_at": "2026-11-27",
+    "section_scopes": {
+      "Đối chiếu 1. Diện tích lá cờ trên cột cờ 38,6 m năm 1962": {"area_id": "ky_dai_hien_luong", "zone_id": "flag"},
+      "Đối chiếu 2. Cột cờ hiện nay 28 m và cột cờ năm 1962": {"area_id": "ky_dai_hien_luong", "zone_id": "flag"},
+      "Đối chiếu 3. Chiều dài cầu Hiền Lương phục dựng": {"area_id": "cau_hien_luong_song_ben_hai", "zone_id": "bridge"}
+    }
+  },
+  "sections": [
+    {
+      "title": "Đối chiếu 1. Diện tích lá cờ trên cột cờ 38,6 m năm 1962",
+      "text": "Các nguồn cùng ghi năm 1962 bờ Bắc dựng cột cờ thép cao 38,6 m nhưng ghi diện tích lá cờ khác nhau. Sách SRC001 (tr.188, chunk SRC001-0443), bài SRC003 (dòng 77, chunk SRC003-L077) và Báo Quân đội nhân dân (IMP-520ba97ba7498633720e38c201d8) ghi lá cờ rộng 134 m². Tài liệu tuyên truyền kỷ niệm 70 năm truyền thống Vĩnh Linh của Ban Tuyên giáo Huyện ủy Vĩnh Linh, ngày 07/02/2024 (IMP-1ee1a373f13086803a840a08c9c9, tr.4, chunk KC-5962362c7616c46955c2d599806d5101473a076cc8a29) ghi lá cờ rộng 108 m². Xem thêm NOTE-11 về các số đo lá cờ khác. Hệ thống không kết luận số nào đúng; khi trả lời cần nêu cả hai số kèm nguồn."
+    },
+    {
+      "title": "Đối chiếu 2. Cột cờ hiện nay 28 m và cột cờ năm 1962",
+      "text": "Câu chuyện Google Arts & Culture \"Hien Luong Bridge: The Connection of Love\" của Quang Binh Tourism Department (IMP-d0b1af73b4affb3e6b5c5ae69a4e, mục Present-day flagpole, chunk KC-8787a2352dec29c44d834928b2df13b869876ae825e26) mô tả cột cờ hiện nay cao 28 m, ghép từ 6 ống thép, và không nêu năm dựng. Cột cờ năm 1962 được ghi cao 38,6 m (Ban Tuyên giáo Huyện ủy Vĩnh Linh 2024, tr.4; sách SRC001 tr.188; SRC003 dòng 77). Hai con số thuộc hai cột khác nhau, không phải hai số đo của cùng một cột. Phóng sự ảnh VnExpress (WEB004, chunk WX005) lại ghi cột cờ hiện nay theo mẫu thiết kế năm 1962, cao 38,6 m. Các nguồn khác nhau về chiều cao cột cờ hiện nay; hệ thống không chọn bên nào."
+    },
+    {
+      "title": "Đối chiếu 3. Chiều dài cầu Hiền Lương phục dựng",
+      "text": "Câu chuyện Google Arts & Culture của Quang Binh Tourism Department (IMP-d0b1af73b4affb3e6b5c5ae69a4e, mục Restored bridge, chunk KC-67a814eb071adb51f12b66f47c5b65aa6d5d15b1ffbc8) ghi cầu phục dựng năm 2001 dài 182,97 m, 7 nhịp; bài SRC003 (dòng 34, chunk SRC003-L034) cũng ghi 182,97 m. Cục Di sản văn hóa (WEB006, chunk KC-b80e32f54c175fcb64de00f75581ded75103f95a71573) ghi công trình phục dựng dài 183,65 m, rộng 5,50 m. NOTE-02 ghi thêm biển trong ảnh IMG038 ghi 183,8 m. Hệ thống không kết luận số nào đúng; khi trả lời cần nêu từng số kèm nguồn."
+    }
+  ]
+}

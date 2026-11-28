@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { AlertTriangle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, Image as ImageIcon, Landmark, MapPin } from 'lucide-react';
 import NarrationBar, { useAudio } from './Narration';
 import { GuideBubble, NarratorGuide } from './Guide';
-import { Loading, Modal, PhotoGrid, PhotosModal, Sources, StoriesModal, VisitHeader, useLoad } from './common';
+import { EditorialNotice, Loading, Modal, PhotoGrid, PhotosModal, Sources, StoriesModal, VisitHeader, useLoad } from './common';
 import { speak, stopAll } from './audio';
 import { visiblePins } from './MapCamera';
 import { narrators } from './guides';
@@ -253,6 +253,7 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
             <div><small>{title}</small><h1>{t('introTitle')}</h1></div>
           </div>
           <div className="hall-panel-body">
+            <EditorialNotice zone="museum" />
             <div className="exhibit-text">{shown.map((p, i) => <p key={`${lang}-${i}`} style={{ animationDelay: `${180 + i * 120}ms` }}>{p}</p>)}</div>
             {introParas.length > 2 && (
               <button className="read-more" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}>

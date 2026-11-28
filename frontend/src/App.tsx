@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Volume2, X } from 'lucide-react';
+import { BookOpen, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Ticket, Volume2, X } from 'lucide-react';
 import { zones, type Zone, type ZoneId } from './data';
 import { narrators } from './guides';
 import MuseumTopics from './Museum';
@@ -12,13 +12,14 @@ import { NarratorGuide } from './Guide';
 import { useAudio } from './Narration';
 import { Modal, PhotosModal, StoriesModal } from './common';
 import VisitToolbar from './VisitToolbar';
+import VisitPortal, { portalLabels } from './VisitPortal';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
-import { mgChat, type VisitContext } from './mg';
+import { chatSourceLabel, mgChat, type VisitContext } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
 const homeAudioSource = '/audio/home-introduction.mp3';
-type HomePanel = 'narration' | 'photos' | 'stories' | 'assistant' | 'places' | Zone | null;
+type HomePanel = 'narration' | 'photos' | 'stories' | 'assistant' | 'places' | 'portal' | Zone | null;
 
 const savedLang = (): Lang => {
   try { const v = localStorage.getItem('tm-lang'); if (v === 'vi' || v === 'en' || v === 'zh') return v; } catch { /* storage có thể bị chặn */ }
@@ -160,7 +161,7 @@ export default function App() {
       if (controller.signal.aborted) return;
       setTalks(cur => [...cur, {
         role: 'assistant', text: result.answer, language: lang, insufficient: result.insufficient_evidence,
-        sources: result.sources.map(s => `[${s.label}] ${s.printed_page ? `${s.source_title} – ${lang === 'zh' ? `第${s.printed_page}页` : lang === 'en' ? `p.${s.printed_page}` : `tr.${s.printed_page}`}` : `${s.source_title}${s.provision ? ` – ${s.provision}` : ''}`}`),
+        sources: result.sources.map(source => chatSourceLabel(source, lang)),
         images: result.images,
         excerpts: result.mode === 'extractive_fallback' ? result.sources.flatMap(s => s.content ? [`[${s.label}] ${s.content}`] : []) : undefined,
       }]);
@@ -205,6 +206,7 @@ export default function App() {
       { id: 'stories', label: t('stories'), Icon: BookOpen },
       { id: 'assistant', label: t('mapAssistant'), Icon: MessageCircle },
       { id: 'places', label: t('mapPlaces'), Icon: MapPin },
+      { id: 'portal', label: portalLabels[lang].title, Icon: Ticket },
     ] as const;
     page = (
       <main className={`home-page ${lang !== 'vi' ? 'tr' : ''} ${busy ? 'camera-busy' : ''}`} data-phase={navigation.phase} aria-busy={busy} {...(busy ? { inert: '' } : {})}>
@@ -235,6 +237,7 @@ export default function App() {
         {homePanel === 'narration' && <Modal title={t('mapNarration')} icon={<Volume2 />} onClose={closePanel} onMap>
           <div className="map-panel-copy"><HomeNarrationButton lang={lang} /><p>{t('homeIntroText')}</p></div>
         </Modal>}
+        {homePanel === 'portal' && <VisitPortal onClose={closePanel} />}
         {homePanel === 'photos' && <PhotosModal onClose={closePanel} onMap />}
         {homePanel === 'stories' && <StoriesModal onClose={closePanel} voice={narrators.home.voice} onMap />}
         {homePanel === 'assistant' && <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closePanel} onMap>
@@ -269,9 +272,9 @@ export default function App() {
     const common = { onBack: backHome, tools, renderChat };
     page = (
       <>
-        {active.id === 'museum' && <MuseumTopics {...common} />}
-        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView {...common} zoneId={active.id} background={active.image} />}
-        {(active.id === 'monument' || active.id === 'union') && <PlaceView {...common} zoneId={active.id} />}
+        {active.id === 'museum' && <MuseumTopics key={active.id} {...common} />}
+        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView key={active.id} {...common} zoneId={active.id} background={active.image} />}
+        {(active.id === 'monument' || active.id === 'union') && <PlaceView key={active.id} {...common} zoneId={active.id} />}
       </>
     );
   }

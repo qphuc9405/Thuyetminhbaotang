@@ -59,6 +59,19 @@
      -d '{"text":"Cầu Hiền Lương bắc qua sông Bến Hải.","language":"vi"}'
    ```
 
+## Vé demo, tài khoản và biên tập
+
+Trên bản đồ, mở **Vé và tài khoản**. Khách có thể đăng ký, đặt ngày và số người, mô phỏng thanh toán rồi tải vé QR. Giá là dữ liệu demo. Vé nhóm có hiệu lực vào ngày đã đặt và được ghi nhận vào cửa một lần.
+
+Tạo Admin bằng lệnh vận hành local. Lệnh yêu cầu nhập mật khẩu hai lần trong terminal và lưu tài khoản trong SQLite runtime hiện có.
+
+```bash
+cd museum-guide/backend
+../../.venv/bin/python -m app.account_admin admin@example.invalid
+```
+
+Đăng nhập tài khoản này để mở **Quản trị**. Admin có thể kiểm tra mã QR qua ảnh, ghi nhận vào cửa, xem thống kê và biên tập mục bổ sung cho năm khu. Nội dung lịch sử và hiện vật xuất bản trích từ đoạn tư liệu đã xác minh. Kho gốc tiếp tục được cập nhật theo quy trình nhập và duyệt riêng. [Báo cáo hoàn thiện dự án](PROJECT_COMPLETION_REPORT.md)
+
 ## Model giọng đọc
 
 Piper chạy trong FastAPI và giữ model đã nạp theo từng giọng. `setup-online` chuẩn bị `vi_VN-vais1000-medium`, `en_US-lessac-medium` và `zh_CN-huayan-medium`. Ba giọng trả PCM WAV 22.050 Hz. Dự án Piper dùng GPL-3.0. Model card ghi bộ dữ liệu VAIS1000 theo CC BY 4.0, Lessac theo điều khoản của Blizzard Challenge và bộ dữ liệu HuaYan chưa xác định giấy phép. Nếu phân phối giọng hoặc dùng ngoài phạm vi kiểm thử, xem điều khoản từng nguồn. [Piper](https://github.com/OHF-Voice/piper1-gpl) · [VAIS1000](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/vi/vi_VN/vais1000/medium/MODEL_CARD) · [Lessac](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/en/en_US/lessac/medium/MODEL_CARD) · [HuaYan](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/zh/zh_CN/huayan/medium/MODEL_CARD)

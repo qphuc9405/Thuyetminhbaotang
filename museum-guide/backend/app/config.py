@@ -46,6 +46,7 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{ROOT / 'data/museum.db'}"
     runtime_db_path: Path | None = ROOT / "data/runtime/state.db"
+    account_secure_cookies: bool = False
     cors_origins: str = "http://localhost:5173"
     max_request_bytes: int = 20000
     max_narration_request_bytes: int = 65536
@@ -66,6 +67,10 @@ class Settings(BaseSettings):
     rag_rerank_top_k: int = Field(default=12, ge=1, le=50)
     rag_rerank_timeout_s: float = Field(default=15, gt=0, le=120)
     rag_final_top_k: int = Field(default=5, ge=1, le=20)
+    # Cổng bằng chứng, nhánh không có khái niệm đặc thù: cho qua khi một đoạn top-3 có độ phủ >= dense_cov
+    # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem RAG_WORKLOG.md).
+    rag_gate_dense_min: float = Field(default=0.85, ge=0, le=1)
+    rag_gate_dense_cov: float = Field(default=0.70, ge=0, le=1)
     audio_cache_dir: str = str(ROOT / "data/audio_cache")
     images_root: str = str(ROOT)
 

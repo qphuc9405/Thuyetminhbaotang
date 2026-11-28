@@ -172,6 +172,13 @@ def local_chunks(chunks: list[dict], query: str, limit: int) -> list[dict]:
     return sorted(chosen, key=score, reverse=True)
 
 
+LOCAL_CONTEXT_CHUNKS = 5
+
+
+def focus_terms(message: str) -> set[str]:
+    return {t for t in tokenize(fold(message)) if t not in STOP and t not in GENERIC_Q}
+
+
 def article_numbers(text: str) -> set[int]:
     numbers = set()
     for start, conjunction, end in _ARTICLE_NUMBER.findall(fold(text)):
@@ -183,7 +190,8 @@ def article_numbers(text: str) -> set[int]:
     return numbers
 
 
-def evidence_ok(hits, *, min_cov: float, min_cos: float, unknown_entities: list | None = None) -> bool:
+def evidence_ok(hits, *, min_cov: float, min_cos: float, unknown_entities: list | None = None,
+                dense_min: float | None = None, dense_cov: float = 0.7) -> bool:
     """Cổng bằng chứng THÔ (pre-filter) chặn câu hỏi rõ ràng NGOÀI MIỀN trước khi gọi LLM:
     - nhắc thực thể (danh từ riêng) không có trong kho  -> chặn;
     - có khái niệm đặc thù của kho (glossary) và các đoạn top-3 phủ >= min_cov số nhóm khái niệm -> qua;
@@ -194,7 +202,14 @@ def evidence_ok(hits, *, min_cov: float, min_cos: float, unknown_entities: list 
     top3 = hits[:3]
     if any(h.gate.get("strong") for h in top3):
         return max(h.gate.get("group_cov", 0.0) for h in top3) >= min_cov
-    return max(h.coverage for h in top3) >= 0.8 and max(h.gate.get("phrase", 0) for h in top3) >= 1
+    if not any(h.gate.get("phrase", 0) >= 1 for h in top3):
+        return False
+    if max(h.coverage for h in top3) >= 0.8:
+        return True
+    # Không có khái niệm đặc thù: một đoạn vừa phủ khá cao vừa gần nghĩa (dense E5) với câu hỏi.
+    # Ngưỡng chọn bằng grid search trên tests/evaluation/*.json (config: rag_gate_dense_*).
+    return dense_min is not None and any(
+        h.coverage >= dense_cov and h.gate.get("phrase", 0) >= 1 and h.components.get("dense", 0.0) >= dense_min for h in top3)
 
 
 _UNIT = r"(?:m²|m2|mét vuông|met vuong|km|ki-?lô-?mét|kilomet|kilometers?|kg|tấn|tan|tons?|mét|met|meters?|metres?|m|w|oát|%|phần trăm|phan tram|percent)"
@@ -336,6 +351,11 @@ class RagService:
         self._answer_cache: OrderedDict = OrderedDict()
         self.visits = visits
 
+    def _evidence_ok(self, hits, qp) -> bool:
+        return evidence_ok(hits, min_cov=self.min_cov, min_cos=self.min_cos, unknown_entities=qp.get("unknown_entities"),
+                           dense_min=self.s.rag_gate_dense_min if qp.get("mode") != "sparse" else None,
+                           dense_cov=self.s.rag_gate_dense_cov)
+
     def _scoped_archive_answer(self, query: str, lang: str) -> RagResult | None:
         if _HALL.search(query) and _BANK_QUESTION.search(query) and not _ATTRIBUTED_LOCATION.search(query):
             evidence = [
@@ -443,7 +463,7 @@ class RagService:
         else:
             hits, qp = await run_in_threadpool(self.index.search, rq, k=k, boost_ids=visit.chunk_ids if visit else None,
                                                anchor_ids=visit.anchor_ids if item_reference else None)
-        ok = evidence_ok(hits, min_cov=self.min_cov, min_cos=self.min_cos, unknown_entities=qp.get("unknown_entities"))
+        ok = self._evidence_ok(hits, qp)
         if scopes and not item_reference and not (visit and visit.ids.item_id) and hits and not qp.get("unknown_entities"):
             scoped_ids = set().union(*(scope.chunk_ids for scope in scopes))
             ok = ok or any(h.chunk_id in scoped_ids and h.coverage >= 0.35 and h.gate["phrase"] for h in hits[:3])
@@ -453,7 +473,7 @@ class RagService:
             hits = anchored + [h for h in hits if h not in anchored]
         elif not ok and referential and not scopes:
             broad_hits, broad_qp = await run_in_threadpool(self.index.search, message, k=k)
-            if evidence_ok(broad_hits, min_cov=self.min_cov, min_cos=self.min_cos, unknown_entities=broad_qp.get("unknown_entities")):
+            if self._evidence_ok(broad_hits, broad_qp):
                 hits, qp, rq, ok = broad_hits, broad_qp, message, True
         t_ret = time.perf_counter()
         chunks = [self.index.chunk(h.chunk_id) for h in hits]
@@ -490,6 +510,7 @@ class RagService:
         images = self._pick_images(chunks, rq)
         select_sentences = fast and lang == "vi" and scopes and not visit.ids.item_id and prof.kind != "story"
         if select_sentences and not looks_like_injection(message):
+            focus = focus_terms(message)
             reviewed = [c for c in chunks if c["language"] == lang and c["verification_status"] == "reviewed_verified"]
             if reviewed:
                 ctx = build_context(reviewed, images, max_chars=3100, compact=True)
@@ -499,11 +520,17 @@ class RagService:
                 if direct:
                     trace.update(mode="extractive", reason="direct_verified_evidence", context=ctx.text)
                     return self._extractive_result(direct, ctx, lang, retrieval_meta, trace)
+            # Giữ đoạn hạng 1 và 4–5 đoạn theo thứ tự truy xuất, kể cả tư liệu chưa duyệt
+            # (nhãn xác minh đi kèm nguồn; câu trích từ đó chỉ có độ tin cậy trung bình).
+            pool = [c for c in chunks if c["language"] == lang]
+            if pool:
+                ctx = build_context(pool[:LOCAL_CONTEXT_CHUNKS], images, max_chars=3100, compact=True, focus=focus)
                 return await self._select_passages(message, lang, previous, scopes, ctx, retrieval_meta, trace)
         # Câu hỏi về ảnh vẫn cần metadata thị giác đầy đủ.
         compact = fast and not re.search(r"ảnh|hình|photo|image|picture|照片|图片|图像", message, re.I)
         context_budget = max(prof.max_context, 3400) if fast and scopes and not item_reference else prof.max_context
-        ctx = build_context(chunks, images, max_chars=context_budget, compact=compact)
+        ctx = build_context(chunks, images, max_chars=context_budget, compact=compact,
+                            focus=focus_terms(message) if compact else None)
         trace["context"] = ctx.text
         trace["context_truncated"] = ctx.truncated
         sp = ((LOCAL_SYSTEM_PROMPT if fast else SYSTEM_PROMPT).replace("{lang_name}", LANG_NAME[lang]).replace("{min_words}", str(prof.words[0]))
@@ -782,8 +809,9 @@ class RagService:
     def _extractive_result(self, evidence, ctx, lang, meta, trace):
         labels = list(dict.fromkeys(label for label, _ in evidence))
         answer = " ".join(f"{sentence} [{label}]" for label, sentence in evidence)
+        verified = all(ctx.source_map[label].get("verification_status") == "reviewed_verified" for label in labels)
         return RagResult(self._payload(answer, lang, self._sources(ctx, labels), list(ctx.image_map.values())[:4],
-                                       "high", False, "extractive", [], meta, ctx.injection_flags), trace)
+                                       "high" if verified else "medium", False, "extractive", [], meta, ctx.injection_flags), trace)
 
     def _search_scopes(self, visit, zones, previous):
         if not visit or not self.visits:

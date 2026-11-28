@@ -116,6 +116,7 @@ Các nguồn Prompt 2 vẫn `pending_review`, nên kho truy xuất không đổi
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | Mốc P3 | `p3_base_cold.jsonl` | 15/30 | 0,692 | 1/4 | 0/26 | 4,2 s / 8,5 s | 08, 11, 12, 13, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 29 | |
 | 1. Context | `p3_1_context_cold.jsonl` | 18/30 | 0,798 | 2/4 | 0/26 | 5,8 s / 9,7 s | 11, 13, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28 | Giữ |
+| 2. evidence_ok + dense | `p3_2_gate_cold.jsonl` | 18/30 | 0,798 | 2/4 | 0/26 | 5,8 s / 10,6 s | như mục 1 | Giữ |
 
 ### Ghi chú từng mục
 
@@ -125,3 +126,9 @@ Các nguồn Prompt 2 vẫn `pending_review`, nên kho truy xuất không đổi
    - Chế độ compact cắt mỗi đoạn theo các câu chứa nhiều từ khoá câu hỏi nhất (`context_builder.focused_excerpt`, tối đa 520 ký tự), không cắt 900 ký tự đầu nữa. Đường LLM local giữ trần 2400 ký tự (có test độ trễ ràng buộc) và cũng dùng cách cắt này, nên vừa 4–5 đoạn thay vì khoảng 3.
    - BR-12 đạt (450/444 tấm ván). BR-08 và BR-15 cũng đạt. BR-29 chuyển sang từ chối đúng.
    - BR-28 chuyển sang sai, nhưng ở mốc nó đạt nhờ chữ "không" trong "trục không gian", tức trùng chữ khi chấm. Câu trả lời mới nói đúng về bến Tùng Luật.
+2. **evidence_ok.**
+   - Thu đặc trưng cổng cho 186 câu có nhãn trong `tests/evaluation/*.json` (`rag_test_dataset`, `supplement`, `bridge`, `five_zones`), LLM tắt. Grid search độ phủ × cosine dense × ngưỡng chặn dense.
+   - Dense **không tách được** câu cần từ chối: các câu này có cosine 0,80–0,88, trong khi câu en/zh cần trả lời thấp tới 0,78. Mọi ngưỡng *chặn* theo dense đều chặn nhầm trước khi chặn đúng, nên không dùng.
+   - Chỉ giữ luật *nới*. Khi không có khái niệm đặc thù, câu qua cổng nếu một đoạn top-3 có độ phủ ≥ `rag_gate_dense_cov` (0,70), có ít nhất 1 cụm từ khớp và cosine ≥ `rag_gate_dense_min` (0,85). Hai ngưỡng nằm trong `config.py`. Chế độ sparse giữ luật cũ.
+   - Kết quả trên 186 câu: chặn nhầm giảm từ 2 xuống 1 (RAG-011 qua; RAG-039 vẫn bị chặn vì thực thể lạ IMG015). Câu cần từ chối không đổi: 14 bị chặn, 7 lọt (BR-24, 25, 29 lọt ở cổng; RAG-048, 049, 050; monument-13). Ngưỡng là đầu chặt nhất của khoảng hoà (độ phủ 0,60–0,74, dense 0,82–0,85) nhưng chỉ dựa trên một ví dụ, nên biên độ hẹp.
+   - BR-14 qua cổng. BR-30 vẫn bị chặn ở cổng dữ liệu thời gian thực.

@@ -1,0 +1,170 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Ticket as TicketIcon } from 'lucide-react';
+import { Modal } from './common';
+import { useLang } from './i18n';
+import { mgUrl } from './mg';
+import { portal, PortalError, type Account, type Ticket, type TicketType } from './visitPortalApi';
+import AdminPanel from './AdminPanel';
+import './visit-portal.css';
+
+export const portalLabels = {
+  vi: { title: 'Vé và tài khoản', login: 'Đăng nhập', register: 'Đăng ký', logout: 'Đăng xuất', password: 'Mật khẩu',
+    tickets: 'Vé của tôi', admin: 'Quản trị', date: 'Ngày tham quan', guests: 'Số khách', order: 'Đặt vé', pay: 'Thanh toán demo',
+    cancel: 'Hủy vé', download: 'Tải ảnh QR', qr: 'Mã QR vé', demo: 'Giá và thanh toán mô phỏng. Vé nhóm dùng một lần vào ngày đã đặt.',
+    loading: 'Đang tải…', empty: 'Bạn chưa đặt vé.', pending: 'Chờ thanh toán', paid: 'Đã thanh toán', used: 'Đã sử dụng', cancelled: 'Đã hủy',
+    types: 'Loại vé', unit: 'khách', total: 'Tổng', usedAt: 'Vào cửa lúc', limit: 'Tối đa {n} khách mỗi đơn.',
+    adult: 'Người lớn', student: 'Học sinh, sinh viên', senior: 'Người cao tuổi', child: 'Trẻ em dưới 6 tuổi' },
+  en: { title: 'Tickets and account', login: 'Sign in', register: 'Sign up', logout: 'Sign out', password: 'Password',
+    tickets: 'My tickets', admin: 'Administration', date: 'Visit date', guests: 'Visitors', order: 'Book tickets', pay: 'Simulate payment',
+    cancel: 'Cancel', download: 'Download QR', qr: 'Ticket QR code', demo: 'Demo prices and payment. A group ticket admits the group once on the booked date.',
+    loading: 'Loading…', empty: 'You have no bookings yet.', pending: 'Awaiting payment', paid: 'Paid', used: 'Used', cancelled: 'Cancelled',
+    types: 'Ticket types', unit: 'visitors', total: 'Total', usedAt: 'Admitted at', limit: 'Up to {n} visitors per booking.',
+    adult: 'Adult', student: 'Student', senior: 'Senior', child: 'Child under 6' },
+  zh: { title: '门票和账户', login: '登录', register: '注册', logout: '退出登录', password: '密码',
+    tickets: '我的门票', admin: '管理', date: '参观日期', guests: '人数', order: '预订门票', pay: '模拟付款',
+    cancel: '取消', download: '下载二维码', qr: '门票二维码', demo: '票价和付款均为模拟。团体票仅可在预约日期使用一次。',
+    loading: '加载中…', empty: '还没有预订。', pending: '待付款', paid: '已付款', used: '已使用', cancelled: '已取消',
+    types: '门票类型', unit: '人', total: '合计', usedAt: '入场时间', limit: '每笔预订最多 {n} 人。',
+    adult: '成人', student: '学生', senior: '老年人', child: '6 岁以下儿童' },
+};
+
+type Offer = { today: string; price_vnd: number; max_guests?: number; types?: { id: TicketType; price_vnd: number }[] };
+const TYPE_ORDER: TicketType[] = ['adult', 'student', 'senior', 'child'];
+
+export function ticketSummary(ticket: Ticket, names: Record<TicketType, string>) {
+  const items = ticket.items ?? { adult: ticket.quantity };
+  return TYPE_ORDER.filter(kind => items[kind]).map(kind => `${items[kind]} ${names[kind]}`).join(', ');
+}
+
+export default function VisitPortal({ onClose }: { onClose: () => void }) {
+  const lang = useLang();
+  const l = portalLabels[lang];
+  const [account, setAccount] = useState<Account | null>();
+  const [registration, setRegistration] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  const [offer, setOffer] = useState<Offer>();
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [counts, setCounts] = useState<Partial<Record<TicketType, number>>>({ adult: 1 });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const price = (amount: number) => new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : lang, { style: 'currency', currency: 'VND' }).format(amount);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const fail = (err: Error) => { if (!ctrl.signal.aborted) setError(err.message); };
+    portal<Account>('/account/me', 'GET', undefined, ctrl.signal).then(setAccount, err => {
+      if (err instanceof PortalError && err.status === 401) setAccount(null);
+      else fail(err);
+    });
+    portal<Offer>('/tickets/offer', 'GET', undefined, ctrl.signal).then(setOffer, fail);
+    return () => ctrl.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!account) return;
+    const ctrl = new AbortController();
+    portal<{ items: Ticket[] }>('/tickets', 'GET', undefined, ctrl.signal).then(result => setTickets(result.items), err => {
+      if (!ctrl.signal.aborted) setError(err.message);
+    });
+    return () => ctrl.abort();
+  }, [account]);
+
+  const act = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setError('');
+    try { await action(); } catch (err) { setError((err as Error).message); }
+    finally { setBusy(false); }
+  };
+
+  const authenticate = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    void act(async () => setAccount(await portal<Account>(registration ? '/account/register' : '/account/login',
+      'POST', { email: data.get('email'), password: data.get('password') })));
+  };
+  const book = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    void act(async () => {
+      const items = Object.fromEntries(Object.entries(counts).filter(([, count]) => count));
+      const ticket = await portal<Ticket>('/tickets', 'POST', { visit_date: data.get('visit_date'), items });
+      setTickets(current => [ticket, ...current]);
+    });
+  };
+  const transition = (ticket: Ticket, action: 'pay-demo' | 'cancel') => void act(async () => {
+    const changed = await portal<Ticket>(`/tickets/${ticket.id}/${action}`, 'POST');
+    setTickets(current => current.map(row => row.id === changed.id ? changed : row));
+  });
+
+  return <Modal title={l.title} icon={<TicketIcon aria-hidden="true" />} onClose={onClose} wide onMap>
+    <div className="visit-portal">
+      {error && <p role="alert" className="portal-error">{error}</p>}
+      {account === undefined && !error && <p role="status">{l.loading}</p>}
+      {account === null && <>
+        <p>{l.demo}</p>
+        <div className="portal-actions">
+          <button type="button" aria-pressed={!registration} onClick={() => setRegistration(false)}>{l.login}</button>
+          <button type="button" aria-pressed={registration} onClick={() => setRegistration(true)}>{l.register}</button>
+        </div>
+        <form className="portal-form" onSubmit={authenticate}>
+          <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+          <label>{l.password}<input name="password" type="password" autoComplete={registration ? 'new-password' : 'current-password'} required minLength={10} maxLength={128} /></label>
+          <button disabled={busy}>{registration ? l.register : l.login}</button>
+        </form>
+      </>}
+      {account && <>
+        <div className="portal-actions">
+          <span className="portal-account">{account.email}</span>
+          {account.role === 'admin' && <>
+            <button type="button" aria-pressed={!admin} onClick={() => setAdmin(false)}>{l.tickets}</button>
+            <button type="button" aria-pressed={admin} onClick={() => setAdmin(true)}>{l.admin}</button>
+          </>}
+          <button type="button" disabled={busy} onClick={() => void act(async () => {
+            await portal('/account/logout', 'POST');
+            setAccount(null); setTickets([]); setAdmin(false); setRegistration(false);
+          })}>{l.logout}</button>
+        </div>
+        {admin && account.role === 'admin' ? <AdminPanel /> : <>
+          <p>{l.demo}</p>
+          {offer && (() => {
+            const types = offer.types ?? [{ id: 'adult' as TicketType, price_vnd: offer.price_vnd }];
+            const max = offer.max_guests ?? 10;
+            const guests = types.reduce((sum, type) => sum + (counts[type.id] ?? 0), 0);
+            const total = types.reduce((sum, type) => sum + (counts[type.id] ?? 0) * type.price_vnd, 0);
+            return <form className="portal-form" onSubmit={book}>
+              <label>{l.date}<input name="visit_date" type="date" required defaultValue={offer.today} min={offer.today} /></label>
+              <fieldset className="portal-types">
+                <legend>{l.types}</legend>
+                {types.map(type => <label key={type.id}>{l[type.id]} · {price(type.price_vnd)}
+                  <input type="number" min={0} max={max} value={counts[type.id] ?? 0}
+                    onChange={event => setCounts({ ...counts, [type.id]: Math.max(0, Math.floor(Number(event.target.value) || 0)) })} />
+                </label>)}
+              </fieldset>
+              {guests > max && <p role="alert" className="portal-error">{l.limit.replace('{n}', String(max))}</p>}
+              <button disabled={busy || guests < 1 || guests > max}>{l.order} · {guests} {l.unit} · {l.total} {price(total)}</button>
+            </form>;
+          })()}
+          <h3>{l.tickets}</h3>
+          {!tickets.length && <p>{l.empty}</p>}
+          {tickets.map(ticket => {
+            const qrUrl = mgUrl(`/api/tickets/${ticket.id}/qr`);
+            return <article key={ticket.id} className="portal-card">
+              <strong>{ticket.visit_date} · {ticket.quantity} · {price(ticket.total_vnd)}</strong>
+              <span>{ticketSummary(ticket, l)}</span>
+              <span>{l[ticket.status]}{ticket.status === 'used' && ticket.used_at
+                ? ` · ${l.usedAt} ${new Date(ticket.used_at * 1000).toLocaleString(lang === 'vi' ? 'vi-VN' : lang)}` : ''}</span>
+              {ticket.status === 'pending' && <div className="portal-actions">
+                <button type="button" disabled={busy} onClick={() => transition(ticket, 'pay-demo')}>{l.pay}</button>
+                <button type="button" disabled={busy} onClick={() => transition(ticket, 'cancel')}>{l.cancel}</button>
+              </div>}
+              {ticket.status === 'paid' && <div className="portal-qr">
+                <img src={qrUrl} alt={l.qr} width={144} height={144} />
+                <a href={qrUrl} download={`ve-${ticket.id}.png`}>{l.download}</a>
+              </div>}
+            </article>;
+          })}
+        </>}
+      </>}
+    </div>
+  </Modal>;
+}

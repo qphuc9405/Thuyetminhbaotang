@@ -1,73 +1,85 @@
 # Bàn giao dự án Thuyết minh bảo tàng Vĩ tuyến 17
 
-Rà soát ngày 26/11/2026 trên nhánh `feature/offline-ai-rag`, tại commit `c8940ed` cùng các thay đổi local.
+Rà soát ngày 27/11/2026 trên nhánh `main`, commit nền `b2a63e4` cùng các thay đổi trong workspace.
 
-## 1. Mục tiêu và đầu ra
+## 1. Phạm vi bàn giao
 
-Bàn giao ứng dụng tham quan số Đôi bờ Hiền Lương – Bến Hải, chạy trên Ubuntu qua loopback sau khi chuẩn bị model và phụ thuộc. Khách chọn điểm trên bản đồ, đọc/nghe thuyết minh, xem ảnh và dòng thời gian, hỏi đáp theo ngữ cảnh khu/chủ đề/hiện vật bằng tiếng Việt, Anh hoặc Trung giản thể. Câu trả lời cần dẫn được nguồn tới trang, dòng hoặc điều khoản và báo thiếu bằng chứng khi cần. Hồ sơ bàn giao gồm kho tư liệu có thể cập nhật, hướng dẫn vận hành và kết quả kiểm thử đủ để tái lập.
+Ứng dụng tham quan số Đôi bờ Hiền Lương – Bến Hải chạy offline trên Ubuntu sau khi chuẩn bị model và phụ thuộc. Khách chọn điểm trên bản đồ, đọc hoặc nghe thuyết minh, xem ảnh và dòng thời gian, hỏi đáp tiếng Việt, Anh hoặc Trung giản thể theo khu, chủ đề và hiện vật. Chat dẫn nguồn đến trang, mục hoặc điều khoản khi có căn cứ và báo thiếu bằng chứng khi cần.
 
-## 2. Trạng thái hiện tại
+- Bản đồ có năm khu Cầu, Kỳ đài, Nhà trưng bày, Tượng đài và Nhà Liên hợp (`bridge`, `flag`, `museum`, `monument`, `union`). Bến đò thuộc `museum/topic-3`, với `area_id=ben_do`. Nhà trưng bày có Gian khánh tiết, bốn chủ đề và 19 mục theo nhóm 4/4/6/5.
+- Khách mở **Vé và tài khoản** để đăng ký, đăng nhập, đặt vé theo ngày, thanh toán mô phỏng, tải PNG QR và xem lại đơn của mình. Admin nhập mã hoặc tải ảnh QR rồi xác nhận vào cửa một lần.
+- Admin biên tập nội dung bổ sung cho năm khu theo bốn loại lịch sử, nguồn, hiện vật và thông tin khu. Mục đã xuất bản xuất hiện trên trang khu. Quản trị có thống kê tài khoản khách, đơn vé, lượt vào cửa, tổng tiền mô phỏng và số mục đã xuất bản. Nhập, duyệt và hoàn tác tư liệu cho RAG tiếp tục dùng CLI. [Hướng dẫn nhập kho](KNOWLEDGE_IMPORT_GUIDE.md)
 
-- **Đã xác minh trong phiên này.** Frontend chính đạt 16/16 test Vitest và build TypeScript/Vite trên bản sao tạm. Backend đạt 11/11 ca chọn lọc về nhập liệu và xác thực RAG. Bộ đầy đủ thu thập 144 ca nhưng lần chạy bị treo tại fixture Starlette `TestClient` của ca health đầu tiên. Phép thử `socketpair` riêng gặp `PermissionError` trong sandbox. Mốc 144/144 nằm trong báo cáo bổ sung kho. Hai SQLite đều qua `quick_check`. Kho gốc có 35 nguồn, 683 đoạn, 65 ảnh. Kho local mở rộng có 52 nguồn, 731 đoạn, 66 ảnh, SHA-256 khớp báo cáo Cầu và Chroma có 731 bản ghi embedding.
-- **Có kết quả chạy thật đã lưu.** [README chính](README.md) ghi nhận lần chạy Chromium chỉ có loopback, trả lời qua Ollama và phát WAV Piper, với mẫu tạo giọng vi/en/zh. [Báo cáo bổ sung kho](BAO_CAO_BO_SUNG_KNOWLEDGE_BASE.md) ghi 150 truy vấn qua năm khu nghiên cứu, có bằng chứng top 5 ở 134/140 câu có đáp án khi dùng ngữ cảnh chat và có smoke test API trên kho 731 đoạn. [Báo cáo Cầu](BRIDGE_RAG_TEST_REPORT.md) ghi 30 câu chạy với Qwen local, điểm tổng 65,8%, độ phủ bằng chứng top 5 là 82,7%, từ chối đúng 1/4 và từ chối nhầm 2/26. Trace 30 câu và dòng metadata còn trên máy.
-- **Đã viết, còn thiếu kiểm thử tích hợp hiện hành.** Bốn hộp thoại giới thiệu chủ đề có lời đọc, ảnh, nguồn và liên kết tới mục trưng bày. Chat khu giữ ID ngữ cảnh và tự mở lịch sử khi gửi, giao diện bỏ gợi ý ở trang khu. Backend bổ sung metadata theo mục tài liệu, lọc tìm kiếm theo khu nghiên cứu/chủ đề và nối bằng chứng từ sự kiện. Phiên này chưa chạy lại trình duyệt thật với Ollama/Piper, benchmark đủ 30 câu, cài sạch, Docker hay Kokoro thật. Ollama CLI hiện có nhưng `ollama --version` báo không kết nối được tiến trình server.
-- **Còn dở.** BR-25 lấy nhầm mã chú thích làm mã bản vẽ, BR-29 suy diễn vị trí loa, BR-30 lọt câu hỏi số khách và trả văn bản mẫu. BR-12 có đoạn đúng trong top 5 nhưng rơi khỏi prompt, BR-14 bị cổng bằng chứng chặn dù đoạn đúng ở hạng 2. Chín mục trưng bày vẫn có `needs_source`. Vị trí hiện trạng Nhà trưng bày, hồ sơ kỹ thuật cầu và quyền dùng lại một số ảnh còn chờ đối chiếu. [Rà soát hiện vật](EXHIBIT_VERIFICATION_REPORT.md) · [Kiểm toán kho gốc](DATA_AUDIT_REPORT.md)
+## 2. Trạng thái và bằng chứng
 
-## 3. File quan trọng
+- **Kho đang cấu hình.** SQLite có 53 nguồn, 746 đoạn và 66 ảnh. Kiểm tra chỉ đọc trong phiên này cho kết quả `quick_check=ok` và `foreign_key_check` không có lỗi ở SQLite kho. SQLite của Chroma có 746 bản ghi embedding, `quick_check=ok`. Kiểm tra khóa ngoại nội bộ của Chroma báo hai dòng `segments` tham chiếu `collection`, cùng kết quả ở các snapshot trước. Smoke test đã lưu ghi nhận Chroma sẵn sàng và năm API khu trả HTTP 200. [Kiểm kê kho](museum-guide/data/imports/project-completion/archive-audit.json) · [Smoke test](museum-guide/data/imports/project-completion/runtime-smoke.json)
+- **RAG năm khu.** Bài chạy đã lưu với FastAPI, Chroma/E5 và Ollama `qwen2.5:3b` đạt 80/80 câu tiếng Việt, 74/74 câu có đáp án dẫn đúng nguồn, 6/6 câu thiếu căn cứ được từ chối. Recall@5 và Hit@5 đều 100%, MRR 0,880. Cầu 04 dẫn đúng năm xây cầu mẫu 1952 và năm bị phá hủy 1967. Kỳ đài 08 dẫn đoạn xác nhận việc xây cột cao 38,6 m năm 1962. Kỳ đài 06 vẫn dẫn đúng cột phi lao 12 m năm 1954. [Tổng hợp bài chạy](museum-guide/data/imports/project-completion/rag-final/summary.json) · [Báo cáo hoàn thiện](PROJECT_COMPLETION_REPORT.md)
+- **Trình duyệt và audio.** Nhật ký Chrome ghi nhận 16 bước demo với SQLite riêng, gồm tài khoản, vé, QR dùng một lần và quản trị nội dung. Chrome đã thử giao diện ở 360/390 px và xác nhận yêu cầu thuyết minh tự động theo đúng năm khu. Piper trả WAV 22.050 Hz qua proxy Vite ở cả ba ngôn ngữ. [Demo Chrome](museum-guide/data/imports/project-completion/browser-demo.json) · [Tự động thuyết minh](museum-guide/data/imports/project-completion/automatic-narration.json) · [Kết quả WAV](museum-guide/data/imports/project-completion/offline-tts.json)
+- **Test và build.** Nhật ký đợt hoàn thiện ghi 147 ca backend chính, 17 ca frontend và 10 ca backend cũ đạt. Trong phiên cập nhật handoff, frontend chạy lại đạt 17/17 và build TypeScript/Vite thành công. Backend đạt 11/11 ca chọn lọc về nhập liệu và xác thực RAG. Lượt chạy lại bộ đầy đủ thu thập 147 ca và bị ngắt khi đang chờ ca API đầu tiên. Kết quả backend đầy đủ, RAG 80 câu và demo Chrome ở trên lấy từ nhật ký đã lưu. [Test chính](museum-guide/data/imports/project-completion/final-tests.log) · [Test backend cũ](museum-guide/data/imports/project-completion/legacy-tests.log)
 
-| Đường dẫn | Vai trò |
-| --- | --- |
-| `README.md`, `DAC_TA_YEU_CAU.md`, `CODEX_TRIEN_KHAI_OFFLINE_AI_RAG.md` | Vận hành hiện hành, đặc tả và yêu cầu nâng cấp offline. |
-| `run.sh`, `museum-guide/backend/app/{config,offline,main}.py` | Khởi chạy, cấu hình, chuẩn bị model/chỉ mục và lắp ghép FastAPI. |
-| `frontend/src/{App,Museum,Zones,ChatDock}.tsx`, `frontend/src/mg.ts` | Tuyến bản đồ, Nhà trưng bày, chat theo ngữ cảnh và hợp đồng API qua proxy `/mg`. |
-| `museum-guide/backend/app/services/{visit_context,retrieval_service,context_builder,rag_service,llm_service,tts_service}.py` | Chọn ngữ cảnh, truy xuất, dựng prompt, kiểm tra câu trả lời, gọi Ollama và tạo giọng. |
-| `museum-guide/knowledge_base/zones.json`, `museum-guide/scripts/{curation_topics,build_knowledge_base}.py` | Dữ liệu tuyến tham quan, biên soạn và dựng lại kho gốc. |
-| `KNOWLEDGE_IMPORT_GUIDE.md`, `museum-guide/backend/app/knowledge_import.py`, `app/database/import_store.py` trong backend | CLI kiểm tra, nhập, duyệt, hoàn tác và đồng bộ dữ liệu. |
-| `museum-guide/scripts/{ingest_five_areas,run_bridge_rag_eval}.py`, `museum-guide/tests/evaluation/rag_test_dataset_bridge.json` | Nạp kho mở rộng theo lô và tái lập đánh giá Cầu. |
+Kho 731 đoạn và bộ 30 câu trong báo cáo Cầu là mốc cũ. Đợt RAG trung gian dùng kho 745 đoạn và đạt 78/80 khi đọc đối chiếu chặt. Kho hiện hành thêm một đoạn đã xác minh về Kỳ đài và đã chạy lại bộ 80 câu. Bộ 30 câu Cầu vẫn cần chạy riêng để xác nhận các ca BR-12, BR-14, BR-25, BR-29 và BR-30 trên kho hiện hành. [Báo cáo Cầu](BRIDGE_RAG_TEST_REPORT.md) · [Báo cáo RAG năm khu](FIVE_ZONES_RAG_REPORT.md)
 
-## 4. Chạy và kiểm thử
+## 3. Chạy trên Ubuntu
 
-Máy rà soát dùng Ubuntu 22.04.5, Python 3.12.16 trong `.venv` (Python hệ thống 3.10.12), Node 22.23.4, npm 10.9.9, Ollama CLI 0.40.16, Vite 6.4.5, Vitest 2.1.9 và pytest 9.2.0. `run.sh` kiểm tra Python ≥3.10 và Node ≥18. Chưa kiểm thử các phiên bản tối thiểu. OCR PDF scan cần Tesseract với `vie`, `eng` hoặc `chi_sim` theo tài liệu. Phiên này không tìm thấy `tesseract` trên PATH.
+Tạo `museum-guide/backend/.env` từ [tệp mẫu](museum-guide/backend/.env.example). Đặt `DATABASE_URL` theo dạng `sqlite:///<đường-dẫn-tuyệt-đối>` đến SQLite ở mục 4 và `VECTOR_DB_PATH` đến thư mục Chroma đi cùng. Cấu hình đã đo dùng Ollama ở `http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen2.5:3b`, `EMBEDDING_BACKEND=onnx`, `RAG_RETRIEVAL_MODE=hybrid`, `RAG_RERANK_ENABLED=false` và `TTS_PROVIDER=piper`. SQLite kho chứa tư liệu. SQLite runtime mặc định ở `museum-guide/data/runtime/state.db` chứa hội thoại, tài khoản, phiên, vé và nội dung biên tập. Có thể đổi đường dẫn runtime qua `RUNTIME_DB_PATH`.
 
 ```bash
-# Từ thư mục gốc, cấu hình theo .env.example ở mục dưới trước khi chuẩn bị
-./run.sh setup-online                    # khi có mạng, thêm --reranker nếu cần
+# Từ gốc dự án, khi còn có mạng và cần chuẩn bị phụ thuộc hoặc model
+./run.sh setup-online
 ./run.sh check
-./run.sh run-offline                     # Vite :5173, FastAPI :8077, Ollama :11434
-curl -fsS http://127.0.0.1:8077/api/health
 
-# Từ thư mục gốc, với môi trường đã cài
-./run.sh run-tests                       # backend pytest và frontend Vitest
-(cd frontend && npm run build)
-# Khi FastAPI đã dừng và cần tạo lại Chroma cho SQLite đã chọn
-./run.sh build-index
-# Khi FastAPI đang chạy, có thể chuẩn bị trước audio
-./run.sh precompute-audio
-# Đánh giá Cầu, với Ollama đang chạy và kho mở rộng đã có chỉ mục
-.venv/bin/python museum-guide/scripts/run_bridge_rag_eval.py --out /tmp/bridge-rag-run.jsonl
-
-# Riêng từ museum-guide/backend/
-../../.venv/bin/python -m pytest
-../../.venv/bin/python -m app.knowledge_import --help
+# Khởi động offline. Vite :5173, FastAPI :8077, Ollama :11434
+./run.sh run-offline
+curl -fsS http://127.0.0.1:5173/mg/api/health
 ```
 
-Tạo `museum-guide/backend/.env` từ `.env.example`. Để dùng snapshot mở rộng, đặt `DATABASE_URL` dạng `sqlite:///<đường-dẫn-tuyệt-đối>` tới SQLite ở mục 5 và `VECTOR_DB_PATH` tới `deploy/chroma/` tương ứng. Cấu hình đã đo dùng `OLLAMA_HOST=http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen2.5:3b`, `EMBEDDING_BACKEND=onnx`, `RAG_RETRIEVAL_MODE=hybrid`, `RAG_RERANK_ENABLED=false`, `TTS_PROVIDER=piper`. `run.sh` đặt `OFFLINE_MODE=true`. Tùy đường dẫn máy mới có thể đặt `EMBEDDING_PATH`, `RERANK_PATH`, `TTS_VOICE_DIR`, `IMAGES_ROOT`, `RUNTIME_DB_PATH` và `AUDIO_CACHE_DIR`. Đổi cổng bằng `MG_PORT`, `WEB_PORT`, hoặc đặt `MG_API` khi chạy Vite riêng. `OLLAMA_API_KEY` và `ELEVENLABS_API_KEY` chỉ dành cho cấu hình dịch vụ cloud tùy chọn.
+Mở `http://127.0.0.1:5173`. Vite chuyển `/mg/*` tới FastAPI. Tạo Admin bằng lệnh dưới đây với email đã chọn. Lệnh hỏi mật khẩu trong terminal và dùng SQLite runtime đã cấu hình. Tài khoản của lần chạy demo nằm trong SQLite demo riêng.
 
-## 5. Git và những gì cần chuyển
+```bash
+(cd museum-guide/backend && ../../.venv/bin/python -m app.account_admin admin@example.invalid)
+./run.sh run-tests
+(cd frontend && npm run build)
+```
 
-`c8940ed` cao hơn ref local `origin/main` (`e5dce19`) một commit. Nhánh hiện tại chưa có upstream và chưa có ref remote-tracking cùng tên. Chưa xác minh trực tiếp trạng thái trên máy chủ. Trước khi tạo bàn giao có 30 đường dẫn tracked thay đổi, 37 file untracked và không có thay đổi staged.
+Dùng `./run.sh build-index` khi backend đã dừng nếu cần dựng lại Chroma. Dùng `./run.sh precompute-audio` khi backend đang chạy nếu cần chuẩn bị trước audio. Xem yêu cầu Python, Node, Ollama, vị trí model và cách đổi cổng trong [README](README.md).
 
-- **Chuyển checkpoint và toàn bộ thay đổi tracked** từ `git diff`. Các cụm chính gồm UI/chat và test ở `frontend/src/`, importer/RAG và test ở `museum-guide/backend/`, `zones.json`, `curation_topics.py`, `supplement_ingest.py` và hướng dẫn nhập. Giữ nguyên kiểu symlink của một PDF và ba TXT trong `museum-guide/data/raw/` khi chuyển cùng các tệp đích trong `museum-guide/research_sources/`.
-- **Chuyển các file untracked** theo `git ls-files --others --exclude-standard`. Gồm toàn bộ `museum-guide/research_sources/`, `museum-guide/knowledge_base/tai_lieu_5_khu_vuc/` (kể cả `verified/01.json`–`05.json` và `source_audit.json`), hai script và dataset Cầu ở mục 3, bốn báo cáo ở gốc, `museum-guide/docs/CHUNKING_EXPERIMENT_REPORT.md` và file bàn giao này.
-- **Chuyển dữ liệu bị Git bỏ qua để tái lập kết quả.** Lấy `museum-guide/data/imports/five-areas/deploy/museum-five-areas.db` và `deploy/chroma/` bên cạnh, cùng ảnh `museum-guide/data/imports/five-areas/originals/cong-cau-2010.jpg` tại đúng đường dẫn tương đối để API ảnh phục vụ được. Lưu `deploy/api-smoke.json`, `deploy/stage-*.json` và `museum-guide/data/runtime/bridge-rag-eval/traces.jsonl` nếu cần đối chiếu kết quả. Khi cần dựng lại từ nguồn, giữ thêm `captures/`, `originals/` cùng hồ sơ đã chuẩn bị trong `deploy/prepared/`. Chroma có thể dựng lại từ SQLite. Với máy đích offline, chuẩn bị model Ollama, `museum-guide/data/models/` và phụ thuộc trước khi ngắt mạng. Tạo lại `.env` theo máy đích và bỏ qua các bản backup cấu hình, khóa bí mật, cache và `state.db` chứa hội thoại.
+## 4. Dữ liệu và Git cần bàn giao
 
-## 6. Quyết định đã chốt và điểm tài liệu cũ lệch mã
+Tại thời điểm rà soát, nhánh `main` và ref local `origin/main` cùng trỏ tới `b2a63e4`. Trước khi sửa handoff có 17 file tracked thay đổi, 18 file untracked và chưa có thay đổi staged. Hai báo cáo mới, mã tài khoản/vé/quản trị, test, dữ liệu bổ sung và script đánh giá có trong các thay đổi local. Dùng `git diff` và `git ls-files --others --exclude-standard` để kiểm kê khi chuyển.
 
-- Dùng `frontend/` và `museum-guide/backend/` cho luồng chính. `backend/` và `museum-guide/frontend/` phục vụ các ứng dụng cũ. README con mô tả Ollama Cloud/ElevenLabs và dense chưa kiểm thử. Cấu hình hiện hành dùng Qwen local, Piper vi/en/zh, hybrid BM25/TF-IDF + E5 ONNX/Chroma, BGE tùy chọn và tắt mặc định. Kokoro có adapter cho en/zh, tiếng Việt vẫn dùng Piper. Ảnh được tìm từ metadata.
-- Bản đồ giữ năm tuyến `bridge`, `flag`, `museum`, `monument`, `union`. Năm khu nghiên cứu bổ sung dùng Bến đò thay cho Nhà liên hợp. Bến đò nằm trong `museum/topic-3` và lọc bằng `area_id=ben_do`. Nhà trưng bày dùng Gian khánh tiết + bốn chủ đề, 19 mục theo nhóm 4/4/6/5. Các mô tả 15 hoặc 56 mục trong tài liệu cũ thuộc những cấu trúc dữ liệu khác.
-- Đặc tả cũ ghi chat chưa gửi ngữ cảnh khu. Mã hiện truyền `zone_id/topic_id/item_id`, giữ hội thoại theo phiên và điểm xem. `run.sh --build` cập nhật chỉ mục rồi chạy app, còn dựng kho gốc dùng `build_knowledge_base.py --output` vào thư mục riêng.
-- Giữ SQLite gốc trong Git. Tài liệu nhập thường cần duyệt trước khi được truy xuất, dùng bản làm việc và backup riêng. Giữ chunking 900/150 cho sách, theo [báo cáo thử nghiệm](museum-guide/docs/CHUNKING_EXPERIMENT_REPORT.md). Mốc sách 1954–1967 và phần 1972/hồi sinh trong ứng dụng cần nguồn tương ứng. Phạm vi lịch sử chính thức, ngưỡng nghiệm thu RAG và chất lượng giọng đọc vẫn cần xác nhận.
+| Thành phần | Đường dẫn và cách chuyển |
+| --- | --- |
+| Kho hiện hành | Chuyển cùng nhau `museum-guide/data/imports/project-completion/knowledge/museum-five-zones.db` và thư mục `chroma/` bên cạnh. Git bỏ qua cả hai. Có thể dựng lại Chroma từ SQLite. |
+| Ảnh nhập từ kho trước | Giữ `museum-guide/data/imports/five-areas/originals/cong-cau-2010.jpg` ở đúng đường dẫn tương đối để API đọc được ảnh. Giữ các symlink trong `museum-guide/data/raw/` và tệp đích trong `museum-guide/research_sources/`. |
+| Chứng cứ kiểm thử | Nếu cần lưu để đối chiếu, chuyển `museum-guide/data/imports/project-completion/rag-final/` (tệp JSON/JSONL), nhật ký test/build, kiểm kê SQLite, kiểm tra trích dẫn và kết quả Chrome/TTS. Báo cáo đợt 745 đoạn tham chiếu các kết quả trong `museum-guide/data/imports/five-zones/`. |
+| Máy đích và dữ liệu vận hành | Chuẩn bị model Ollama, `museum-guide/data/models/` và phụ thuộc trước khi ngắt mạng. Tạo lại `.env` trên máy đích. Dùng SQLite runtime mới cho bản demo và tạo Admin tại máy đích. Nếu cần giữ dữ liệu vận hành, bàn giao bản sao SQLite runtime qua kênh riêng. |
 
-## 7. Việc ưu tiên tiếp theo
+Chạy lại cùng bộ 80 câu với Ollama đang chạy. Kết quả ghi vào thư mục tạm để giữ bản ghi nghiệm thu cũ.
 
-Sửa việc BR-30 trả dữ liệu hiện thời ngoài phạm vi kho. Bắt đầu ở `museum-guide/backend/app/services/rag_service.py` (nhận diện “bao nhiêu khách” và bộ xác thực đầu ra mẫu), bổ sung ca hồi quy trong `museum-guide/backend/tests/test_rag_pipeline.py` và chạy lại bằng `run_bridge_rag_eval.py` trên snapshot 731 đoạn. Hoàn thành khi BR-30 trả `mode=abstain`, `insufficient_evidence=true`, không có nguồn gán sai hay văn bản mẫu. Chạy lại cả 30 câu, lưu trace mới và kiểm tra mốc kiến thức cơ bản BR-01–05 vẫn đạt 5/5.
+```bash
+knowledge="museum-guide/data/imports/project-completion/knowledge"
+.venv/bin/python museum-guide/scripts/eval_five_zones.py \
+  --db "$knowledge/museum-five-zones.db" \
+  --vector "$knowledge/chroma" \
+  --output "$(mktemp -d /tmp/museum-five-zones.XXXXXX)"
+```
+
+Có thể chọn `--zone union` hoặc `--case bridge-04`. Nếu cần dựng bản sao kho từ snapshot nền của đợt RAG, dùng [script nhập năm khu](museum-guide/scripts/import_five_zones.py) với `--baseline`, `--baseline-vector` và `--work`.
+
+## 5. Điểm vào mã nguồn
+
+| Thành phần | File |
+| --- | --- |
+| Vận hành | `run.sh`, `museum-guide/backend/app/{config,offline,main}.py` |
+| Bản đồ, các khu và chat | `frontend/src/{App,Museum,Zones,ChatDock}.tsx`, `frontend/src/mg.ts` |
+| Tài khoản, vé và quản trị | `frontend/src/{VisitPortal,AdminPanel}.tsx`, `frontend/src/visitPortalApi.ts`, `museum-guide/backend/app/api/{accounts,tickets,editorial}.py`, `museum-guide/backend/app/database/visitor_models.py` |
+| RAG và giọng đọc | `museum-guide/backend/app/services/{visit_context,retrieval_service,context_builder,rag_service,llm_service,tts_service}.py` |
+| Dữ liệu và đánh giá | `museum-guide/knowledge_base/{zones,visit_evidence}.json`, `museum-guide/knowledge_base/tai_lieu_5_khu_vuc/verified/five_zones_additions.json`, `museum-guide/tests/evaluation/five_zones_cases.json` |
+
+Luồng chính dùng `frontend/` và `museum-guide/backend/`. Hai thư mục `backend/` và `museum-guide/frontend/` thuộc ứng dụng cũ. Dùng [README chính](README.md) để cấu hình bản offline hiện hành.
+
+## 6. Việc còn lại
+
+- Bổ sung hồ sơ cho chín mục `needs_source`, xác nhận vị trí hiện trạng Nhà trưng bày, thông số và mốc phục dựng cầu, kích thước Kỳ đài và quyền tái sử dụng ảnh liên quan. [Rà soát hiện vật](EXHIBIT_VERIFICATION_REPORT.md) · [Kiểm toán kho gốc](DATA_AUDIT_REPORT.md)
+- Chạy lại bộ 30 câu Cầu trên kho 746 đoạn. Với BR-30, kiểm tra API trả `mode=abstain` và `insufficient_evidence=true` cho câu hỏi số khách hiện thời, đồng thời kiểm tra BR-01–05 vẫn đạt 5/5. Bộ thử năm khu đã có ca từ chối dữ liệu tức thời riêng.
+- Nghiệm thu riêng khi chuyển từ demo local sang triển khai vận hành, gồm chạy dài dưới tải cao, HTTPS, reverse proxy và khôi phục từ bản sao SQLite. Thanh toán hiện dùng mô phỏng. Quản trị dùng tiếng Việt. Khi trình duyệt chặn tự phát audio, khách có thể bấm nút phát. [Phạm vi nghiệm thu](PROJECT_COMPLETION_REPORT.md#hạn-chế-và-phạm-vi-nghiệm-thu)

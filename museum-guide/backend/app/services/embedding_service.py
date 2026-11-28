@@ -87,7 +87,7 @@ def model_revision(settings: Settings) -> str:
 
 def record_metadata(chunk: dict) -> dict:
     keys = ("source_id", "source_type", "chapter_id", "printed_page", "printed_page_end",
-            "pdf_page", "language", "event_date", "verification_status")
+            "pdf_page", "language", "event_date", "verification_status", "area_id", "zone_id", "topic_id", "item_id")
     return {**{key: chunk[key] for key in keys if chunk.get(key) is not None},
             "image_ids": json.dumps(chunk.get("image_ids") or []),
             "revision": fingerprint(chunk), "text_hash": fingerprint(chunk["content"])}
@@ -151,7 +151,7 @@ def update_chroma(settings: Settings, chunks: list[dict]) -> dict:
         changed, metadata_only = [], []
         for c, md in records:
             previous = old_metadata.get(c["chunk_id"], {})
-            if model_changed or previous.get("revision") != md["revision"]:
+            if model_changed or any(previous.get(key) != value for key, value in md.items()):
                 target = metadata_only if not model_changed and previous.get("text_hash") == md["text_hash"] else changed
                 target.append((c, md))
         removed = sorted(old_metadata.keys() - {c["chunk_id"] for c in chunks})

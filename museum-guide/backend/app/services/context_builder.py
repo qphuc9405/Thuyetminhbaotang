@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..core.security import looks_like_injection, neutralize_context
+from .text_utils import fold, split_sentences, tokenize
 
 
 @dataclass
@@ -28,7 +29,23 @@ def _page_label(c: dict) -> str:
     return f"tr.{a}" if a == b else f"tr.{a}–{b}"
 
 
-def build_context(chunks: list[dict], images: list[dict], *, max_chars: int = 7000, compact: bool = False) -> BuiltContext:
+def focused_excerpt(body: str, focus: set[str], limit: int) -> str:
+    """Giữ các câu chứa nhiều từ khoá câu hỏi nhất (theo thứ tự gốc) thay vì cắt phần đầu đoạn."""
+    sentences = split_sentences(body)
+    if len(body) <= limit or len(sentences) < 2:
+        return body
+    scored = sorted(range(len(sentences)), key=lambda i: (-len(focus & set(tokenize(fold(sentences[i])))), i))
+    keep, used = set(), 0
+    for i in scored:
+        if keep and used + len(sentences[i]) + 1 > limit:
+            continue
+        keep.add(i)
+        used += len(sentences[i]) + 1
+    return " ".join(sentences[i] for i in sorted(keep))
+
+
+def build_context(chunks: list[dict], images: list[dict], *, max_chars: int = 7000, compact: bool = False,
+                  focus: set[str] | None = None, excerpt_chars: int = 520) -> BuiltContext:
     parts, smap, imap, flags = [], {}, {}, []
     used, truncated = 0, False
     notes = [c for c in chunks if c["source_type"] == "CURATOR_NOTE"][:1]
@@ -38,7 +55,11 @@ def build_context(chunks: list[dict], images: list[dict], *, max_chars: int = 70
         if looks_like_injection(c["content"]):
             flags.append(c["chunk_id"])
         body = neutralize_context(c["content"])
-        if compact and len(body) > 900:
+        if compact and focus and len(body) > excerpt_chars:
+            body = focused_excerpt(body, focus, excerpt_chars)
+            c = {**c, "content": body}
+            truncated = True
+        elif compact and len(body) > 900:
             end = body.rfind(". ", 450, 900)
             body = body[:end + 1 if end >= 0 else 900]
             c = {**c, "content": body}

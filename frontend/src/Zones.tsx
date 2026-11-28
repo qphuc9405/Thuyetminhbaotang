@@ -3,7 +3,7 @@ import { BookOpen, CalendarDays, ChevronDown, ChevronRight, ChevronUp, ExternalL
 import NarrationBar from './Narration';
 import { useAudio } from './Narration';
 import { GuideBubble, NarratorGuide } from './Guide';
-import { Loading, PhotoGrid, Sources, VisitHeader, useLoad } from './common';
+import { EditorialNotice, Loading, PhotoGrid, Sources, VisitHeader, useLoad } from './common';
 import { speak } from './audio';
 import { narrators } from './guides';
 import { pick, tr, useLang, useT, ZONE_TEXT } from './i18n';
@@ -78,6 +78,7 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
             <p className="story-intro">{intro}</p>
             <Paras paras={cur.paras} id={cur.key} />
             <Sources cites={cur.cites} />
+            <EditorialNotice zone={p.zoneId} />
             {cur.translated && <p className="tr-note">{t('translationNote')}</p>}
             <NarrationBar id={`${p.zoneId}-${cur.key}`} text={`${cur.title}. ${cur.paras.join(' ')}`} voiceId={narrator.voice} />
             {cur.image && (
@@ -159,6 +160,7 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
             <h2 className="place-h2">{t('history')}</h2>
             <Paras paras={paras} id={`${p.zoneId}-${lang}`} />
             <Sources cites={data.citations} />
+            <EditorialNotice zone={p.zoneId} />
             <p className="place-note"><ExternalLink size={13} /> {t('placeNote')}{lang !== 'vi' ? ` ${t('translationNote')}` : ''}</p>
             <NarrationBar id={`place-${p.zoneId}`} text={`${title}. ${paras.join(' ')}`} voiceId={narrator.voice} />
           </aside>

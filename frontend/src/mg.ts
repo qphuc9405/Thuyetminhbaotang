@@ -54,11 +54,29 @@ export type TopicsHall = {
 export type MuseumZone = { kind: 'exhibition'; title: string; groups: Record<string, string>; n_exhibits: number; hall: Hall; topics: TopicsHall };
 export type ChatImage = { image_id: string; title: string; title_en?: string | null; title_zh?: string | null; thumb_url: string; image_url: string; caption?: string | null; time_period?: string };
 export type VisitContext = { zone_id: string; topic_id?: string; item_id?: string };
+type ChatSource = {
+  label: string; source_title: string; source_type: string;
+  printed_page: number | null; printed_page_end?: number | null;
+  pdf_page?: number | null; pdf_page_end?: number | null;
+  provision: string | null; section?: string | null; content?: string;
+};
 export type ChatResult = {
   answer: string; mode: string; insufficient_evidence: boolean;
-  sources: { label: string; source_title: string; source_type: string; printed_page: number | null; provision: string | null; content?: string }[];
+  sources: ChatSource[];
   images: ChatImage[];
 };
+
+export function chatSourceLabel(source: ChatSource, lang: Lang): string {
+  const range = (start: number, end?: number | null) => end && start !== end ? `${start}–${end}` : String(start);
+  let page: string | undefined;
+  if (source.printed_page != null) {
+    const value = range(source.printed_page, source.printed_page_end);
+    page = lang === 'zh' ? `第${value}页` : `${lang === 'en' ? 'p.' : 'tr.'}${value}`;
+  } else if (source.pdf_page != null) {
+    page = `PDF ${range(source.pdf_page, source.pdf_page_end)}`;
+  }
+  return [`[${source.label}] ${source.source_title}`, page, source.provision || source.section].filter(Boolean).join(' – ');
+}
 
 export async function mgGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   const r = await fetch(`${MG}${path}`, { signal });

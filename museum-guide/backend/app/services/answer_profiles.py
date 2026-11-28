@@ -10,6 +10,8 @@ import re
 from dataclasses import replace
 from dataclasses import dataclass
 
+from .text_utils import fold
+
 
 @dataclass(frozen=True)
 class Profile:
@@ -30,7 +32,8 @@ PROFILES = {
     "story": Profile("story", 12, 4, (450, 700), 16000, 3400, True),
 }
 
-_STORY = re.compile(r"(kể|câu chuyện|toàn bộ|từ đầu|thuyết minh cho|tell me the story|tell the story|narrate|whole story|walk me through|讲述|故事|讲一讲|介绍一下.*历史)", re.I)
+_STORY = re.compile(r"^(?:(?:hãy|xin|bạn có thể)\s+)?kể\b|thuyết minh cho|"
+                    r"tell (?:me )?(?:the|a) story|narrate|whole story|walk me through|讲述|讲一讲|介绍一下.*历史", re.I)
 _PERIOD = re.compile(r"(giai đoạn|thời kỳ|thời kì|so sánh|phân tích|từ năm \d{4} đến|\d{4}\s*[–-]\s*\d{4}|period|compare|analy[sz]e|between \d{4} and|时期|阶段|比较|分析)", re.I)
 _SIMPLE = re.compile(r"(bao nhiêu|khi nào|ngày nào|năm nào|mấy giờ|ở đâu|là ai|how many|how much|how tall|how wide|when |what year|where |多少|几|何时|哪一年|哪里|多高|多宽)", re.I)
 _EVENT = re.compile(r"(sự kiện|vụ |diễn ra|diễn biến|chuyện gì|xảy ra|what happened|event|incident|事件|发生)", re.I)
@@ -64,8 +67,29 @@ def audience(message: str) -> str:
 
 def local_profile(profile: Profile, message: str) -> Profile:
     """CPU local: câu thông thường ngắn; vẫn giữ dư địa cho yêu cầu phân tích/kể chuyện."""
-    detailed = profile.kind in {"story", "period"} or bool(_DEEP.search(message))
-    return replace(profile, top_k=5 if detailed else 3, expand=0,
-                   words=(120, 180) if detailed else (45, 80),
-                   max_context=5000 if detailed else 2400,
-                   max_tokens=850 if detailed else 400)
+    story = profile.kind == "story"
+    detailed = profile.kind == "period" or bool(_DEEP.search(message))
+    return replace(profile, top_k=5 if story or detailed else 4, expand=0,
+                   words=(120, 180) if story else (15, 95) if detailed else (5, 55),
+                   max_context=5000 if story else 3400 if detailed else 2400,
+                   max_tokens=850 if story else 280)
+
+
+# Ý định dùng để xếp đoạn, độc lập với ngân sách dành cho câu trả lời.
+INTENTS = tuple((kind, re.compile(pattern)) for kind, pattern in (
+    ("comparison", r"so sanh|khac nhau|giong nhau|cung o bo|deu.*bo|compare|difference|比较|区别"),
+    ("cause", r"vi sao|tai sao|nguyen nhan|nham|muc dich|why|purpose|为什么|原因"),
+    ("time", r"nam nao|khi nao|ngay nao|thang nao|thoi diem|when|what year|何时|哪一年"),
+    ("person", r"^ai\b|\bla ai\b|tuong ai|\bai (?:ky|may|va|giu|tham gia)\b|\bwho\b|谁"),
+    ("architecture", r"kien truc|cau tao|ket cau|vat lieu|bang da|cao bao nhieu|chieu cao|nhieu nhip|phan khu|nha san|mai|architecture|how tall|材料|建筑"),
+    ("meaning", r"y nghia|bieu trung|bieu tuong|goi len|the hien|symboliz|significance|意义|象征"),
+    ("event", r"su kien|dien ra|xay ra|bien co|what happened|event|事件|发生"),
+    ("introduction", r"gioi thieu|tong quan|la gi|dung de lam gi|co gi|introduce|overview|介绍"),
+))
+
+
+def intent(message: str, followup: bool = False) -> str:
+    if followup:
+        return "followup"
+    query = fold(message)
+    return next((kind for kind, pattern in INTENTS if pattern.search(query)), "lookup")

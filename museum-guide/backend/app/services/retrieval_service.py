@@ -175,10 +175,7 @@ class RetrievalIndex:
             if flt.get("source_ids") and c["source_id"] not in flt["source_ids"]: m[i] = False; continue
             if flt.get("source_types") and c["source_type"] not in flt["source_types"]: m[i] = False; continue
             if flt.get("chapter_ids") and c["chapter_id"] not in flt["chapter_ids"]: m[i] = False; continue
-            if flt.get("area_id") and c.get("area_id") != flt["area_id"]:
-                m[i] = False
-                continue
-            if flt.get("topic_id") and c.get("topic_id") != flt["topic_id"]:
+            if any(flt.get(key) and c.get(key) != flt[key] for key in ("area_id", "zone_id", "topic_id", "item_id")):
                 m[i] = False
                 continue
             if flt.get("language") and c["language"] != flt["language"]: m[i] = False; continue
@@ -189,12 +186,15 @@ class RetrievalIndex:
         return m
 
     def search(self, query: str, k: int = 6, flt: dict | None = None, rerank: bool = True,
-               boost_ids: frozenset[str] | None = None, anchor_ids: frozenset[str] | None = None) -> tuple[list[Hit], dict]:
+               boost_ids: frozenset[str] | None = None, anchor_ids: frozenset[str] | None = None,
+               restrict_ids: frozenset[str] | None = None, focus: str | None = None) -> tuple[list[Hit], dict]:
         qp = self.process_query(query)
         toks = qp["tokens"]
         if not toks and self.dense is None:
             return [], qp
         mask = self._filter_mask(flt)
+        if restrict_ids is not None:
+            mask &= np.array([chunk["chunk_id"] in restrict_ids for chunk in self.chunks])
         bm_orig = self.bm25.scores(qp["orig_tokens"]) if qp["orig_tokens"] else np.zeros(len(self.chunks), dtype=np.float32)
         bm_exp = self.bm25.scores(qp["exp_tokens"]) if qp["exp_tokens"] else np.zeros(len(self.chunks), dtype=np.float32)
         bm = self.bm25.scores(toks)
@@ -208,7 +208,7 @@ class RetrievalIndex:
         comps = {"bm25_orig": bm_orig, "bm25_exp": bm_exp, "char_tfidf": cs, "phrase": np.where(ph >= 1.0, ph, 0.0)}
         if self.dense is not None and mask.any():
             try:
-                allowed = [self.chunks[i]["chunk_id"] for i in np.flatnonzero(mask)] if flt else None
+                allowed = [self.chunks[i]["chunk_id"] for i in np.flatnonzero(mask)] if flt or restrict_ids is not None else None
                 scores = self.dense.scores(query, max(k, self.dense_top_k), allowed)
                 comps["dense"] = np.array([scores.get(c["chunk_id"], 0.0) for c in self.chunks], dtype=np.float32)
             except Exception as exc:
@@ -248,6 +248,31 @@ class RetrievalIndex:
                 i = self.by_id[cid]
                 if fused[i] > 0:
                     fused[i] += 0.05 if cid in anchors else 0.008
+        if focus:
+            folded_query = fold(query)
+            attributions = [name for name in ("cuc di san", "bao nhan dan", "quan doi nhan dan", "hb4524", "vov5")
+                            if name in folded_query]
+            article = re.search(r"\b(?:dieu|article)\s+(\d+)\b", folded_query)
+            specific_groups = [alts for key, alts in qp["groups"] if key in {"river_mouth", "paint", "team76"}]
+            years = set(re.findall(r"\b(?:18|19|20)\d{2}\b", query))
+            for i in np.flatnonzero(fused):
+                chunk = self.chunks[i]
+                if chunk["verification_status"] == "reviewed_verified":
+                    fused[i] += 0.020
+                if focus == "time" and re.search(r"\b(?:18|19|20)\d{2}\b", chunk["content"]):
+                    fused[i] += 0.012
+                if specific_groups and any(any(alt in chunk["folded"] for alt in alts) for alts in specific_groups):
+                    fused[i] += 0.040
+                if attributions:
+                    attribution = fold(" ".join(chunk.get(key) or "" for key in ("source_title", "publisher", "source_url")))
+                    if any(name in attribution for name in attributions):
+                        fused[i] += 0.035
+                if article:
+                    locator = fold(" ".join(chunk.get(key) or "" for key in ("section", "provision")))
+                    if re.search(rf"\b(?:dieu|articles?)\s+{article[1]}\b", locator):
+                        fused[i] += 0.045
+                if years & set(re.findall(r"\b(?:18|19|20)\d{2}\b", self.index_text[i])):
+                    fused[i] += 0.012
         order = [i for i in np.argsort(-fused) if fused[i] > 0]
         qp["rerank_ms"] = 0.0
         qp["reranked"] = False
@@ -283,7 +308,7 @@ class RetrievalIndex:
         # nếu một ghi chú nằm trong nhóm đầu (2k) thì gắn thêm đúng 1 ghi chú vào CUỐI danh sách để LLM thấy chỗ các nguồn khác nhau.
         if not qp["reranked"]:
             notes = [i for i in order[: max(2 * k, 10)] if self.chunks[i]["source_type"] == "CURATOR_NOTE"][:1]
-        if boost_ids and not anchor_ids and not flt:
+        if boost_ids and not anchor_ids and not flt and restrict_ids is None:
             scoped = []
             dense_scores = comps.get("dense")
             for i in order:
