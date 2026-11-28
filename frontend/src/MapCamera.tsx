@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { ChevronRight, MapPin } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { CAMERA_MOTION, type CameraZone } from './useZoneNavigation';
 
 type Marker = {
+  /** Số thứ tự khớp với danh sách "Địa điểm" (①–⑤). */
+  number: number; visited?: boolean; visitedLabel?: string;
   id: string; x: number; y: number; label: string; description: string; image: string; actionLabel: string;
   onPreview: () => void; onSelect: () => void;
 };
@@ -101,6 +103,30 @@ function placeCards(pins: (PinPoint & { marker: Marker })[], frame: MapFrame) {
   return placeNext(0) ? placed : null;
 }
 
+/** Nhãn tên cạnh ghim: đặt bên phải hoặc trái, bỏ nếu chồng lên ghim / nhãn khác (khi đó chỉ còn số; chạm ghim để xem tên). */
+export function placeLabels(pins: (PinPoint & { marker: Pick<Marker, 'id' | 'label'> })[], frame: { w: number; h: number; portrait?: Box }) {
+  // nhãn nằm sát ghim của chính nó, nên chỉ so với ghim khác, chân dung hướng dẫn viên và các nhãn đã đặt
+  const occupied: (Box & { id?: string })[] = [
+    ...(frame.portrait ? [frame.portrait] : []),
+    ...pins.map(({ left, top, marker }) => ({ id: marker.id, left: left - 22, top: top - 22, width: 44, height: 44 })),
+  ];
+  const placed = new Map<string, PinPoint>();
+  for (const { left, top, marker } of pins) {
+    // ước lượng chiều rộng chữ 12.5px: chữ Hán ~13px, chữ Latin/Việt ~7.4px
+    const width = Math.ceil([...marker.label].reduce((w, ch) => w + (/[\u2e80-\u9fff\uff00-\uffef]/.test(ch) ? 13 : 7.4), 0) + 16);
+    const height = 26;
+    for (const point of [{ left: left + 26, top: top - height / 2 }, { left: left - 26 - width, top: top - height / 2 }]) {
+      const box = { ...point, width, height };
+      if (box.left < 4 || box.left + width > frame.w - 4 || box.top < 4 || box.top + height > frame.h - 4) continue;
+      if (occupied.some(other => other.id !== marker.id && overlaps(box, other))) continue;
+      placed.set(marker.id, point);
+      occupied.push(box);
+      break;
+    }
+  }
+  return placed;
+}
+
 export function MapCamera({ zone, phase, stageRef, markers, destinationsLabel, header, portrait, children, alt }: Props) {
   const imageRef = useRef<HTMLImageElement>(null);
   const destinationsRef = useRef<HTMLElement>(null);
@@ -153,6 +179,8 @@ export function MapCamera({ zone, phase, stageRef, markers, destinationsLabel, h
   })).filter(({ left, top }) => !frame.portrait ||
     !overlaps({ left: left - 22, top: top - 22, width: 44, height: 44 }, frame.portrait)), frame) : [];
   const placements = frame && pins.length === markers.length ? placeCards(pins, frame) : null;
+  // thẻ địa điểm đã hiện tên cạnh ghim (desktop rộng) thì không cần nhãn
+  const labels = frame && !placements ? placeLabels(pins, frame) : new Map<string, PinPoint>();
   const style = {
     '--camera-duration': `${CAMERA_MOTION.duration}ms`,
     '--camera-easing': CAMERA_MOTION.easing,
@@ -167,11 +195,20 @@ export function MapCamera({ zone, phase, stageRef, markers, destinationsLabel, h
             <div className={`home-map-camera ${phase === 'return-setup' ? 'camera-no-transition' : ''}`} style={style}>
               <img ref={imageRef} onLoad={update} className="home-image" src={mapArtwork} {...{ fetchpriority: 'high' }} decoding="async" alt={alt || 'Bản đồ năm điểm tham quan khu di tích Vĩ tuyến 17'} />
               {phase === 'idle' && <div className="home-map-pins">
-                {pins.map(({ marker, left, top }) => (
-                  <button key={marker.id} type="button" className="home-map-pin" style={{ left, top }}
-                    data-map-pin={marker.id} data-zone={marker.id} aria-haspopup="dialog"
-                    onClick={marker.onPreview} aria-label={marker.label} title={marker.label}><MapPin aria-hidden="true" /></button>
-                ))}
+                {pins.map(({ marker, left, top }) => {
+                  const label = labels.get(marker.id);
+                  return (
+                    <span key={marker.id}>
+                      <button type="button" className={`home-map-pin${marker.visited ? ' is-visited' : ''}`} style={{ left, top }}
+                        data-map-pin={marker.id} data-zone={marker.id} aria-haspopup="dialog"
+                        onClick={marker.onPreview} aria-label={marker.visited && marker.visitedLabel ? `${marker.label} (${marker.visitedLabel})` : marker.label} title={marker.label}>
+                        <span className="home-map-pin-no" aria-hidden="true">{marker.number}</span>
+                        {marker.visited && <span className="home-map-pin-check" aria-hidden="true">✓</span>}
+                      </button>
+                      {label && <span className="home-map-pin-label" style={{ left: label.left, top: label.top }} aria-hidden="true">{marker.label}</span>}
+                    </span>
+                  );
+                })}
               </div>}
             </div>
           </div>
@@ -182,7 +219,7 @@ export function MapCamera({ zone, phase, stageRef, markers, destinationsLabel, h
                 <button key={marker.id} type="button" data-zone={marker.id} className="home-place-card"
                   style={point && { left: point.left, top: point.top }} onClick={marker.onSelect} aria-label={marker.actionLabel}>
                   <img src={marker.image} alt="" loading="lazy" />
-                  <span><strong>{marker.label}</strong><small>{marker.description}</small></span>
+                  <span><strong>{marker.label}{marker.visited && <span className="place-visited" aria-hidden="true"> ✓</span>}</strong><small>{marker.description}</small></span>
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
               );

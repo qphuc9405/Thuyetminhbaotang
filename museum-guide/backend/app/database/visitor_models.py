@@ -48,4 +48,20 @@ class EditorialEntry(Base):
     updated_at: Mapped[int]
 
 
-OPERATIONAL_TABLES = [m.__table__ for m in (Account, AccountSession, Ticket, EditorialEntry)]
+class ChatFeedback(Base):
+    """👍/👎 của khách cho một câu trả lời chat. Mọi cột trừ khoá chính đều nullable (add_missing_columns)."""
+    __tablename__ = "chat_feedback"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    created_at: Mapped[int | None] = mapped_column(Integer, index=True, nullable=True)
+    vote: Mapped[str | None] = mapped_column(String(4), index=True, nullable=True)
+    session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    language: Mapped[str | None] = mapped_column(String(5), nullable=True)
+    zone_id: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    topic_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    item_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    mode: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    question: Mapped[str | None] = mapped_column(String(800), nullable=True)
+    answer: Mapped[str | None] = mapped_column(String(4000), nullable=True)
+
+
+OPERATIONAL_TABLES = [m.__table__ for m in (Account, AccountSession, Ticket, EditorialEntry, ChatFeedback)]

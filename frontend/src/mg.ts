@@ -54,7 +54,7 @@ export type TopicsHall = {
 export type MuseumZone = { kind: 'exhibition'; title: string; groups: Record<string, string>; n_exhibits: number; hall: Hall; topics: TopicsHall };
 export type ChatImage = { image_id: string; title: string; title_en?: string | null; title_zh?: string | null; thumb_url: string; image_url: string; caption?: string | null; time_period?: string };
 export type VisitContext = { zone_id: string; topic_id?: string; item_id?: string };
-type ChatSource = {
+export type ChatSource = {
   label: string; source_title: string; source_type: string;
   printed_page: number | null; printed_page_end?: number | null;
   pdf_page?: number | null; pdf_page_end?: number | null;
@@ -66,16 +66,105 @@ export type ChatResult = {
   images: ChatImage[];
 };
 
-export function chatSourceLabel(source: ChatSource, lang: Lang): string {
+/** `?debug=1` (trên URL hoặc sau dấu ? của hash) hiện thêm mã gốc cho nhóm phát triển. */
+export function isDebug(): boolean {
+  if (typeof window === 'undefined') return false;
+  const fromHash = window.location.hash.split('?')[1] ?? '';
+  return new URLSearchParams(window.location.search).get('debug') === '1' || new URLSearchParams(fromHash).get('debug') === '1';
+}
+
+/** Bỏ các trích dẫn nội bộ ("dòng N", "Chưa xác định") khỏi phần hiển thị cho khách. */
+export function cleanProvision(p: string | null | undefined): string {
+  const v = (p ?? '').trim();
+  return !v || /^dòng\s/i.test(v) || /^chưa xác định$/i.test(v) || /^ghi chú đối chiếu$/i.test(v) ? '' : v;
+}
+export const cleanPeriod = (p: string | null | undefined) => (p && !/^chưa xác định$/i.test(p.trim()) ? p : '');
+
+/** Rút gọn khoảng 60 ký tự: tiêu đề ≤ 70 ký tự giữ nguyên, dài hơn thì cắt ở ranh giới từ. */
+const shorten = (s: string, n = 60) => {
+  if (s.length <= n + 10) return s;
+  const cut = s.slice(0, n);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > n * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:–-]+$/, '')}…`;
+};
+/** Bỏ phần mô tả trong ngoặc ở cuối tiêu đề: "Về lịch sử cầu Hiền Lương (bài viết …)" → "Về lịch sử cầu Hiền Lương". */
+const stripTail = (s: string) => s.replace(/\s*\([^()]*\)\s*$/, '').trim() || s;
+/** Tên ngắn của cơ quan đăng bài: phần trong ngoặc cuối của tiêu đề, trước dấu phẩy ("(Báo Nhân Dân, longform)" → "Báo Nhân Dân"). */
+export function publisherOf(title: string): string {
+  const m = title.match(/\(([^()]*)\)\s*$/);
+  return m ? m[1].split(',')[0].trim() : '';
+}
+const yearOf = (...xs: (string | null | undefined)[]) => xs.map(x => x?.match(/\b(1[89]\d\d|20\d\d)\b/)?.[1]).find(Boolean) ?? '';
+
+/** Tên nguồn dễ đọc, không có mã nội bộ. */
+function sourceName(type: string, title: string, provision: string | null | undefined, lang: Lang, bookPage?: string | number | null): string {
+  if (type === 'BOOK' && bookPage != null && bookPage !== '') return tr(lang, 'bookPage', { x: bookPage });
+  if (type === 'WEB_ARTICLE') {
+    const pub = publisherOf(title);
+    if (pub) { const y = yearOf(provision); return y ? `${pub}, ${y}` : pub; }
+  }
+  const name = shorten(stripTail(title || ''));
+  const prov = type === 'HISTORICAL_DOCUMENT' ? cleanProvision(provision) : '';
+  return prov ? `${name} – ${prov}` : name;
+}
+
+export function citeLabel(c: Citation, lang: Lang = 'vi'): string {
+  return sourceName(c.source_type, c.source_title, c.provision, lang, c.printed_page);
+}
+
+/** Gộp các trích dẫn trùng nguồn: sách cùng tên → "tr.185, 186"; nhãn trùng nhau chỉ giữ một. */
+export function mergeCites(cs: Citation[], lang: Lang = 'vi'): { label: string; cite: Citation; all: Citation[] }[] {
+  const out: { label: string; cite: Citation; all: Citation[] }[] = [];
+  const books = new Map<string, { cite: Citation; all: Citation[]; pages: number[] }>();
+  for (const c of cs) {
+    if (c.source_type === 'BOOK' && c.printed_page) {
+      const g = books.get(c.source_id);
+      if (g) { g.all.push(c); if (!g.pages.includes(c.printed_page)) g.pages.push(c.printed_page); continue; }
+      const entry = { cite: c, all: [c], pages: [c.printed_page] };
+      books.set(c.source_id, entry);
+      out.push({ label: '', cite: c, all: entry.all });
+      continue;
+    }
+    const label = citeLabel(c, lang);
+    const same = out.find(x => x.label === label);
+    if (same) same.all.push(c); else out.push({ label, cite: c, all: [c] });
+  }
+  for (const x of out) {
+    const g = x.cite.source_type === 'BOOK' && x.cite.printed_page ? books.get(x.cite.source_id) : undefined;
+    if (g) x.label = tr(lang, 'bookPage', { x: [...g.pages].sort((a, b) => a - b).join(', ') });
+  }
+  return out;
+}
+
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+export const sup = (n: number) => String(n).split('').map(d => SUP[Number(d)]).join('');
+
+/** "¹ Tên nguồn – tr.X": không hiện nhãn [S1] hay "dòng N" (nhãn vẫn giữ trong dữ liệu để làm key / debug). */
+export function chatSourceLabel(source: ChatSource, lang: Lang, index = 1): string {
   const range = (start: number, end?: number | null) => end && start !== end ? `${start}–${end}` : String(start);
-  let page: string | undefined;
+  let page = '';
   if (source.printed_page != null) {
     const value = range(source.printed_page, source.printed_page_end);
     page = lang === 'zh' ? `第${value}页` : `${lang === 'en' ? 'p.' : 'tr.'}${value}`;
   } else if (source.pdf_page != null) {
     page = `PDF ${range(source.pdf_page, source.pdf_page_end)}`;
   }
-  return [`[${source.label}] ${source.source_title}`, page, source.provision || source.section].filter(Boolean).join(' – ');
+  const name = sourceName(source.source_type, source.source_title, source.provision, lang);
+  return `${sup(index)} ${[name, page].filter(Boolean).join(' – ')}`;
+}
+
+/** Nhãn trích dẫn trong thân câu trả lời: "[S2][S3]" → "²˒³" theo thứ tự danh sách nguồn; nhãn không có trong danh sách thì bỏ.
+ *  Chỉ đổi cách hiển thị; dữ liệu gốc (và giọng đọc, vốn tự bỏ [S…]) giữ nguyên. */
+export function inlineCites(text: string, labels: string[]): string {
+  return text.replace(/(?:\s*\[S\d+\])+/g, group => {
+    const nums = [...group.matchAll(/\[(S\d+)\]/g)].map(m => labels.indexOf(m[1]) + 1).filter(n => n > 0);
+    return nums.length ? [...new Set(nums)].map(sup).join('˒') : '';
+  });
+}
+
+/** Đoạn trích ở chế độ dự phòng: bỏ tiền tố "[S1] " và các chú thích ảnh ở đầu đoạn. */
+export function cleanExcerpt(text: string): string {
+  return text.replace(/^\s*\[S\d+\]\s*/, '').replace(/^(\s*\[Chú thích ảnh trong bài:[^\]]*\]\s*)+/, '').trim();
 }
 
 export async function mgGet<T>(path: string, signal?: AbortSignal): Promise<T> {
@@ -96,16 +185,4 @@ export async function mgChat(message: string, language: Lang, sessionId: string,
 /** Tên ảnh theo ngôn ngữ (thiếu bản dịch thì dùng tên tiếng Việt). */
 export function imgTitle(im: { title: string; title_en?: string | null; title_zh?: string | null }, lang: Lang): string {
   return (lang === 'en' && im.title_en) || (lang === 'zh' && im.title_zh) || im.title;
-}
-
-export function citeLabel(c: Citation, lang: Lang = 'vi'): string {
-  if (c.source_type === 'BOOK' && c.printed_page) return tr(lang, 'bookPage', { x: c.printed_page });
-  if (c.source_type === 'WEB_ARTICLE') return c.provision || c.source_title;
-  if (c.provision) return `${c.source_id} · ${c.provision}`;
-  return c.source_title || c.source_id;
-}
-
-export function uniqueCites(cs: Citation[]): Citation[] {
-  const seen = new Set<string>();
-  return cs.filter(c => { const k = `${c.source_id}|${c.printed_page}|${c.provision}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }

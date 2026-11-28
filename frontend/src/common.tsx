@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import VisitDialog from './VisitDialog';
-import { ArrowLeft, BookOpen, ChevronRight, Home, Images, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Home, Images, Maximize2, X } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
 import NarrationBar from './Narration';
 import { type Entry } from './visitPortalApi';
 import { stopAll } from './audio';
-import { citeLabel, imgTitle, mgGet, mgUrl, uniqueCites, type Anecdote, type Citation, type MgImage } from './mg';
-import { pick, useLang, useT } from './i18n';
+import { cleanPeriod, cleanProvision, imgTitle, isDebug, mergeCites, mgGet, mgUrl, type Anecdote, type Citation, type MgImage } from './mg';
+import { pick, useLang, useT, ZONE_TEXT } from './i18n';
+import { nextZoneId, tourOrder, zones, type ZoneId } from './data';
 
 export function Breadcrumb({ items, onHome }: { items: string[]; onHome: () => void }) {
   const t = useT();
@@ -22,9 +23,11 @@ export function VisitHeader({ items, onHome, tools, back }: {
   items: string[]; onHome: () => void; tools: ReactNode; back?: { onClick: () => void; label: string };
 }) {
   const t = useT();
+  // Điện thoại (≤ 600px): một dòng gồm ← | tên khu vực | ngôn ngữ | ⋯ (CSS ẩn logo, breadcrumb và chữ của nút quay lại).
   return (
-    <header className="zone-header">
+    <header className={`zone-header${back ? ' has-back' : ''}`}>
       <div className="zone-brand"><span className="zone-logo">{t('brand')}</span><Breadcrumb items={items} onHome={onHome} /></div>
+      {items[0] && <p className="zone-header-title" aria-hidden="true">{items[0]}</p>}
       {tools}
       {back && <div className="zone-header-back"><BackButton onClick={back.onClick} label={back.label} /></div>}
     </header>
@@ -34,17 +37,36 @@ export function VisitHeader({ items, onHome, tools, back }: {
 export function Sources({ cites }: { cites: Citation[] }) {
   const t = useT();
   const lang = useLang();
+  const debug = isDebug();
   if (!cites.length) return null;
   return (
     <p className="zone-sources">
       <BookOpen size={18} aria-hidden="true" />
       <span>
         <strong>{t('sourcesFull')}: </strong>
-        {uniqueCites(cites).map((c, i) => (
-          <span key={i}>{i ? ' · ' : ''}{c.url ? <a href={c.url} target="_blank" rel="noreferrer" title={c.source_title}>{citeLabel(c, lang)}</a> : <span title={c.source_title}>{citeLabel(c, lang)}</span>}</span>
-        ))}
+        {mergeCites(cites, lang).map(({ label, cite: c, all }, i) => {
+          const text = debug ? `${label} [${all.map(x => [x.source_id, x.provision].filter(Boolean).join(' · ')).join('; ')}]` : label;
+          return <span key={i}>{i ? ' · ' : ''}{c.url ? <a href={c.url} target="_blank" rel="noreferrer" title={c.source_title}>{text}</a> : <span title={c.source_title}>{text}</span>}</span>;
+        })}
       </span>
     </p>
+  );
+}
+
+/** Thẻ "Điểm tiếp theo" ở cuối mỗi trang khu vực, theo lộ trình gợi ý. */
+export function NextStop({ zoneId, onGo }: { zoneId: ZoneId; onGo?: (id: ZoneId) => void }) {
+  const t = useT();
+  const lang = useLang();
+  const next = nextZoneId(zoneId);
+  if (!next || !onGo) return null;
+  const zone = zones.find(z => z.id === next);
+  return (
+    <button type="button" className="next-stop" onClick={() => onGo(next)}>
+      {zone && <img src={zone.image} alt="" />}
+      <span><small>{t('tourRoute')} · {tourOrder.indexOf(next) + 1}/{tourOrder.length}</small>
+        <strong>{t('nextStop', { x: ZONE_TEXT[next].title[lang] })}</strong></span>
+      <ArrowRight aria-hidden="true" />
+    </button>
   );
 }
 
@@ -84,7 +106,7 @@ export function EditorialNotice({ zone }: { zone: string }) {
           <p lang="vi">{entry.evidence.content}</p>
           <small>{[entry.evidence.source_title,
             entry.evidence.printed_page != null ? `tr. ${entry.evidence.printed_page}` : entry.evidence.pdf_page != null ? `PDF ${entry.evidence.pdf_page}` : null,
-            entry.evidence.provision ?? entry.evidence.section].filter(Boolean).join(' · ')}</small>
+            cleanProvision(entry.evidence.provision) || entry.evidence.section].filter(Boolean).join(' · ')}</small>
         </>}
         {entry.kind === 'zone' && <p>{entry.text}</p>}
         {entry.kind === 'source' && entry.url && /^https?:\/\//i.test(entry.url) &&
@@ -95,24 +117,28 @@ export function EditorialNotice({ zone }: { zone: string }) {
 }
 
 export function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
-  return <button type="button" className="zone-back visit-action" onClick={onClick}><ArrowLeft size={18} /> {label}</button>;
+  return <button type="button" className="zone-back visit-action" onClick={onClick} aria-label={label} title={label}><ArrowLeft size={18} aria-hidden="true" /> <span>{label}</span></button>;
 }
 
 /** Hộp thoại nổi dùng chung (hiện ra mềm, đóng bằng Esc / bấm nền). */
-export function Modal({ title, icon, onClose, children, wide = false, onMap = false }: {
-  title: string; icon?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean; onMap?: boolean;
+export function Modal({ title, icon, onClose, children, wide = false, onMap = false, className = '' }: {
+  title: string; icon?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean; onMap?: boolean; className?: string;
 }) {
   const t = useT();
   return (
-    <VisitDialog title={title} className={`modal-card${wide ? ' wide' : ''}${onMap ? ' map-panel' : ''}`} onClose={onClose}>
+    <VisitDialog title={title} className={`modal-card${wide ? ' wide' : ''}${onMap ? ' map-panel' : ''}${className ? ` ${className}` : ''}`} onClose={onClose}>
       <header className="modal-head">{icon}<h2>{title}</h2><button type="button" className="visit-icon" onClick={onClose} aria-label={t('close')} title={t('close')} data-dialog-focus><X /></button></header>
       <div className="modal-body">{children}</div>
     </VisitDialog>
   );
 }
 
+/** Chú thích phụ của ảnh: chỉ niên đại; mã ảnh chỉ hiện ở chế độ ?debug=1. */
+export const imageMeta = (im: { image_id: string; time_period?: string | null }) =>
+  [cleanPeriod(im.time_period), isDebug() ? im.image_id : ''].filter(Boolean).join(' · ');
+
 export const toLb = (ims: MgImage[], lang: ReturnType<typeof useLang>): LbItem[] =>
-  ims.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: [im.image_id, im.time_period].filter(Boolean).join(' · ') }));
+  ims.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im) }));
 
 /** Lưới ảnh có thể bấm xem lớn. */
 export function PhotoGrid({ images, className = '' }: { images: MgImage[]; className?: string }) {

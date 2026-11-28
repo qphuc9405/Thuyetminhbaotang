@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import accounts, chat, documents, editorial, health, images, narration, story, tickets, timeline, topics
+from .api import accounts, chat, documents, editorial, feedback, health, images, narration, place_qr, story, tickets, timeline, topics
 from .config import Settings, get_settings
 from .core.exceptions import AppError
 from .core.logging import setup_logging
@@ -81,7 +81,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         return JSONResponse({"error": {"code": "validation_error", "message": "Dữ liệu không hợp lệ.", "details": errs}}, status_code=422)
 
     for r in (health.router, chat.router, images.router, topics.router, timeline.router, documents.router, narration.router, story.router,
-              accounts.router, tickets.router, editorial.router):
+              accounts.router, tickets.router, editorial.router, place_qr.router, feedback.router):
         app.include_router(r)
 
     # Production: phục vụ frontend đã build (frontend/dist) cùng origin -> không cần CORS/proxy. Dev dùng `npm run dev`.

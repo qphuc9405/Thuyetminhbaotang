@@ -2,17 +2,20 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { AlertTriangle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, Image as ImageIcon, Landmark, MapPin } from 'lucide-react';
 import NarrationBar, { useAudio } from './Narration';
 import { GuideBubble, NarratorGuide } from './Guide';
-import { EditorialNotice, Loading, Modal, PhotoGrid, PhotosModal, Sources, StoriesModal, VisitHeader, useLoad } from './common';
+import { EditorialNotice, Loading, Modal, NextStop, PhotoGrid, PhotosModal, Sources, StoriesModal, VisitHeader, useLoad } from './common';
+import type { ZoneId } from './data';
 import { speak, stopAll } from './audio';
 import { visiblePins } from './MapCamera';
 import { narrators } from './guides';
 import { pick, tr, useLang, useT, ZONE_TEXT, type Lang } from './i18n';
-import { mgUrl, type L3, type MuseumZone, type Topic, type TopicItem, type TopicsHall, type VisitContext } from './mg';
+import { mgUrl, type L3, type MuseumZone, type Topic, type TopicItem, type TopicsHall } from './mg';
+import { useAssistant } from './Assistant';
+import { questionsByTopic, suggestedQuestions } from './suggestedQuestions';
 
 export type MuseumProps = {
   onBack: () => void;
   tools: ReactNode;
-  renderChat: (placeholder: string, context: VisitContext) => ReactNode;
+  onNext?: (id: ZoneId) => void;
 };
 
 const ZOOM_MS = 900;
@@ -140,7 +143,7 @@ export default function MuseumTopics(props: MuseumProps) {
 }
 
 /* ===================================================================== phòng chính */
-function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning, onIntro, onTopic }: MuseumProps & {
+function RoomView({ onBack, tools, onNext, hall, intro, entering, returning, onIntro, onTopic }: MuseumProps & {
   hall: TopicsHall; intro: boolean; entering: string | null; returning: string | null;
   onIntro: (open: boolean) => void; onTopic: (id: string, item?: string | null) => void;
 }) {
@@ -159,6 +162,8 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
   const drag = useRef<{ x: number; p: number; moved: boolean } | null>(null);
   const mobile = vp.w < 760;
   const title = ZONE_TEXT.museum.title[lang];
+  useAssistant({ placeholder: tr(lang, 'askAbout', { x: title }), context: { zone_id: 'museum', item_id: intro ? hall.intro.id : undefined },
+    label: intro ? t('introTitle') : undefined, suggestions: suggestedQuestions.museum[lang] });
 
   const enteringTopic = hall.topics.find(x => x.id === (entering ?? returning));
   const target: Target = enteringTopic && (entering || instant)
@@ -298,9 +303,7 @@ function RoomView({ onBack, tools, renderChat, hall, intro, entering, returning,
         <button type="button" className="visit-action" onClick={() => setModal('photos')}><ImageIcon />{t('photos')}</button>
         <button type="button" className="visit-action" onClick={() => setModal('stories')}><BookOpen />{t('stories')}</button>
       </div>
-      {renderChat(tr(lang, 'askAbout', { x: title }), {
-        zone_id: 'museum', item_id: intro ? hall.intro.id : undefined,
-      })}
+      {!intro && <NextStop zoneId="museum" onGo={onNext} />}
 
       {modal === 'photos' && <PhotosModal onClose={() => setModal(null)} />}
       {modal === 'stories' && <StoriesModal onClose={() => setModal(null)} voice={narrator.voice} />}
@@ -333,7 +336,7 @@ function TopicStrip({ hall, current, onPick }: {
 }
 
 /* ===================================================================== trang chủ đề */
-function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onTopic, onRoom }: MuseumProps & {
+function TopicView({ onBack, tools, onNext, hall, topic, itemId, onItem, onTopic, onRoom }: MuseumProps & {
   hall: TopicsHall; topic: Topic; itemId: string | null; onItem: (id: string) => void; onTopic: (id: string) => void; onRoom: () => void;
 }) {
   const lang = useLang();
@@ -364,6 +367,8 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
   const shown = expanded ? paras : paras.slice(0, 2);
   const label = (x: TopicItem) => L(x.label, lang);
   const title = ZONE_TEXT.museum.title[lang];
+  useAssistant({ placeholder: tr(lang, 'askAbout', { x: label(cur) }), context: { zone_id: 'museum', topic_id: topic.id, item_id: cur.id }, label: label(cur),
+    suggestions: questionsByTopic[topic.id]?.[lang] ?? suggestedQuestions.museum[lang] });
   const step = (d: number) => { setExpanded(false); onItem(items[(idx + d + items.length) % items.length].id); };
   useEffect(() => setExpanded(false), [cur.id]);
   useEffect(() => {
@@ -485,11 +490,9 @@ function TopicView({ onBack, tools, renderChat, hall, topic, itemId, onItem, onT
 
       </div>
       <TopicStrip hall={hall} current={topic.id} onPick={id => (id === topic.id ? undefined : onTopic(id))} />
+      <NextStop zoneId="museum" onGo={onNext} />
       <div className="guide-row topic-guide">
         <NarratorGuide narrator={narrator} />
-        {renderChat(tr(lang, 'askAbout', { x: label(cur) }), {
-          zone_id: 'museum', topic_id: topic.id, item_id: cur.id,
-        })}
       </div>
       {overview && overviewOpen && (
         <Modal title={t('topicOverview')} icon={<BookOpen size={22} aria-hidden="true" />} onClose={closeOverview}>

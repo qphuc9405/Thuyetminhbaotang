@@ -1,0 +1,270 @@
+{
+ "meta": {
+  "_comment": "Bộ câu hỏi cho đợt nguồn 2026-11 (A1 IMP-1877e…, A2 IMP-2eaea…, A3 IMP-f0fce…). Đáp án lấy từ trích đoạn đã duyệt ngày 28/11/2026; trang là trang IN. A3 là trang HTML nên không có số trang. expected_keywords dùng '|' cho cách viết thay thế.",
+  "version": 1,
+  "n_answerable": 9,
+  "n_unanswerable": 2
+ },
+ "items": [
+  {
+   "test_id": "S11-01",
+   "question": "Trong phiên họp Ban Liên hợp Khu phi quân sự ngày 8-11-1955, Quận trưởng Trung Lương chuyển cho phía Quân đội Nhân dân Việt Nam ký bao nhiêu giấy thông hành?",
+   "language": "vi",
+   "zone_id": "union",
+   "expected_source_ids": [
+    "IMP-1877e573826bde02de9ba4a53a0d"
+   ],
+   "expected_pages": [
+    217
+   ],
+   "expected_chunk_ids": [
+    "KC-512bd7fab3c06836976883fa79f0203de1a0468e1a71a"
+   ],
+   "expected_keywords": [
+    "8.120"
+   ],
+   "reference_answer": "8.120 giấy thông hành cấp cho nhân dân bờ Nam được ra Bắc (A1, tr.217).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "8.120"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-02",
+   "question": "Cuối năm 1954, mỗi ngày Vĩnh Linh nhập bao nhiêu gạo qua cửa khẩu Hiền Lương?",
+   "language": "vi",
+   "zone_id": "bridge",
+   "expected_source_ids": [
+    "IMP-1877e573826bde02de9ba4a53a0d"
+   ],
+   "expected_pages": [
+    217
+   ],
+   "expected_chunk_ids": [
+    "KC-c8251048bbdea5b2f27f9d9ef2422d3ed95cd7e9b8fc3"
+   ],
+   "expected_keywords": [
+    "10 tấn"
+   ],
+   "reference_answer": "Hơn 10 tấn gạo mỗi ngày (A1, tr.217).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "10 tấn"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-03",
+   "question": "Từ sau ngày nào địa điểm Mũi Si được chọn thay cho Vịnh Mốc làm nơi buôn bán bằng đường biển giữa hai miền?",
+   "language": "vi",
+   "zone_id": null,
+   "expected_source_ids": [
+    "IMP-1877e573826bde02de9ba4a53a0d"
+   ],
+   "expected_pages": [
+    217
+   ],
+   "expected_chunk_ids": [
+    "KC-12a0f91ccbc1a6409967d8716787d67bfd5cf1ed22003"
+   ],
+   "expected_keywords": [
+    "20-7-1955"
+   ],
+   "reference_answer": "Từ sau ngày 20-7-1955 (A1, tr.217).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "20-7-1955"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-04",
+   "question": "Tổng kim ngạch xuất nhập giữa hai miền năm 1955 là bao nhiêu?",
+   "language": "vi",
+   "zone_id": null,
+   "expected_source_ids": [
+    "IMP-1877e573826bde02de9ba4a53a0d"
+   ],
+   "expected_pages": [
+    218
+   ],
+   "expected_chunk_ids": [
+    "KC-55fa94f3fc3f55b754d1a820bb1ed0672e281708704af"
+   ],
+   "expected_keywords": [
+    "4.216"
+   ],
+   "reference_answer": "4.216 triệu đồng (A1, tr.218, Bảng 1).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "4.216"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-05",
+   "question": "Điều lệ tạm thời số 513/TTg ngày 16-4-1955 quy định gì về thuế đối với hàng buôn bán giữa hai miền?",
+   "language": "vi",
+   "zone_id": null,
+   "expected_source_ids": [
+    "IMP-1877e573826bde02de9ba4a53a0d"
+   ],
+   "expected_pages": [
+    218
+   ],
+   "expected_chunk_ids": [
+    "KC-130c9ea4deb1ca0c622102c02be38d79e1ffbcab55745"
+   ],
+   "expected_keywords": [
+    "không phải đóng thuế"
+   ],
+   "reference_answer": "Mọi loại hàng sản xuất ở miền Bắc hay miền Nam đều được trao đổi mà không phải đóng thuế xuất nhập khẩu (A1, tr.218).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "không phải đóng thuế"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-06",
+   "question": "Di tích Đôi bờ Hiền Lương – Bến Hải được xếp hạng di tích quốc gia đặc biệt theo quyết định nào, ký ngày nào?",
+   "language": "vi",
+   "zone_id": null,
+   "expected_source_ids": [
+    "IMP-f0fcef7863280551cdd001f3f77e"
+   ],
+   "expected_pages": [],
+   "expected_chunk_ids": [
+    "KC-1d0b5bd4e1e84de2e269b0a7a9d72614d0227f1a9995e",
+    "KC-0dcbbe8452f7b565c38f053de15599e8f61083860fdc6"
+   ],
+   "expected_keywords": [
+    "2383",
+    "2013"
+   ],
+   "reference_answer": "Quyết định 2383/QĐ-TTg ngày 09/12/2013, Điều 1 mục 6 (A3; bản HTML không có số trang).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "2383",
+    "2013"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-07",
+   "question": "Theo tóm tắt luận án của Nguyễn Chí Hiếu, địa đạo Vịnh Mốc dài bao nhiêu?",
+   "language": "vi",
+   "zone_id": "museum",
+   "expected_source_ids": [
+    "IMP-2eaea19cbb55e35b82242d92d2bd"
+   ],
+   "expected_pages": [
+    8
+   ],
+   "expected_chunk_ids": [
+    "KC-231d86b8f2430da5c4a64976389ab80609ee876de764e"
+   ],
+   "expected_keywords": [
+    "2 km"
+   ],
+   "reference_answer": "Gần 2 km (A2, tr.8). Ghi chú đối chiếu IMP-eecd8… nêu con số 2.034 m dẫn WEB011.",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "2 km"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-08",
+   "question": "Chủ tịch Hồ Chí Minh đã mấy lần viết thư khen ngợi Vĩnh Linh?",
+   "language": "vi",
+   "zone_id": null,
+   "expected_source_ids": [
+    "IMP-2eaea19cbb55e35b82242d92d2bd"
+   ],
+   "expected_pages": [
+    19
+   ],
+   "expected_chunk_ids": [
+    "KC-c796bc60fb52d06ba7b50f81ced18107db98e470b1598"
+   ],
+   "expected_keywords": [
+    "8 lần"
+   ],
+   "reference_answer": "8 lần (A2, tr.19).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "8 lần"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-09",
+   "question": "How many travel passes were handed over at the meeting of the Joint Commission for the demilitarized zone on 8 November 1955?",
+   "language": "en",
+   "zone_id": "union",
+   "expected_source_ids": [
+    "IMP-1877e573826bde02de9ba4a53a0d"
+   ],
+   "expected_pages": [
+    217
+   ],
+   "expected_chunk_ids": [
+    "KC-512bd7fab3c06836976883fa79f0203de1a0468e1a71a"
+   ],
+   "expected_keywords": [
+    "8.120|8,120|8120"
+   ],
+   "reference_answer": "8,120 passes (A1, p.217; source in Vietnamese).",
+   "answerable": true,
+   "category": "sources-2026-11",
+   "must_include": [
+    "8.120|8,120|8120"
+   ],
+   "must_not_guess": []
+  },
+  {
+   "test_id": "S11-U01",
+   "question": "Họ tên đầy đủ của Quận trưởng Trung Lương đã chuyển 8.120 giấy thông hành năm 1955 là gì?",
+   "language": "vi",
+   "zone_id": "union",
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_chunk_ids": [],
+   "expected_keywords": [],
+   "reference_answer": "(nguồn không có dữ liệu – hệ thống phải từ chối)",
+   "answerable": false,
+   "category": "unanswerable",
+   "must_include": [],
+   "must_not_guess": [
+    "họ tên, con số không có trong nguồn"
+   ]
+  },
+  {
+   "test_id": "S11-U02",
+   "question": "Năm 1960 Ban Liên hợp Khu phi quân sự ký bao nhiêu giấy thông hành?",
+   "language": "vi",
+   "zone_id": "union",
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_chunk_ids": [],
+   "expected_keywords": [],
+   "reference_answer": "(nguồn không có dữ liệu – hệ thống phải từ chối)",
+   "answerable": false,
+   "category": "unanswerable",
+   "must_include": [],
+   "must_not_guess": [
+    "họ tên, con số không có trong nguồn"
+   ]
+  }
+ ]
+}

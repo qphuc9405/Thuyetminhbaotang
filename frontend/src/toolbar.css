@@ -149,3 +149,78 @@
   .visit-toolbar { gap: 2px; }
   .visit-toolbar > button { padding-inline: 2px; font-size: 10px; }
 }
+
+/* Nút "⋯" và nhãn ngắn ngôn ngữ: chỉ dùng trong header khu vực trên điện thoại. */
+.toolbar-lang .lang-short, .zone-header-title { display: none; }
+/* P2.4: nút ⋯ hiện ở mọi kích thước; desktop chỉ có A−/A+ trong menu (các mục data-dup đã có trên thanh công cụ) */
+.visit-toolbar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.home-heading .visit-toolbar { grid-template-columns: repeat(6, 46px); }
+.toolbar-more-menu [data-dup] { display: none; }
+.home-heading .toolbar-more-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: max-content; }
+.font-glyph { min-width: 28px; font: 700 15px/1 Georgia, serif; color: #ffe3a2; }
+.toolbar-more-menu button:disabled { opacity: .45; }
+.toolbar-more-menu:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #dabb7b75;
+  border-radius: 14px;
+  background: #082b36;
+  box-shadow: 0 8px 24px #02111cb8;
+}
+.toolbar-more-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #e7eeea;
+  font-size: 14px;
+  text-align: start;
+}
+.toolbar-more-menu button svg { width: 20px; height: 20px; flex: none; }
+@media (hover: hover) { .toolbar-more-menu button:hover:not(:disabled) { background: #164653; color: #fff1cb; } }
+
+@media (max-width: 600px) {
+  .zone-header {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "back title tools";
+    align-items: center;
+    gap: 8px;
+  }
+  .zone-header:not(.has-back) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title tools"; }
+  /* breadcrumb vẫn còn cho trình đọc màn hình, chỉ ẩn khỏi mắt; nút "Bản đồ tổng quan" bỏ hẳn để không trùng với ← */
+  .zone-header .zone-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .zone-header .zone-crumb > button { display: none; }
+  .zone-header-title {
+    grid-area: title; display: block; margin: 0; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: Georgia, serif; font-size: 18px; color: #ffe3a2;
+  }
+  .zone-header-back { grid-area: back; grid-column: auto; }
+  .zone-header-back .zone-back { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .zone-header-back .zone-back > span { display: none; }
+  .zone-header .visit-tools { grid-area: tools; position: relative; }
+  .zone-header .visit-toolbar { display: flex; gap: 6px; padding: 0; border: 0; background: none; }
+  .zone-header .visit-toolbar > button[data-secondary] { display: none; }
+  .zone-header .toolbar-more-menu [data-dup] { display: flex; }
+  .zone-header .visit-toolbar > :is(.toolbar-lang, .toolbar-more) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-width: 44px; min-height: 44px; padding: 0 8px;
+    border: 1px solid var(--gold-soft); border-radius: 12px; background: #0e3440; font-size: 13px; font-weight: 600;
+  }
+  .zone-header .toolbar-lang .lang-long { display: none; }
+  .zone-header .toolbar-lang .lang-short { display: inline; }
+  .zone-header .toolbar-lang svg { width: 18px; height: 18px; }
+  .zone-header :is(.toolbar-language-menu, .toolbar-more-menu) {
+    position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: max-content; max-width: calc(100vw - 24px);
+  }
+}
+/* menu ⋯ nổi phía dưới thanh công cụ, không đẩy nội dung trang */
+.visit-tools { position: relative; }
+.toolbar-more-menu:not([hidden]) { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: max-content; max-width: calc(100vw - 24px); }
+/* menu ⋯ / ngôn ngữ nằm trên nội dung trang ở mọi kích thước */
+.zone-page > .zone-header { position: relative; z-index: 30; }

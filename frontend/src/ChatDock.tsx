@@ -1,18 +1,31 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Loader2, Maximize2, Mic, Pause, Play, SendHorizontal, Trash2 } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
-import { imgTitle, mgUrl, type ChatImage, type VisitContext } from './mg';
+import { imgTitle, inlineCites, isDebug, mgUrl, type ChatImage, type VisitContext } from './mg';
+import { imageMeta } from './common';
 import { useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
+import { remainingQuestions } from './suggestedQuestions';
 import { toggle } from './audio';
 
-export type Talk = { role: 'user' | 'assistant'; text: string; sources?: string[]; images?: ChatImage[]; error?: boolean;
-  language?: Lang; excerpts?: string[]; insufficient?: boolean };
+/** `system`: dòng phân cách khi khách chuyển khu vực / hiện vật (text = tên nơi mới). */
+export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; sources?: { key: string; text: string }[]; images?: ChatImage[]; error?: boolean;
+  language?: Lang; excerpts?: string[]; insufficient?: boolean;
+  /** Câu hỏi tiếp theo gợi ý sau câu trả lời thành công. */
+  followUps?: string[];
+  /** Chế độ dự phòng (LLM bận): câu hỏi để gửi lại bằng nút "Thử lại". */
+  retry?: string;
+  /** Trả lời từ backend (không phải câu xã giao): có nút 👍/👎. */
+  mode?: string; vote?: 'up' | 'down'; session?: string; context?: VisitContext };
 
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
-export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, onScopeChange, context, suggestions = [], placeholder, className = '' }: {
-  talks: Talk[]; busy: boolean; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void; onMic: () => void;
-  onScopeChange: (scope: string) => void; context?: VisitContext; suggestions?: string[]; placeholder: string; className?: string;
+export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, autoRead = false, onAutoRead, onFeedback,
+  scope, chip, suggestions = [], placeholder, className = '' }: {
+  talks: Talk[]; busy: boolean; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
+  /** Không truyền khi trình duyệt không có SpeechRecognition → ẩn nút micro. */
+  onMic?: () => void; listening?: boolean; micNote?: boolean; autoRead?: boolean; onAutoRead?: () => void;
+  onFeedback?: (index: number, vote: 'up' | 'down') => void;
+  scope: string; chip?: string; suggestions?: string[]; placeholder: string; className?: string;
 }) {
   const t = useT();
   const lang = useLang();
@@ -20,10 +33,13 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
   const [elapsed, setElapsed] = useState(0);
   const [lb, setLb] = useState<{ items: LbItem[]; i: number } | null>(null);
   const hist = useRef<HTMLDivElement>(null);
-  const scope = [context?.zone_id, context?.topic_id, context?.item_id].join('/');
   const expanded = talks.length > 0 || busy;
+  // P2.1: câu cảnh báo khi mở chat lần đầu; đóng rồi thì nhớ lại (tm-chat-note)
+  const [noteOpen, setNoteOpen] = useState(() => { try { return localStorage.getItem('tm-chat-note') !== '1'; } catch { return true; } });
+  const dismissNote = () => { setNoteOpen(false); try { localStorage.setItem('tm-chat-note', '1'); } catch { /* ignore */ } };
+  const debug = isDebug();
 
-  useLayoutEffect(() => { onScopeChange(scope); setLb(null); }, [onScopeChange, scope]);
+  useLayoutEffect(() => { setLb(null); }, [scope]);
 
   useEffect(() => {
     setElapsed(0);
@@ -43,17 +59,33 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
   }, [talks.length, busy, expanded]);
 
   const openImages = (imgs: ChatImage[], i: number) => setLb({
-    i, items: imgs.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: [im.image_id, im.time_period].filter(Boolean).join(' · ') })),
+    i, items: imgs.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im) })),
   });
-  const suggested = suggestions.length > 0 && (
-    <div className="chat-suggest" role="group" aria-label={t('suggestions')}>
-      <span>{t('suggestions')}</span>
-      {suggestions.map(q => <button key={q} onClick={() => send(q)} disabled={busy}>{q}</button>)}
+  const last = talks[talks.length - 1];
+  const followUps = !busy && last?.role === 'assistant' ? last.followUps ?? [] : [];
+  // gợi ý ban đầu: khi chưa có câu hỏi tiếp theo (mới mở, vừa chuyển nơi, hoặc câu trước chưa trả lời được); bỏ câu đã hỏi
+  const asked = talks.filter(x => x.role === 'user').map(x => x.text);
+  const initial = followUps.length ? [] : remainingQuestions(suggestions, asked);
+  const chips = (label: string, qs: string[]) => (
+    <div className="chat-suggest" role="group" aria-label={label}>
+      <span>{label}</span>
+      {qs.map(q => <button type="button" key={q} onClick={() => send(q)} disabled={busy}>{q}</button>)}
     </div>
   );
+  const suggested = initial.length > 0 && chips(t('suggestions'), initial);
 
   return (
     <section className={`chat-dock2 ${className}`} aria-label={t('askLabel')}>
+      {noteOpen && <div className="chat-note" role="note"><p>{t('chatDisclaimer')}</p>
+        <button type="button" onClick={dismissNote}>{t('dismiss')}</button></div>}
+      <div className="chat-dock-top">
+        {chip && <p className="chat-context-chip">{t('askingAbout', { x: chip })}</p>}
+        {onAutoRead && (
+          <button type="button" role="switch" aria-checked={autoRead} className="chat-autoread" onClick={onAutoRead}>
+            <span className="chat-switch" aria-hidden="true"><i /></span>{t('autoRead')}
+          </button>
+        )}
+      </div>
       {expanded && (
         <div className="chat-panel">
           <div className="chat-panel-head">
@@ -62,16 +94,18 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
           </div>
           <div className="chat-history2" ref={hist} aria-live="polite">
             {talks.map((talk, k) => {
-              const key = `chat:${scope}:${k}`;
+              if (talk.role === 'system') return <p className="chat-sep" key={k}>{t('switchedTo', { x: talk.text })}</p>;
+              const key = `chat:${k}`;
               const mine = audio.key === key;
               const loading = mine && audio.status === 'loading';
               const playing = mine && audio.status === 'playing';
               const listeningLabel = t(loading || playing ? 'pause' : 'listenAnswer');
               return (
                 <div className={`chat-msg ${talk.role} ${talk.error ? 'error' : ''}`} key={k}>
-                  <p>{talk.text}</p>
+                  <p>{talk.role === 'assistant' && !debug ? inlineCites(talk.text, (talk.sources ?? []).map(s => s.key)) : talk.text}</p>
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
-                  {!!talk.excerpts?.length && <details className="chat-excerpts">
+                  {talk.retry && <button type="button" className="chat-retry visit-action" disabled={busy} onClick={() => send(talk.retry)}>{t('tryAgain')}</button>}
+                  {!!talk.excerpts?.length && <details className="chat-excerpts" open={!!talk.retry}>
                     <summary>{t('chatExcerpts')}</summary>
                     {talk.excerpts.map((excerpt, i) => <blockquote key={i}>{excerpt}</blockquote>)}
                   </details>}
@@ -88,28 +122,41 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
                       </div>
                     </div>
                   )}
-                  {!!talk.sources?.length && <small className="chat-src"><BookOpen size={12} /> {t('sources')}: {talk.sources.join('; ')}</small>}
+                  {!!talk.sources?.length && <small className="chat-src"><BookOpen size={12} /> {t('sources')}: {talk.sources.map((src, i) => (
+                    <span key={src.key} title={debug ? src.key : undefined}>{i ? '; ' : ''}{src.text}{debug ? ` [${src.key}]` : ''}</span>
+                  ))}</small>}
                   {talk.role === 'assistant' && !talk.error && (
                     <div className="chat-listen">
                       <button type="button" aria-label={listeningLabel} onClick={() => toggle(key, talk.text, talk.language ?? lang)}>
                         {loading ? <Loader2 size={15} className="spin" /> : playing ? <Pause size={15} /> : <Play size={15} />}
                         {listeningLabel}
                       </button>
+                      {onFeedback && talk.mode && (talk.vote
+                        ? <small className="chat-thanks" role="status">{talk.vote === 'up' ? '👍' : '👎'} {t('feedbackThanks')}</small>
+                        : <span className="chat-feedback">
+                          <button type="button" onClick={() => onFeedback(k, 'up')} aria-label={t('feedbackUp')} title={t('feedbackUp')}>👍</button>
+                          <button type="button" onClick={() => onFeedback(k, 'down')} aria-label={t('feedbackDown')} title={t('feedbackDown')}>👎</button>
+                        </span>)}
                       {mine && audio.ttsError && <small role="status">{t(audio.fallback ? 'browserVoice' : 'voiceUnavailable')}</small>}
                     </div>
                   )}
                 </div>
               );
             })}
+            {followUps.length > 0 && chips(t('followUps'), followUps)}
             {busy && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
           </div>
         </div>
       )}
       <form className="chat-form2" onSubmit={e => { e.preventDefault(); send(); }}>
-        <button type="button" className="chat-mic" onClick={onMic} aria-label={t('voiceInput')} title={t('voiceInput')}><Mic size={20} /></button>
+        {onMic && (
+          <button type="button" className={`chat-mic${listening ? ' is-listening' : ''}`} onClick={onMic} aria-pressed={listening}
+            aria-label={t(listening ? 'stopListening' : 'voiceInput')} title={t(listening ? 'stopListening' : 'voiceInput')}><Mic size={20} aria-hidden="true" /></button>
+        )}
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder={placeholder} aria-label={t('askLabel')} maxLength={800} />
         <button type="submit" className="chat-send" disabled={busy || !query.trim()} aria-label={t('send')} title={t('send')}><SendHorizontal size={19} aria-hidden="true" /></button>
       </form>
+      {micNote && <small className="chat-mic-note" role="status">{t('micCloudNote')}</small>}
       {suggested}
       {lb && <Lightbox items={lb.items} index={lb.i} onIndex={i => setLb(v => (v ? { ...v, i } : v))} onClose={() => setLb(null)} />}
     </section>

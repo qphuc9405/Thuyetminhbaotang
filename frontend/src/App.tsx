@@ -1,30 +1,59 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Ticket, Volume2, X } from 'lucide-react';
 import { zones, type Zone, type ZoneId } from './data';
 import { narrators } from './guides';
 import MuseumTopics from './Museum';
 import { MapCamera } from './MapCamera';
 import { useZoneNavigation } from './useZoneNavigation';
-import { suggestedQuestions } from './suggestedQuestions';
+import { isSmallTalk, remainingQuestions, suggestedQuestions } from './suggestedQuestions';
 import { PlaceView, StoryZoneView } from './Zones';
 import ChatDock, { type Talk } from './ChatDock';
+import { AssistantContext, AssistantLauncher, chatScope, type AssistantApi, type ChatCfg } from './Assistant';
 import { NarratorGuide } from './Guide';
-import { useAudio } from './Narration';
+import { AutoPlayContext, useAudio } from './Narration';
 import { Modal, PhotosModal, StoriesModal } from './common';
 import VisitToolbar from './VisitToolbar';
+import VisitDialog from './VisitDialog';
 import VisitPortal, { portalLabels } from './VisitPortal';
+import { portal } from './visitPortalApi';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
-import { chatSourceLabel, mgChat, type VisitContext } from './mg';
+import { chatSourceLabel, cleanExcerpt, isDebug, mgChat } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
 const homeAudioSource = '/audio/home-introduction.mp3';
-type HomePanel = 'narration' | 'photos' | 'stories' | 'assistant' | 'places' | 'portal' | Zone | null;
+type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | 'portal' | Zone | null;
 
-const savedLang = (): Lang => {
+const storedLang = (): Lang | null => {
   try { const v = localStorage.getItem('tm-lang'); if (v === 'vi' || v === 'en' || v === 'zh') return v; } catch { /* storage có thể bị chặn */ }
-  return 'vi';
+  return null;
 };
+/** Đoán ngôn ngữ từ trình duyệt: vi → vi, zh* → zh, còn lại → en. */
+export const guessLang = (nav = typeof navigator !== 'undefined' ? navigator.language : ''): Lang => {
+  const l = (nav || '').toLowerCase();
+  return l.startsWith('vi') ? 'vi' : l.startsWith('zh') ? 'zh' : 'en';
+};
+const saveLang = (l: Lang) => { try { localStorage.setItem('tm-lang', l); } catch { /* ignore */ } };
+
+/** Lần đầu vào app: chọn ngôn ngữ (3 nút lớn), ngôn ngữ đoán từ trình duyệt được chọn sẵn. */
+function LanguageDialog({ current, onPick }: { current: Lang; onPick: (l: Lang) => void }) {
+  const title = LANGS.map(l => tr(l.id, 'chooseLanguage')).join(' · ');
+  return (
+    <VisitDialog title={title} className="modal-card lang-dialog" onClose={() => onPick(current)}>
+      <div className="modal-body">
+        <h2 className="lang-dialog-title">{LANGS.map(l => <span key={l.id} lang={l.id}>{tr(l.id, 'chooseLanguage')}</span>)}</h2>
+        <div className="lang-dialog-options">
+          {LANGS.map(l => (
+            <button key={l.id} type="button" lang={l.id} className="lang-dialog-option" aria-current={l.id === current ? 'true' : undefined}
+              {...(l.id === current ? { 'data-dialog-focus': '' } : {})} onClick={() => onPick(l.id)}>
+              <strong>{l.label}</strong><small>{l.short}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    </VisitDialog>
+  );
+}
 
 function HomeNarrationButton({ lang }: { lang: Lang }) {
   const audio = useAudio();
@@ -59,7 +88,8 @@ function HomeNarrationButton({ lang }: { lang: Lang }) {
 
 export default function App() {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
-  const [lang, setLangState] = useState<Lang>(savedLang);
+  const [lang, setLangState] = useState<Lang>(() => storedLang() ?? guessLang());
+  const [askLang, setAskLang] = useState(() => storedLang() === null);
   const [fullscreen, setFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -67,45 +97,127 @@ export default function App() {
   const [chatBusy, setChatBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
+  const [chatOpen, setChatOpen] = useState(false);
+  // Mở từ mã QR tại hiện trường (?from=qr): tự mở trợ lý với gợi ý của điểm đó; không tự phát (trình duyệt chặn autoplay).
+  const [fromQr] = useState(() => new URLSearchParams(window.location.search).get('from') === 'qr');
+  const [qrListen, setQrListen] = useState(false);
+  const [holdAutoPlay, setHoldAutoPlay] = useState(fromQr);
+  const [visited, setVisited] = useState<ZoneId[]>(() => {
+    try { const v = JSON.parse(localStorage.getItem('tm-visited') ?? '[]'); return Array.isArray(v) ? v.filter((x): x is ZoneId => zones.some(z => z.id === x)) : []; } catch { return []; }
+  });
+  const [unread, setUnread] = useState(false);
+  const [chatCfg, setChatCfg] = useState<ChatCfg>({ placeholder: '' });
+  const chatOpenRef = useRef(false);
+  const chatCfgRef = useRef(chatCfg);
+  chatOpenRef.current = chatOpen;
+  chatCfgRef.current = chatCfg;
   const { active, openZone, backHome, mapRef, navigation, busy } = useZoneNavigation<Zone>(zones, {
     onStart: () => resetLocation(),
-    onNavigate: () => { resetLocation(); setHomePanel(null); setNotice(''); },
+    onNavigate: () => { resetLocation(); setHomePanel(null); setChatOpen(false); setHoldAutoPlay(false); setQrListen(false); setNotice(''); },
   });
   const chatRequest = useRef<AbortController | null>(null);
   const chatSession = useRef({ scope: '', id: newSession() });
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((k: Parameters<typeof tr>[1], v?: Record<string, string | number>) => tr(lang, k, v), [lang]);
 
+  // ghi lại các khu vực đã mở (tm-visited)
+  useEffect(() => {
+    if (!active) return;
+    setVisited(cur => {
+      if (cur.includes(active.id)) return cur;
+      const next = [...cur, active.id];
+      try { localStorage.setItem('tm-visited', JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  }, [active]);
+
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang; }, [lang]);
 
-  const resetChat = useCallback(() => {
+  /** Hủy câu hỏi đang chờ và dừng giọng đọc câu trả lời; giữ nguyên lịch sử. */
+  const abortChat = useCallback(() => {
     chatRequest.current?.abort();
     chatRequest.current = null;
-    chatSession.current.id = newSession();
     if (getAudio().key?.startsWith('chat:')) stopAll();
     setChatBusy(false);
-    setTalks([]);
-    setQuery('');
   }, []);
 
-  const changeChatScope = useCallback((scope: string) => {
+  const resetChat = useCallback(() => {
+    abortChat();
+    chatSession.current.id = newSession();
+    setTalks([]);
+    setQuery('');
+  }, [abortChat]);
+
+  /** Đổi khu vực / hiện vật: phiên backend mới (không trộn ngữ cảnh), lịch sử giữ lại kèm dòng phân cách. */
+  const changeChatScope = useCallback((scope: string, place: string) => {
     if (chatSession.current.scope === scope) return;
     chatSession.current.scope = scope;
-    resetChat();
-  }, [resetChat]);
+    abortChat();
+    chatSession.current.id = newSession();
+    setTalks(cur => {
+      if (!cur.some(x => x.role !== 'system')) return cur;
+      const sep: Talk = { role: 'system', text: place };
+      return cur[cur.length - 1]?.role === 'system' ? [...cur.slice(0, -1), sep] : [...cur, sep];
+    });
+  }, [abortChat]);
 
-  /** Rời khu vực: tắt âm thanh và hủy hội thoại, kể cả yêu cầu đang chờ. */
+  /** Rời khu vực: tắt âm thanh và hủy yêu cầu đang chờ. */
   const resetLocation = () => {
     stopAll();
-    resetChat();
+    abortChat();
+  };
+
+  const placeName = useCallback((cfg: ChatCfg, l: Lang) => {
+    const zone = cfg.context?.zone_id as ZoneId | undefined;
+    if (!zone || !ZONE_TEXT[zone]) return '';
+    return [ZONE_TEXT[zone].title[l], cfg.label].filter(Boolean).join(' › ');
+  }, []);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const assistant = useMemo<AssistantApi>(() => ({
+    register: cfg => {
+      setChatCfg(cfg);
+      changeChatScope(chatScope(cfg.context), placeName(cfg, langRef.current) || tr(langRef.current, 'wholeSite'));
+    },
+    open: () => { setUnread(false); setChatOpen(true); },
+  }), [changeChatScope, placeName]);
+  /** P2.3: 👍/👎 cho một câu trả lời (gửi kèm câu hỏi, ngữ cảnh và phiên lúc trả lời). */
+  const giveFeedback = (k: number, vote: 'up' | 'down') => {
+    const talk = talks[k];
+    if (!talk || talk.vote) return;
+    const question = talks.slice(0, k).reverse().find(x => x.role === 'user')?.text ?? '';
+    setTalks(cur => cur.map((x, i) => (i === k ? { ...x, vote } : x)));
+    portal('/chat/feedback', 'POST', { vote, language: talk.language ?? lang, session_id: talk.session, question,
+      answer: talk.text, mode: talk.mode, context: talk.context }).catch(() => {
+      setTalks(cur => cur.map((x, i) => (i === k ? { ...x, vote: undefined } : x))); // gửi lỗi: cho bấm lại
+    });
+  };
+  const closeChat = () => { stopListening(); setChatOpen(false); setHoldAutoPlay(false); };
+  useEffect(() => {
+    if (!fromQr) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('from'); // tải lại trang không tự mở lại
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    if (active) { setQrListen(true); assistant.open(); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Nút "Nghe thuyết minh" (cú chạm của khách cho phép phát): đóng chat và bấm nút phát của trang. */
+  const listenFromQr = () => {
+    setQrListen(false);
+    closeChat();
+    document.querySelector<HTMLButtonElement>('main .narration-play')?.click();
   };
 
   const setLang = (next: Lang) => {
     if (next === lang) return;
     stopAll(); // giọng đang đọc là ngôn ngữ cũ
     setLangState(next);
-    try { localStorage.setItem('tm-lang', next); } catch { /* ignore */ }
+    saveLang(next);
     setNotice(tr(next, 'langChanged'));
+  };
+  const pickFirstLang = (next: Lang) => {
+    saveLang(next);
+    setAskLang(false);
+    if (next !== lang) { stopAll(); setLangState(next); }
   };
 
   useEffect(() => () => { stopAll(); chatRequest.current?.abort(); if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
@@ -148,9 +260,22 @@ export default function App() {
     } catch { setNotice(t('copyFail')); }
   };
 
-  const send = async (question = query, context?: VisitContext) => {
+  const send = async (question = query) => {
+    const context = chatCfgRef.current.context;
     const clean = question.trim();
     if (!clean || chatRequest.current) return;
+    const suggestions = chatCfgRef.current.suggestions;
+    const nextQuestions = (cur: Talk[], n: number) => remainingQuestions(suggestions, [...cur.filter(x => x.role === 'user').map(x => x.text), clean], n);
+    if (isSmallTalk(clean)) {
+      if (getAudio().key?.startsWith('chat:')) stopAll();
+      stopListening();
+      setQuery('');
+      setTalks(cur => [...cur, { role: 'user', text: clean },
+        { role: 'assistant', text: tr(lang, 'smallTalkReply'), language: lang, followUps: nextQuestions(cur, 3) }]);
+      return;
+    }
+    if (getAudio().key?.startsWith('chat:')) stopAll(); // câu hỏi mới: dừng đọc câu trả lời trước
+    stopListening();
     setTalks(cur => [...cur, { role: 'user', text: clean }]);
     setQuery('');
     setChatBusy(true);
@@ -159,12 +284,18 @@ export default function App() {
     try {
       const result = await mgChat(clean, lang, chatSession.current.id, controller.signal, context);
       if (controller.signal.aborted) return;
+      // P2.2: LLM bận → câu thân thiện + nút "Thử lại" thay cho thông báo kỹ thuật của backend (dữ liệu nguồn giữ nguyên)
+      const fallback = result.mode === 'extractive_fallback';
       setTalks(cur => [...cur, {
-        role: 'assistant', text: result.answer, language: lang, insufficient: result.insufficient_evidence,
-        sources: result.sources.map(source => chatSourceLabel(source, lang)),
+        role: 'assistant', text: fallback ? tr(lang, 'assistantBusy') : result.answer, language: lang, insufficient: result.insufficient_evidence,
+        retry: fallback ? clean : undefined, mode: result.mode, session: chatSession.current.id, context,
+        followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
+        sources: result.sources.map((source, i) => ({ key: source.label, text: chatSourceLabel(source, lang, i + 1) })),
         images: result.images,
-        excerpts: result.mode === 'extractive_fallback' ? result.sources.flatMap(s => s.content ? [`[${s.label}] ${s.content}`] : []) : undefined,
+        excerpts: result.mode === 'extractive_fallback'
+          ? result.sources.flatMap(s => s.content ? [`${isDebug() ? `[${s.label}] ` : ''}${cleanExcerpt(s.content)}`] : []) : undefined,
       }]);
+      if (!chatOpenRef.current) setUnread(true);
     } catch {
       if (controller.signal.aborted) return;
       setTalks(cur => [...cur, { role: 'assistant', text: tr(lang, 'chatError'), error: true }]);
@@ -173,29 +304,85 @@ export default function App() {
     }
   };
 
-  const speechInput = () => {
-    const browser = window as typeof window & { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
-    const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition;
-    if (!Recognition) { setNotice(t('noSpeechInput')); return; }
-    const recognition = new Recognition();
-    if (!('processLocally' in recognition)) { setNotice(t('noSpeechInput')); return; }
-    recognition.processLocally = true;
-    recognition.lang = LANGS.find(l => l.id === lang)?.speech ?? 'vi-VN';
-    recognition.onresult = (event: any) => setQuery(event.results[0][0].transcript);
-    recognition.onerror = () => setNotice(t('noSpeechInput'));
-    try { recognition.start(); } catch { setNotice(t('noSpeechInput')); }
+  // Nhận dạng giọng nói: không có SpeechRecognition thì ẩn nút micro; ưu tiên xử lý cục bộ, không có thì dùng dịch vụ của trình duyệt.
+  const SpeechCtor = useMemo(() => {
+    const w = window as typeof window & { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
+    return w.SpeechRecognition || w.webkitSpeechRecognition;
+  }, []);
+  const recognition = useRef<any>(null);
+  const [listening, setListening] = useState(false);
+  const [micNote, setMicNote] = useState(false);
+  const stopListening = useCallback(() => { recognition.current?.abort?.(); recognition.current = null; setListening(false); }, []);
+  useEffect(() => stopListening, [stopListening]);
+  const speechInput = (cloud = false) => {
+    if (recognition.current) { recognition.current.stop(); return; }
+    if (!SpeechCtor) return;
+    const rec = new SpeechCtor();
+    const local = !cloud && 'processLocally' in rec;
+    if (local) rec.processLocally = true;
+    else {
+      try { if (!localStorage.getItem('tm-speech-note')) { setMicNote(true); localStorage.setItem('tm-speech-note', '1'); } } catch { setMicNote(true); }
+    }
+    rec.lang = LANGS.find(l => l.id === lang)?.speech ?? 'vi-VN';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = (event: any) => {
+      let text = '';
+      for (let i = 0; i < event.results.length; i++) text += event.results[i][0].transcript;
+      setQuery(text);
+    };
+    rec.onerror = (event: any) => {
+      if (event?.error === 'no-speech' || event?.error === 'aborted') return;
+      // máy chưa có gói nhận dạng cục bộ cho ngôn ngữ này → thử lại bằng dịch vụ của trình duyệt
+      if (local && (event?.error === 'language-not-supported' || event?.error === 'service-not-allowed')) {
+        rec.onend = null; recognition.current = null; setListening(false); speechInput(true); return;
+      }
+      setNotice(t('noSpeechInput'));
+    };
+    rec.onend = () => { if (recognition.current === rec) { recognition.current = null; setListening(false); } };
+    try { rec.start(); recognition.current = rec; setListening(true); } catch { setNotice(t('noSpeechInput')); }
   };
 
-  const renderChat = (placeholder: string, context?: VisitContext, suggestions?: string[], className = '') => (
-    <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q, context)} onMic={speechInput}
-      onClear={resetChat} onScopeChange={changeChatScope} context={context} suggestions={suggestions} placeholder={placeholder} className={className} />
-  );
+  // Tự đọc câu trả lời mới (lưu tm-autoread); chỉ đọc câu đến sau khi bật.
+  const [autoRead, setAutoRead] = useState(() => { try { return localStorage.getItem('tm-autoread') === '1'; } catch { return false; } });
+  const readUpTo = useRef(0);
+  const toggleAutoRead = () => {
+    const next = !autoRead;
+    setAutoRead(next);
+    readUpTo.current = talks.length;
+    try { localStorage.setItem('tm-autoread', next ? '1' : '0'); } catch { /* ignore */ }
+    if (!next && getAudio().key?.startsWith('chat:')) stopAll();
+  };
+  useEffect(() => {
+    if (talks.length < readUpTo.current) readUpTo.current = talks.length; // đã xoá hội thoại
+    if (!autoRead || talks.length <= readUpTo.current) return;
+    readUpTo.current = talks.length;
+    const k = talks.length - 1;
+    const last = talks[k];
+    if (last.role === 'assistant' && !last.error) toggle(`chat:${k}`, last.text, last.language ?? lang);
+  }, [talks, autoRead, lang]);
+
+  useEffect(() => {
+    if (!active) assistant.register({ placeholder: tr(lang, 'askPlaceholder'), suggestions: suggestedQuestions.home[lang] });
+  }, [active, assistant, lang]);
+
 
   const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
     onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} />;
 
   const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
+  const chatDrawer = chatOpen && (
+    <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closeChat} className="chat-drawer">
+      {toast}
+      {qrListen && active && <button type="button" className="qr-listen" onClick={listenFromQr}><Volume2 aria-hidden="true" />{t('listenNarration')}</button>}
+      <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q)} onMic={SpeechCtor ? () => speechInput() : undefined}
+        listening={listening} micNote={micNote} autoRead={autoRead} onAutoRead={toggleAutoRead} onFeedback={giveFeedback}
+        onClear={resetChat} scope={chatScope(chatCfg.context)} chip={placeName(chatCfg, lang) || undefined}
+        suggestions={chatCfg.suggestions} placeholder={chatCfg.placeholder || t('askPlaceholder')} className="home-chat" />
+    </Modal>
+  );
+  const launcher = <AssistantLauncher onOpen={assistant.open} unread={unread} onMap={!active} />;
 
   let page;
   if (!active) {
@@ -213,44 +400,43 @@ export default function App() {
         <MapCamera zone={navigation.zone} phase={navigation.phase} stageRef={mapRef}
           alt={zones.map(z => zt(z.id).title[lang]).join(', ')}
           header={<header className="home-heading">
-            <div className="home-branding"><span>{t('homeKicker')}</span><h1>{t('homeTitle')}</h1></div>
+            <div className="home-branding"><span>{t('homeKicker')}</span><h1>{t('homeTitle')}</h1>
+              {visited.length > 0 && <small className="home-visited">✓ <span className="visited-long">{t('visitedCount', { a: visited.length, b: zones.length })}</span>
+                <span className="visited-short" aria-hidden="true">{visited.length}/{zones.length}</span></small>}</div>
             {tools}
           </header>}
           destinationsLabel={t('chooseDestination')} portrait={<NarratorGuide narrator={narrators.home} />}
-          markers={zones.map(zone => {
+          markers={zones.map((zone, i) => {
             const label = zt(zone.id).title[lang];
-            return { id: zone.id, ...zone.hotspot, label, image: zone.image, description: zt(zone.id).short[lang],
+            return { id: zone.id, number: i + 1, visited: visited.includes(zone.id), visitedLabel: t('visited'), ...zone.hotspot, label, image: zone.image, description: zt(zone.id).short[lang],
               actionLabel: t('explore', { x: label }), onPreview: () => setHomePanel(zone), onSelect: () => openZone(zone) };
           })}>
           <nav className="home-resources" aria-label={t('resources')}>
             {panelTools.map(({ id, label, Icon }) => (
               <button key={id} type="button" className={id === 'assistant' ? 'visit-action map-assistant' : 'visit-action'}
                 aria-haspopup="dialog" aria-label={label} title={label}
-                data-map-directory={id === 'places' ? '' : undefined} onClick={() => setHomePanel(id)}>
+                data-map-directory={id === 'places' ? '' : undefined} onClick={() => (id === 'assistant' ? assistant.open() : setHomePanel(id))}>
                 <Icon aria-hidden="true" /><span>{label}</span>
                 {id === 'stories' && <span className="map-compact-label">{t('tabStories')}</span>}
               </button>
             ))}
           </nav>
         </MapCamera>
-        {homePanel !== 'assistant' && toast}
+        {!chatOpen && toast}
         {homePanel === 'narration' && <Modal title={t('mapNarration')} icon={<Volume2 />} onClose={closePanel} onMap>
           <div className="map-panel-copy"><HomeNarrationButton lang={lang} /><p>{t('homeIntroText')}</p></div>
         </Modal>}
         {homePanel === 'portal' && <VisitPortal onClose={closePanel} />}
         {homePanel === 'photos' && <PhotosModal onClose={closePanel} onMap />}
         {homePanel === 'stories' && <StoriesModal onClose={closePanel} voice={narrators.home.voice} onMap />}
-        {homePanel === 'assistant' && <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closePanel} onMap>
-          {toast}
-          {renderChat(t('askPlaceholder'), undefined, lang === 'vi' ? [...suggestedQuestions.home] : [], 'home-chat')}
-        </Modal>}
         {(homePanel === 'places' || (homePanel && typeof homePanel === 'object')) && (
           <Modal title={homePanel === 'places' ? t('chooseDestination') : zt(homePanel.id).title[lang]} icon={<MapPin />} onClose={closePanel} onMap>
             {homePanel === 'places' ? (
               <div className="map-place-list">
-                {zones.map(zone => (
+                {zones.map((zone, i) => (
                   <button key={zone.id} type="button" className="home-place-card" onClick={() => setHomePanel(zone)}>
-                    <img src={zone.image} alt="" /><span><strong>{zt(zone.id).title[lang]}</strong><small>{zt(zone.id).short[lang]}</small></span>
+                    <span className="home-place-no" aria-hidden="true">{i + 1}</span><img src={zone.image} alt="" />
+                    <span><strong>{zt(zone.id).title[lang]}{visited.includes(zone.id) && <span className="place-visited"> ✓<span className="sr-only"> ({t('visited')})</span></span>}</strong><small>{zt(zone.id).short[lang]}</small></span>
                     <ChevronRight aria-hidden="true" />
                   </button>
                 ))}
@@ -258,7 +444,8 @@ export default function App() {
             ) : (
               <div className="map-panel-copy">
                 <img className="map-place-image" src={homePanel.image} alt={zt(homePanel.id).title[lang]} />
-                <p>{lang === 'vi' ? homePanel.description : zt(homePanel.id).short[lang]}</p>
+                <p>{zt(homePanel.id).description[lang]}</p>
+                <ul className="map-place-highlights">{zt(homePanel.id).highlights[lang].map(h => <li key={h}>{h}</li>)}</ul>
                 <button type="button" className="visit-action" onClick={() => { closePanel(); openZone(homePanel); }}>
                   {t('explore', { x: zt(homePanel.id).title[lang] })}<ChevronRight aria-hidden="true" />
                 </button>
@@ -269,7 +456,8 @@ export default function App() {
       </main>
     );
   } else {
-    const common = { onBack: backHome, tools, renderChat };
+    const onNext = (id: ZoneId) => { const z = zones.find(x => x.id === id); if (z) openZone(z); };
+    const common = { onBack: backHome, tools, onNext };
     page = (
       <>
         {active.id === 'museum' && <MuseumTopics key={active.id} {...common} />}
@@ -278,6 +466,13 @@ export default function App() {
       </>
     );
   }
-  return <LangContext.Provider value={lang}>{active && toast}{page}</LangContext.Provider>;
+  return (
+    <LangContext.Provider value={lang}>
+      <AssistantContext.Provider value={assistant}><AutoPlayContext.Provider value={!holdAutoPlay}>
+        {active && !chatOpen && toast}{page}{launcher}{chatDrawer}
+        {askLang && <LanguageDialog current={lang} onPick={pickFirstLang} />}
+      </AutoPlayContext.Provider></AssistantContext.Provider>
+    </LangContext.Provider>
+  );
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Loader2, Pause, Volume2, VolumeX } from 'lucide-react';
 import { cps, getAudio, setMuted, speak, subscribe, toggle, type AudioState } from './audio';
 import { useLang, useT, type Key } from './i18n';
@@ -19,6 +19,9 @@ export function useAudio(): AudioState {
 
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+/** false: tạm không tự phát thuyết minh (khách mở từ mã QR, chờ khách chạm "Nghe thuyết minh"). */
+export const AutoPlayContext = createContext(true);
+
 /** Thanh điều khiển giọng đọc và trạng thái chuyển sang giọng trình duyệt. */
 export default function NarrationBar({ id, text, voiceId, autoPlay = true, compact = false }: {
   id: string; text: string; voiceId?: string; autoPlay?: boolean; compact?: boolean;
@@ -26,6 +29,7 @@ export default function NarrationBar({ id, text, voiceId, autoPlay = true, compa
   const lang = useLang();
   const t = useT();
   const a = useAudio();
+  const allowAutoPlay = useContext(AutoPlayContext);
   const key = `${id}|${lang}`;
   const mine = a.key === key;
   const status = mine ? a.status : 'idle';
@@ -34,7 +38,7 @@ export default function NarrationBar({ id, text, voiceId, autoPlay = true, compa
   const bars = useMemo(() => Array.from({ length: 48 }, (_, i) => 0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))), []);
 
   useEffect(() => {
-    if (autoPlay && text && !getAudio().muted) void speak(key, text, lang, voiceId);
+    if (autoPlay && allowAutoPlay && text && !getAudio().muted) void speak(key, text, lang, voiceId);
     // Không dừng âm thanh khi unmount ở đây: lối thoát khu vực gọi stopAll() tập trung,
     // còn đổi hiện vật thì speak() mới tự dừng tiếng cũ.
     // eslint-disable-next-line react-hooks/exhaustive-deps

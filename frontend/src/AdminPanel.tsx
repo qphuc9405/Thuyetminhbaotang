@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { MG, mgGet, type MuseumZone } from './mg';
 import { zones } from './data';
 import { useLang, ZONE_TEXT } from './i18n';
 import { portal, type DaySummary, type Entry, type EntryKind, type Evidence, type Ticket, type TicketType } from './visitPortalApi';
@@ -7,13 +8,57 @@ import { portalLabels, ticketSummary } from './VisitPortal';
 const kinds: Record<EntryKind, string> = { history: 'Lịch sử', source: 'Nguồn tham khảo', exhibit: 'Hiện vật', zone: 'Thông tin khu vực' };
 type Draft = Omit<Entry, 'id' | 'evidence'>;
 const blank: Draft = { kind: 'history', zone_id: 'bridge', title: '', text: '', url: null, chunk_id: null, published: false };
+type Feedback = { id: string; created_at: number | null; language: string | null; zone_id: string | null; question: string | null; answer: string | null; mode: string | null };
 type Stats = { visitors: number; admissions: number; demo_total_vnd: number; tickets: Record<string, number>; published: Record<string, number> };
+
+/** Route sâu khớp whitelist của backend (api/place_qr.py). */
+const QR_PATH = /^#(bridge|flag|monument|union|museum(\/topic-[1-4](\/[a-z0-9-]+)?)?)$/;
+const qrSrc = (path: string) => `${MG}/api/qr/place?path=${encodeURIComponent(path)}&origin=${encodeURIComponent(window.location.origin + window.location.pathname)}`;
+
+/** In mã QR cho 5 khu vực và mọi hiện vật của Nhà trưng bày (khách quét → mở đúng điểm, tự mở trợ lý). */
+function PlaceQrSheet() {
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState<{ path: string; name: string; group: string }[]>([]);
+  const [error, setError] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  // Tải một lần khi mở lần đầu. Không đưa `rows` vào deps: setRows(base) sẽ làm effect chạy lại và huỷ request hiện vật.
+  useEffect(() => {
+    if (!open || loaded) return;
+    setLoaded(true);
+    const base = zones.map(z => ({ path: z.href, name: ZONE_TEXT[z.id].title.vi, group: 'Khu vực' }));
+    setRows(base);
+    mgGet<MuseumZone>('/api/zones/museum').then(m => setRows([...base, ...m.topics.topics.flatMap(topic =>
+      topic.items.map(item => ({ path: `#museum/${topic.id}/${item.id}`, name: item.label.vi, group: `Chủ đề ${topic.no}: ${topic.short.vi}` })))]
+      .filter(r => QR_PATH.test(r.path))), err => { setLoaded(false); setError(`Không tải được danh sách hiện vật (${(err as Error).message}).`); });
+  }, [open, loaded]);
+  const print = () => {
+    document.body.classList.add('printing-qr');
+    window.addEventListener('afterprint', () => document.body.classList.remove('printing-qr'), { once: true });
+    window.print();
+  };
+  return <details className="qr-sheet" onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary><h3>In mã QR điểm tham quan</h3></summary>
+    {open && <>
+      <p>Mỗi mã mở thẳng điểm tham quan hoặc hiện vật và tự mở khung trợ lý với gợi ý của điểm đó.</p>
+      <div className="portal-actions"><button type="button" onClick={print}>In lưới mã QR</button></div>
+      {error && <p className="portal-error" role="alert">{error}</p>}
+      <ul className="qr-print-grid" aria-label="Mã QR điểm tham quan">
+        {rows.map(row => <li key={row.path}>
+          <img src={qrSrc(row.path)} alt={`Mã QR: ${row.name}`} loading="lazy" width={160} height={160} />
+          <strong>{row.name}</strong><small>{row.group}</small>
+          <a className="qr-download" href={qrSrc(row.path)} download={`qr-${row.path.slice(1).replace(/\//g, '-')}.png`}>Tải PNG</a>
+        </li>)}
+      </ul>
+    </>}
+  </details>;
+}
 
 export default function AdminPanel() {
   const lang = useLang();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [stats, setStats] = useState<Stats>();
+  const [downVotes, setDownVotes] = useState<Feedback[]>([]);
   const [draft, setDraft] = useState<Draft>(blank);
   const [editing, setEditing] = useState<string>();
   const [deleting, setDeleting] = useState<string>();
@@ -34,6 +79,8 @@ export default function AdminPanel() {
   const refresh = async () => {
     const result = await portal<{items: Entry[]}>('/admin/entries');
     setEntries(result.items);
+    // danh sách 👎 là phụ: lỗi thì để trống, không chặn phần vé/biên tập
+    setDownVotes(await portal<{ items: Feedback[] }>('/admin/feedback?vote=down&limit=20').then(r => r.items, () => []));
     await refreshStats();
   };
   useEffect(() => { void refresh().catch((err: Error) => setError(err.message)); }, []);
@@ -117,6 +164,17 @@ export default function AdminPanel() {
         </article>)}
       </>}
     </section>
+    <h3>Câu trả lời bị đánh giá 👎 gần đây</h3>
+    <section className="portal-feedback" aria-label="Câu trả lời bị đánh giá chưa tốt">
+      {!downVotes.length && <p>Chưa có câu trả lời nào bị đánh giá 👎.</p>}
+      {downVotes.map(row => <article className="portal-card" key={row.id}>
+        <strong>{row.question || '(không có câu hỏi)'}</strong>
+        <span>{[row.created_at ? new Date(row.created_at * 1000).toLocaleString('vi-VN') : null, row.zone_id ? (ZONE_TEXT[row.zone_id as keyof typeof ZONE_TEXT]?.title.vi ?? row.zone_id) : 'Trang chủ',
+          row.language?.toUpperCase(), row.mode].filter(Boolean).join(' · ')}</span>
+        <p className="portal-feedback-answer">{(row.answer ?? '').slice(0, 280)}{(row.answer ?? '').length > 280 ? '…' : ''}</p>
+      </article>)}
+    </section>
+    <PlaceQrSheet />
     <h3>{editing ? 'Sửa mục biên tập' : 'Thêm mục biên tập'}</h3>
     <form className="portal-form" onSubmit={save}>
       <div className="portal-inline">

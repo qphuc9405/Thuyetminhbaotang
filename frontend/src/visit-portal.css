@@ -33,3 +33,30 @@
 .portal-day { display:grid; gap:6px; }
 .portal-day table { width:100%; border-collapse:collapse; }
 .portal-day :is(th, td) { padding:4px 6px; text-align:left; border-bottom:1px solid #3d5a5f; }
+
+/* In mã QR điểm tham quan (AdminPanel) */
+.qr-sheet summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.qr-sheet summary h3 { display: inline; margin: 0; }
+.qr-print-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.qr-print-grid li { display: grid; justify-items: center; gap: 4px; padding: 10px; border: 1px solid #e3c27e55; border-radius: 12px; background: #04161d; text-align: center; }
+.qr-print-grid img { width: 160px; height: 160px; background: #fff; border-radius: 6px; image-rendering: pixelated; }
+.qr-print-grid small { color: #b8c7c5; font-size: 12px; }
+.qr-download { min-height: 44px; display: inline-flex; align-items: center; color: #f0d79e; }
+@media print {
+  /* Chỉ in lưới QR: bỏ hẳn (display:none) phần còn lại của trang và của hộp thoại để lưới chảy tự nhiên qua nhiều trang giấy. */
+  body.printing-qr > :not(dialog[open]) { display: none !important; }
+  body.printing-qr dialog[open] :not(:has(.qr-print-grid)):not(.qr-print-grid):not(.qr-print-grid *) { display: none !important; }
+  body.printing-qr dialog[open], body.printing-qr dialog[open] :has(.qr-print-grid) {
+    position: static !important; inset: auto !important; width: auto !important; max-width: none !important; height: auto !important; max-height: none !important;
+    margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; box-shadow: none !important;
+    background: #fff !important; color: #000 !important; transform: none !important; animation: none !important; display: block !important;
+  }
+  body.printing-qr dialog[open]::backdrop { display: none; }
+  body.printing-qr { background: #fff !important; }
+  body.printing-qr .qr-print-grid { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin: 0; padding: 0; }
+  body.printing-qr .qr-print-grid li { break-inside: avoid; border: 1px solid #999; background: #fff; color: #000; }
+  body.printing-qr .qr-print-grid img { width: 45mm; height: 45mm; }
+  body.printing-qr .qr-print-grid small { color: #333; }
+  body.printing-qr .qr-download { display: none !important; }
+}
+.portal-feedback-answer { margin: 4px 0 0; font-size: 13px; color: #c8d3d0; white-space: pre-wrap; }
