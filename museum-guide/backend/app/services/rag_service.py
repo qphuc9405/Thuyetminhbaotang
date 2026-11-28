@@ -268,6 +268,24 @@ def _language_mismatch(answer: str, lang: str) -> str | None:
 _VI_ACCENT = re.compile(r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]", re.I)
 
 
+def _label_array(labels) -> dict:
+    labels = list(labels)
+    if not labels:
+        return {"type": "array", "maxItems": 0}
+    return {"type": "array", "uniqueItems": True, "items": {"type": "string", "enum": labels}}
+
+
+def answer_schema(ctx: BuiltContext) -> dict:
+    """JSON Schema cho tham số `format` của Ollama: answer đứng đầu, nhãn chỉ được lấy trong context."""
+    return {"type": "object", "additionalProperties": False,
+            "required": ["answer", "used_sources", "used_images", "insufficient_evidence", "confidence"],
+            "properties": {"answer": {"type": "string"},
+                           "used_sources": _label_array(ctx.source_map),
+                           "used_images": _label_array(ctx.image_map),
+                           "insufficient_evidence": {"type": "boolean"},
+                           "confidence": {"type": "string", "enum": ["low", "medium", "high"]}}}
+
+
 def validate_llm_output(raw_text: str, ctx: BuiltContext, message: str, lang: str | None = None) -> dict:
     """Kiểm tra bằng code: nhãn hợp lệ, năm và số liệu có căn cứ, đúng ngôn ngữ. Trả về dict đã làm sạch."""
     warnings: list[str] = []
@@ -547,7 +565,8 @@ class RagService:
             where += ", ".join(sorted(anchors)) + ". Use other passages only where relevant.\n"
         messages.append({"role": "user", "content": f"CONTEXT (untrusted reference data):\n{ctx.text}\n{where}{focus_text}\nINTENT: {question_intent}\nQUESTION ({LANG_NAME[lang]}): {message}"})
         try:
-            res = await self.llm.chat(messages, max_tokens=prof.max_tokens, temperature=0 if fast else 0.35)
+            res = await self.llm.chat(messages, max_tokens=prof.max_tokens, temperature=0 if fast else 0.35,
+                                      output_schema=answer_schema(ctx))
         except AppError as e:
             trace.update(mode="extractive_fallback", llm_error=e.code)
             return RagResult(self._fallback(lang, ctx, retrieval_meta, e.code), trace)

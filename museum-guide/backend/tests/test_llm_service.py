@@ -133,3 +133,25 @@ def test_malformed_ollama_http_response(settings):
     with pytest.raises(LLMUnavailable) as exc:
         run(mk(settings, lambda _: httpx.Response(200, json={"message": 42})).chat([]))
     assert exc.value.code == "llm_invalid_response"
+
+
+def test_local_ollama_gets_schema_format_and_zero_temperature():
+    from app.services.context_builder import build_context
+    from app.services.rag_service import answer_schema
+
+    seen = {}
+    def h(req):
+        if req.url.path == "/api/show":
+            return httpx.Response(200, json={"model_info": {"general.architecture": "qwen2"}})
+        seen["body"] = json.loads(req.content); return ok("{}")
+    s = Settings(ollama_host="http://127.0.0.1:11434", ollama_model="qwen2.5:3b", offline_mode=True)
+    chunk = {"chunk_id": "c1", "source_id": "SRC1", "source_type": "BOOK", "source_title": "Sách", "content": "Cầu dài 178 m.",
+             "verification_status": "reviewed_verified", "printed_page": 1}
+    schema = answer_schema(build_context([chunk], []))
+    run(LLMService(s, transport=httpx.MockTransport(h)).chat([{"role": "user", "content": "x"}], temperature=0.35,
+                                                              output_schema=schema))
+    body = seen["body"]
+    assert body["options"]["temperature"] == 0
+    assert body["format"]["properties"]["used_sources"]["items"]["enum"] == ["S1"]
+    assert body["format"]["properties"]["used_images"] == {"type": "array", "maxItems": 0}
+    assert list(body["format"]["properties"])[0] == "answer"

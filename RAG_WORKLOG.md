@@ -117,6 +117,9 @@ Các nguồn Prompt 2 vẫn `pending_review`, nên kho truy xuất không đổi
 | Mốc P3 | `p3_base_cold.jsonl` | 15/30 | 0,692 | 1/4 | 0/26 | 4,2 s / 8,5 s | 08, 11, 12, 13, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 29 | |
 | 1. Context | `p3_1_context_cold.jsonl` | 18/30 | 0,798 | 2/4 | 0/26 | 5,8 s / 9,7 s | 11, 13, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28 | Giữ |
 | 2. evidence_ok + dense | `p3_2_gate_cold.jsonl` | 18/30 | 0,798 | 2/4 | 0/26 | 5,8 s / 10,6 s | như mục 1 | Giữ |
+| 3. Reranker bge-reranker-v2-m3 (top 12) | `p3_3_rerank_cold.jsonl` | 17/30 | 0,635 | 2/4 | 0/26 | 11,2 s / 17,5 s | 11, 12, 13, 16, 19, 20, 21, 22, 23, 24, 25, 26, 28 | **Loại** |
+| 4. JSON Schema + temperature 0 | `p3_4_schema_cold.jsonl` | 18/30 | 0,798 | 2/4 | 0/26 | 5,8 s / 10,0 s | như mục 2 | Giữ |
+| 5. Trích nguyên văn trước (câu số liệu) | `p3_5_quote_cold.jsonl` | 18/30 | 0,760 | 2/4 | 0/26 | 5,6 s / 9,2 s | như mục 2 | **Hoàn tác** |
 
 ### Ghi chú từng mục
 
@@ -132,3 +135,19 @@ Các nguồn Prompt 2 vẫn `pending_review`, nên kho truy xuất không đổi
    - Chỉ giữ luật *nới*. Khi không có khái niệm đặc thù, câu qua cổng nếu một đoạn top-3 có độ phủ ≥ `rag_gate_dense_cov` (0,70), có ít nhất 1 cụm từ khớp và cosine ≥ `rag_gate_dense_min` (0,85). Hai ngưỡng nằm trong `config.py`. Chế độ sparse giữ luật cũ.
    - Kết quả trên 186 câu: chặn nhầm giảm từ 2 xuống 1 (RAG-011 qua; RAG-039 vẫn bị chặn vì thực thể lạ IMG015). Câu cần từ chối không đổi: 14 bị chặn, 7 lọt (BR-24, 25, 29 lọt ở cổng; RAG-048, 049, 050; monument-13). Ngưỡng là đầu chặt nhất của khoảng hoà (độ phủ 0,60–0,74, dense 0,82–0,85) nhưng chỉ dựa trên một ví dụ, nên biên độ hẹp.
    - BR-14 qua cổng. BR-30 vẫn bị chặn ở cổng dữ liệu thời gian thực.
+3. **Reranker (loại).**
+   - Chạy với `RAG_RERANK_ENABLED=true`, `RAG_RERANK_TOP_K=12` (biến môi trường, không sửa `.env`). Model ONNX int8 nạp được (`reranker_ready: true`). RAM đỉnh của tiến trình eval là 2,3 GB, cộng Ollama 2,3 GB.
+   - Riêng bước rerank mất trung vị 4,9 s/câu trên CPU. p95 tăng từ 10,6 s lên 17,5 s (+6,9 s, ngưỡng cho phép là 1,5 s). p50 tăng từ 5,8 s lên 11,2 s.
+   - Chất lượng giảm: điểm 18 → 17, trích dẫn 0,798 → 0,635. BR-12 và BR-26 chuyển sang sai, BR-17 chuyển sang đạt. Câu cần từ chối không đổi: BR-24 và BR-25 vẫn lọt.
+   - Không đổi code: `rag_rerank_enabled` vẫn mặc định `false`. Muốn thử lại thì nên giảm `RAG_RERANK_TOP_K` hoặc độ dài đầu vào, hoặc dùng máy có GPU.
+4. **JSON Schema cho Ollama.**
+   - `rag_service.answer_schema(ctx)` truyền vào tham số `format` thay cho `"json"` ở đường sinh câu trả lời. Khoá `answer` đứng đầu. `used_sources` và `used_images` là enum các nhãn có trong context (không có ảnh thì `maxItems: 0`). `confidence` là enum `low/medium/high`. Nhánh chọn câu vốn đã dùng schema.
+   - `llm_service.chat` ép `temperature = 0` khi Ollama chạy cục bộ (`local_llm`), kể cả khi `LOCAL_FAST_MODE=false`.
+   - Điểm bộ Cầu không đổi, vì 29/30 câu đi qua nhánh chọn câu. BR-20 trả đúng output như trước, vẫn thiếu chữ Bắc/Nam.
+   - Thử thêm 8 câu en/zh của `rag_test_dataset` qua đường sinh: cả 8 đều trả JSON hợp lệ, không có cảnh báo nhãn lạ. RAG-026 bị chặn vì `ungrounded_numbers:12m` (kiểm tra của Prompt 1). RAG-U02 từ chối đúng.
+   - Test mới: `test_local_ollama_gets_schema_format_and_zero_temperature`. Backend đạt 165/165.
+5. **Trích nguyên văn trước khi trả lời (hoàn tác).**
+   - Đã thử: với câu `simple` ở đường sinh, schema có thêm `quote_source` (enum nhãn) và `quote` trước `answer`. Backend kiểm tra câu trích có nguyên văn trong đoạn đó (bỏ qua khác biệt khoảng trắng, ngoặc kép, nhãn; tối thiểu 12 ký tự). Thiếu câu trích hợp lệ thì từ chối với `unverified_quote`.
+   - Điểm giữ 18/30 nhưng trích dẫn giảm từ 0,798 xuống 0,760. BR-20 tệ hơn: model chép đúng câu có thật nhưng là câu về nhịp cầu, rồi trả lời "7" thay vì "450 tấm ván và 444 tấm ván". Câu trích hợp lệ không bảo đảm câu trả lời đúng.
+   - Trên 8 câu en/zh: RAG-025 (zh, "5 km", vốn đúng) bị từ chối nhầm, vì model 3B không chép nguyên văn được câu tiếng Việt khi trả lời tiếng Trung. RAG-026 chuyển từ từ chối sang trả lời "1962".
+   - Hoàn tác toàn bộ: code, mock trong `conftest.py` và test. Nhánh trích xuất (29/30 câu Cầu) vốn đã trả nguyên văn câu tư liệu kèm `[S#]`. Có thể thử lại với model 7B.

@@ -69,6 +69,8 @@ class LLMService:
         key = self.s.ollama_api_key.get_secret_value()
         if key and not self.s.local_llm:
             headers["Authorization"] = f"Bearer {key}"
+        if self.s.local_llm:
+            temperature = 0.0  # Ollama cục bộ: đầu ra xác định, dễ kiểm tra và tái lập
         body = {"model": self.model, "messages": messages, "stream": False,
                 "options": {"temperature": temperature, "num_predict": max_tokens}}
         if json_mode:
