@@ -157,7 +157,6 @@
 .home-heading .visit-toolbar { grid-template-columns: repeat(6, 46px); }
 .toolbar-more-menu [data-dup] { display: none; }
 .home-heading .toolbar-more-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: max-content; }
-.font-glyph { min-width: 28px; font: 700 15px/1 Georgia, serif; color: #ffe3a2; }
 .toolbar-more-menu button:disabled { opacity: .45; }
 .toolbar-more-menu:not([hidden]) {
   display: grid;

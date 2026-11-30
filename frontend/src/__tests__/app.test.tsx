@@ -80,7 +80,8 @@ async function openChat(name = 'Hỏi trợ lý', dialog = 'Trợ lý AI') {
 it('mở trợ lý trên bản đồ, hỏi đáp và giữ hội thoại khi đóng rồi mở lại', async () => {
   mockFetch();
   render(<App />);
-  const assistant = screen.getByRole('button', { name: 'Trợ lý AI' });
+  const assistant = screen.getByRole('button', { name: 'Hỏi trợ lý' });
+  expect(screen.queryByRole('button', { name: 'Trợ lý AI' })).toBeNull();
   expect(screen.queryByRole('textbox')).toBeNull();
   fireEvent.click(assistant);
   const panel = screen.getByRole('dialog', { name: 'Trợ lý AI' });
@@ -147,7 +148,7 @@ it('gửi ID hiện vật và bỏ phản hồi cũ khi khách đổi hiện v�
 it('chỉ đọc câu trả lời khi bấm nghe và dừng khi đổi khu vực', async () => {
   const request = mockFetch({ tts: 'ok' });
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Trợ lý AI' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Hỏi trợ lý' }));
   const box = screen.getByRole('textbox', { name: /Câu hỏi tra cứu/ });
   fireEvent.change(box, { target: { value: 'Cầu Hiền Lương?' } });
   fireEvent.submit(box.closest('form')!);
@@ -560,11 +561,11 @@ describe('Header gọn trên điện thoại (P0.5)', () => {
     expect(screen.getByRole('button', { name: 'Ngôn ngữ: Tiếng Việt' }).textContent).toContain('VI');
     fireEvent.click(more);
     const menu = screen.getByRole('menu', { name: 'Công cụ khác' });
-    // P2.4 thêm A−/A+ ở đầu menu (desktop CSS ẩn 4 mục data-dup vì đã có trên thanh công cụ)
-    expect([...menu.querySelectorAll('button')].map(b => b.textContent)).toEqual(['A−Giảm cỡ chữ', 'A+Tăng cỡ chữ', 'Tắt âm thanh', 'Toàn màn hình', 'Chia sẻ', 'Sao chép liên kết']);
-    expect(document.activeElement?.textContent).toBe('A−Giảm cỡ chữ');
+    // desktop CSS ẩn 4 mục data-dup vì đã có trên thanh công cụ
+    expect([...menu.querySelectorAll('button')].map(b => b.textContent)).toEqual(['Tắt âm thanh', 'Toàn màn hình', 'Chia sẻ', 'Sao chép liên kết']);
+    expect(document.activeElement?.textContent).toBe('Tắt âm thanh');
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-    expect(document.activeElement?.textContent).toBe('A+Tăng cỡ chữ');
+    expect(document.activeElement?.textContent).toBe('Toàn màn hình');
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     expect(screen.queryByRole('menu', { name: 'Công cụ khác' })).toBeNull();
     expect(document.activeElement).toBe(more);
@@ -855,29 +856,5 @@ describe('Đánh giá câu trả lời (P2.3)', () => {
     const list = await screen.findByRole('region', { name: 'Câu trả lời bị đánh giá chưa tốt' });
     expect(await within(list).findByText('How long is the bridge?')).toBeTruthy();
     expect(within(list).getByText(/Cầu Hiền Lương · EN · abstain/)).toBeTruthy();
-  });
-});
-
-describe('Cỡ chữ A−/A+ (P2.4)', () => {
-  it('A+ / A− đổi --font-scale trên :root theo bậc, lưu localStorage, khoá nút ở hai đầu', async () => {
-    mockFetch();
-    window.location.hash = '#bridge';
-    render(<App />);
-    await screen.findByRole('heading', { name: 'Cây cầu hai màu sơn' });
-    fireEvent.click(screen.getByRole('button', { name: 'Công cụ khác' }));
-    const menu = screen.getByRole('menu', { name: 'Công cụ khác' });
-    const larger = () => within(menu).getByRole('menuitem', { name: /^Tăng cỡ chữ/ }) as HTMLButtonElement;
-    const smaller = () => within(menu).getByRole('menuitem', { name: /^Giảm cỡ chữ/ }) as HTMLButtonElement;
-    expect(larger().getAttribute('aria-label')).toBe('Tăng cỡ chữ (Cỡ chữ 100%)');
-    fireEvent.click(larger());
-    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1.15');
-    expect(localStorage.getItem('tm-font-scale')).toBe('1.15');
-    fireEvent.click(larger());
-    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1.3');
-    expect(larger().disabled).toBe(true);
-    for (let i = 0; i < 3; i++) fireEvent.click(smaller());
-    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('0.9');
-    expect(smaller().disabled).toBe(true);
-    document.documentElement.style.removeProperty('--font-scale');
   });
 });

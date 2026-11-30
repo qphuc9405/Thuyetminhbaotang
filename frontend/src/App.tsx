@@ -391,7 +391,6 @@ export default function App() {
       { id: 'narration', label: t('mapNarration'), Icon: Volume2 },
       { id: 'photos', label: t('mapArchive'), Icon: ImageIcon },
       { id: 'stories', label: t('stories'), Icon: BookOpen },
-      { id: 'assistant', label: t('mapAssistant'), Icon: MessageCircle },
       { id: 'places', label: t('mapPlaces'), Icon: MapPin },
       { id: 'portal', label: portalLabels[lang].title, Icon: Ticket },
     ] as const;
@@ -413,9 +412,9 @@ export default function App() {
           })}>
           <nav className="home-resources" aria-label={t('resources')}>
             {panelTools.map(({ id, label, Icon }) => (
-              <button key={id} type="button" className={id === 'assistant' ? 'visit-action map-assistant' : 'visit-action'}
+              <button key={id} type="button" className="visit-action"
                 aria-haspopup="dialog" aria-label={label} title={label}
-                data-map-directory={id === 'places' ? '' : undefined} onClick={() => (id === 'assistant' ? assistant.open() : setHomePanel(id))}>
+                data-map-directory={id === 'places' ? '' : undefined} onClick={() => setHomePanel(id)}>
                 <Icon aria-hidden="true" /><span>{label}</span>
                 {id === 'stories' && <span className="map-compact-label">{t('tabStories')}</span>}
               </button>

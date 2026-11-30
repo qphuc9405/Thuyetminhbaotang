@@ -3,7 +3,6 @@ import { Check, Copy, Languages, Maximize, Minimize, MoreHorizontal, Share2, Vol
 import { setMuted } from './audio';
 import { LANGS, useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
-import { FONT_STEPS, getFontScale, stepFontScale } from './fontScale';
 
 type Props = {
   fullscreen: boolean;
@@ -32,7 +31,6 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
   const sound = t(muted ? 'soundOff' : 'soundOn');
   const screen = t(fullscreen ? 'exitFullscreen' : 'fullscreen');
   const copy = t(copied ? 'copied' : 'copy');
-  const [fontScale, setFontScale] = useState(getFontScale);
   // các nút đang hiện (desktop ẩn mục trùng với thanh công cụ); jsdom không có layout thì lấy tất cả
   const menuButtons = (box: HTMLDivElement | null) => {
     const all = [...(box?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
@@ -92,14 +90,6 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
         </button>
       </div>
       <div id={moreId} ref={moreMenu} className="toolbar-more-menu" role="menu" aria-label={t('moreTools')} hidden={open !== 'more'} onKeyDown={menuKeys}>
-        <button type="button" role="menuitem" className="font-step" tabIndex={-1} disabled={fontScale <= FONT_STEPS[0]}
-          aria-label={`${t('fontSmaller')} (${t('fontSize', { x: Math.round(fontScale * 100) })})`} onClick={() => setFontScale(stepFontScale(-1))}>
-          <span className="font-glyph" aria-hidden="true">A−</span><span>{t('fontSmaller')}</span>
-        </button>
-        <button type="button" role="menuitem" className="font-step" tabIndex={-1} disabled={fontScale >= FONT_STEPS[FONT_STEPS.length - 1]}
-          aria-label={`${t('fontLarger')} (${t('fontSize', { x: Math.round(fontScale * 100) })})`} onClick={() => setFontScale(stepFontScale(1))}>
-          <span className="font-glyph" aria-hidden="true">A+</span><span>{t('fontLarger')}</span>
-        </button>
         <button type="button" role="menuitemcheckbox" data-dup="" aria-checked={!muted} tabIndex={-1} onClick={() => { close(); setMuted(!muted); }}>
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}<span>{sound}</span>
         </button>

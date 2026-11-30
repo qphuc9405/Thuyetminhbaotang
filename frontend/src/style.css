@@ -304,7 +304,6 @@ html:has(.home-page) { overflow: hidden; }
 .home-resources { display: flex; justify-content: center; gap: clamp(5px, 1.2vw, 16px); }
 .home-resources > .visit-action { min-width: 44px; min-height: 48px; padding-inline: clamp(8px, 1.4vw, 18px); }
 .home-resources .map-compact-label { display: none; }
-.home-resources > .map-assistant { background: #12404d; }
 .home-resources > .visit-action:is(:hover, :focus-visible) svg { color: #ffe3a2; }
 .home-narration[data-playing="true"] { border-color: var(--gold); background: #194a54; }
 .home-portrait {
@@ -446,9 +445,6 @@ html:has(.home-page) { overflow: hidden; }
 .next-stop:focus-visible { outline: 3px solid #fff4dc; outline-offset: 2px; }
 .zone-page > .next-stop { grid-column: 1 / -1; justify-self: start; position: relative; z-index: 2; }
 
-/* P2.4: cỡ chữ A−/A+ (--font-scale trên :root). zoom chỉ đặt trên khối chữ "lá" để không nhân đôi khi lồng nhau. */
-:root { --font-scale: 1; }
-.exhibit-text, .story-intro, .chat-msg, .map-panel-copy > p, .map-place-highlights, .zone-sources, .chat-suggest, .mt-banner p, .place-photo figcaption { zoom: var(--font-scale); }
 /* điện thoại: huy hiệu "Đã tham quan" nằm cùng dòng với dòng chữ nhỏ, không làm cao phần tiêu đề */
 @media (max-width: 620px) {
   .home-branding .home-visited { margin: 0; padding: 0 6px; font-size: 10px; line-height: 16px; white-space: nowrap; }
