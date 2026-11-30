@@ -1,0 +1,32 @@
+{
+  "duration_seconds": 24,
+  "fps": 24,
+  "resolution": [
+    1280,
+    720
+  ],
+  "illustrations": [
+    "home-map-clean-toolbar.png",
+    "museum-room.webp",
+    "flag-3d.png",
+    "bridge-3d.png",
+    "union-reference.png",
+    "monument-3d.png"
+  ],
+  "audio_models": {
+    "vi": "vi_VN-vais1000-medium",
+    "en": "en_US-lessac-medium",
+    "zh": "zh_CN-huayan-medium"
+  },
+  "narration_seconds": {
+    "vi": 11.888616780045352,
+    "en": 14.547301587301588,
+    "zh": 12.956734693877552
+  },
+  "transcripts": {
+    "vi": "Xin chào bạn! Chào mừng bạn đến với không gian di sản số Vĩ tuyến mười bảy, đôi bờ Hiền Lương, Bến Hải. Mời bạn ghé nhà trưng bày, khám phá từng khu vực và lắng nghe những câu chuyện từ tư liệu. Hãy chọn điểm đến trên bản đồ để bắt đầu hành trình.",
+    "en": "Welcome to the digital heritage experience of the seventeenth parallel, Hien Luong and Ben Hai. Begin at the exhibition hall, explore the different areas, and listen to stories grounded in the museum documents. Choose a destination on the map and start your own journey.",
+    "zh": "您好，欢迎来到十七度线贤良桥与边海河数字遗产空间。请先走进展厅，再探索各个区域，聆听文献中的故事。选择地图上的目的地，开始您的参观之旅。"
+  },
+  "description": "Edited introduction using existing digital illustrations; not archival film."
+}

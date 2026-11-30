@@ -21,6 +21,7 @@ from ..config import Settings
 from .embedding_service import BgeReranker, DenseIndex
 from .glossary import expand_query, match_groups
 from .text_utils import detect_language, fold, tokenize
+from .query_plan import is_image_question
 
 STOP = set("""la cua va cac nhung mot cho trong khi duoc o tai voi de den tu nam nguoi da dang se co khong nay do nhu thi ma
 cung nen boi vi neu hay hoac the theo ve len ra vao sau truoc gi sao nao ai dau bao nhieu hoi nhung cai viec phai rat qua
@@ -193,6 +194,10 @@ class RetrievalIndex:
         if not toks and self.dense is None:
             return [], qp
         mask = self._filter_mask(flt)
+        if not is_image_question(query):
+            # Image descriptions explain pictures. They must not displace textual
+            # evidence for ordinary historical questions merely by repeating labels.
+            mask &= np.array([c.get("config_id") != "image-card-v1" for c in self.chunks])
         if restrict_ids is not None:
             mask &= np.array([chunk["chunk_id"] in restrict_ids for chunk in self.chunks])
         bm_orig = self.bm25.scores(qp["orig_tokens"]) if qp["orig_tokens"] else np.zeros(len(self.chunks), dtype=np.float32)

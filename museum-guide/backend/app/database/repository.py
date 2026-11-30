@@ -27,7 +27,7 @@ def load_chunks(db: Session) -> list[dict]:
         row = row_to_dict(chunk)
         if details:
             row.update({key: scope[key] for key in ("area_id", "zone_id", "topic_id", "item_id") if scope.get(key)})
-            row.update(source_url=url, author=author, publisher=publisher, publication_date=date, accessed_at=accessed)
+        row.update(source_url=url, author=author, publisher=publisher, publication_date=date, accessed_at=accessed)
         result.append(row)
     return result
 

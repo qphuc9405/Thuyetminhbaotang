@@ -33,6 +33,11 @@
 .portal-day { display:grid; gap:6px; }
 .portal-day table { width:100%; border-collapse:collapse; }
 .portal-day :is(th, td) { padding:4px 6px; text-align:left; border-bottom:1px solid #3d5a5f; }
+.portal-table-scroll { overflow-x:auto; }
+.portal-orders table { width:100%; border-collapse:collapse; }
+.portal-orders :is(th, td) { padding:10px 8px; text-align:left; border-bottom:1px solid #3d5a5f; vertical-align:top; }
+.portal-orders td { overflow-wrap:anywhere; min-width:9rem; }
+.portal-orders code { font-size:12px; }
 
 /* In mã QR điểm tham quan (AdminPanel) */
 .qr-sheet summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }

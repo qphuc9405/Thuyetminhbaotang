@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import App from './App';
+import SiteEntry from './SiteEntry';
 import './style.css';
 import './responsive.css';
 import './zones.css';
@@ -8,8 +8,9 @@ import './camera.css';
 import './guide.css';
 import './museum-topics.css';
 import './toolbar.css';
+import './curated-galleries.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<SiteEntry />);
 
 // P2.5: service worker chỉ ở bản build (dev dùng HMR, không cache).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

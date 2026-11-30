@@ -10,6 +10,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+from pymongo.errors import PyMongoError
 
 from .api import accounts, chat, documents, editorial, feedback, health, images, narration, place_qr, story, tickets, timeline, topics
 from .config import Settings, get_settings
@@ -42,6 +44,10 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         app.state.settings = settings
         app.state.account_limits = accounts.AccountLimits()
         app.state.runtime_sessions = runtime_sessions(settings.runtime_db_path, source_engine)
+        app.state.mongo = None
+        if settings.operations_backend == 'mongo':
+            from .database.mongo_operations import MongoOperations
+            app.state.mongo = MongoOperations(settings)
         app.state.index = create_retrieval(settings, chunks)
         app.state.image_index = ImageIndex(imgs)
         app.state.llm = llm or LLMService(settings)
@@ -54,6 +60,8 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         try:
             yield
         finally:
+            if app.state.mongo is not None:
+                app.state.mongo.client.close()
             app.state.runtime_sessions.kw["bind"].dispose()
             if settings.runtime_db_path is not None:
                 source_engine.dispose()
@@ -63,6 +71,20 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
 
     @app.middleware("http")
     async def limit_body(request: Request, call_next):
+        public = ('/api/health', '/api/account/', '/api/tickets', '/api/admin/')
+        if settings.require_ticket_access and request.url.path.startswith('/api/') and not request.url.path.startswith(public):
+            def allowed():
+                with app.state.runtime_sessions() as db:
+                    return accounts.access_state(request, db)
+            try:
+                state = await run_in_threadpool(allowed)
+            except PyMongoError:
+                return JSONResponse({'error': {'code': 'database_unavailable', 'message':
+                    'Không kết nối được MongoDB. Vui lòng thử lại sau.'}}, status_code=503)
+            if not state['allowed']:
+                code = 401 if state['account'] is None else 403
+                return JSONResponse({'error': {'code': state['reason'], 'message':
+                    'Vui lòng đăng nhập và mua vé hợp lệ cho hôm nay tại trang mua vé.'}}, status_code=code)
         cl = request.headers.get("content-length")
         limit = settings.max_narration_request_bytes if request.url.path == "/api/narration/generate" else settings.max_request_bytes
         if request.url.path == "/api/tickets/scan":
@@ -78,11 +100,30 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, e: RequestValidationError):
         errs = [{"loc": [str(x) for x in er["loc"]], "msg": er["msg"]} for er in e.errors()]
-        return JSONResponse({"error": {"code": "validation_error", "message": "Dữ liệu không hợp lệ.", "details": errs}}, status_code=422)
+        message = 'Dữ liệu không hợp lệ.'
+        if _.url.path in ('/api/account/register', '/api/account/login'):
+            if any('password' in er['loc'] for er in errs):
+                message = 'Mật khẩu cần từ 10 đến 128 ký tự.'
+            elif any('email' in er['loc'] for er in errs):
+                message = 'Email không hợp lệ. Vui lòng kiểm tra lại.'
+        return JSONResponse({"error": {"code": "validation_error", "message": message, "details": errs}}, status_code=422)
+
+    @app.exception_handler(PyMongoError)
+    async def mongo_error(_: Request, e: PyMongoError):
+        return JSONResponse({'error': {'code': 'database_unavailable', 'message': 'Không kết nối được MongoDB. Vui lòng thử lại sau.'}}, status_code=503)
 
     for r in (health.router, chat.router, images.router, topics.router, timeline.router, documents.router, narration.router, story.router,
-              accounts.router, tickets.router, editorial.router, place_qr.router, feedback.router):
+              accounts.router, editorial.router, place_qr.router, feedback.router):
         app.include_router(r)
+    if settings.operations_backend == 'mongo':
+        from .api.mongo_tickets import router as ticket_router
+        from .api.visitor_workspace import router as workspace_router
+        from .api.admin_operations import router as admin_operations_router
+        app.include_router(workspace_router)
+        app.include_router(admin_operations_router)
+        app.include_router(ticket_router)
+    else:
+        app.include_router(tickets.router)
 
     # Production: phục vụ frontend đã build (frontend/dist) cùng origin -> không cần CORS/proxy. Dev dùng `npm run dev`.
     dist = Path(settings.images_root) / "frontend/dist"

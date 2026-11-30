@@ -672,6 +672,18 @@ describe('Micro và tự đọc câu trả lời (P1.2)', () => {
 });
 
 describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
+  it('bắt đầu từ 0/5 ở mỗi lần vào, không đọc số đã xem của người trước', async () => {
+    mockFetch(); localStorage.setItem('tm-visited', JSON.stringify(['museum', 'flag', 'bridge', 'union', 'monument']));
+    window.location.hash = '';
+    const first = render(<App />);
+    expect(await screen.findByText('Đã tham quan 0/5')).toBeTruthy();
+    first.unmount();
+    const previousEntry = render(<App initialVisited={['bridge', 'flag']} />);
+    expect(await screen.findByText('Đã tham quan 2/5')).toBeTruthy();
+    previousEntry.unmount();
+    render(<App />);
+    expect(await screen.findByText('Đã tham quan 0/5')).toBeTruthy();
+  });
   it('thẻ "Điểm tiếp theo" theo lộ trình museum → flag → bridge → union → monument; ghi lại khu đã xem', async () => {
     mockFetch();
     window.location.hash = '#museum';
@@ -680,7 +692,7 @@ describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
     await waitFor(() => expect(window.location.hash).toBe('#flag'));
     fireEvent.click(await screen.findByRole('button', { name: /Điểm tiếp theo: Cầu Hiền Lương/ }));
     await waitFor(() => expect(window.location.hash).toBe('#bridge'));
-    expect(JSON.parse(localStorage.getItem('tm-visited')!)).toEqual(['museum', 'flag', 'bridge']);
+    expect(localStorage.getItem('tm-visited')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Quay lại bản đồ/ }));
     expect(await screen.findByText('Đã tham quan 3/5')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Địa điểm' }));

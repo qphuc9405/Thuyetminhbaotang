@@ -10,6 +10,7 @@ python-multipart>=0.0.9
 pytest>=8.0
 pytest-asyncio>=0.23
 # --- Chỉ cần cho ingestion PDF/ảnh (script) ---
+pymongo>=4.10,<5
 pymupdf>=1.24
 pillow>=10.0
 pytesseract>=0.3.10

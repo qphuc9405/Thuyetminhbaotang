@@ -4,6 +4,7 @@ import { zones } from './data';
 import { useLang, ZONE_TEXT } from './i18n';
 import { portal, type DaySummary, type Entry, type EntryKind, type Evidence, type Ticket, type TicketType } from './visitPortalApi';
 import { portalLabels, ticketSummary } from './VisitPortal';
+import AdminTicketOrders from './AdminTicketOrders';
 
 const kinds: Record<EntryKind, string> = { history: 'Lịch sử', source: 'Nguồn tham khảo', exhibit: 'Hiện vật', zone: 'Thông tin khu vực' };
 type Draft = Omit<Entry, 'id' | 'evidence'>;
@@ -53,7 +54,7 @@ function PlaceQrSheet() {
   </details>;
 }
 
-export default function AdminPanel() {
+export default function AdminPanel({ section = 'all' }: { section?: 'all' | 'gate' | 'content' }) {
   const lang = useLang();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
@@ -70,20 +71,30 @@ export default function AdminPanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [orderRevision, setOrderRevision] = useState(0);
 
   const loadDay = async (date = dayDate) => setDay(await portal<DaySummary>(`/tickets/day${date ? `?visit_date=${date}` : ''}`));
   const refreshStats = async () => {
-    setStats(await portal<Stats>('/admin/stats'));
-    await loadDay();
+    await Promise.all([portal<Stats>('/admin/stats').then(setStats), loadDay()]);
   };
   const refresh = async () => {
-    const result = await portal<{items: Entry[]}>('/admin/entries');
-    setEntries(result.items);
     // danh sách 👎 là phụ: lỗi thì để trống, không chặn phần vé/biên tập
-    setDownVotes(await portal<{ items: Feedback[] }>('/admin/feedback?vote=down&limit=20').then(r => r.items, () => []));
-    await refreshStats();
+    await Promise.all([
+      portal<{items: Entry[]}>('/admin/entries').then(result => setEntries(result.items)),
+      portal<{ items: Feedback[] }>('/admin/feedback?vote=down&limit=20').then(r => setDownVotes(r.items), () => setDownVotes([])),
+      refreshStats(),
+    ]);
   };
   useEffect(() => { void refresh().catch((err: Error) => setError(err.message)); }, []);
+  useEffect(() => {
+    if (busy) return;
+    const update = () => {
+      if (document.visibilityState !== 'hidden') void refreshStats().catch((err: Error) => setError(err.message));
+    };
+    const timer = window.setInterval(update, 15000);
+    window.addEventListener('focus', update);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', update); };
+  }, [dayDate, busy]);
   useEffect(() => {
     const ctrl = new AbortController();
     if (!['history', 'exhibit'].includes(draft.kind)) return;
@@ -114,20 +125,23 @@ export default function AdminPanel() {
     const result = await portal<Ticket>('/tickets/check', 'POST', { code: qrCode.trim(), consume });
     setTicket(result);
     setNotice(consume ? 'Đã ghi nhận lượt vào cửa.' : 'Vé hợp lệ.');
-    if (consume) await refreshStats();
+    if (consume) { setOrderRevision(n => n + 1); await refreshStats(); }
   });
 
   return <section className="portal-admin">
     {error && <p className="portal-error" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
-    {stats && <div className="portal-stat">
+    {section === 'all' && stats && <div className="portal-stat">
       <span><strong>{stats.visitors}</strong> tài khoản khách</span>
       <span><strong>{stats.admissions}</strong> lượt vào cửa</span>
       <span><strong>{stats.demo_total_vnd.toLocaleString('vi-VN')} ₫</strong> tổng demo</span>
       <span><strong>{Object.values(stats.tickets).reduce((a,b) => a + b, 0)}</strong> đơn vé</span>
       <span><strong>{Object.values(stats.published).reduce((a,b) => a + b, 0)}</strong> mục đã xuất bản</span>
     </div>}
+    {section === 'all' && <AdminTicketOrders revision={orderRevision} />}
+    {section !== 'content' && <>
     <h3>Kiểm tra vé QR</h3>
+    <p>Dán nội dung mã QR hoặc tải ảnh QR do khách cung cấp. Mã đơn trong danh sách đơn vé không dùng để xác nhận vào cửa.</p>
     <form className="portal-form" onSubmit={e => { e.preventDefault(); check(false); }}>
       <label>Mã vé<input value={qrCode} onChange={e => { setQR(e.target.value); setTicket(undefined); }} maxLength={128} required /></label>
       <label>Ảnh QR từ máy ảnh hoặc tệp<input type="file" accept="image/png,image/jpeg,image/webp" capture="environment" onChange={e => {
@@ -164,6 +178,8 @@ export default function AdminPanel() {
         </article>)}
       </>}
     </section>
+    </>}
+    {section !== 'gate' && <>
     <h3>Câu trả lời bị đánh giá 👎 gần đây</h3>
     <section className="portal-feedback" aria-label="Câu trả lời bị đánh giá chưa tốt">
       {!downVotes.length && <p>Chưa có câu trả lời nào bị đánh giá 👎.</p>}
@@ -208,5 +224,6 @@ export default function AdminPanel() {
         </> : <button type="button" onClick={() => setDeleting(id)}>Xóa</button>}
       </div>
     </article>)}
+    </>}
   </section>;
 }

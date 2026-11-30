@@ -1,0 +1,86 @@
+GROQ CLOUD — 30/11/2026
+
+CẤU HÌNH ĐANG CHẠY
+LLM_PROVIDER=groq
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_BASE_URL=https://api.groq.com/openai/v1
+GROQ_REASONING_EFFORT=medium
+OFFLINE_MODE=false; RAG_GUIDE_MODE=true; LLM_MAX_RETRIES=2
+
+GROQ_API_KEY được người dùng điền tại museum-guide/backend/.env.
+Đã xác thực API và tạo câu trả lời thật thành công (HTTP 200).
+Không ghi giá trị khóa vào báo cáo, log hay .env.example. .env bị Git bỏ qua,
+quyền file 0600. Thay khóa xong cần khởi động lại backend.
+
+CHẠY ỨNG DỤNG
+./run.sh run-online
+Mở http://localhost:5173
+Backend http://127.0.0.1:8077; frontend proxy /mg/api/health.
+Không cần chạy Ollama cho cấu hình Groq. Không tải lại trọng số LLM local.
+E5 và Piper vẫn chạy cục bộ cho vector và giọng nói.
+
+DỮ LIỆU VÀ TRUY XUẤT
+Kho làm việc: museum-guide/data/imports/rag-recovery/museum-guide.db
+877 chunk thô; 812 chunk đủ điều kiện truy xuất (gồm 66 thẻ ảnh).
+Chroma: museum-guide/data/imports/rag-recovery/vector-comparison/chroma-body
+Hybrid E5 + BM25 + TF-IDF sẵn sàng; không vector lại chỉ vì đổi LLM.
+Ảnh được truy xuất theo metadata/miêu tả thị giác, chưa có image embedding.
+Độ xác minh của nguồn và các mâu thuẫn OCR vẫn phải được tôn trọng.
+
+VAI TRÒ LLM/RAG
+RAG cung cấp tư liệu; model tự viết câu trả lời theo câu hỏi.
+Giữ các bước chuẩn hóa câu hỏi, lập yêu cầu theo ý định, bổ sung bối cảnh,
+truy xuất đầy đủ đoạn, kiểm tra nguồn trích và số/năm sau khi sinh.
+Groq dùng JSON object + schema trong system prompt; backend vẫn kiểm tra.
+Không trả đoạn trích thay LLM khi hết hạn mức hoặc model thất bại.
+Thử nghiệm low phát hiện lỗi đảo phía trong lời kể; cấu hình hiện tại
+chuyển sang medium và yêu cầu xác định rõ chủ thể, bối cảnh và nguồn.
+
+HẠN MỨC MIỄN PHÍ
+Headers API xác nhận 1.000 request/ngày, 8.000 token/phút tại lần kiểm tra.
+Tài liệu Free của Groq còn nêu 30 request/phút và 200.000 token/ngày cho
+model này. Hạn mức có thể đổi; token RAG và reasoning cùng tiêu tốn quota.
+Khi gặp 429, backend thử lại tối đa 2 lần và tôn trọng Retry-After dạng số
+đến 60 giây; không tự chuyển sang dịch vụ trả phí.
+Không gửi nhiều bài kiểm tra RAG cùng lúc; script hỗ trợ --delay-seconds.
+
+BẰNG CHỨNG
+rag-groq-tests.log: 209 kiểm thử backend trước tinh chỉnh cuối.
+rag-groq-final-targeted-tests.log: 50 kiểm thử liên quan sau tinh chỉnh.
+rag-groq-tests-final.log: kiểm thử toàn bộ cấu hình cuối.
+museum-guide/data/imports/groq-migration/visitors/answers.jsonl
+museum-guide/data/imports/groq-migration/live-cause-medium.json
+Tự động dò từ khóa chỉ hỗ trợ kiểm tra, không chứng minh đúng ngữ nghĩa.
+Transcript low giữ để đối chiếu; không coi mọi đáp án HTTP 200 là đạt.
+
+TÀI LIỆU NHÀ CUNG CẤP
+https://console.groq.com/docs/openai
+https://console.groq.com/docs/rate-limits
+https://console.groq.com/docs/reasoning
+
+KẾT QUẢ ĐỌC ĐÁP ÁN THẬT
+Lượt đầu (reasoning low): 9 tình huống, 5 qua bộ dò từ khóa; median 1,183 s.
+Cầu 1952: đủ 7 nhịp, trụ bê tông cốt thép, thân thép, mặt gỗ.
+Giới tuyến: trả lời rõ không phải biên giới quốc gia, chỉ quân sự tạm thời.
+Bưu thiếp: phân biệt đúng ngày ký 12-4-1955 và bắt đầu thực hiện 15-5-1955.
+Ảnh IMG043: nhận ra người phụ nữ nói trước micro và cầm giấy.
+Câu hai màu cầu: low và medium với prompt dài vẫn có lỗi gán chủ thể/mục đích.
+Tiếng Trung bị 429 ở lượt chạy song song; đây là hạn mức, không thiếu tư liệu.
+Đã rút gọn hợp đồng prompt Groq và cho câu nguyên nhân tối đa 3 đoạn,
+để tách bối cảnh, hành động đầu và diễn biến tiếp theo. Không thêm FAQ đáp án.
+Lượt cuối nằm ở imports/groq-migration/concise-contract; đọc transcript
+trước khi kết luận chất lượng. 210 unit/integration-mock test không phải
+210 câu trả lời lịch sử đã được chuyên gia kiểm chứng.
+
+ĐÁNH GIÁ HIỆN TẠI
+Kết nối và chuyển nhà cung cấp đã thành công. Chưa đạt nghiệm thu chất lượng
+cho câu nguyên nhân lịch sử: vẫn có đáp án gán sai phía/mục đích dù có nguồn.
+Không dùng kết quả dò từ khóa hoặc kiểm thử phần mềm để kết luận ngược lại.
+Các câu hỏi dữ kiện đơn giản đã có đáp án đúng trong lượt đọc mẫu, nhưng
+điều đó không bảo đảm mọi câu hỏi đều đúng. Cần tiếp tục đánh giá ngữ nghĩa
+và đối chiếu chuyên môn trước khi vận hành cho khách thật.
+
+KIỂM TRA CẤU HÌNH CUỐI
+210 kiểm thử backend đạt (57,96 s), git diff --check đạt.
+Proxy frontend trả health=ok, provider=groq, model=openai/gpt-oss-120b,
+dense_ready=true. Ứng dụng đang chạy tại http://localhost:5173.

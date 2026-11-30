@@ -73,6 +73,21 @@ def main():
                                  work / "backups")
         write(work / f"import-{zone}.json", report)
         print(zone, report["chunks_added"], flush=True)
+    # A fresh handoff contains the 683-record archive, not the intermediate
+    # five-area database used during development. Import untouched base documents
+    # too; otherwise recovery silently produces 723 rather than 746 records.
+    all_paths = []
+    for key, document in documents.items():
+        path = prepared / f"{key}.json"
+        write(path, document)
+        all_paths.append(path)
+    complete = store.import_files(target, all_paths, 900, work / "backups", ZONES)
+    for row in complete["files"]:
+        if row["action"] != "unchanged" or row["review_status"] == store.PENDING:
+            store.set_review(target, row["source_id"], store.APPROVED, "Khôi phục hồ sơ verified trong gói bàn giao",
+                             "Khôi phục trạng thái theo verified/01–05.json và five_zones_additions.json; không duyệt nguồn mới.",
+                             work / "backups")
+    write(work / "import-complete.json", complete)
     settings = Settings(database_url=f"sqlite:///{target}", vector_db_path=vector)
     result = reindex(settings)
     index, scopes, _, _ = load(target, settings)

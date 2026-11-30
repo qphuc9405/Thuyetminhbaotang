@@ -1,0 +1,113 @@
+CỔNG KHÁCH HÀNG, ADMIN VÀ VÉ 5 PHÚT — 30/11/2026
+
+LUỒNG HIỆN TẠI
+/login, /register: đăng nhập/đăng ký riêng; giữ đường dẫn quay lại nội bộ.
+/tickets: cổng khách hàng, quản lý tổng vé đã mua, lượt còn hôm nay,
+lượt đã bắt đầu, đơn chờ thanh toán và lịch sử đơn; tạo vé theo số lượng.
+/profile: tên hiển thị, email, lượt hiện tại và tùy chọn tự dùng lượt tiếp.
+/pay#token=...: xác nhận QR thanh toán giả, yêu cầu đúng tài khoản chủ đơn.
+/admin: giao diện quản trị riêng với điều hướng theo chức năng.
+/: vào bảo tàng sau khi đăng nhập và bắt đầu lượt hợp lệ.
+Đăng nhập cấp cookie HttpOnly; không để token đăng nhập trong localStorage.
+Chưa đăng nhập chuyển /login?next=...; return URL được kiểm tra chống open redirect.
+
+VÉ VÀ LƯỢT THAM QUAN
+Một đơn vị vé (quantity) cấp một lượt có thời lượng mặc định 300 giây.
+Thanh toán không bắt đầu đồng hồ. Bấm Vào bảo tàng mới bắt đầu tính giờ.
+Đơn paid/used vật lý và lượt dùng web là hai khái niệm riêng: soát QR tại cửa
+không trừ lại lượt web và không làm thay đổi hạn 5 phút đang chạy.
+Mỗi tài khoản chỉ có một lượt active. Tải lại trang, mở nhiều tab hoặc
+nhiều yêu cầu đồng thời đều dùng lại cùng active.id và expires_at.
+Backend quyết định thời gian và số lượt, không tin đồng hồ hay bộ đếm client.
+Hết giờ, nếu còn lượt cho ngày hiện tại và auto_renew bật thì dùng đúng
+một lượt tiếp. Nếu hết lượt hoặc tắt auto_renew, chuyển về /tickets.
+Tab không hiển thị không tự tiếp tục tiêu các lượt dự phòng trong nền.
+Vé chỉ bắt đầu vào đúng ngày đã đặt (giờ Việt Nam). Lượt đã bắt đầu có
+đủ 300 giây kể cả qua 00:00; các lượt chưa bắt đầu của ngày cũ không chuyển ngày.
+Trong bảo tàng có tài khoản cá nhân và đồng hồ/thanh phần trăm luôn nhìn thấy.
+Mở tài khoản để xem thông tin, quản lý vé và đăng xuất. Cảnh báo ở 60/15 giây.
+Client che nội dung khi chờ xác nhận gia hạn; hết vé chuyển trang ngay cả
+khi heartbeat bị treo. API cũng từ chối nội dung ngay sau hạn server.
+
+THANH TOÁN QR GIẢ
+Mỗi đơn chờ có payment_token riêng, khác token QR soát vé tại cửa.
+QR ảnh chứa đường dẫn /pay#token=...; fragment không nằm trong URL HTTP.
+Camera web đọc khung hình bằng jsQR rồi POST /api/tickets/payment/scan.
+Server kiểm tra nonce, chủ đơn, trạng thái và ngày; xác nhận thanh toán giả.
+Quét lặp không cấp thêm lượt, không đặt lại đồng hồ và không đổi QR đã cấp.
+Đơn đã hủy hoặc mã của tài khoản khác bị từ chối. Cùng điện thoại có nút
+Mở thanh toán mô phỏng, không bắt người dùng quét màn hình của chính mình.
+Có xử lý từ chối quyền camera và dừng camera khi đóng/đọc xong.
+Không gọi ngân hàng, không thu tiền thật.
+
+CẬP NHẬT CLIENT/ADMIN
+SSE /api/account/events gửi thông báo thay đổi cho chủ tài khoản và admin.
+Có tải lại dự phòng và cập nhật khi trở lại tab. Tab nền đóng kết nối SSE
+để tránh chiếm hết kết nối HTTP khi mở nhiều tab.
+Thanh toán, hủy đơn, bắt đầu/gia hạn, khóa người dùng và kết thúc lượt đều
+phát thông báo; không gửi dữ liệu cá nhân trong payload SSE.
+Bus phục vụ bản demo một tiến trình Uvicorn. Nếu triển khai nhiều worker,
+cần thay bus bằng cơ chế pub/sub dùng chung (không tự coi bản này đã hỗ trợ).
+
+QUẢN TRỊ
+Tổng quan: tài khoản khách, đơn vé, lượt đang chạy và tổng tiền mô phỏng.
+Đơn & vé: lọc email/mã/ngày/trạng thái, phân trang, số lượt web đã dùng/còn;
+hủy đơn chờ. Không có hoàn tiền thật hoặc tùy tiện sửa đơn đã thanh toán.
+Khách hàng: tìm, phân trang, tạo khách/admin, khóa/mở khóa khách.
+Khóa khách cũng kết thúc lượt đang chạy. Không khóa admin để tránh mất quyền.
+Lượt đang chạy: người dùng, đồng hồ và tiến độ, kết thúc lượt từ admin.
+Cấu hình: thời lượng và giá cho đơn mới; vé đã mua giữ snapshot cũ.
+Nội dung/tư liệu, QR điểm tham quan, soát vé tại cửa và phản hồi RAG vẫn có.
+Nhật ký quản trị được lưu trong MongoDB.
+
+MONGODB
+Giữ accounts, sessions, tickets và admin_setup_tokens đã có.
+Bổ sung visit_wallets: _id = account_id, orders.<ticket_id> chứa quantity,
+consumed, date, duration_seconds; active chứa id/start/expiry; auto_renew;
+history ghi các lượt được kích hoạt và việc admin kết thúc lượt.
+Một thao tác find_one_and_update trên chính wallet vừa tăng consumed vừa
+đặt active, có điều kiện chưa có lượt chạy; tránh trừ hai lần trên MongoDB
+standalone, không dựa vào transaction nhiều collection.
+Thanh toán và wallet được đối chiếu lại idempotent: đơn paid bị gián đoạn
+trước bước cấp lượt được phục hồi; đối chiếu không ghi đè consumed đã có.
+Bổ sung settings (_id demo), admin_audit, index payment_token unique,
+visit_wallets.active.expires_at và admin_audit.at.
+Không thay kho tư liệu RAG SQLite/Chroma; khóa API Groq được giữ nguyên.
+
+KIỂM TRA THẬT
+220 kiểm thử backend đạt, gồm 9 kiểm thử tích hợp MongoDB thực tế.
+73 kiểm thử frontend đạt; build TypeScript/Vite và git diff --check đạt.
+Đã chạy 14 kiểm tra qua proxy web thật, gồm QR PNG, quyền truy cập,
+SSE hai vai trò, 8 yêu cầu vào cửa đồng thời và đủ 5 phút thời gian thực.
+SSE sau thanh toán: client 0,505 giây, admin 0,508 giây.
+Lượt cuối hết hạn sau 300,214 giây đo tại lần kiểm tra; backend không gia hạn,
+không trừ thêm vé và API nguồn trả 403. Không sửa clock hay timestamp DB
+trong phép thử 5 phút thực tế này.
+Các phép thử clock có kiểm soát bổ sung tự nối lượt, tắt tự nối, qua ngày,
+quét QR lặp, admin hủy đua với thanh toán và việc lỗi kết nối MongoDB được mô phỏng.
+jsQR đọc đúng chính ảnh QR do backend tạo (không chỉ mock kết quả decoder).
+Camera unit test kiểm tra pipeline, chỉ đọc một lần và tắt tracks, cùng
+trường hợp người dùng từ chối quyền camera.
+
+GIỚI HẠN XÁC MINH
+Browser access host unavailable nên chưa xem trực quan bằng trình duyệt
+và chưa quét bằng phần cứng camera thật; không tuyên bố đã nghiệm thu hai việc này.
+Camera cần secure context (localhost hoặc HTTPS). Link QR sinh theo origin
+hiện tại; localhost chỉ truy cập được trên máy chạy web. Dùng điện thoại
+khác qua mạng cần triển khai HTTPS/origin phù hợp, không tự mở máy ra Internet.
+
+BẰNG CHỨNG
+museum-guide/data/imports/workspace-qa/live-five-minute/results.json
+museum-guide/data/imports/workspace-qa/live-five-minute/qr-fixture.json
+Log workspace-*.log trong museum-guide/data/imports/workspace-qa/logs/.
+Script: museum-guide/scripts/check_workspace_flow.py (chờ đủ 300 giây thật).
+Các tài khoản/vé/phiên/wallet QA được script xóa theo đúng ID vừa tạo;
+không xóa hoặc sửa tài khoản/vé của người dùng thật.
+
+KIỂM TRA CUỐI SAU KHỞI ĐỘNG LẠI
+Đã xác nhận các trang /login, /register, /tickets, /admin và /profile trả 200.
+API health xác nhận MongoDB đang hoạt động và cổng vé đã bật.
+Đã thử thêm tài khoản admin mua 2 vé ở cổng client: bộ đếm mua/còn đều đúng,
+không trừ lượt của admin khi chỉ xem giao diện. Tài khoản QA này đã được xóa.
+run.sh đặt thời gian chờ tắt Uvicorn 5 giây để kết nối SSE không giữ tiến trình
+khi dừng dịch vụ. Tất cả kiểm tra cú pháp shell và diff đều đạt.

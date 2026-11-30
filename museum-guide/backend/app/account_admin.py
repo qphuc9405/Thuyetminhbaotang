@@ -22,6 +22,18 @@ def main():
     except ValidationError:
         parser.error("Email hoặc độ dài mật khẩu không hợp lệ.")
     settings = get_settings()
+    if settings.operations_backend == 'mongo':
+        from .database.mongo_operations import MongoOperations
+        from .api.accounts import password_hash
+        store = MongoOperations(settings)
+        try:
+            store.add_account(credentials, password_hash(password), role='admin')
+        except HTTPException as exc:
+            parser.error(str(exc.detail))
+        finally:
+            store.client.close()
+        print('Đã tạo tài khoản Admin trong MongoDB.')
+        return
     with runtime_sessions(settings.runtime_db_path, get_engine(settings.database_url))() as db:
         try:
             add_account(db, credentials, role="admin")

@@ -16,13 +16,20 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", str(ROOT / "backend/.env")), extra="ignore")
 
     ollama_api_key: SecretStr = Field(default=SecretStr(""))
-    offline_mode: bool = True
+    llm_provider: Literal["ollama", "groq"] = "ollama"
+    groq_api_key: SecretStr = Field(default=SecretStr(""))
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_reasoning_effort: Literal["low", "medium", "high"] = "medium"
+    offline_mode: bool = False
     ollama_host: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen2.5:3b"
+    ollama_model: str = "gpt-oss:120b-cloud"
     llm_timeout_s: float = 120
     llm_max_retries: int = 0
     llm_context_tokens: int = Field(default=8192, ge=4096, le=32768)
     local_fast_mode: bool = True
+    rag_guide_mode: bool = True
+    embedding_strategy: Literal["body", "historical_passages"] = "body"
     chat_cache_ttl_s: int = Field(default=600, ge=0)
 
     elevenlabs_api_key: SecretStr = Field(default=SecretStr(""))
@@ -47,6 +54,10 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{ROOT / 'data/museum.db'}"
     runtime_db_path: Path | None = ROOT / "data/runtime/state.db"
     account_secure_cookies: bool = False
+    operations_backend: Literal["sqlite", "mongo"] = "sqlite"
+    mongodb_uri: SecretStr = SecretStr("mongodb://127.0.0.1:27017")
+    mongodb_database: str = "museum_guide_operations"
+    require_ticket_access: bool = False
     cors_origins: str = "http://localhost:5173"
     max_request_bytes: int = 20000
     max_narration_request_bytes: int = 65536
@@ -86,8 +97,29 @@ class Settings(BaseSettings):
 
     @property
     def offline_ollama_allowed(self) -> bool:
+        return self.local_llm and not self.cloud_llm
+
+    @property
+    def cloud_llm(self) -> bool:
+        if self.llm_provider == "groq":
+            return True
         model = self.ollama_model.lower()
-        return self.local_llm and not (model.endswith(("-cloud", ":cloud")) or "ollama.com/" in model)
+        host = urlparse(self.ollama_host).hostname or ""
+        return host == "ollama.com" or model.endswith(("-cloud", ":cloud")) or "ollama.com/" in model
+
+    @property
+    def effective_llm_model(self) -> str:
+        return self.groq_model if self.llm_provider == "groq" else self.effective_ollama_model
+
+    @property
+    def llm_host(self) -> str:
+        return self.groq_base_url if self.llm_provider == "groq" else self.ollama_host
+
+    @property
+    def llm_configured(self) -> bool:
+        if self.llm_provider == "groq":
+            return not self.offline_mode and bool(self.groq_api_key.get_secret_value())
+        return self.offline_ollama_allowed if self.offline_mode else bool(self.ollama_api_key.get_secret_value()) or self.local_llm
 
     @property
     def effective_ollama_model(self) -> str:

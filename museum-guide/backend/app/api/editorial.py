@@ -133,7 +133,10 @@ def remove(entry_id: str, db: Session = Depends(get_runtime_session)):
 
 
 @admin.get("/stats")
-def stats(db: Session = Depends(get_runtime_session)):
+def stats(request: Request, db: Session = Depends(get_runtime_session)):
+    if getattr(request.app.state, 'mongo', None) is not None:
+        entries = Counter(db.scalars(select(EditorialEntry.kind).where(EditorialEntry.published.is_(True))))
+        return {**request.app.state.mongo.statistics(), 'published': dict(entries)}
     tickets = db.execute(select(Ticket.status, func.count(), func.sum(Ticket.quantity), func.sum(Ticket.total_vnd))
                          .group_by(Ticket.status)).all()
     entries = Counter(db.scalars(select(EditorialEntry.kind).where(EditorialEntry.published.is_(True))))

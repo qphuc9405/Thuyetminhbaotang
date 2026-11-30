@@ -10,3 +10,12 @@ __pycache__/
 *.pyc
 museum-guide/data/audio_cache/
 .pytest_cache/
+rag-*.log
+
+# Bản đóng gói và báo cáo kiểm tra cục bộ
+*.log
+.DS_Store
+artifacts/
+BUNDLE_ENV.example
+BUNDLE_MANIFEST.json
+museum-guide/data/acceptance/

@@ -211,7 +211,7 @@ def test_imported_source_is_retrieved_and_cited_through_fastapi(archive, tmp_pat
     backups = tmp_path / "backups"
     report = store.import_files(archive, [document(tmp_path / "sample.json")], 900, backups)
     source = report["documents"][0]["source_id"]
-    settings = Settings(offline_mode=True, embedding_backend="tfidf", rag_retrieval_mode="sparse",
+    settings = Settings(_env_file=None, rag_guide_mode=False, offline_mode=True, embedding_backend="tfidf", rag_retrieval_mode="sparse",
                         rag_rerank_enabled=False, local_fast_mode=True, database_url=f"sqlite:///{archive}",
                         runtime_db_path=tmp_path / "state.db", ollama_host="http://127.0.0.1:11434",
                         ollama_model="qwen2.5:3b")
@@ -271,7 +271,7 @@ def test_enrich_existing_source_with_scoped_sections_and_rollback(archive, tmp_p
         chunks = {c["area_id"]: c for c in load_chunks(db) if c["source_id"] == "WEB006"}
     assert chunks["cau"]["source_url"] == url and chunks["cau"]["pdf_page"] == 3
     assert chunks["ben_do"]["topic_id"] == "topic-3" and chunks["ben_do"]["item_id"] == "do-du-kich"
-    with TestClient(create_app(Settings(database_url=f"sqlite:///{archive}", embedding_backend="tfidf",
+    with TestClient(create_app(Settings(_env_file=None, database_url=f"sqlite:///{archive}", embedding_backend="tfidf",
                                         runtime_db_path=tmp_path / "state.db"))) as api:
         hits = api.get("/api/search", params={"q": "Aureolin", "area_id": "ben_do", "topic_id": "topic-3"}).json()["results"]
         assert [(hit["area_id"], hit["source_url"]) for hit in hits] == [("ben_do", url)]
@@ -296,7 +296,7 @@ def test_chroma_incremental_skips_unchanged_and_metadata_only(tmp_path, monkeypa
 
     monkeypatch.setattr(vectors, "model_revision", lambda settings: "fake-model")
     monkeypatch.setattr(vectors, "E5Embedder", FakeEmbedder)
-    settings = Settings(vector_db_path=tmp_path / "chroma")
+    settings = Settings(_env_file=None, vector_db_path=tmp_path / "chroma")
     one, two = {"chunk_id": "one", "content": "first text"}, {"chunk_id": "two", "content": "second text"}
     assert vectors.update_chroma(settings, [one])["upserted"] == 1
     assert vectors.update_chroma(settings, [one, two])["upserted"] == 1

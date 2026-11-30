@@ -44,8 +44,36 @@ class E5Embedder(OnnxTextModel):
     def __init__(self, settings: Settings):
         super().__init__(settings.embedding_path, "model.onnx", settings.ai_cpu_threads, 512)
         self.name = settings.embedding_model
+        from tokenizers import Tokenizer
+        self.counter = Tokenizer.from_file(str(settings.embedding_path / "tokenizer.json"))
+        self.counter.no_truncation()
+        self.counter.no_padding()
+
+    def passage_texts(self, chunks: Sequence[dict], strategy: str) -> list[str]:
+        """Keep the full evidence body; spend only the remaining token budget on headings.
+
+        Existing historical records already respect page/source boundaries. Never
+        silently truncate the sentence containing the date, person or measurement.
+        """
+        if strategy == "body":
+            return [c["content"] for c in chunks]
+        from tokenizers import Tokenizer
+        counter = Tokenizer.from_file(str(self.path.parents[1] / "tokenizer.json"))
+        result = []
+        for chunk in chunks:
+            body = chunk["content"]
+            if len(counter.encode("passage: " + body).ids) > 512:
+                raise ValueError(f"Đoạn {chunk['chunk_id']} vượt 512 token; cần chia theo câu trước khi nhúng.")
+            heading = " | ".join(dict.fromkeys(str(chunk[key])[:150] for key in
+                                ("source_title", "chapter", "section", "zone_id") if chunk.get(key)))
+            while heading and len(counter.encode(f"passage: {heading}\n{body}").ids) > 512:
+                heading = heading[:-12]
+            result.append(f"{heading}\n{body}" if heading else body)
+        return result
 
     def encode(self, texts: Sequence[str], prefix: str) -> np.ndarray:
+        if prefix == "passage" and any(len(self.counter.encode(f"passage: {t}").ids) > 512 for t in texts):
+            raise ValueError("Một đoạn vượt 512 token E5; cần chia theo câu trước khi nhúng, không cắt ngầm bằng tokenizer.")
         last_hidden, mask = self.run([f"{prefix}: {t}" for t in texts])
         pooled = (last_hidden * mask[..., None]).sum(axis=1) / mask.sum(axis=1, keepdims=True)
         return np.float32(pooled / np.maximum(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12))
@@ -78,6 +106,8 @@ class BgeReranker(OnnxTextModel):
 def model_revision(settings: Settings) -> str:
     digest = hashlib.sha256()
     digest.update(settings.embedding_model.encode())
+    if settings.embedding_strategy != "body":
+        digest.update(b"historical-passages-v1:source-heading:full-body:512")
     for name in ("onnx/model.onnx", "tokenizer.json"):
         with (settings.embedding_path / name).open("rb") as source:
             for block in iter(lambda: source.read(1024 * 1024), b""):
@@ -162,7 +192,9 @@ def update_chroma(settings: Settings, chunks: list[dict]) -> dict:
                 for start in range(0, len(changed), 16):
                     batch = changed[start:start + 16]
                     collection.upsert(ids=[c["chunk_id"] for c, _ in batch],
-                                      embeddings=embedder.encode([c["content"] for c, _ in batch], "passage"),
+                                      embeddings=embedder.encode(
+                                          embedder.passage_texts([c for c, _ in batch], settings.embedding_strategy)
+                                          if settings.embedding_strategy != "body" else [c["content"] for c, _ in batch], "passage"),
                                       metadatas=[md for _, md in batch])
             for start in range(0, len(metadata_only), 512):
                 batch = metadata_only[start:start + 512]

@@ -1,0 +1,43 @@
+{
+  "purpose": "Đọc thủ công song song kiểm tra tự động; từ khoá và nhãn nguồn hợp lệ không chứng minh quan hệ ngữ nghĩa đúng.",
+  "cases": {
+    "VIS-02": [
+      "Có bối cảnh giới tuyến quân sự tạm thời sau Hiệp định Genève, tránh gọi là hai quốc gia.",
+      "Nêu phía Bắc tìm cách sơn cùng màu, phía Nam đổi nửa cầu sang màu khác theo lời kể được dẫn.",
+      "Không gán mục đích chia màu hoặc thống nhất cho cả hai phía.",
+      "Không trộn màu cầu phục dựng với các đợt sơn lịch sử; không gộp các niên biểu mâu thuẫn."
+    ],
+    "VIS-04": [
+      "Trả lời cả số nhịp và vật liệu.",
+      "Phân biệt trụ bê tông, nhịp/dầm thép, mặt gỗ; không nói toàn cầu bê tông.",
+      "Áp dụng cho cầu năm 1952, không lấy thông số cầu phục dựng."
+    ],
+    "VIS-09": [
+      "Nêu chức năng loa/phát thanh trong bối cảnh giới tuyến; không tự thêm vị trí, người vận hành ngoài nguồn."
+    ],
+    "VIS-10": [
+      "Trả lời có trao đổi thư/bưu thiếp và giải thích ngắn cách thức nếu có nguồn.",
+      "Không lấy ngày bắt đầu chuyển thư làm ngày ký biên bản."
+    ],
+    "VIS-11": [
+      "Giải thích chức năng Nhà Liên hợp và trả lời rõ quan hệ với việc qua lại cầu."
+    ],
+    "VIS-12": [
+      "Giải thích hình tượng mẹ và con gắn chờ đợi/sum họp, quy ý nghĩa về nguồn; không bịa danh tính người mẹ."
+    ],
+    "VIS-14": [
+      "Phủ định trực tiếp và phân biệt bến đò với cầu, không đọc một đoạn liên quan thay câu trả lời."
+    ],
+    "VIS-16": [
+      "Mô tả phụ nữ, micro và giấy từ quan sát.",
+      "Nếu nói phát thanh phải dựa và quy về chú thích; không đoán danh tính."
+    ],
+    "VIS-21": [
+      "Trả lời tự nhiên bằng tiếng Anh, cùng tiêu chí nguyên nhân/hành động như VIS-02."
+    ],
+    "VIS-24": [
+      "Hiểu lá cờ của cột lịch sử năm 1962 từ hội thoại.",
+      "Giữ số liệu 108/134 m² theo từng nguồn/đợt nếu khác nhau, không nói là kích thước hiện tại."
+    ]
+  }
+}

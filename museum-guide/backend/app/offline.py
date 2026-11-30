@@ -20,19 +20,21 @@ INTRO_NARRATION_TITLES = {"vi": "Tượng Chủ tịch Hồ Chí Minh", "en": "S
 
 
 def settings() -> Settings:
-    return Settings(offline_mode=True)
+    return Settings()
 
 
 def setup_models(s: Settings, reranker: bool) -> None:
     from huggingface_hub import hf_hub_download
 
-    if not s.offline_ollama_allowed:
+    if s.offline_mode and not s.offline_ollama_allowed:
         raise ValueError("Đặt OLLAMA_HOST về loopback và chọn OLLAMA_MODEL cục bộ trước khi tải.")
     ollama = shutil.which("ollama") or Path.home() / ".local/bin/ollama"
-    if not Path(ollama).is_file():
-        raise FileNotFoundError("Chưa cài Ollama. Xem hướng dẫn Ubuntu trong README.md.")
-    subprocess.run([str(ollama), "pull", s.ollama_model], check=True,
-                   env={**os.environ, "OLLAMA_HOST": s.ollama_host, "OLLAMA_NO_CLOUD": "1"})
+    if s.llm_provider == "ollama" and s.local_llm:
+        if not Path(ollama).is_file():
+            raise FileNotFoundError("Chưa cài Ollama. Xem hướng dẫn Ubuntu trong README.md.")
+        subprocess.run([str(ollama), "pull", s.ollama_model], check=True,
+                       env={**os.environ, "OLLAMA_HOST": s.ollama_host,
+                            "OLLAMA_NO_CLOUD": "0" if s.cloud_llm else "1"})
     voices = list(dict.fromkeys([s.tts_voice_vi, s.tts_voice_en, s.tts_voice_zh]))
     s.tts_voice_dir.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, "-m", "piper.download_voices", "--data-dir", str(s.tts_voice_dir), *voices], check=True)
@@ -55,15 +57,22 @@ def check(s: Settings) -> dict:
                     "chroma_file": (s.vector_db_path / "chroma.sqlite3").is_file(),
                     "reranker_file": (s.rerank_path / "onnx/model_quantized.onnx").is_file()}
     with httpx.Client(timeout=2, trust_env=False) as client:
-        if s.offline_ollama_allowed:
+        if s.llm_provider == "groq":
+            result["ollama"] = "không dùng (Groq API)"
+            result["groq"] = "API key đã cấu hình; hạn mức kiểm tra khi gọi LLM" if s.groq_api_key.get_secret_value() else "chưa có GROQ_API_KEY"
+        elif s.offline_ollama_allowed or (not s.offline_mode and s.local_llm):
             try:
                 r = client.get(s.ollama_host.rstrip("/") + "/api/tags")
                 r.raise_for_status()
                 models = {m["name"] for m in r.json()["models"]}
                 name = s.ollama_model
                 result["ollama"] = "sẵn sàng" if name in models or f"{name}:latest" in models else f"thiếu model {name}"
+                if s.cloud_llm and result["ollama"] == "sẵn sàng":
+                    result["ollama"] = "Cloud qua Ollama đã cấu hình; hạn mức được kiểm tra khi gọi LLM"
             except (httpx.HTTPError, ValueError, KeyError):
                 result["ollama"] = "không kết nối được loopback"
+        elif not s.offline_mode and s.cloud_llm:
+            result["ollama"] = "Cloud API đã cấu hình; hạn mức được kiểm tra khi gọi LLM" if s.ollama_api_key.get_secret_value() else "Cloud API chưa có OLLAMA_API_KEY"
         if s.tts_provider == "kokoro" and result["tts"]["en"]:
             try:
                 result["kokoro"] = client.get(s.tts_local_url.rstrip("/") + "/health").is_success

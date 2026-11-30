@@ -1,0 +1,105 @@
+CẤU HÌNH CLOUD HIỆN TẠI: xem CLOUD_RUNTIME_REPORT.txt. Khởi động bằng
+./run.sh run-online (hoặc ./run.sh để đọc .env). Các hướng dẫn model
+cục bộ bên dưới là lịch sử, không phải cấu hình đang chọn.
+
+CẬP NHẬT: RAG_GUIDE_MODE=true hiện để LLM viết câu trả lời chính; không
+ghép câu trích thay lời model. Xem LLM_FIRST_GUIDE_REPORT.txt.
+Các transcript trong rag-recovery là thử nghiệm của phiên bản trước.
+
+HƯỚNG DẪN CHẠY BẢN KHÔI PHỤC RAG — 30/11/2026
+
+Chạy lệnh tại thư mục chứa file này (Thuyetminhbaotang).
+
+1. Mở ứng dụng
+
+   ./run.sh check
+   ./run.sh run-offline
+
+   Giao diện: http://localhost:5173
+   Backend: http://127.0.0.1:8077/api/health
+   Dừng các dịch vụ do run.sh mở bằng Ctrl+C tại terminal đó.
+
+   Cấu hình máy này nằm trong museum-guide/backend/.env (ngoài Git).
+   Ollama, E5 ONNX và ba giọng Piper đã được tải cục bộ.
+   Không cần API key để chạy cấu hình offline này.
+
+2. Hai kho được giữ riêng
+
+   Kho nghiệm thu tái dựng:
+   museum-guide/data/imports/project-completion/knowledge/museum-five-zones.db
+   Vector tương ứng: cùng thư mục, tên chroma/
+   53 nguồn, 746 đoạn, 66 ảnh; không phải tất cả đoạn đều đã xác minh.
+
+   Kho chạy RAG cải tiến:
+   museum-guide/data/imports/rag-recovery/museum-guide.db
+   Vector tương ứng:
+   museum-guide/data/imports/rag-recovery/vector-comparison/chroma-body/
+   57 nguồn, 877 đoạn lưu trong DB; chỉ 812 đoạn tham gia truy xuất.
+   65 đoạn bổ sung pending_review bị loại khỏi truy xuất.
+   66 hồ sơ ảnh có nhãn visual_metadata_attributed, không được nâng thành
+   sự kiện lịch sử reviewed_verified chỉ vì đã quan sát ảnh.
+
+   museum-guide/data/museum.db là kho gốc 683 đoạn dùng cho test hồi quy.
+   Không đổi file này thành kho thử nghiệm và không chép runtime vào kho tư liệu.
+
+3. Đổi model LLM
+
+   Sửa OLLAMA_MODEL trong museum-guide/backend/.env và khởi động lại backend.
+   Máy hiện có cả qwen2.5:3b và qwen2.5:7b. Xem báo cáo kết quả trước khi chọn.
+   Khi so sánh chất lượng/tốc độ, chạy từng model một; dừng model trước bằng
+   ollama stop qwen2.5:3b hoặc ollama stop qwen2.5:7b để tránh tranh RAM.
+   Không đổi sang model có hậu tố -cloud khi OFFLINE_MODE=true.
+
+4. Cập nhật kho và vector
+
+   Dừng backend trước khi đổi kho hoặc xây lại Chroma.
+   Dùng app.knowledge_import để nhập và quản lý trạng thái nguồn theo
+   KNOWLEDGE_IMPORT_GUIDE.md. Không sửa trực tiếp nội dung SQLite.
+   Sau khi đã duyệt hoặc thay nội dung, chạy:
+
+   ./run.sh build-index
+   ./run.sh check
+
+   EMBEDDING_STRATEGY=body là cấu hình đã chọn. Nếu đổi sang
+   historical_passages phải xây lại chỉ mục theo cấu hình mới.
+   Không đổi EMBEDDING_PATH sang model khác mà giữ nguyên vector cũ.
+
+5. Lặp lại đánh giá truy xuất (không cần gọi LLM)
+
+   .venv/bin/python museum-guide/scripts/compare_history_vectors.py \
+     --db museum-guide/data/imports/rag-recovery/museum-guide.db \
+     --output museum-guide/data/imports/rag-recovery/vector-comparison-new
+
+   Đánh giá 91 câu độc lập, ba cấu hình: sparse, hybrid E5 body,
+   hybrid E5 có tiêu đề nguồn/mục. Không phải kiểm thử câu trả lời LLM.
+
+6. Lặp lại tình huống khách lần đầu (gọi Ollama thật)
+
+   .venv/bin/python museum-guide/scripts/eval_first_visit.py \
+     --db museum-guide/data/imports/rag-recovery/museum-guide.db \
+     --vector museum-guide/data/imports/rag-recovery/vector-comparison/chroma-body \
+     --output museum-guide/data/imports/rag-recovery/visitor-new-run \
+     --model qwen3.5:9b --guide
+
+   Thư mục output phải là thư mục mới để không nối lẫn kết quả cũ.
+   Có thể thêm --only VIS-04 VIS-07 VIS-24 để kiểm tra riêng các câu khó.
+   Đọc transcript.txt và answers.jsonl; automatic_pass chỉ chấm từ khóa,
+   không chứng minh đúng ý nghĩa, đúng niên đại hoặc văn phong tự nhiên.
+
+7. Kiểm thử phần mềm
+
+   ./run.sh run-tests
+   (cd frontend && npm run build)
+
+   Backend tests dùng LLM giả lập; không thay thế các lượt Ollama thật ở trên.
+   requirements-tested-macos.txt ghi phiên bản Python packages trên máy đã thử.
+   Môi trường, model, kho imports và vector bị Git bỏ qua. Khi chuyển máy cần
+   mang theo các tài nguyên này hoặc dựng lại; chỉ chép mã nguồn là chưa đủ.
+
+8. Đọc bằng chứng và những điểm chưa đạt
+
+   Xem RAG_RECOVERY_REPORT.txt và museum-guide/data/imports/rag-recovery/.
+   archive-validation.json: SHA-256, toàn vẹn SQLite, số lượng và ảnh thiếu.
+   source-captures/manifest.json: link thành công, lỗi tải, hash và bản trích xuất.
+   token-budget.json: kiểm tra giới hạn token cho toàn bộ 812 đoạn được nhúng.
+   image_visual_review.json trong knowledge_base: quan sát riêng từng ảnh.

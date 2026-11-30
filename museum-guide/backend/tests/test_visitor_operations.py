@@ -129,6 +129,51 @@ def decode_png(png):
     return cv2.QRCodeDetector().detectAndDecode(image)[0]
 
 
+def test_admin_order_ledger_tracks_client_payment_cancellation_and_admission(settings, tmp_path):
+    app = app_for(settings, tmp_path)
+    with TestClient(app) as user, TestClient(app) as admin, TestClient(app) as outsider:
+        assert outsider.get('/api/tickets/orders').status_code == 401
+        user.post('/api/account/register', json=VISITOR, headers=ACTION).raise_for_status()
+        assert user.get('/api/tickets/orders').status_code == 403
+        login_admin(app, admin)
+        visit = today().isoformat()
+        data = {'visit_date': visit, 'items': {'adult': 1, 'student': 1, 'child': 1}}
+        booked = user.post('/api/tickets', json=data, headers=ACTION).json()
+        path = f"/api/tickets/{booked['id']}"
+        response = admin.get('/api/tickets/orders', params={'q': VISITOR['email'], 'status': 'pending'})
+        assert response.headers['cache-control'] == 'no-store'
+        ledger = response.json()
+        assert ledger['total'] == 1 and ledger['items'][0]['id'] == booked['id']
+        assert ledger['items'][0]['email'] == VISITOR['email']
+        assert ledger['items'][0]['payment'] == 'demo'
+        assert not {'qr_token', 'password_hash', 'account_id'} & ledger['items'][0].keys()
+        user.post(path + '/pay-demo', headers=ACTION).raise_for_status()
+        assert admin.get('/api/tickets/orders?status=pending').json()['total'] == 0
+        paid = admin.get('/api/tickets/orders', params={'q': booked['id'], 'visit_date': visit}).json()
+        assert paid['items'][0]['status'] == 'paid'
+        assert paid['items'][0]['total_vnd'] == 45000
+        png = user.get(path + '/qr').content
+        scanned = admin.post('/api/tickets/scan', content=png, headers=ACTION).json()
+        admin.post('/api/tickets/check', json={'code': scanned['code'], 'consume': True}, headers=ACTION).raise_for_status()
+        used = admin.get('/api/tickets/orders?status=used').json()['items'][0]
+        assert used['used_at'] and used['status'] == 'used'
+        assert user.get('/api/tickets').json()['items'][0]['status'] == used['status']
+        assert user.get(path + '/qr').status_code == 409
+        assert admin.post('/api/tickets/check', json={'code': scanned['code'], 'consume': True}, headers=ACTION).status_code == 409
+        cancelled = user.post('/api/tickets', json=data, headers=ACTION).json()
+        user.post(f"/api/tickets/{cancelled['id']}/cancel", headers=ACTION).raise_for_status()
+        assert admin.get('/api/tickets/orders?status=cancelled').json()['items'][0]['id'] == cancelled['id']
+        assert admin.get('/api/tickets/day').json()['admitted'] == 3
+        assert admin.get('/api/admin/stats').json()['demo_total_vnd'] == 45000
+        first = admin.get('/api/tickets/orders?page_size=1').json()
+        second = admin.get('/api/tickets/orders?page_size=1&page=2').json()
+        assert first['total'] == second['total'] == 2
+        assert first['items'][0]['id'] != second['items'][0]['id']
+        assert admin.get('/api/tickets/orders?q=%25').json()['total'] == 0
+        assert admin.get('/api/tickets/orders?page=0').status_code == 422
+        assert admin.get('/api/tickets/orders?status=bogus').status_code == 422
+
+
 def test_full_flow_with_ticket_types_qr_privacy_and_replay(settings, tmp_path):
     """Đăng nhập → chọn ngày, loại vé → đặt → thanh toán demo → QR → Admin quét → đã sử dụng."""
     import re

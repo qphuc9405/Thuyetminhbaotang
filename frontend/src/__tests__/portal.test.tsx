@@ -2,12 +2,14 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import VisitPortal from '../VisitPortal';
 import AdminPanel from '../AdminPanel';
+import AdminTicketOrders from '../AdminTicketOrders';
 
 afterEach(() => vi.restoreAllMocks());
 
 it('registers a visitor, creates a booking, and shows a QR only after demo payment', async () => {
   const account = { id: 'visitor', email: 'visitor@example.test', role: 'visitor' };
   const booking = { id: 'ticket123', visit_date: '2026-11-27', quantity: 3, total_vnd: 45000, status: 'pending', items: { adult: 1, student: 1, child: 1 } };
+  let stored: typeof booking | null = null;
   const types = [{ id: 'adult', price_vnd: 30000 }, { id: 'student', price_vnd: 15000 }, { id: 'senior', price_vnd: 15000 }, { id: 'child', price_vnd: 0 }];
   const mock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const path = String(input);
@@ -20,12 +22,13 @@ it('registers a visitor, creates a booking, and shows a QR only after demo payme
       expect((init?.headers as Record<string,string>)['X-Museum-Action']).toBe('1');
       return result(account, 201);
     }
-    if (path.endsWith('/tickets') && init?.method === 'GET') return result({ items: [] });
+    if (path.endsWith('/tickets') && init?.method === 'GET') return result({ items: stored ? [stored] : [] });
     if (path.endsWith('/tickets') && init?.method === 'POST') {
       expect(JSON.parse(String(init.body)).items).toEqual({ adult: 1, student: 1, child: 1 });
+      stored = booking;
       return result(booking, 201);
     }
-    if (path.endsWith('/pay-demo')) return result({ ...booking, status: 'paid' });
+    if (path.endsWith('/pay-demo')) { stored = { ...booking, status: 'paid' }; return result(stored); }
     return result({}, 404);
   });
   render(<VisitPortal onClose={() => undefined} />);
@@ -66,6 +69,7 @@ it('lets an admin check a code, admit once, and see the day summary by ticket ty
     if (path.includes('/admin/evidence')) return result({ items: [] });
     if (path.endsWith('/admin/stats')) return result({ visitors: 1, admissions: used ? 2 : 0, demo_total_vnd: 30000, tickets: { paid: 1 }, published: {} });
     if (path.includes('/tickets/day')) return result(day(used ? 2 : 0));
+    if (path.includes('/tickets/orders?')) return result({ items: [{ ...ticket, email: 'visitor@example.test', created_at: 1, status: used ? 'used' : 'paid' }], total: 1, page: 1, page_size: 25 });
     if (path.endsWith('/tickets/check')) {
       const body = JSON.parse(String(init?.body));
       if (body.consume && used) return result({ detail: 'Vé đã được sử dụng.' }, 409);
@@ -82,5 +86,44 @@ it('lets an admin check a code, admit once, and see the day summary by ticket ty
   fireEvent.click(screen.getByRole('button', { name: 'Ghi nhận vào cửa' }));
   expect(await screen.findByText('Đã ghi nhận lượt vào cửa.')).toBeTruthy();
   expect(await screen.findByText('2/2')).toBeTruthy();
+  expect(await within(screen.getByRole('region', { name: 'Quản lý đơn vé' })).findByRole('cell', { name: 'Đã vào cửa' })).toBeTruthy();
   expect((screen.getByRole('button', { name: 'Ghi nhận vào cửa' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it('refreshes the visitor ticket after admission and removes the used QR', async () => {
+  let used = false;
+  const ticket = { id: 'order-sync', visit_date: '2026-11-27', quantity: 1, total_vnd: 30000, status: 'paid', items: { adult: 1 } };
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const path = String(input);
+    const body = path.endsWith('/account/me') ? { id: 'v', email: 'visitor@example.test', role: 'visitor' }
+      : path.endsWith('/tickets/offer') ? { today: ticket.visit_date, last_date: '2027-02-25', price_vnd: 30000 }
+      : { items: [{ ...ticket, status: used ? 'used' : 'paid', used_at: used ? 1764230000 : null }] };
+    return new Response(JSON.stringify(body), { status: 200 });
+  });
+  render(<VisitPortal onClose={() => undefined} />);
+  expect(await screen.findByRole('img', { name: 'Mã QR vé' })).toBeTruthy();
+  used = true;
+  fireEvent.click(screen.getByRole('button', { name: 'Cập nhật vé' }));
+  expect(await screen.findByText(/Đã sử dụng/)).toBeTruthy();
+  expect(screen.queryByRole('img', { name: 'Mã QR vé' })).toBeNull();
+});
+
+it('filters admin orders by email, date and status and shows an empty result', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const url = new URL(String(input), 'http://localhost');
+    const filtered = url.searchParams.get('q') === 'nobody@example.test';
+    return new Response(JSON.stringify({ total: filtered ? 0 : 1, page: 1, page_size: 25,
+      items: filtered ? [] : [{ id: 'order-1', email: 'visitor@example.test', visit_date: '2026-11-27', quantity: 1,
+        total_vnd: 30000, status: 'pending', items: { adult: 1 }, created_at: 1 }] }), { status: 200 });
+  });
+  render(<AdminTicketOrders revision={0} />);
+  expect(await screen.findByText('visitor@example.test')).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Tìm mã đơn hoặc email'), { target: { value: 'nobody@example.test' } });
+  fireEvent.change(screen.getByLabelText('Ngày của đơn vé'), { target: { value: '2026-11-27' } });
+  fireEvent.change(screen.getByLabelText('Trạng thái đơn'), { target: { value: 'cancelled' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Lọc đơn' }));
+  expect(await screen.findByText('Không có đơn vé phù hợp.')).toBeTruthy();
+  const request = new URL(String(fetch.mock.calls[fetch.mock.calls.length - 1][0]), 'http://localhost');
+  expect(request.searchParams.get('visit_date')).toBe('2026-11-27');
+  expect(request.searchParams.get('status')).toBe('cancelled');
 });

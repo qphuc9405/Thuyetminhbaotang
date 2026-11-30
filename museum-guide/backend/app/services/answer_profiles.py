@@ -77,8 +77,8 @@ def local_profile(profile: Profile, message: str) -> Profile:
 
 # Ý định dùng để xếp đoạn, độc lập với ngân sách dành cho câu trả lời.
 INTENTS = tuple((kind, re.compile(pattern)) for kind, pattern in (
-    ("comparison", r"so sanh|khac nhau|giong nhau|cung o bo|deu.*bo|compare|difference|比较|区别"),
     ("cause", r"vi sao|tai sao|nguyen nhan|nham|muc dich|why|purpose|为什么|原因"),
+    ("comparison", r"so sanh|khac nhau|giong nhau|cung o bo|deu.*bo|compare|difference|比较|区别"),
     ("time", r"nam nao|khi nao|ngay nao|thang nao|thoi diem|when|what year|何时|哪一年"),
     ("person", r"^ai\b|\bla ai\b|tuong ai|\bai (?:ky|may|va|giu|tham gia)\b|\bwho\b|谁"),
     ("architecture", r"kien truc|cau tao|ket cau|vat lieu|bang da|cao bao nhieu|chieu cao|nhieu nhip|phan khu|nha san|mai|architecture|how tall|材料|建筑"),

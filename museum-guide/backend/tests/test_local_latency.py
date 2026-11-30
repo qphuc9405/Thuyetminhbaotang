@@ -7,6 +7,7 @@ from tests.conftest import llm_json
 
 def enable_local(client):
     client.app.state.settings.ollama_host = "http://127.0.0.1:11434"
+    client.app.state.settings.ollama_model = "qwen2.5:3b"
 
 
 def test_local_short_budget_and_explicit_detail():

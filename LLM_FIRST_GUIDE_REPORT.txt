@@ -1,0 +1,77 @@
+CẤU HÌNH HIỆN TẠI: Groq, openai/gpt-oss-120b; xem GROQ_RUNTIME_REPORT.txt.
+Các model Qwen đã xoá; các kết quả local bên dưới là lịch sử thử nghiệm.
+
+CẬP NHẬT CÁCH TRẢ LỜI CỦA HƯỚNG DẪN VIÊN — 30/11/2026
+
+YÊU CẦU ĐƯỢC ÁP DỤNG
+LLM là người viết câu trả lời chính. RAG cung cấp nguồn để đọc, chọn lọc và
+suy luận có căn cứ; không phải bộ câu trả lời có sẵn để ghép nguyên văn.
+
+LUỒNG MẶC ĐỊNH: RAG_GUIDE_MODE=true
+1. Chuẩn hoá Unicode, khoảng trắng, cách gọi; giữ nguyên phủ định và mốc năm.
+2. Xác định điều khách cần: nguyên nhân, diễn biến, so sánh, dữ kiện, ý nghĩa,
+   hình ảnh, công dụng hay câu tiếp nối. Lập yêu cầu trả lời mà không chèn
+   sẵn đáp án; quy tắc do chương trình tạo được đưa vào system prompt,
+   tách khỏi câu hỏi/tư liệu không đáng tin. Câu hỏi gốc vẫn là dữ liệu người dùng.
+3. Truy xuất hybrid E5 + BM25 + TF-IDF. Câu hỏi giải thích bổ sung tìm kiếm
+   bối cảnh và hành động; cổng đánh giá bằng chứng vẫn dựa vào câu hỏi gốc.
+4. Cung cấp cả đoạn tư liệu cùng nguồn, trang, tác giả, mức xác minh.
+   Với câu nguyên nhân, ghép đoạn giải thích cơ chế với đoạn bối cảnh;
+   câu kể lịch sử giữ tối đa bốn đoạn chính. Với bài báo có đoạn mở đầu
+   liên quan, đưa cửa sổ mở đầu bài (người kể + bối cảnh) cùng đoạn được
+   truy xuất để tránh mất chủ thể của các từ ta/họ. Đoạn khớp chính được
+   giữ trước, phần mở đầu đi kèm sau. Chú giải mệnh đề lấy nguyên văn chỉ
+   rõ mục đích thuộc mệnh đề chính, điều kiện–phản ứng, ý đồ chưa phải
+   kết quả và câu tương phản không phải nguyên nhân của câu trước. Ghi chú đối chiếu
+   niên biểu dành cho luồng so sánh. Không
+   cắt mỗi đoạn còn 520 ký tự hoặc chỉ giữ đoạn mô tả màu sắc hiện tại.
+5. LLM đọc các đoạn tư liệu đầy đủ, tự viết các đoạn văn nối ý rồi chọn
+   mã nguồn S1, S2... cho từng đoạn. Không ép model chọn mã câu hay chép
+   câu trích trước khi được viết lời hướng dẫn.
+   Câu hỏi nguyên nhân cần nối bối cảnh → hành động từng phía → kết quả/ý nghĩa.
+   Câu hỏi dữ kiện trả lời gọn; không biến mọi câu hỏi thành bài kể lịch sử.
+   Câu vật liệu cầu có checklist trụ, khung/nhịp, mặt cầu và ưu tiên hai
+   đoạn chứa các bộ phận này; checklist không chứa sẵn vật liệu hay số liệu.
+   Hình tượng điêu khắc được phân biệt với câu hỏi ảnh. Tên địa danh trong
+   câu hỏi tiếng Trung được giữ nguyên, không tự tạo tên dịch.
+6. Model được yêu cầu tự kiểm tra trọng tâm, chủ thể và niên đại trong
+   cùng lượt soạn. Thử nghiệm gọi model rà soát lần hai chưa cải thiện đủ
+   và tăng thời gian; không giữ bước đó trong luồng chạy cuối. Đây không
+   phải xác minh độc lập và không bảo đảm phát hiện mọi lỗi ngữ nghĩa.
+7. Model chỉ trả các đoạn lời hướng dẫn và mã nguồn/ảnh. Backend xác định
+   thiếu bằng chứng từ câu trả lời trống, gắn nhãn nguồn và kiểm tra mã,
+   số liệu, năm, mốc hội thoại. Dấu nguồn do model chèn trong lời được
+   chuẩn hoá về mã đã chọn; mã không tồn tại bị chặn. Nếu chỉ thiếu dấu
+   đóng object ngoài cùng, có thể khép JSON; không khép câu hoặc chuỗi
+   bị cắt dở, không bổ sung dữ kiện để chữa định dạng.
+   Nếu có lỗi số/năm xác định bằng code, yêu cầu model tự sửa tối đa một
+   lượt theo đúng lỗi được nêu; vẫn kiểm tra lại và từ chối nếu còn sai.
+   Nếu model trả sai định dạng/không có căn cứ thì từ chối; không che lỗi
+   bằng cách đổi sang một câu trích xuất không trả lời đúng câu hỏi.
+
+ĐÃ BỎ KHỎI CHẾ ĐỘ HƯỚNG DẪN VIÊN
+- Tự chọn rồi ghép nguyên văn câu nguồn thay cho lời model.
+- Đáp án cố định riêng cho câu hỏi hai màu sơn cầu.
+- Nhánh mô tả ảnh, vật liệu, so sánh niên đại bằng câu trả lời dựng sẵn.
+- Nhánh trả lời cố định theo khu/bờ sông. Nhánh cũ chỉ còn cho chế độ legacy.
+
+DỮ LIỆU VÀ GIỚI HẠN
+Giữ kho candidate 812 vector đủ điều kiện; không cần nhúng lại vì thay đổi
+nằm ở chọn ngữ cảnh và sinh câu trả lời. Cấu hình chạy chuyển sang
+qwen3.5:9b (MLX, Ollama cục bộ) trên máy M1 RAM 16 GB. Model qwen2.5:3b
+gốc được giữ. Các model 7B/4B tải trong quá trình thử đã bỏ để đủ chỗ
+cho model 9B; transcript và số liệu thử vẫn được lưu đầy đủ.
+Nguồn OCR và hồi ức vẫn có phần chưa xác minh; hai nguồn khác nhau phải
+được quy về đúng nguồn. Kiểm tra số và nguồn không chứng minh quan hệ
+ngữ nghĩa đã đúng. Cần đọc câu trả lời thật, không chỉ chấm từ khoá.
+
+BẰNG CHỨNG KIỂM THỬ
+Các lượt thử mới nằm ở museum-guide/data/imports/llm-first/.
+paint-v1, review-v2, passages-v3, focused-v4, evidence-v5, clean-run
+và qwen3-4b là các thử nghiệm chưa đạt về ngữ nghĩa hoặc thời gian, không
+phải kết quả nghiệm thu. Bước xuất ghi chú dữ kiện trung gian làm tăng
+thời gian và chưa sửa được lỗi gán mục đích, nên đã loại khỏi luồng cuối.
+Chấm từ khoá có thể qua dù diễn giải sai.
+Báo cáo RAG_RECOVERY_REPORT.txt giữ lịch sử khôi phục và thử nghiệm trước;
+những mô tả về chiến lược trích xuất trong đó không còn là cách trả lời đang
+áp dụng khi RAG_GUIDE_MODE=true. Xem kết quả lượt cuối ở phần bổ sung dưới.

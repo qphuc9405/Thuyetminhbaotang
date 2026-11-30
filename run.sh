@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Trợ lý bảo tàng Vĩ tuyến 17
 #   ./run.sh setup-online [--reranker]   cài thư viện, tải model, làm chỉ mục
-#   ./run.sh [run-offline]              chạy FastAPI và Vite mà không tải gì
+#   ./run.sh [run]                      chạy FastAPI và Vite theo .env
+#   ./run.sh run-online                 dùng model cloud đã cấu hình
+#   ./run.sh run-offline                chỉ dùng model cục bộ
 #   ./run.sh build-index                cập nhật Chroma khi backend đã dừng
 #   ./run.sh precompute-audio            tạo trước audio qua backend đang chạy
 #   ./run.sh check                       kiểm tra tài nguyên cục bộ
@@ -16,7 +18,7 @@ MG="$ROOT/museum-guide"
 PY="$ROOT/.venv/bin/python"
 WEB_PORT="${WEB_PORT:-5173}"
 MG_PORT="${MG_PORT:-8077}"
-COMMAND="${1:-run-offline}"
+COMMAND="${1:-run}"
 [[ $# == 0 ]] || shift
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
@@ -30,7 +32,11 @@ if [[ "$COMMAND" == --help || "$COMMAND" == -h ]]; then
   exit
 fi
 
-export OFFLINE_MODE=true HF_HUB_DISABLE_TELEMETRY=1
+export HF_HUB_DISABLE_TELEMETRY=1
+case "$COMMAND" in
+  run-online) export OFFLINE_MODE=false ;;
+  run-offline|--build) export OFFLINE_MODE=true ;;
+esac
 case "$COMMAND" in
   build-index|precompute-audio|check)
     [[ -x "$PY" ]] || die "Chưa có môi trường. Chạy ./run.sh setup-online."
@@ -41,7 +47,7 @@ case "$COMMAND" in
     mg "$COMMAND" "$@"
     exit
     ;;
-  setup-online|run-offline|run-tests|--setup|--build) ;;
+  setup-online|run|run-online|run-offline|run-tests|--setup|--build) ;;
   *) die "Lệnh không hợp lệ. Xem ./run.sh --help." ;;
 esac
 
@@ -91,6 +97,8 @@ if [[ "$COMMAND" == run-tests ]]; then
 fi
 if [[ "$COMMAND" == --setup ]]; then exit; fi
 
+(cd "$MG/backend" && "$PY" -m app.mongo_service)
+
 [[ -f "$MG/knowledge_base/zones.json" ]] || die "Thiếu dữ liệu kho gốc. Xem KNOWLEDGE_IMPORT_GUIDE.md để tạo bản dựng riêng hoặc phục hồi."
 if port_busy "$MG_PORT"; then die "Cổng $MG_PORT đang bận. Dừng backend hoặc đổi MG_PORT."; fi
 if [[ "$COMMAND" == --build ]]; then
@@ -109,9 +117,10 @@ trap 'exit 143' TERM
 
 OLLAMA_BIN="$(command -v ollama || true)"
 if [[ -z "$OLLAMA_BIN" && -x "$HOME/.local/bin/ollama" ]]; then OLLAMA_BIN="$HOME/.local/bin/ollama"; fi
-OLLAMA_LOCAL="$(cd "$MG/backend" && "$PY" -c 'from app.config import Settings; s=Settings(); print(s.ollama_host.rstrip("/") if s.offline_ollama_allowed else "")')"
+OLLAMA_LOCAL="$(cd "$MG/backend" && "$PY" -c 'from app.config import Settings; s=Settings(); assert not s.offline_mode or s.offline_ollama_allowed, "Model cloud cần run-online, hoặc chọn model local để chạy offline."; print(s.ollama_host.rstrip("/") if s.llm_provider == "ollama" and s.local_llm else "")')"
+OLLAMA_DISABLE_CLOUD="$(cd "$MG/backend" && "$PY" -c 'from app.config import Settings; print(str(Settings().offline_mode).lower())')"
 if [[ "$OLLAMA_LOCAL" == http://127.0.0.1:11434 && -n "$OLLAMA_BIN" ]] && ! port_busy 11434; then
-  OLLAMA_NO_CLOUD=1 OLLAMA_HOST="$OLLAMA_LOCAL" "$OLLAMA_BIN" serve &
+  OLLAMA_NO_CLOUD="$OLLAMA_DISABLE_CLOUD" OLLAMA_HOST="$OLLAMA_LOCAL" "$OLLAMA_BIN" serve &
   PIDS+=("$!")
   for _ in $(seq 1 15); do
     if local_get "$OLLAMA_LOCAL/api/tags" >/dev/null 2>&1; then break; fi
@@ -126,7 +135,7 @@ fi
 
 mg check
 if port_busy "$WEB_PORT"; then die "Cổng $WEB_PORT đang bận. Dừng frontend hoặc đổi WEB_PORT."; fi
-(cd "$MG/backend" && exec "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$MG_PORT") &
+(cd "$MG/backend" && exec "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$MG_PORT" --timeout-graceful-shutdown 5) &
 MG_PID=$!
 PIDS+=("$MG_PID")
 

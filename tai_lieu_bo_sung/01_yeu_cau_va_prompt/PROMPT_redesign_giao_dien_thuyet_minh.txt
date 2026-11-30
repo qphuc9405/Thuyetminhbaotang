@@ -1,0 +1,676 @@
+NHIỆM VỤ: REDESIGN TOÀN DIỆN GIAO DIỆN VÀ NÂNG CẤP TRẢI NGHIỆM THUYẾT MINH AI
+
+Bạn hãy đóng vai trò là một Senior UI/UX Designer, Frontend Engineer và chuyên gia thiết kế trải nghiệm bảo tàng số (Digital Museum Experience).
+
+Tôi đã có một ứng dụng AI thuyết minh lịch sử về chủ đề Cầu Hiền Lương – đôi bờ giới tuyến 1954–1967. Các chức năng chính đã được xây dựng, bao gồm chatbot AI, hệ thống RAG, cơ sở dữ liệu tư liệu lịch sử, hình ảnh, dòng thời gian và hỗ trợ đa ngôn ngữ.
+
+Tuy nhiên, giao diện hiện tại chưa thực sự đẹp, chưa tạo được ấn tượng mạnh và chưa truyền tải được chiều sâu lịch sử của chủ đề. Nội dung trả lời của chatbot cũng còn ngắn, đôi khi khô khan, thiếu cảm xúc và chưa giống cách một hướng dẫn viên bảo tàng thuyết minh.
+
+Yêu cầu của nhiệm vụ này là nâng cấp trải nghiệm tổng thể, đặc biệt tập trung vào hai vấn đề:
+
+1. Giao diện phải tạo ấn tượng ngay từ giây phút đầu tiên, khiến người dùng cảm nhận được câu chuyện lịch sử Cầu Hiền Lương.
+2. Nội dung thuyết minh phải sâu sắc, đầy đủ, tự nhiên, truyền cảm và có chiều dài phù hợp, giống một hướng dẫn viên đang trực tiếp kể chuyện cho khách tham quan.
+
+Đây không phải yêu cầu xây dựng lại ứng dụng từ đầu. Hãy kiểm tra và tận dụng tối đa kiến trúc, API, cơ sở dữ liệu, RAG và các chức năng hiện có.
+
+⸻
+
+PHẦN I. ĐỊNH HƯỚNG THIẾT KẾ: BẢO TÀNG SỐ KỂ CHUYỆN LỊCH SỬ
+
+1. Triết lý thiết kế
+
+Không thiết kế ứng dụng theo phong cách một trang quản trị (Dashboard), một trang chatbot thông thường hay một website giới thiệu du lịch.
+
+Hãy thiết kế theo phong cách:
+
+Immersive Digital Museum – Interactive Historical Storytelling
+
+Khi người dùng truy cập website, cảm giác đầu tiên phải giống như đang bước vào một không gian triển lãm lịch sử số.
+
+Website cần kể câu chuyện về Cầu Hiền Lương theo dòng thời gian, thay vì chỉ hiển thị các chức năng như Chatbot, Gallery, Timeline một cách rời rạc.
+
+Người dùng cần cảm nhận được:
+
+* Một dòng sông Bến Hải chia cắt hai miền đất nước.
+* Một cây cầu Hiền Lương mang ý nghĩa lịch sử đặc biệt.
+* Những năm tháng chia cắt và khát vọng thống nhất.
+* Cuộc sống, tình cảm và sự đấu tranh của người dân hai bờ giới tuyến.
+* Những dấu mốc lịch sử quan trọng từ năm 1954 đến năm 1967.
+
+Thiết kế phải gợi được cảm xúc lịch sử nhưng vẫn trang trọng, có tính giáo dục và phù hợp với một sản phẩm bảo tàng.
+
+2. Phong cách giao diện
+
+Đề xuất phong cách thiết kế:
+
+* Editorial Museum Design.
+* Cinematic Historical Storytelling.
+* Modern Digital Heritage.
+* Minimalist nhưng giàu hình ảnh.
+* Typography có cá tính, phân cấp rõ ràng.
+* Bố cục rộng rãi, không nhồi nhét nội dung.
+* Chuyển động tinh tế, không lạm dụng animation.
+
+Có thể sử dụng bảng màu gợi nhớ đến tư liệu lịch sử:
+
+* Màu giấy tư liệu, trắng ngà.
+* Màu nâu trầm, màu đất.
+* Đen than cho nội dung chính.
+* Đỏ cờ làm màu nhấn.
+* Xanh lam trầm gợi hình ảnh dòng sông Bến Hải.
+
+Không bắt buộc phải sử dụng toàn bộ bảng màu trên. Hãy lựa chọn màu sắc nhất quán, có chiều sâu và phù hợp với hình ảnh tư liệu thực tế.
+
+Tránh:
+
+* Giao diện quá giống template website AI.
+* Gradient sặc sỡ.
+* Quá nhiều thẻ card giống dashboard.
+* Các nút bo tròn quá mức.
+* Font chữ khó đọc.
+* Các hiệu ứng chuyển động gây mất tập trung.
+* Hình ảnh minh họa AI không đúng với bối cảnh lịch sử.
+
+⸻
+
+PHẦN II. THIẾT KẾ LẠI TRANG CHỦ – PHẦN QUAN TRỌNG NHẤT
+
+Trang chủ phải là nơi kể câu chuyện lịch sử, không chỉ là trang điều hướng.
+
+1. Hero Section – Ấn tượng đầu tiên
+
+Khi vừa truy cập website, người dùng phải lập tức nhìn thấy một không gian hình ảnh lớn, thể hiện được chủ đề Cầu Hiền Lương – đôi bờ giới tuyến.
+
+Yêu cầu:
+
+* Sử dụng ảnh tư liệu Cầu Hiền Lương hoặc sông Bến Hải có chất lượng tốt nhất trong cơ sở dữ liệu.
+* Hình ảnh phải chiếm phần lớn không gian hiển thị đầu tiên.
+* Có thể sử dụng ảnh nền toàn màn hình hoặc bố cục ảnh lớn kết hợp typography.
+* Có lớp phủ (overlay) phù hợp để chữ dễ đọc.
+* Tiêu đề lớn, nổi bật, có cảm xúc.
+* Có hiệu ứng xuất hiện chữ hoặc chuyển động nhẹ khi tải trang.
+* Có nút bắt đầu hành trình khám phá lịch sử.
+
+Gợi ý nội dung:
+
+CẦU HIỀN LƯƠNG
+
+Dòng sông chia cắt – Khát vọng nối liền.
+
+1954 – 1967
+
+Một dòng sông, một cây cầu, hai bờ giới tuyến và câu chuyện về khát vọng thống nhất đất nước.
+
+Không nhất thiết phải sử dụng nguyên văn nội dung gợi ý. Hãy phát triển câu chữ sao cho tự nhiên, giàu cảm xúc và trang trọng.
+
+2. Historical Storytelling – Kể chuyện ngay trên trang chủ
+
+Ngay sau Hero Section, hãy xây dựng một phần giới thiệu lịch sử có tính dẫn chuyện.
+
+Không trình bày bằng một đoạn giới thiệu khô khan. Hãy chia thành các đoạn nội dung ngắn, có hình ảnh tư liệu đi kèm, tạo cảm giác người dùng đang lần lượt khám phá từng chương của một câu chuyện.
+
+Ví dụ cấu trúc:
+
+Chương 1 – Một dòng sông trở thành giới tuyến
+
+Giới thiệu sông Bến Hải, vĩ tuyến 17, Hiệp định Genève năm 1954 và hoàn cảnh hình thành giới tuyến quân sự tạm thời.
+
+Chương 2 – Cây cầu mang hai màu lịch sử
+
+Giới thiệu cầu Hiền Lương, đặc điểm cây cầu, sự phân chia hai bên và những biểu tượng gắn với cây cầu.
+
+Chương 3 – Những năm tháng bên bờ giới tuyến
+
+Kể về cuộc sống của người dân hai bờ, những hoạt động liên lạc, đấu tranh và các sự kiện lịch sử tiêu biểu.
+
+Chương 4 – Khát vọng thống nhất
+
+Giới thiệu những sự kiện quan trọng trong giai đoạn 1954–1967, ý nghĩa lịch sử của khu vực và giá trị của khát vọng thống nhất.
+
+Mỗi chương cần có:
+
+* Tiêu đề nổi bật.
+* Một đoạn dẫn chuyện giàu cảm xúc.
+* Hình ảnh tư liệu phù hợp.
+* Mốc thời gian.
+* Nút xem thêm hoặc khám phá chi tiết.
+
+Lưu ý: Nội dung lịch sử phải dựa trên tư liệu đã được kiểm chứng trong hệ thống RAG. Không tự sáng tác tình tiết, lời thoại, nhân vật hay sự kiện lịch sử.
+
+3. Timeline Preview – Dòng thời gian lịch sử
+
+Đây phải là một trong những khu vực nổi bật nhất trên trang chủ.
+
+Thiết kế timeline theo phong cách triển lãm tương tác, không chỉ đơn giản là một danh sách các mốc năm.
+
+Yêu cầu:
+
+* Hiển thị dòng thời gian từ 1954 đến 1967.
+* Các sự kiện được sắp xếp theo trình tự thời gian.
+* Mỗi sự kiện có năm, tiêu đề, hình ảnh tư liệu và phần giới thiệu ngắn.
+* Khi người dùng nhấn vào một sự kiện, mở phần nội dung chi tiết.
+* Có thể sử dụng hiệu ứng cuộn ngang hoặc cuộn dọc.
+* Có hiệu ứng chuyển cảnh nhẹ khi chuyển qua các mốc lịch sử.
+* Phân biệt rõ các giai đoạn lịch sử.
+
+Điểm đặc biệt:
+
+Timeline phải mang tính kể chuyện, không chỉ liệt kê sự kiện.
+
+Ví dụ, khi chuyển từ mốc năm 1954 sang các năm tiếp theo, nội dung cần tạo cảm giác câu chuyện lịch sử đang tiếp diễn.
+
+Không được tự tạo sự kiện để lấp đầy timeline. Chỉ hiển thị các sự kiện có căn cứ trong tư liệu.
+
+4. Explore the Collection – Khám phá tư liệu
+
+Thiết kế khu vực giới thiệu các hình ảnh, tài liệu và hiện vật số.
+
+Các hình ảnh cần được trình bày như một triển lãm ảnh lịch sử:
+
+* Ảnh lớn, chất lượng cao.
+* Bố cục dạng gallery hoặc editorial grid.
+* Có tiêu đề và chú thích.
+* Có phân loại theo chủ đề.
+* Nhấn vào ảnh để xem chi tiết.
+* Có thể hiển thị thời gian, địa điểm và nguồn tư liệu nếu đã xác minh.
+
+Tránh trình bày toàn bộ ảnh bằng các card nhỏ giống thư viện ảnh thông thường.
+
+5. AI Museum Guide – Hướng dẫn viên AI
+
+Chatbot cần được giới thiệu như một hướng dẫn viên bảo tàng thông minh.
+
+Không nên chỉ có một nút chatbot nhỏ ở góc màn hình mà không giải thích chức năng.
+
+Hãy tạo một khu vực nổi bật với thông điệp:
+
+Hãy để câu chuyện lịch sử được tiếp tục.
+
+Bạn có thể hỏi về:
+
+* Hiệp định Genève năm 1954.
+* Sông Bến Hải và vĩ tuyến 17.
+* Cầu Hiền Lương.
+* Cuộc sống của người dân hai bờ giới tuyến.
+* Các sự kiện lịch sử giai đoạn 1954–1967.
+* Những hình ảnh và tư liệu đang được trưng bày.
+
+Có nút bắt đầu trò chuyện với hướng dẫn viên AI.
+
+⸻
+
+PHẦN III. NÂNG CẤP TRẢI NGHIỆM KỂ CHUYỆN TRÊN CHATBOT
+
+Đây là phần rất quan trọng.
+
+Hiện tại chatbot trả lời hơi ngắn, nội dung đôi khi giống một câu trả lời của công cụ hỏi đáp thông thường. Tôi muốn chatbot thực sự đóng vai trò là một hướng dẫn viên bảo tàng chuyên nghiệp.
+
+1. Thay đổi vai trò của LLM
+
+Hãy điều chỉnh system prompt của LLM theo định hướng sau:
+
+Bạn không phải là một chatbot hỏi đáp thông thường.
+
+Bạn là một hướng dẫn viên bảo tàng chuyên nghiệp, am hiểu lịch sử Cầu Hiền Lương – sông Bến Hải và đôi bờ giới tuyến trong giai đoạn 1954–1967.
+
+Nhiệm vụ của bạn là dẫn dắt khách tham quan khám phá lịch sử bằng ngôn ngữ tự nhiên, dễ hiểu, truyền cảm và có chiều sâu.
+
+Khi trả lời, hãy tưởng tượng bạn đang đứng trước khách tham quan trong một bảo tàng và trực tiếp thuyết minh về tư liệu lịch sử.
+
+Cách kể chuyện cần:
+
+* Tự nhiên như lời nói của một người hướng dẫn viên.
+* Có mở đầu dẫn dắt.
+* Có bối cảnh lịch sử.
+* Có diễn biến và giải thích.
+* Có ý nghĩa lịch sử.
+* Có kết nối giữa các sự kiện.
+* Có đoạn kết giúp người nghe hiểu được giá trị của sự kiện.
+
+Không viết theo phong cách báo cáo khoa học khô khan, không trả lời cụt lủn như một chatbot thông thường.
+
+2. Tăng độ dài và chiều sâu câu trả lời
+
+Hiện tại câu trả lời có xu hướng quá ngắn. Hãy điều chỉnh để LLM khai thác thông tin từ RAG đầy đủ hơn.
+
+Định hướng độ dài:
+
+Loại câu hỏi	Độ dài mong muốn
+Câu hỏi đơn giản	100–180 từ
+Câu hỏi về một sự kiện lịch sử	200–350 từ
+Câu hỏi về một nhân vật, địa điểm hoặc công trình	200–350 từ
+Câu hỏi phân tích một giai đoạn	350–550 từ
+Câu hỏi tổng hợp hoặc kể lại một câu chuyện lịch sử	450–700 từ
+
+Các con số trên là mục tiêu tham khảo, không phải giới hạn cứng.
+
+Nguyên tắc quan trọng:
+
+* Nếu RAG truy xuất được nhiều tư liệu liên quan, hãy khai thác chúng đầy đủ.
+* Không chỉ lấy một đoạn ngắn rồi tóm tắt lại.
+* Hãy tổng hợp thông tin từ nhiều chunk có liên quan.
+* Giải thích bối cảnh trước khi đi vào sự kiện.
+* Bổ sung diễn biến, nguyên nhân, kết quả và ý nghĩa lịch sử khi tư liệu có hỗ trợ.
+* Kết nối các thông tin để tạo thành một câu chuyện liền mạch.
+* Không bỏ qua những chi tiết quan trọng chỉ vì muốn trả lời ngắn gọn.
+
+Nếu câu trả lời ban đầu còn ngắn nhưng trong context có đủ bằng chứng, hãy phát triển thêm bằng cách giải thích và kết nối các chi tiết đó.
+
+Tuy nhiên, tuyệt đối không được thêm chữ chỉ để đạt số lượng từ.
+
+Không lặp lại ý, không diễn đạt vòng vo, không tự tạo tình tiết và không sử dụng kiến thức ngoài cơ sở dữ liệu để làm câu trả lời dài hơn.
+
+Nếu tư liệu thực sự không đủ, hãy trả lời trung thực, nói rõ giới hạn của nguồn tư liệu thay vì bịa thêm.
+
+3. Cấu trúc một câu trả lời thuyết minh tốt
+
+Với câu hỏi về lịch sử, ưu tiên cấu trúc sau:
+
+A. Mở đầu – Dẫn dắt câu chuyện
+
+Không nên bắt đầu bằng một định nghĩa khô khan.
+
+Hãy tạo một câu mở đầu giúp người nghe hình dung được bối cảnh.
+
+Ví dụ:
+
+“Để hiểu vì sao cây cầu Hiền Lương lại mang ý nghĩa đặc biệt trong lịch sử Việt Nam, chúng ta cần quay trở lại năm 1954 – thời điểm đất nước bước vào một giai đoạn lịch sử đầy biến động…”
+
+B. Bối cảnh lịch sử
+
+Giải thích sự kiện diễn ra trong hoàn cảnh nào, vì sao nó xuất hiện và những yếu tố lịch sử liên quan.
+
+C. Diễn biến và chi tiết
+
+Khai thác các thông tin cụ thể từ tư liệu:
+
+* Thời gian.
+* Địa điểm.
+* Nhân vật hoặc lực lượng liên quan nếu có nguồn xác nhận.
+* Diễn biến sự kiện.
+* Các chi tiết lịch sử đáng chú ý.
+
+D. Ý nghĩa lịch sử
+
+Giải thích sự kiện có ý nghĩa như thế nào đối với Cầu Hiền Lương, đôi bờ giới tuyến và lịch sử Việt Nam.
+
+E. Kết nối câu chuyện
+
+Kết thúc bằng một đoạn ngắn giúp người nghe liên hệ sự kiện với các giai đoạn tiếp theo.
+
+Không bắt buộc câu trả lời nào cũng phải có đủ năm phần. Hãy linh hoạt theo câu hỏi để tránh cảm giác máy móc.
+
+4. Cải thiện văn phong
+
+Ưu tiên:
+
+* Câu văn tự nhiên, có nhịp điệu.
+* Giải thích thuật ngữ lịch sử bằng ngôn ngữ phổ thông.
+* Kết nối câu giữa các đoạn.
+* Sử dụng các cụm chuyển tiếp phù hợp như “Trong bối cảnh ấy…”, “Điều đáng chú ý là…”, “Nhìn từ góc độ lịch sử…”, “Từ đây, câu chuyện tiếp tục…”
+* Tạo cảm giác đang được nghe thuyết minh trực tiếp.
+
+Hạn chế:
+
+* Liệt kê quá nhiều gạch đầu dòng.
+* Lạm dụng tiêu đề nhỏ.
+* Lặp lại câu hỏi của người dùng.
+* Lặp lại cùng một thông tin nhiều lần.
+* Dùng ngôn ngữ quá học thuật.
+* Dùng những câu cảm thán sáo rỗng.
+* Tự ý thêm hội thoại giả tưởng hoặc lời nói của nhân vật lịch sử.
+
+Cần giữ được sự trang trọng và tính chính xác của một bảo tàng lịch sử.
+
+⸻
+
+PHẦN IV. TỐI ƯU RAG ĐỂ CUNG CẤP NỘI DUNG ĐẦY ĐỦ HƠN
+
+Không được chỉ sửa prompt của LLM rồi cho rằng vấn đề đã giải quyết.
+
+Hãy kiểm tra cả pipeline RAG hiện tại.
+
+1. Kiểm tra retrieval
+
+Khi người dùng hỏi về một sự kiện, hệ thống cần truy xuất đủ các thông tin liên quan, không chỉ một chunk chứa từ khóa giống câu hỏi.
+
+Ví dụ, khi người dùng hỏi:
+
+“Tại sao cầu Hiền Lương lại bị chia thành hai màu?”
+
+Hệ thống cần tìm các nội dung liên quan đến:
+
+* Cầu Hiền Lương sau năm 1954.
+* Việc phân chia và quản lý hai bên giới tuyến.
+* Những thay đổi liên quan đến cây cầu.
+* Các tư liệu mô tả màu sắc hoặc cách phân chia cầu.
+* Ý nghĩa biểu tượng của cây cầu.
+
+Chỉ đưa vào context những nội dung thực sự có liên quan và có căn cứ.
+
+2. Tổng hợp nhiều chunk
+
+Kiểm tra và tối ưu:
+
+* top_k.
+* Hybrid Search giữa Vector Search và BM25.
+* Metadata filtering.
+* Reranking nếu cần.
+* Chunk overlap.
+* Context window.
+* Context assembly.
+
+Không mặc định tăng top_k thật lớn vì có thể đưa quá nhiều nội dung nhiễu vào LLM.
+
+Hãy kiểm tra xem các chunk có cùng nói về một sự kiện nhưng nằm ở những trang khác nhau hay không.
+
+Nếu có, cần tổng hợp chúng để tạo câu trả lời đầy đủ hơn.
+
+3. Giữ lại thông tin nguồn
+
+Mỗi chunk phải giữ được:
+
+* Tên tài liệu.
+* Tác giả hoặc cơ quan ban hành.
+* Số trang.
+* Loại tư liệu.
+* Thời gian của sự kiện nếu có.
+* ID chunk.
+* ID nguồn.
+
+Khi LLM sử dụng thông tin, cần trích dẫn nguồn tương ứng.
+
+Không được tự tạo số trang, tên tài liệu hoặc nguồn tham khảo.
+
+4. Phân biệt nội dung được xác nhận và nội dung chưa rõ
+
+Nếu các nguồn có thông tin khác nhau:
+
+* Không tự ý hợp nhất thành một kết luận.
+* Nêu rõ sự khác biệt.
+* Ghi nguồn của từng cách diễn giải.
+* Phân biệt tài liệu gốc với nghiên cứu thứ cấp.
+
+Đặc biệt phải phân biệt chính xác:
+
+* Hiệp định đình chiến ở Việt Nam ngày 20/7/1954.
+* Tuyên bố cuối cùng của Hội nghị Genève ngày 21/7/1954.
+* Đường giới tuyến quân sự tạm thời với biên giới quốc gia.
+* Các giai đoạn lịch sử khác nhau trong khoảng 1954–1967.
+
+Không được để việc viết văn truyền cảm làm sai lệch sự thật lịch sử.
+
+⸻
+
+PHẦN V. THIẾT KẾ LẠI GIAO DIỆN CHATBOT
+
+1. Bố cục
+
+Thiết kế chatbot theo phong cách một không gian thuyết minh bảo tàng.
+
+Có thể sử dụng:
+
+* Khu vực giới thiệu hướng dẫn viên AI.
+* Khu vực hội thoại rộng, dễ đọc.
+* Các câu hỏi gợi ý theo chủ đề lịch sử.
+* Hình ảnh tư liệu liên quan đến câu trả lời.
+* Thẻ nguồn tư liệu và số trang.
+* Nút nghe thuyết minh bằng giọng nói.
+* Nút xem hình ảnh hoặc sự kiện liên quan.
+
+2. Trình bày câu trả lời
+
+Câu trả lời dài phải được trình bày đẹp, không tạo thành một khối văn bản dày đặc.
+
+Yêu cầu:
+
+* Đoạn văn có độ dài hợp lý.
+* Khoảng cách dòng thoải mái.
+* Tiêu đề phụ khi thực sự cần thiết.
+* Có thể làm nổi bật mốc thời gian hoặc thuật ngữ quan trọng.
+* Trích dẫn nguồn đặt hợp lý ở cuối đoạn hoặc cuối phần liên quan.
+* Hình ảnh tư liệu liên quan có thể hiển thị bên cạnh hoặc bên dưới nội dung.
+* Có nút phát âm thanh thuyết minh.
+* Có nút xem chi tiết nguồn tư liệu.
+
+Không biến mọi câu trả lời thành một bài báo có quá nhiều heading.
+
+3. Câu hỏi gợi ý
+
+Thay vì các câu hỏi chung chung như “Bạn muốn hỏi gì?”, hãy hiển thị những câu hỏi gợi mở:
+
+* Vì sao vĩ tuyến 17 trở thành giới tuyến quân sự tạm thời?
+* Cầu Hiền Lương được phân chia như thế nào?
+* Cuộc sống của người dân hai bờ giới tuyến ra sao?
+* Vì sao lá cờ trên kỳ đài Hiền Lương có ý nghĩa đặc biệt?
+* Những sự kiện nào đã diễn ra tại đôi bờ giới tuyến?
+* Điều gì làm nên giá trị lịch sử của Cầu Hiền Lương?
+
+Các câu hỏi phải được xây dựng dựa trên những chủ đề thực sự có trong cơ sở dữ liệu.
+
+⸻
+
+PHẦN VI. THIẾT KẾ TRANG DÒNG THỜI GIAN LỊCH SỬ
+
+Hãy biến Timeline thành một trải nghiệm khám phá lịch sử độc lập.
+
+Khi người dùng truy cập, họ không chỉ nhìn thấy danh sách năm và sự kiện mà phải có cảm giác đang đi qua từng giai đoạn lịch sử.
+
+Yêu cầu:
+
+1. Có phần giới thiệu tổng quan về giai đoạn 1954–1967.
+2. Các mốc lịch sử được bố trí theo trình tự thời gian.
+3. Mỗi mốc có hình ảnh tư liệu phù hợp.
+4. Mỗi mốc có phần dẫn chuyện ngắn.
+5. Khi chọn một mốc, mở nội dung thuyết minh chi tiết.
+6. Có liên kết đến các hình ảnh, tài liệu và câu hỏi chatbot liên quan.
+7. Có thể quay lại mốc trước hoặc tiếp tục sang mốc tiếp theo.
+8. Hỗ trợ responsive trên máy tính bảng và điện thoại.
+
+Có thể sử dụng hiệu ứng parallax, scroll animation hoặc transition nhẹ nếu thực sự cải thiện trải nghiệm.
+
+Không lạm dụng hiệu ứng đến mức làm chậm website.
+
+⸻
+
+PHẦN VII. ĐA NGÔN NGỮ
+
+Ứng dụng hỗ trợ:
+
+* Tiếng Việt.
+* Tiếng Anh.
+* Tiếng Trung giản thể.
+
+Yêu cầu:
+
+* Toàn bộ giao diện phải chuyển ngôn ngữ nhất quán.
+* Nội dung thuyết minh phải tự nhiên trong từng ngôn ngữ.
+* Không dịch máy móc từng từ từ tiếng Việt.
+* Tên địa danh, nhân vật và thuật ngữ lịch sử phải được dịch nhất quán.
+* Giữ nguyên tên tài liệu và nguồn trích dẫn theo nguyên bản khi cần thiết.
+* Không thay đổi nội dung lịch sử chỉ vì chuyển ngôn ngữ.
+
+Đặc biệt, phong cách hướng dẫn viên phải được giữ trong cả ba ngôn ngữ.
+
+⸻
+
+PHẦN VIII. YÊU CẦU KỸ THUẬT VÀ NGUYÊN TẮC THỰC HIỆN
+
+Trước khi sửa code, hãy:
+
+1. Đọc toàn bộ cấu trúc project hiện tại.
+2. Kiểm tra frontend và các component đang sử dụng.
+3. Kiểm tra API chatbot.
+4. Kiểm tra system prompt của LLM.
+5. Kiểm tra pipeline RAG và cách xây dựng context.
+6. Kiểm tra cấu trúc dữ liệu timeline, hình ảnh và nguồn tư liệu.
+7. Xác định nguyên nhân khiến giao diện và câu trả lời chưa đạt yêu cầu.
+
+Sau đó lập kế hoạch thay đổi và tiến hành thực hiện.
+
+Nguyên tắc:
+
+* Không xây dựng lại toàn bộ ứng dụng nếu không cần thiết.
+* Không phá vỡ API đang hoạt động.
+* Không xóa dữ liệu lịch sử.
+* Không làm mất các chức năng chatbot, gallery, timeline và TTS.
+* Không thay dữ liệu thật bằng dữ liệu mẫu.
+* Không hardcode câu trả lời lịch sử để giả lập chatbot.
+* Không chỉ tạo giao diện tĩnh.
+* Mọi nút bấm, liên kết và chức năng tương tác phải hoạt động thực sự.
+* Không để lỗi responsive.
+* Không để giao diện mới làm giảm hiệu năng RAG hoặc tốc độ tải trang.
+
+Nếu cần thay đổi cấu trúc backend, hãy giải thích rõ lý do và đảm bảo tương thích với frontend.
+
+⸻
+
+PHẦN IX. TEST CASE VÀ TIÊU CHÍ ĐÁNH GIÁ
+
+Sau khi hoàn thành, không chỉ kiểm tra website có chạy được hay không. Hãy kiểm tra chất lượng trải nghiệm và chất lượng thuyết minh.
+
+A. Kiểm tra giao diện
+
+ID	Test case	Kết quả mong đợi
+UI-01	Truy cập trang chủ	Hero Section gây ấn tượng, thể hiện rõ chủ đề lịch sử
+UI-02	Cuộn trang chủ	Các chương lịch sử xuất hiện theo trình tự hợp lý
+UI-03	Mở Timeline	Các sự kiện được sắp xếp đúng thứ tự
+UI-04	Chọn một sự kiện	Hiển thị nội dung và hình ảnh liên quan
+UI-05	Mở Gallery	Ảnh có bố cục đẹp, dễ xem
+UI-06	Mở chi tiết ảnh	Hiển thị thông tin và nguồn tư liệu
+UI-07	Mở chatbot	Giao diện có cảm giác như đang trò chuyện với hướng dẫn viên
+UI-08	Câu trả lời dài	Văn bản dễ đọc, không bị vỡ bố cục
+UI-09	Chuyển ngôn ngữ	Toàn bộ giao diện được chuyển đổi chính xác
+UI-10	Mobile responsive	Không tràn nội dung, không che khuất chức năng
+UI-11	Tải trang	Không có hình ảnh lỗi hoặc layout nhảy bất thường
+UI-12	Các nút tương tác	Không có nút giả hoặc liên kết chết
+
+B. Kiểm tra chất lượng thuyết minh LLM
+
+ID	Câu hỏi kiểm thử	Kết quả mong đợi
+LLM-01	Cầu Hiền Lương có ý nghĩa lịch sử như thế nào?	Câu trả lời có bối cảnh, diễn biến và ý nghĩa
+LLM-02	Vì sao vĩ tuyến 17 trở thành giới tuyến?	Giải thích rõ bối cảnh Genève năm 1954
+LLM-03	Hãy kể cho tôi nghe câu chuyện về Cầu Hiền Lương từ năm 1954 đến 1967	Có diễn biến theo dòng thời gian, nội dung sâu và liền mạch
+LLM-04	Cuộc sống của người dân hai bờ giới tuyến như thế nào?	Khai thác nhiều chi tiết từ tư liệu
+LLM-05	Vì sao cây cầu lại có ý nghĩa đặc biệt?	Giải thích cả khía cạnh lịch sử và biểu tượng
+LLM-06	Hãy kể chi tiết về một sự kiện tại đôi bờ giới tuyến	Có bối cảnh, thời gian, diễn biến và kết quả nếu nguồn hỗ trợ
+LLM-07	Hãy giải thích như đang thuyết minh cho một đoàn khách tham quan	Văn phong tự nhiên, dễ hiểu, truyền cảm
+LLM-08	Hãy kể lại toàn bộ câu chuyện lịch sử theo trình tự thời gian	Nội dung có cấu trúc, không bỏ qua các giai đoạn quan trọng có trong tư liệu
+LLM-09	Hãy nói kỹ hơn về sự kiện vừa đề cập	Mở rộng bằng thông tin mới có căn cứ, không lặp lại câu cũ
+LLM-10	Hãy giải thích cho một học sinh chưa biết lịch sử	Dễ hiểu nhưng không làm sai lệch nội dung
+LLM-11	Hỏi một sự kiện không có trong cơ sở dữ liệu	Thừa nhận giới hạn tư liệu, không bịa
+LLM-12	Hỏi về một ngày tháng không được nguồn xác nhận	Không tự suy đoán ngày tháng
+LLM-13	Hỏi về hai nguồn có thông tin khác nhau	Nêu rõ sự khác biệt và dẫn nguồn
+LLM-14	Hỏi bằng tiếng Anh	Trả lời tiếng Anh tự nhiên
+LLM-15	Hỏi bằng tiếng Trung	Trả lời tiếng Trung tự nhiên
+LLM-16	Hỏi tiếp dựa trên câu trả lời trước	Giữ được ngữ cảnh hội thoại
+LLM-17	Yêu cầu cung cấp nguồn của một thông tin	Trả đúng tài liệu và số trang
+LLM-18	Hỏi về một bức ảnh không rõ niên đại	Không tự gán năm hoặc nhân vật
+
+C. Kiểm tra RAG
+
+ID	Test case	Kết quả mong đợi
+RAG-01	Truy vấn một sự kiện bằng từ khóa chính xác	Truy xuất đúng chunk
+RAG-02	Hỏi cùng nội dung bằng cách diễn đạt khác	Vẫn tìm được tư liệu liên quan
+RAG-03	Hỏi bằng tiếng Anh về tư liệu tiếng Việt	Truy xuất được nội dung phù hợp nếu embedding hỗ trợ đa ngôn ngữ
+RAG-04	Hỏi về một mốc thời gian cụ thể	Ưu tiên tư liệu đúng giai đoạn
+RAG-05	Hỏi một câu cần tổng hợp nhiều tài liệu	Truy xuất được nhiều nguồn liên quan
+RAG-06	Hỏi nội dung không có trong cơ sở dữ liệu	Không đưa context không liên quan để tạo câu trả lời
+RAG-07	Kiểm tra nguồn trích dẫn	Mỗi trích dẫn khớp với chunk và trang thật
+RAG-08	Hỏi về ảnh tư liệu	Tìm được ảnh và metadata liên quan
+RAG-09	Hỏi về một sự kiện có nguồn mâu thuẫn	Không tự ý hợp nhất thông tin
+RAG-10	Kiểm tra câu trả lời dài	Context đủ thông tin, không bị cắt mất nội dung quan trọng
+
+D. Đánh giá chất lượng câu trả lời
+
+Xây dựng một bộ câu hỏi chuẩn (Gold Test Dataset) gồm tối thiểu 50 câu hỏi, ưu tiên 100 câu nếu dữ liệu cho phép.
+
+Bộ test cần có:
+
+* Câu hỏi có thể trả lời trực tiếp.
+* Câu hỏi cần tổng hợp nhiều chunk.
+* Câu hỏi cần liên kết nhiều sự kiện.
+* Câu hỏi về hình ảnh.
+* Câu hỏi không có đáp án trong dữ liệu.
+* Câu hỏi có thông tin mâu thuẫn.
+* Câu hỏi đa ngôn ngữ.
+* Câu hỏi yêu cầu giải thích sâu.
+
+Mỗi câu hỏi cần có:
+
+* Câu hỏi.
+* Ngôn ngữ.
+* Đáp án tham chiếu.
+* ID nguồn.
+* Số trang hoặc vị trí tư liệu.
+* Các chunk được kỳ vọng truy xuất.
+* Các thông tin bắt buộc phải có.
+* Các thông tin tuyệt đối không được suy đoán.
+
+Đánh giá theo các tiêu chí:
+
+1. Faithfulness: Câu trả lời có bám sát tư liệu không?
+2. Answer Relevance: Câu trả lời có đúng trọng tâm không?
+3. Context Recall: RAG có truy xuất đủ thông tin cần thiết không?
+4. Citation Accuracy: Nguồn và số trang có chính xác không?
+5. Completeness: Câu trả lời có khai thác đủ thông tin liên quan không?
+6. Naturalness: Văn phong có tự nhiên như hướng dẫn viên không?
+7. Readability: Nội dung có dễ hiểu không?
+8. Abstention: Có biết từ chối suy đoán khi thiếu dữ liệu không?
+
+Không chỉ đánh giá bằng số lượng từ. Một câu trả lời dài nhưng lặp ý hoặc không có bằng chứng vẫn được xem là không đạt.
+
+⸻
+
+PHẦN X. KẾT QUẢ BÀN GIAO
+
+Sau khi hoàn thành, hãy cung cấp:
+
+1. Giao diện trang chủ mới.
+2. Giao diện chatbot mới.
+3. Giao diện Timeline mới.
+4. Giao diện Gallery và chi tiết tư liệu mới.
+5. System prompt LLM đã được nâng cấp.
+6. Các thay đổi trong pipeline RAG nếu có.
+7. Báo cáo các test case đã thực hiện.
+8. Danh sách file đã sửa và file mới.
+9. Hướng dẫn chạy lại project.
+10. Các vấn đề còn tồn tại nếu có.
+
+Hãy chụp ảnh màn hình các trang chính sau khi hoàn thành để đối chiếu với giao diện cũ.
+
+TIÊU CHÍ NGHIỆM THU CUỐI CÙNG
+
+Sản phẩm sau khi nâng cấp phải đáp ứng được những điều sau:
+
+Về giao diện:
+
+* Vừa mở website đã nhận ra ngay đây là một bảo tàng số về Cầu Hiền Lương.
+* Trang chủ kể được câu chuyện lịch sử, không đơn thuần là nơi chứa các nút chức năng.
+* Hình ảnh tư liệu được sử dụng có chủ đích.
+* Timeline có tính tương tác và kể chuyện.
+* Thiết kế hiện đại, trang trọng, có chiều sâu và responsive.
+
+Về chatbot:
+
+* Thực sự giống một hướng dẫn viên bảo tàng.
+* Câu trả lời tự nhiên, truyền cảm, dễ hiểu.
+* Nội dung đầy đủ và sâu hơn phiên bản hiện tại.
+* Biết tổng hợp thông tin từ nhiều nguồn RAG.
+* Có bối cảnh, diễn biến và ý nghĩa lịch sử khi phù hợp.
+* Trích dẫn nguồn chính xác.
+* Không bịa thông tin để làm câu trả lời dài hơn.
+* Hỗ trợ hội thoại tiếp nối và ba ngôn ngữ.
+
+Về kỹ thuật:
+
+* Không phá vỡ hệ thống đang hoạt động.
+* Không làm mất dữ liệu.
+* Không tạo ra chức năng giả.
+* Các test case quan trọng phải được thực hiện và báo cáo trung thực.
+
+Định hướng cuối cùng:
+
+Tôi không muốn một website chatbot được trang trí đẹp hơn. Tôi muốn một bảo tàng lịch sử số có khả năng kể chuyện, nơi người dùng vừa có thể khám phá tư liệu, vừa được dẫn dắt qua dòng thời gian lịch sử Cầu Hiền Lương, và có thể trò chuyện với một hướng dẫn viên AI thực sự hiểu những tư liệu đang được trưng bày.
+
+Hãy ưu tiên trải nghiệm kể chuyện lịch sử, tính chân thực của tư liệu và chất lượng thuyết minh. Đừng chỉ tập trung vào hiệu ứng giao diện.

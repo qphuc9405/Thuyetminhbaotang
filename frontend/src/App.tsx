@@ -14,7 +14,8 @@ import { AutoPlayContext, useAudio } from './Narration';
 import { Modal, PhotosModal, StoriesModal } from './common';
 import VisitToolbar from './VisitToolbar';
 import VisitDialog from './VisitDialog';
-import VisitPortal, { portalLabels } from './VisitPortal';
+import { portalLabels } from './VisitPortal';
+import { go } from './navigation';
 import { portal } from './visitPortalApi';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
 import { chatSourceLabel, cleanExcerpt, isDebug, mgChat } from './mg';
@@ -22,7 +23,7 @@ import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
 const homeAudioSource = '/audio/home-introduction.mp3';
-type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | 'portal' | Zone | null;
+type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | Zone | null;
 
 const storedLang = (): Lang | null => {
   try { const v = localStorage.getItem('tm-lang'); if (v === 'vi' || v === 'en' || v === 'zh') return v; } catch { /* storage có thể bị chặn */ }
@@ -86,7 +87,9 @@ function HomeNarrationButton({ lang }: { lang: Lang }) {
   );
 }
 
-export default function App() {
+export default function App({ initialVisited = [], onZoneVisited }: {
+  initialVisited?: ZoneId[]; onZoneVisited?: (zone: ZoneId) => Promise<ZoneId[]>;
+} = {}) {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
   const [lang, setLangState] = useState<Lang>(() => storedLang() ?? guessLang());
   const [askLang, setAskLang] = useState(() => storedLang() === null);
@@ -102,9 +105,7 @@ export default function App() {
   const [fromQr] = useState(() => new URLSearchParams(window.location.search).get('from') === 'qr');
   const [qrListen, setQrListen] = useState(false);
   const [holdAutoPlay, setHoldAutoPlay] = useState(fromQr);
-  const [visited, setVisited] = useState<ZoneId[]>(() => {
-    try { const v = JSON.parse(localStorage.getItem('tm-visited') ?? '[]'); return Array.isArray(v) ? v.filter((x): x is ZoneId => zones.some(z => z.id === x)) : []; } catch { return []; }
-  });
+  const [visited, setVisited] = useState<ZoneId[]>(() => initialVisited.filter(id => zones.some(z => z.id === id)));
   const [unread, setUnread] = useState(false);
   const [chatCfg, setChatCfg] = useState<ChatCfg>({ placeholder: '' });
   const chatOpenRef = useRef(false);
@@ -120,16 +121,15 @@ export default function App() {
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((k: Parameters<typeof tr>[1], v?: Record<string, string | number>) => tr(lang, k, v), [lang]);
 
-  // ghi lại các khu vực đã mở (tm-visited)
+  // Progress belongs to this entry and account, never browser-wide storage.
   useEffect(() => {
-    if (!active) return;
-    setVisited(cur => {
-      if (cur.includes(active.id)) return cur;
-      const next = [...cur, active.id];
-      try { localStorage.setItem('tm-visited', JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
+    if (!active || visited.includes(active.id)) return;
+    const zone = active.id;
+    if (!onZoneVisited) { setVisited(cur => cur.includes(zone) ? cur : [...cur, zone]); return; }
+    void onZoneVisited(zone).then(saved => setVisited(cur => [...new Set([...cur, ...saved])]), () => {
+      setNotice('Không lưu được tiến độ tham quan. Hãy kiểm tra kết nối và thử lại.');
     });
-  }, [active]);
+  }, [active?.id, onZoneVisited]);
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang; }, [lang]);
 
@@ -400,8 +400,8 @@ export default function App() {
           alt={zones.map(z => zt(z.id).title[lang]).join(', ')}
           header={<header className="home-heading">
             <div className="home-branding"><span>{t('homeKicker')}</span><h1>{t('homeTitle')}</h1>
-              {visited.length > 0 && <small className="home-visited">✓ <span className="visited-long">{t('visitedCount', { a: visited.length, b: zones.length })}</span>
-                <span className="visited-short" aria-hidden="true">{visited.length}/{zones.length}</span></small>}</div>
+              <small className="home-visited" data-progress={visited.length ? 'started' : 'empty'}>{visited.length ? '✓' : '◌'} <span className="visited-long">{t('visitedCount', { a: visited.length, b: zones.length })}</span>
+                <span className="visited-short" aria-hidden="true">{visited.length}/{zones.length}</span></small></div>
             {tools}
           </header>}
           destinationsLabel={t('chooseDestination')} portrait={<NarratorGuide narrator={narrators.home} />}
@@ -414,7 +414,7 @@ export default function App() {
             {panelTools.map(({ id, label, Icon }) => (
               <button key={id} type="button" className="visit-action"
                 aria-haspopup="dialog" aria-label={label} title={label}
-                data-map-directory={id === 'places' ? '' : undefined} onClick={() => setHomePanel(id)}>
+                data-map-directory={id === 'places' ? '' : undefined} onClick={() => id === 'portal' ? go('/tickets') : setHomePanel(id)}>
                 <Icon aria-hidden="true" /><span>{label}</span>
                 {id === 'stories' && <span className="map-compact-label">{t('tabStories')}</span>}
               </button>
@@ -425,7 +425,6 @@ export default function App() {
         {homePanel === 'narration' && <Modal title={t('mapNarration')} icon={<Volume2 />} onClose={closePanel} onMap>
           <div className="map-panel-copy"><HomeNarrationButton lang={lang} /><p>{t('homeIntroText')}</p></div>
         </Modal>}
-        {homePanel === 'portal' && <VisitPortal onClose={closePanel} />}
         {homePanel === 'photos' && <PhotosModal onClose={closePanel} onMap />}
         {homePanel === 'stories' && <StoriesModal onClose={closePanel} voice={narrators.home.voice} onMap />}
         {(homePanel === 'places' || (homePanel && typeof homePanel === 'object')) && (

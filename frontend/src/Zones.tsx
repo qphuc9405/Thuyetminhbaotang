@@ -16,6 +16,13 @@ import Lightbox from './Lightbox';
 type Common = { onBack: () => void; tools: ReactNode; onNext?: (id: ZoneId) => void };
 type Item = { key: string; kicker: string; title: string; paras: string[]; cites: Citation[]; image?: MgImage; translated: boolean };
 
+function GalleryHeading({ zoneId, title }: { zoneId: ZoneId; title: string }) {
+  const lang = useLang();
+  const short = { vi: 'KHÔNG GIAN DI SẢN', en: 'HERITAGE GALLERY', zh: '遗产展区' }[lang];
+  const note = { vi: 'Quan sát · Lắng nghe · Tìm hiểu', en: 'Observe · Listen · Discover', zh: '观察 · 聆听 · 探索' }[lang];
+  return <header className="gallery-heading"><div><span>{short}</span><h2>{title}</h2></div><p><Landmark size={15} />{note}</p><span className="gallery-room-id" aria-hidden="true">{zoneId === 'bridge' ? '01' : zoneId === 'flag' ? '03' : zoneId === 'monument' ? '04' : '05'} / 05</span></header>;
+}
+
 const resourceTabs = [
   { id: 'stories', label: 'tabStories', icon: BookOpen },
   { id: 'timeline', label: 'tabTimeline', icon: CalendarDays },
@@ -64,20 +71,22 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
   })), [data, lang]);
   const all = [...stories, ...events];
   const cur = all.find(x => x.key === sel) ?? stories[0];
-  const bg = cur?.image ? mgUrl(cur.image.medium_url ?? cur.image.image_url) : p.background;
+  const bg = p.background;
   const intro = t(p.zoneId === 'bridge' ? 'bridgeIntro' : 'flagIntro');
   useAssistant({ placeholder: tr(lang, 'askAbout', { x: title }), context: { zone_id: p.zoneId, item_id: cur?.key }, label: cur?.title,
     suggestions: suggestedQuestions[p.zoneId][lang] });
 
   return (
-    <main className="zone-page story-zone zone-enter guided">
+    <main className="zone-page story-zone zone-enter guided curated-zone" data-room={p.zoneId}>
       <img className="zone-bg kenburns" src={bg} alt="" key={bg} />
       <div className="zone-bg-shade" />
       <VisitHeader items={[title, cur?.title ?? '…']} onHome={p.onBack} tools={p.tools} back={{ onClick: p.onBack, label: t('backMap') }} />
+      <GalleryHeading zoneId={p.zoneId} title={title} />
 
       {!data ? <Loading error={error} onRetry={retry} /> : cur && (
         <>
           <section className="story-reader" key={`${cur.key}-${lang}`}>
+            {cur.image && <figure className="gallery-artwork"><button type="button" onClick={() => setLb(0)} aria-label={t('enlarge')}><img src={mgUrl(cur.image.medium_url ?? cur.image.image_url)} alt={cur.image.title} /></button><figcaption><span>{cur.image.title}</span><small>{cur.image.caption}</small></figcaption></figure>}
             <p className="story-kicker">{title.toUpperCase()} · {cur.kicker}</p>
             <h1>{cur.title}</h1>
             <p className="story-intro">{intro}</p>
@@ -86,14 +95,10 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
             <EditorialNotice zone={p.zoneId} />
             {cur.translated && <p className="tr-note">{t('translationNote')}</p>}
             <NarrationBar id={`${p.zoneId}-${cur.key}`} text={`${cur.title}. ${cur.paras.join(' ')}`} voiceId={narrator.voice} />
-            {cur.image && (
-              <button className="story-photo-chip visit-action" onClick={() => setLb(0)} aria-label={t('enlarge')}>
-                <img src={mgUrl(cur.image.thumb_url)} alt="" /><span>{t('enlarge')}</span>
-              </button>
-            )}
             <NextStop zoneId={p.zoneId} onGo={p.onNext} />
           </section>
           <aside className="story-list-panel">
+            <div className="gallery-catalogue-title"><BookOpen size={19} /><span>{t('resources')}</span></div>
             <div className="resource-tabs" role="tablist" aria-label={t('resources')} onKeyDown={e => {
               const offset = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
               if (!offset && e.key !== 'Home' && e.key !== 'End') return;
@@ -146,10 +151,11 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
   const paras = data ? pick(data.paragraphs_i18n, lang) ?? data.paragraphs : [];
   useAssistant({ placeholder: tr(lang, 'askAbout', { x: title }), context: { zone_id: p.zoneId }, suggestions: suggestedQuestions[p.zoneId][lang] });
   return (
-    <main className="zone-page place-zone zone-enter guided">
+    <main className="zone-page place-zone zone-enter guided curated-zone" data-room={p.zoneId}>
       {im && <img className="zone-bg kenburns" src={im.url} alt="" key={im.url} />}
       <div className="zone-bg-shade" />
       <VisitHeader items={[title]} onHome={p.onBack} tools={p.tools} back={{ onClick: p.onBack, label: t('backMap') }} />
+      <GalleryHeading zoneId={p.zoneId} title={title} />
       {!data ? <Loading error={error} onRetry={retry} /> : (
         <>
           <figure className="place-photo">

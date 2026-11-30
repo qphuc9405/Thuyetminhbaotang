@@ -1,5 +1,5 @@
 """Local ticket workflow with simulated payment and single-use QR admission."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from io import BytesIO
 from secrets import token_urlsafe
 from time import time
@@ -9,10 +9,10 @@ from zoneinfo import ZoneInfo
 import json
 import re
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from .accounts import active_account, admin_account, check_write
@@ -64,7 +64,7 @@ def ticket_items(ticket):
 def format_ticket(ticket):
     row = {key: getattr(ticket, key) for key in (
         "id", "quantity", "visit_date", "total_vnd", "status", "created_at", "used_at")}
-    return dict(row, items=ticket_items(ticket))
+    return dict(row, items=ticket_items(ticket), payment="demo")
 
 
 def owned(db, account, ticket_id):
@@ -77,6 +77,7 @@ def owned(db, account, ticket_id):
 @router.get("/offer")
 def offer():
     return {"price_vnd": PRICE, "today": today().isoformat(), "payment": "demo",
+            "last_date": (today() + timedelta(days=90)).isoformat(),
             "types": [{"id": kind, "price_vnd": price} for kind, price in TICKET_TYPES.items()],
             "max_guests": MAX_GUESTS}
 
@@ -216,3 +217,27 @@ def day(response: Response, visit_date: date | None = None, db: Session = Depend
             "by_type": {kind: {"booked": expected.get(kind, 0), "admitted": admitted.get(kind, 0)}
                         for kind in TICKET_TYPES},
             "items": [format_ticket(ticket) for ticket in rows[:200]]}
+
+
+@router.get("/orders", dependencies=[Depends(admin_account)])
+def orders(response: Response, visit_date: date | None = None,
+           status: Literal["pending", "paid", "used", "cancelled"] | None = None,
+           q: str = Query(default="", max_length=254),
+           page: int = Query(default=1, ge=1), page_size: int = Query(default=25, ge=1, le=100),
+           db: Session = Depends(get_runtime_session)):
+    """Admin-only order ledger, including unpaid and cancelled demo bookings."""
+    response.headers.update(NO_CACHE)
+    conditions = []
+    if visit_date:
+        conditions.append(Ticket.visit_date == visit_date.isoformat())
+    if status:
+        conditions.append(Ticket.status == status)
+    if q.strip():
+        conditions.append(or_(Ticket.id.contains(q.strip(), autoescape=True),
+                              Account.email.contains(q.strip(), autoescape=True)))
+    base = select(Ticket, Account.email).join(Account, Account.id == Ticket.account_id).where(*conditions)
+    total = db.scalar(select(func.count()).select_from(base.subquery()))
+    rows = db.execute(base.order_by(Ticket.created_at.desc(), Ticket.id)
+                      .offset((page - 1) * page_size).limit(page_size)).all()
+    return {"items": [{**format_ticket(ticket), "email": email} for ticket, email in rows],
+            "total": total, "page": page, "page_size": page_size, "payment": "demo"}

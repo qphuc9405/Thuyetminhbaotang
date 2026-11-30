@@ -1,0 +1,65 @@
+CẬP NHẬT HIỆN TẠI: xem WORKSPACE_FIVE_MINUTE_REPORT.txt cho vé 5 phút và giao diện mới.
+Nội dung dưới đây lưu thiết kế/lần kiểm tra trước đó.
+
+LUỒNG VÉ DEMO CLIENT → ADMIN — 30/11/2026
+
+PHẠM VI
+Chỉ thanh toán mô phỏng; không thu tiền thật hoặc kết nối ngân hàng.
+Luồng: đăng ký/đăng nhập → chọn ngày và loại vé → đơn chờ → thanh toán demo
+→ nhận QR → admin kiểm tra ảnh/mã QR → ghi nhận vào cửa → khách thấy đã dùng.
+Vé nhóm dùng một lần cho toàn bộ nhóm, không tách lượt vào từng người.
+
+THAY ĐỔI
+- Admin có sổ đơn vé đầy đủ, kể cả chờ thanh toán và đã hủy.
+- Lọc theo mã đơn/email, ngày tham quan và trạng thái; phân trang 25 đơn.
+- API GET /api/tickets/orders chỉ admin truy cập, không trả QR token.
+- Giá tính ở backend; phía khách giới hạn ngày đặt trong 90 ngày như backend.
+- Hiển thị rõ thanh toán demo, mã đơn; phân biệt mã đơn với nội dung QR.
+- Danh sách khách và admin tự cập nhật mỗi 15 giây khi tab đang hiển thị,
+  cập nhật khi trở lại cửa sổ; khách có nút Cập nhật vé, admin có Làm mới đơn vé.
+- Sau khi admin xác nhận, danh sách đơn và thống kê cập nhật ngay ở trang đó.
+- Khi khách lấy trạng thái mới, vé đã sử dụng không còn hiển thị QR.
+- Mục biên tập/phản hồi lỗi không chặn tải thống kê vé.
+
+KIỂM TRA THỰC TẾ
+Script: museum-guide/scripts/check_ticket_flow.py
+Chạy qua http://localhost:5173/mg/api, đúng proxy frontend đang phục vụ web,
+bằng các cookie session khách/admin/khách khác riêng biệt, không mock backend.
+23 bước đạt, gồm:
+  + đơn 1 người lớn + 1 sinh viên + 1 trẻ em = 45.000 đồng demo;
+  + chưa thanh toán không có QR; khách khác không thể trả tiền hộ đơn;
+  + thanh toán lặp giữ nguyên QR;
+  + admin đọc chính ảnh PNG QR do API khách cấp;
+  + 8 yêu cầu vào cửa đồng thời: đúng 1 thành công, 7 trả 409;
+  + khách và admin cùng thấy trạng thái used;
+  + thống kê ngày tăng đúng 3 khách, không đếm trùng;
+  + ảnh QR lưu trước khi vào cửa cũng không dùng lại được;
+  + đơn hủy không thể thanh toán; vé ngày mai không được vào hôm nay;
+  + đăng xuất mất quyền, đăng nhập lại vẫn thấy lịch sử đơn.
+Bằng chứng: museum-guide/data/imports/ticket-flow/live-results-exact.json
+Đã dọn 5 tài khoản QA, 6 đơn QA và các phiên QA; không sửa tài khoản thật.
+Tài khoản admin tạm cũng đã xóa, không để mật khẩu admin mặc định.
+
+KIỂM THỬ PHẦN MỀM
+211 kiểm thử backend đạt.
+57 kiểm thử frontend đạt; 4 kiểm thử portal được chạy lại sau sửa cuối, đạt.
+Build TypeScript/Vite đạt; git diff --check đạt.
+Log nằm trong museum-guide/data/imports/ticket-flow/.
+Không kiểm tra trực quan trình duyệt được: công cụ báo browser access host
+unavailable. Giao diện đã kiểm bằng React Testing Library; luồng dịch vụ
+đã kiểm qua HTTP thật. Chưa tuyên bố nghiệm thu camera trực tiếp.
+
+TỰ KIỂM TRA TRÊN WEB
+1. Mở http://localhost:5173 → Vé và tài khoản → đăng ký tài khoản khách.
+2. Đặt vé hôm nay, bấm Thanh toán demo, tải ảnh QR.
+3. Dùng trình duyệt khác/cửa sổ ẩn danh cho admin để có cookie riêng.
+4. Đăng nhập admin → Quản trị → Đơn vé: tìm theo email hoặc mã đơn.
+5. Tải ảnh QR trong Kiểm tra vé QR → Ghi nhận vào cửa.
+6. Ở cửa sổ khách bấm Cập nhật vé: trạng thái Đã sử dụng, QR biến mất.
+7. Thử ảnh QR đó lần nữa: hệ thống từ chối.
+Nếu chưa có admin: từ museum-guide/backend chạy
+  ../../.venv/bin/python -m app.account_admin <email-chua-dang-ky>
+Lệnh hỏi mật khẩu trực tiếp, không cần ghi mật khẩu vào .env hoặc mã nguồn.
+
+Các phần thanh toán thật, hoàn tiền và quét camera trực tiếp chưa thuộc
+luồng demo đã nghiệm thu bằng kiểm thử ở trên.

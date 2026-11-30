@@ -1,4 +1,4 @@
-"""Gọi Ollama với JSON, timeout và retry có giới hạn."""
+"""Gọi Groq hoặc Ollama với JSON, timeout và retry có giới hạn."""
 from __future__ import annotations
 
 import asyncio
@@ -34,11 +34,15 @@ class LLMService:
 
     @property
     def model(self) -> str:
-        return self.s.effective_ollama_model
+        return self.s.effective_llm_model
 
     def _check_config(self) -> None:
         if self.s.offline_mode and not self.s.offline_ollama_allowed:
             raise ConfigError("Chế độ offline cần Ollama loopback và model cục bộ.", code="ollama_offline_config")
+        if self.s.llm_provider == "groq":
+            if not self.s.groq_api_key.get_secret_value():
+                raise ConfigError("Chưa cấu hình GROQ_API_KEY.", code="groq_key_missing")
+            return
         direct_cloud = self.s.ollama_host.rstrip("/").endswith("ollama.com")
         if direct_cloud and not self.s.ollama_api_key.get_secret_value():
             raise ConfigError("Chưa cấu hình OLLAMA_API_KEY (tạo tại https://ollama.com/settings/keys).", code="ollama_key_missing")
@@ -69,15 +73,37 @@ class LLMService:
         key = self.s.ollama_api_key.get_secret_value()
         if key and not self.s.local_llm:
             headers["Authorization"] = f"Bearer {key}"
-        if self.s.local_llm:
+        if self.s.local_llm and not self.s.cloud_llm:
             temperature = 0.0  # Ollama cục bộ: đầu ra xác định, dễ kiểm tra và tái lập
         body = {"model": self.model, "messages": messages, "stream": False,
                 "options": {"temperature": temperature, "num_predict": max_tokens}}
         if json_mode:
-            body["format"] = output_schema or "json"
-        if self.s.local_llm:
+            if self.s.cloud_llm:
+                contract = "\nReturn only valid JSON, with no markdown or preamble. Follow this output schema:\n" + json.dumps(output_schema or {"type": "object"}, ensure_ascii=False)
+                body["messages"] = [dict(message) for message in messages]
+                if body["messages"] and body["messages"][0]["role"] == "system":
+                    body["messages"][0]["content"] += contract
+                else:
+                    body["messages"].insert(0, {"role": "system", "content": contract})
+            else:
+                body["format"] = output_schema or "json"
+        if self.s.cloud_llm and self.model.lower().startswith("gpt-oss"):
+            body["think"] = "low"
+        if self.s.local_llm and not self.s.cloud_llm:
             body["keep_alive"] = "30m"
             body["options"]["num_ctx"] = self.s.llm_context_tokens
+            if self.model.lower().startswith("qwen3"):
+                # Explicitly reserve the small output budget for the visitor's
+                # answer, rather than an internal thinking preamble.
+                body["think"] = False
+        if self.s.llm_provider == "groq":
+            url = self.s.groq_base_url.rstrip("/") + "/chat/completions"
+            headers["Authorization"] = "Bearer " + self.s.groq_api_key.get_secret_value()
+            body = {"model": self.model, "messages": body["messages"], "stream": False,
+                    "temperature": temperature, "max_completion_tokens": min(max_tokens, 2048),
+                    "reasoning_effort": self.s.groq_reasoning_effort}
+            if json_mode:
+                body["response_format"] = {"type": "json_object"}
         t0 = time.perf_counter()
         last_err = "unknown"
         max_attempts = 1 + max(0, self.s.llm_max_retries)
@@ -94,9 +120,10 @@ class LLMService:
                 else:
                     if r.status_code == 200:
                         try:
-                            msg = r.json()["message"]
+                            packet = r.json()
+                            msg = packet["choices"][0]["message"] if self.s.llm_provider == "groq" else packet["message"]
                             content = msg["content"]
-                        except (ValueError, KeyError, TypeError):
+                        except (ValueError, KeyError, TypeError, IndexError):
                             last_err = "invalid_response"
                         else:
                             if isinstance(content, str) and content.strip():
@@ -104,18 +131,26 @@ class LLMService:
                                                  elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,
                                                  thinking=msg.get("thinking"))
                             last_err = "empty_response"
+                    elif r.status_code == 402:
+                        raise LLMUnavailable("Ollama Cloud yêu cầu bổ sung usage credits hoặc hạn mức tài khoản.", code="llm_quota_exceeded")
                     elif r.status_code in (401, 403):
+                        if self.s.llm_provider == "groq":
+                            raise LLMUnavailable("Xác thực Groq thất bại (kiểm tra GROQ_API_KEY).", code="llm_auth_error")
                         raise LLMUnavailable("Xác thực Ollama Cloud thất bại (kiểm tra OLLAMA_API_KEY).", code="llm_auth_error")
                     elif r.status_code == 404:
-                        raise LLMUnavailable(f"Model '{self.model}' không tồn tại trên máy chủ Ollama.", code="llm_model_not_found")
+                        raise LLMUnavailable(f"Model '{self.model}' không tồn tại trên máy chủ AI.", code="llm_model_not_found")
                     elif r.status_code == 429 or r.status_code >= 500:
                         last_err = f"http_{r.status_code}"
                         ra = r.headers.get("Retry-After")
-                        if ra and ra.isdigit() and attempt < max_attempts:
-                            await asyncio.sleep(min(10, int(ra)))
+                        try:
+                            retry_after = float(ra) if ra else 0
+                        except ValueError:
+                            retry_after = 0
+                        if 0 < retry_after <= 60 and attempt < max_attempts:
+                            await asyncio.sleep(retry_after)
                             continue
                     else:
-                        raise LLMUnavailable(f"Ollama trả mã lỗi {r.status_code}.", code="llm_bad_request")
+                        raise LLMUnavailable(f"Dịch vụ AI trả mã lỗi {r.status_code}.", code="llm_bad_request")
                 if attempt < max_attempts:
                     await asyncio.sleep(min(8, 0.8 * (2 ** (attempt - 1))) + random.random() * 0.2)
         log.warning("LLM không khả dụng sau %d lần thử: %s", max_attempts, last_err)
