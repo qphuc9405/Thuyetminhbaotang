@@ -37,10 +37,14 @@ def setup_models(s: Settings, reranker: bool) -> None:
                             "OLLAMA_NO_CLOUD": "0" if s.cloud_llm else "1"})
     voices = list(dict.fromkeys([s.tts_voice_vi, s.tts_voice_en, s.tts_voice_zh]))
     s.tts_voice_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run([sys.executable, "-m", "piper.download_voices", "--data-dir", str(s.tts_voice_dir), *voices], check=True)
+    missing = [voice for voice in voices if not all(
+        (s.tts_voice_dir / (voice + suffix)).is_file() for suffix in (".onnx", ".onnx.json"))]
+    if missing:
+        subprocess.run([sys.executable, "-m", "piper.download_voices", "--data-dir", str(s.tts_voice_dir), *missing], check=True)
     for file in ("tokenizer.json", "onnx/model.onnx"):
-        hf_hub_download(s.embedding_model, file, local_dir=s.embedding_path,
-                        revision="614241f622f53c4eeff9890bdc4f31cfecc418b3" if s.embedding_model == "intfloat/multilingual-e5-small" else None)
+        if not (s.embedding_path / file).is_file():
+            hf_hub_download(s.embedding_model, file, local_dir=s.embedding_path,
+                            revision="614241f622f53c4eeff9890bdc4f31cfecc418b3" if s.embedding_model == "intfloat/multilingual-e5-small" else None)
     if reranker:
         for file in ("tokenizer.json", "onnx/model_quantized.onnx"):
             hf_hub_download("onnx-community/bge-reranker-v2-m3-ONNX", file, local_dir=s.rerank_path,

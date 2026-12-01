@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Trợ lý bảo tàng Vĩ tuyến 17
-#   ./run.sh setup-online [--reranker]   cài thư viện, tải model, làm chỉ mục
+#   ./run.sh setup-online [--reranker]   cài thư viện, tải model và dựng chỉ mục
 #   ./run.sh [run]                      chạy FastAPI và Vite theo .env
 #   ./run.sh run-online                 dùng model cloud đã cấu hình
 #   ./run.sh run-offline                chỉ dùng model cục bộ
@@ -30,6 +30,16 @@ checksum() { shasum "$1" 2>/dev/null | cut -d' ' -f1 || sha1sum "$1" | cut -d' '
 if [[ "$COMMAND" == --help || "$COMMAND" == -h ]]; then
   sed -n '2,10p' "$0"
   exit
+fi
+
+# setup also works from GitHub Download ZIP without an existing .env or MongoDB.
+if [[ "$COMMAND" == setup-online || "$COMMAND" == --setup ]]; then
+  if [[ ! -f "$MG/backend/.env" ]]; then
+    TEMPLATE="$MG/backend/.env.example"
+    [[ ! -f "$ROOT/BUNDLE_ENV.example" ]] || TEMPLATE="$ROOT/BUNDLE_ENV.example"
+    cp "$TEMPLATE" "$MG/backend/.env"
+    printf '%s\n' "Đã tạo museum-guide/backend/.env. Điền GROQ_API_KEY để dùng chatbot cloud."
+  fi
 fi
 
 export HF_HUB_DISABLE_TELEMETRY=1
@@ -97,10 +107,8 @@ if [[ "$COMMAND" == run-tests ]]; then
 fi
 if [[ "$COMMAND" == --setup ]]; then exit; fi
 
-(cd "$MG/backend" && "$PY" -m app.mongo_service)
-
 [[ -f "$MG/knowledge_base/zones.json" ]] || die "Thiếu dữ liệu kho gốc. Xem KNOWLEDGE_IMPORT_GUIDE.md để tạo bản dựng riêng hoặc phục hồi."
-if port_busy "$MG_PORT"; then die "Cổng $MG_PORT đang bận. Dừng backend hoặc đổi MG_PORT."; fi
+if [[ "$COMMAND" != setup-online ]] && port_busy "$MG_PORT"; then die "Cổng $MG_PORT đang bận. Dừng backend hoặc đổi MG_PORT."; fi
 if [[ "$COMMAND" == --build ]]; then
   mg build-index || printf '%s\n' "Chưa cập nhật được Chroma. Backend sẽ dùng truy xuất lexical." >&2
 fi
@@ -108,8 +116,8 @@ fi
 PIDS=()
 cleanup() {
   trap - EXIT INT TERM
-  for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
-  for pid in "${PIDS[@]}"; do wait "$pid" 2>/dev/null || true; done
+  for pid in ${PIDS[@]+"${PIDS[@]}"}; do kill "$pid" 2>/dev/null || true; done
+  for pid in ${PIDS[@]+"${PIDS[@]}"}; do wait "$pid" 2>/dev/null || true; done
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -129,10 +137,13 @@ if [[ "$OLLAMA_LOCAL" == http://127.0.0.1:11434 && -n "$OLLAMA_BIN" ]] && ! port
 fi
 
 if [[ "$COMMAND" == setup-online ]]; then
+  if port_busy "$MG_PORT"; then die "Dừng FastAPI trên cổng $MG_PORT trước khi dựng chỉ mục; sau đó chạy lại setup-online."; fi
   mg setup-models "$@"
+  printf '%s\n' "Chuẩn bị xong. Khởi động MongoDB, điền API key trong .env rồi chạy ./run.sh run-online."
   exit
 fi
 
+(cd "$MG/backend" && "$PY" -m app.mongo_service)
 mg check
 if port_busy "$WEB_PORT"; then die "Cổng $WEB_PORT đang bận. Dừng frontend hoặc đổi WEB_PORT."; fi
 (cd "$MG/backend" && exec "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$MG_PORT" --timeout-graceful-shutdown 5) &
@@ -150,6 +161,6 @@ local_get "http://127.0.0.1:$MG_PORT/api/health" >/dev/null || die "FastAPI chư
 PIDS+=("$!")
 printf 'Ứng dụng: http://localhost:%s (Ctrl+C để dừng)\n' "$WEB_PORT"
 while true; do
-  for pid in "${PIDS[@]}"; do kill -0 "$pid" 2>/dev/null || die "Một dịch vụ đã dừng."; done
+  for pid in ${PIDS[@]+"${PIDS[@]}"}; do kill -0 "$pid" 2>/dev/null || die "Một dịch vụ đã dừng."; done
   sleep 1
 done
