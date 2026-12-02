@@ -122,8 +122,8 @@ export default function SiteEntry() {
   if (admin && access && !access.account) return <AuthView admin />;
   if (museum && access?.allowed && access.account) {
     if (!journey || journey.owner !== access.account.id) return <main className="museum-entry-loading"><Landmark /><h1>Đang chuẩn bị hành trình của bạn…</h1>{journeyError && <><p role="alert">{journeyError}</p><button onClick={() => setJourneyRetry(v => v + 1)}>Thử lại</button></>}</main>;
-    return <>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><App key={access.account.id + ':' + journey.id} initialVisited={journey.visited} onZoneVisited={markVisited} /></div>}
-      {!introOpen && <MuseumAccount access={access} onReplayIntro={() => setIntroOpen(true)} />}
+    return <>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><App key={access.account.id + ':' + journey.id} initialVisited={journey.visited} onZoneVisited={markVisited}
+        account={variant => <MuseumAccount access={access} variant={variant} onReplayIntro={() => setIntroOpen(true)} />} /></div>}
       {renewing && <div className="renew-overlay" role="status">Đang xác nhận lượt tiếp theo…</div>}</>;
   }
   const signOut = () => void portal('/account/logout', 'POST').then(() => go('/login', true));

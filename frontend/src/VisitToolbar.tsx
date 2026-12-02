@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, Copy, Languages, Maximize, Minimize, MoreHorizontal, Share2, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Check, Copy, Headphones, Languages, Map as MapIcon, Maximize, Minimize, MoreHorizontal, Pause, Share2, Volume2, VolumeX } from 'lucide-react';
 import { setMuted } from './audio';
 import { LANGS, useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
@@ -12,9 +12,16 @@ type Props = {
   onShare: () => void;
   onCopy: () => void;
   onLanguage: (lang: Lang) => void;
+  /** `round`: hàng nút tròn có nhãn nhỏ bên dưới (trang khu dạng trợ lý ảo toàn màn hình). */
+  variant?: 'bar' | 'round';
+  /** Chỉ dùng với `round`: về bản đồ, phát/dừng thuyết minh của khu, và phần tử đặt cuối hàng (nút tài khoản). */
+  onMap?: () => void;
+  onListen?: () => void;
+  listening?: boolean;
+  extra?: ReactNode;
 };
 
-export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage }: Props) {
+export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, variant = 'bar', onMap, onListen, listening = false, extra }: Props) {
   const lang = useLang();
   const t = useT();
   const { muted } = useAudio();
@@ -63,8 +70,44 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
     options[next]?.focus();
   };
 
+  const round = variant === 'round';
+  const listenLabel = t(listening ? 'pause' : 'listenZone');
+  const langButton = (content: ReactNode) => (
+    <button type="button" className="toolbar-lang" ref={trigger} onClick={() => setOpenMenu(v => (v === 'lang' ? null : 'lang'))} onKeyDown={e => {
+      if (e.key === 'ArrowDown' && open !== 'lang') { e.preventDefault(); e.stopPropagation(); setOpenMenu('lang'); }
+      if (e.key === 'Escape' && open) { e.stopPropagation(); close(); }
+    }} aria-haspopup="menu" aria-expanded={open === 'lang'} aria-controls={menuId} aria-label={`${t('language')}: ${locale.label}`} title={t('language')}>
+      {content}
+    </button>
+  );
+  const moreButton = (
+    <button type="button" className="toolbar-more" ref={moreTrigger} onClick={() => setOpenMenu(v => (v === 'more' ? null : 'more'))} onKeyDown={e => {
+      if (e.key === 'ArrowDown' && open !== 'more') { e.preventDefault(); e.stopPropagation(); setOpenMenu('more'); }
+      if (e.key === 'Escape' && open) { e.stopPropagation(); close(); }
+    }} aria-haspopup="menu" aria-expanded={open === 'more'} aria-controls={moreId} aria-label={t('moreTools')} title={t('moreTools')}>
+      <MoreHorizontal />
+    </button>
+  );
+
   return (
-    <div className="visit-tools" ref={root}>
+    <div className={`visit-tools${round ? ' round-tools' : ''}`} ref={root}>
+      {round ? (
+        <div className="round-toolbar" role="group" aria-label={t('tools')}>
+          {langButton(<><span className="round-face lang-face" aria-hidden="true">{locale.short}</span><small aria-hidden="true">{t('language')}</small></>)}
+          {onMap && <button type="button" data-secondary="" onClick={onMap} aria-label={t('backMap')} title={t('backMap')}>
+            <span className="round-face"><MapIcon aria-hidden="true" /></span><small aria-hidden="true">{t('toolMap')}</small></button>}
+          {onListen && <button type="button" data-secondary="" onClick={onListen} aria-pressed={listening} aria-label={listenLabel} title={listenLabel}>
+            <span className="round-face">{listening ? <Pause aria-hidden="true" /> : <Headphones aria-hidden="true" />}</span><small aria-hidden="true">{t('toolListen')}</small></button>}
+          <button type="button" data-secondary="" onClick={onFullscreen} aria-pressed={fullscreen} aria-label={screen} title={screen}>
+            <span className="round-face">{fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}</span><small aria-hidden="true">{t('toolZoom')}</small></button>
+          <button type="button" data-secondary="" onClick={() => setMuted(!muted)} aria-pressed={!muted} data-state={muted ? 'off' : 'on'} aria-label={sound} title={sound}>
+            <span className="round-face">{muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}</span><small aria-hidden="true">{t('toolSound')}</small></button>
+          <button type="button" data-secondary="" onClick={onShare} disabled={sharing} aria-busy={sharing} aria-label={t('share')} title={t('share')}>
+            <span className="round-face"><Share2 aria-hidden="true" /></span><small aria-hidden="true">{t('share')}</small></button>
+          {moreButton}
+          {extra}
+        </div>
+      ) : (
       <div className="visit-toolbar" role="group" aria-label={t('tools')}>
         <button type="button" data-secondary="" onClick={() => setMuted(!muted)} aria-pressed={!muted} data-state={muted ? 'off' : 'on'} aria-label={sound} title={sound}>
           {muted ? <VolumeX /> : <Volume2 />}<span>{sound}</span>
@@ -72,24 +115,21 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
         <button type="button" data-secondary="" onClick={onFullscreen} aria-pressed={fullscreen} aria-label={screen} title={screen}>
           {fullscreen ? <Minimize /> : <Maximize />}<span>{screen}</span>
         </button>
-        <button type="button" className="toolbar-lang" ref={trigger} onClick={() => setOpenMenu(v => (v === 'lang' ? null : 'lang'))} onKeyDown={e => {
-          if (e.key === 'ArrowDown' && open !== 'lang') { e.preventDefault(); e.stopPropagation(); setOpenMenu('lang'); }
-          if (e.key === 'Escape' && open) { e.stopPropagation(); close(); }
-        }} aria-haspopup="menu" aria-expanded={open === 'lang'} aria-controls={menuId} aria-label={`${t('language')}: ${locale.label}`} title={t('language')}>
-          <Languages /><span className="lang-long">{locale.label}</span><span className="lang-short" aria-hidden="true">{locale.short}</span>
-        </button>
+        {langButton(<><Languages /><span className="lang-long">{locale.label}</span><span className="lang-short" aria-hidden="true">{locale.short}</span></>)}
         <button type="button" data-secondary="" onClick={onShare} disabled={sharing} aria-busy={sharing} aria-label={t('share')} title={t('share')}><Share2 /><span>{t('share')}</span></button>
         <button type="button" data-secondary="" onClick={onCopy} data-state={copied ? 'success' : undefined} aria-label={copy} title={copy}>
           {copied ? <Check /> : <Copy />}<span aria-live="polite">{copy}</span>
         </button>
-        <button type="button" className="toolbar-more" ref={moreTrigger} onClick={() => setOpenMenu(v => (v === 'more' ? null : 'more'))} onKeyDown={e => {
-          if (e.key === 'ArrowDown' && open !== 'more') { e.preventDefault(); e.stopPropagation(); setOpenMenu('more'); }
-          if (e.key === 'Escape' && open) { e.stopPropagation(); close(); }
-        }} aria-haspopup="menu" aria-expanded={open === 'more'} aria-controls={moreId} aria-label={t('moreTools')} title={t('moreTools')}>
-          <MoreHorizontal />
-        </button>
+        {moreButton}
       </div>
+      )}
       <div id={moreId} ref={moreMenu} className="toolbar-more-menu" role="menu" aria-label={t('moreTools')} hidden={open !== 'more'} onKeyDown={menuKeys}>
+        {round && onMap && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { close(); onMap(); }}>
+          <MapIcon aria-hidden="true" /><span>{t('backMap')}</span>
+        </button>}
+        {round && onListen && <button type="button" role="menuitemcheckbox" aria-checked={listening} tabIndex={-1} onClick={() => { close(); onListen(); }}>
+          {listening ? <Pause aria-hidden="true" /> : <Headphones aria-hidden="true" />}<span>{listenLabel}</span>
+        </button>}
         <button type="button" role="menuitemcheckbox" data-dup="" aria-checked={!muted} tabIndex={-1} onClick={() => { close(); setMuted(!muted); }}>
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}<span>{sound}</span>
         </button>

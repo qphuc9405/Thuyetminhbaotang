@@ -6,7 +6,7 @@ import VisitMeter from '../VisitMeter';
 import { go, safeNext } from '../navigation';
 import type { Access } from '../workspace';
 
-vi.mock('../App', () => ({ default: () => <div data-testid="museum-content">Nội dung tham quan</div> }));
+vi.mock('../App', () => ({ default: ({ account }: { account?: (variant: 'floating' | 'toolbar') => unknown }) => <div data-testid="museum-content">Nội dung tham quan{account?.('floating') as never}</div> }));
 vi.mock('../MuseumIntro', () => ({ default: ({ onEnter }: { onEnter: () => void }) => <button onClick={onEnter}>Bắt đầu hành trình</button> }));
 vi.mock('../AdminWorkspace', () => ({ default: () => <div>Bảng quản trị đơn vé</div> }));
 vi.mock('../ClientDashboard', () => ({ default: () => <div>Cổng vé khách hàng</div> }));

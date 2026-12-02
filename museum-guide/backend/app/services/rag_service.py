@@ -12,6 +12,7 @@ import re
 import time
 from collections import OrderedDict
 from copy import deepcopy
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
@@ -25,7 +26,7 @@ from .answer_profiles import audience, classify, intent, local_profile
 from .context_builder import BuiltContext, build_context
 from .llm_service import LLMService, parse_json_loose
 from .query_plan import followup_years, guide_answer_plan, guide_instructions, is_hall_introduction, missing_evidence_fields, prepare_question
-from .guide_response import evidence_catalog, guide_schema, render_guide_response
+from .guide_response import evidence_catalog, guide_schema, partial_answer_text, render_guide_response
 from .historical_context import focus_dated_passage, source_language_annotations
 from .retrieval_service import GENERIC_Q, STOP, ImageIndex, RetrievalIndex
 from .text_utils import _EN_STOP, detect_language, fold, split_sentences, tokenize
@@ -473,7 +474,14 @@ class RagService:
 
     # ---- public
     async def answer(self, message: str, language: str, history: list[dict] | None = None,
-                     visit: VisitScope | None = None) -> RagResult:
+                     visit: VisitScope | None = None, on_draft: Callable[[str], None] | None = None) -> RagResult:
+        """Trả lời câu hỏi; RagResult là câu trả lời CHÍNH THỨC đã qua kiểm nguồn.
+
+        `on_draft` (tuỳ chọn) nhận phần văn xuôi đang được model viết ở lần gọi chính, đã bỏ nhãn [S#].
+        Bản nháp này CHƯA qua kiểm nguồn (validate, repair, abstain chạy sau khi model viết xong) và có
+        thể bị thay toàn bộ, kể cả bằng lời từ chối. Chỉ dùng để hiển thị tạm; nguồn, ảnh, TTS và lịch sử
+        hội thoại phải dùng RagResult. Lần sửa (repair) và bước chọn đoạn không stream.
+        """
         t0 = time.perf_counter()
         plan = prepare_question(message)
         message = plan.canonical
@@ -806,8 +814,9 @@ class RagService:
                 schema = guide_schema(evidence_sources, ctx.image_map if plan.image_question else {},
                                       6 if prof.kind == "story" else 4 if prof.kind == "period" else
                                       3 if answer_plan["kind"] == "cause" else 2)
+            stream = {} if on_draft is None else {"on_progress": lambda raw: on_draft(partial_answer_text(raw))}
             res = await self.llm.chat(messages, max_tokens=prof.max_tokens, temperature=0 if fast or self.s.rag_guide_mode else 0.35,
-                                      output_schema=schema)
+                                      output_schema=schema, **stream)
         except AppError as e:
             if self.s.rag_guide_mode:
                 trace.update(mode="abstain", reason="guide_model_unavailable", llm_error=e.code)

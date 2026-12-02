@@ -182,6 +182,64 @@ export async function mgChat(message: string, language: Lang, sessionId: string,
   return r.json() as Promise<ChatResult>;
 }
 
+/** Hỏi trợ lý qua SSE (POST /api/chat/stream). `onDraft` nhận TOÀN BỘ bản nháp hiện có mỗi khi nó đổi:
+ *  bản nháp chưa qua kiểm nguồn, chỉ để hiện tạm. Giá trị trả về là gói `done`, giống hệt /api/chat.
+ *  Backend cũ không có đường dẫn này (404/405) thì gọi lại mgChat. */
+export async function mgChatStream(message: string, language: Lang, sessionId: string, onDraft: (draft: string) => void,
+  signal?: AbortSignal, context?: VisitContext): Promise<ChatResult> {
+  const r = await fetch(`${MG}/api/chat/stream`, {
+    method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+    body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }) }),
+  });
+  if (r.status === 404 || r.status === 405) return mgChat(message, language, sessionId, signal, context);
+  if (!r.ok) throw new Error(`${r.status}`);
+  if (!(r.headers.get('content-type') ?? '').includes('text/event-stream') || !r.body) return r.json() as Promise<ChatResult>;
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let draft = '';
+  /** Xử lý một sự kiện SSE; trả ChatResult khi gặp `done`. */
+  const handle = (block: string): ChatResult | undefined => {
+    let event = 'message';
+    const data: string[] = [];
+    for (const line of block.split('\n')) {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+    }
+    if (!data.length) return undefined;
+    const value = JSON.parse(data.join('\n'));
+    if (event === 'delta' || event === 'reset') {
+      draft = event === 'delta' ? draft + String(value.text ?? '') : String(value.text ?? '');
+      onDraft(draft);
+    } else if (event === 'done') {
+      return value as ChatResult;
+    } else if (event === 'error') {
+      throw new Error(value?.error?.code ?? 'stream_error');
+    }
+    return undefined;
+  };
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      buffer = (buffer + (done ? decoder.decode() : decoder.decode(value, { stream: true }))).replace(/\r\n/g, '\n');
+      let cut: number;
+      while ((cut = buffer.indexOf('\n\n')) >= 0) {
+        const block = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        const result = handle(block);
+        if (result) return result;
+      }
+      if (done) {
+        const result = buffer.trim() ? handle(buffer) : undefined;
+        if (result) return result;
+        throw new Error('stream_closed');
+      }
+    }
+  } finally {
+    reader.cancel().catch(() => { /* đã đóng */ });
+  }
+}
+
 /** Tên ảnh theo ngôn ngữ (thiếu bản dịch thì dùng tên tiếng Việt). */
 export function imgTitle(im: { title: string; title_en?: string | null; title_zh?: string | null }, lang: Lang): string {
   return (lang === 'en' && im.title_en) || (lang === 'zh' && im.title_zh) || im.title;

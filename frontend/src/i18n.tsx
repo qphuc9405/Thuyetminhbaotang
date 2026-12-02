@@ -53,6 +53,7 @@ const D = {
   voiceInput: { vi: 'Nhập bằng giọng nói', en: 'Speak your question', zh: '语音输入' },
   send: { vi: 'Gửi câu hỏi', en: 'Send', zh: '发送' },
   searching: { vi: 'Đang soạn câu trả lời từ tư liệu…', en: 'Preparing an answer from the archive…', zh: '正在根据资料生成回答…' },
+  drafting: { vi: 'Đang viết… nguồn trích dẫn sẽ được kiểm tra khi viết xong', en: 'Writing… citations will be checked once the answer is complete', zh: '正在撰写……写完后将核对引用来源' },
   chatError: { vi: 'Chưa kết nối được kho tư liệu museum-guide. Hãy chạy backend museum-guide và thử lại.', en: 'Could not reach the museum-guide archive. Please start the museum-guide backend and try again.', zh: '无法连接museum-guide资料库。请启动museum-guide后端后重试。' },
   sources: { vi: 'Nguồn', en: 'Sources', zh: '来源' },
   sourcesFull: { vi: 'Nguồn tư liệu', en: 'Sources', zh: '资料来源' },
@@ -160,6 +161,25 @@ const D = {
   enterTopic: { vi: 'Vào chủ đề', en: 'Enter topic', zh: '进入主题' },
   itemOf: { vi: '{a}/{b}', en: '{a}/{b}', zh: '{a}/{b}' },
   introTitle: { vi: 'Tượng Chủ tịch Hồ Chí Minh', en: 'Statue of President Ho Chi Minh', zh: '胡志明主席雕像' },
+  // Trang khu "trợ lý ảo toàn màn hình" (Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp)
+  bankRiver: { vi: 'Bờ sông Bến Hải', en: 'Ben Hai riverbank', zh: '边海河畔' },
+  bankNorth: { vi: 'Bờ Bắc', en: 'North bank', zh: '北岸' },
+  bankSouth: { vi: 'Bờ Nam', en: 'South bank', zh: '南岸' },
+  listenZone: { vi: 'Nghe thuyết minh khu này', en: 'Listen to this area', zh: '收听本区解说' },
+  toolMap: { vi: 'Bản đồ', en: 'Map', zh: '地图' },
+  toolListen: { vi: 'Nghe', en: 'Listen', zh: '收听' },
+  toolZoom: { vi: 'Phóng to', en: 'Expand', zh: '全屏' },
+  toolSound: { vi: 'Âm thanh', en: 'Sound', zh: '声音' },
+  nextShort: { vi: 'Điểm tiếp: {x}', en: 'Next: {x}', zh: '下一站：{x}' },
+  zoneMenu: { vi: 'Tư liệu của khu', en: 'Area resources', zh: '本区资料' },
+  railPhotos: { vi: 'Ảnh tư liệu', en: 'Archive photos', zh: '档案图片' },
+  railBackMap: { vi: 'Về bản đồ', en: 'Back to map', zh: '回到地图' },
+  account: { vi: 'Tài khoản', en: 'Account', zh: '账户' },
+  accountProfile: { vi: 'Thông tin cá nhân', en: 'Personal information', zh: '个人信息' },
+  accountTickets: { vi: 'Vé & lượt còn lại', en: 'Tickets & remaining visits', zh: '门票与剩余次数' },
+  accountReplay: { vi: 'Xem lại lời chào & video', en: 'Replay the welcome & video', zh: '重看欢迎词与视频' },
+  accountAdmin: { vi: 'Bảng quản trị', en: 'Admin panel', zh: '管理面板' },
+  logout: { vi: 'Đăng xuất', en: 'Sign out', zh: '退出登录' },
 } as const;
 
 export type Key = keyof typeof D;

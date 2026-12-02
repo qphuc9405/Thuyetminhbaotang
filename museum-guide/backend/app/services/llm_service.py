@@ -7,6 +7,7 @@ import logging
 import random
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import httpx
@@ -66,7 +67,13 @@ class LLMService:
         self._local_model_verified_until = time.monotonic() + 60
 
     async def chat(self, messages: list[dict], *, json_mode: bool = True, temperature: float = 0.1, max_tokens: int = 1200,
-                   output_schema: dict | None = None) -> LLMResult:
+                   output_schema: dict | None = None, on_progress: Callable[[str], None] | None = None) -> LLMResult:
+        """Gọi model và trả nội dung trọn vẹn.
+
+        Với `on_progress`, yêu cầu được gửi ở chế độ stream và callback nhận TOÀN BỘ nội dung đã gom
+        (không chỉ phần mới) sau mỗi mẩu. Mỗi lần thử lại bắt đầu từ chuỗi rỗng, nên bên gọi tự nhận ra
+        cần vẽ lại. Suy luận nội bộ (reasoning/thinking) không bao giờ được chuyển vào callback.
+        """
         self._check_config()
         url = self.s.ollama_host.rstrip("/") + "/api/chat"
         headers = {"Content-Type": "application/json"}
@@ -110,9 +117,21 @@ class LLMService:
         async with httpx.AsyncClient(timeout=self.s.llm_timeout_s, transport=self._transport, trust_env=not self.s.offline_mode) as client:
             if self.s.offline_mode:
                 await self._verify_local_model(client)
+            if on_progress is not None:
+                body["stream"] = True
             for attempt in range(1, max_attempts + 1):
                 try:
-                    r = await client.post(url, headers=headers, json=body)
+                    if on_progress is None:
+                        r = await client.post(url, headers=headers, json=body)
+                        streamed = None
+                    else:
+                        r, streamed = await self._stream(client, url, headers, body, on_progress)
+                        if (r.status_code == 400 and self.s.llm_provider == "groq" and "response_format" in body):
+                            # Một số model Groq không nhận JSON mode khi stream: gửi lại một lần không kèm
+                            # response_format. Hợp đồng JSON vẫn nằm trong system prompt và đầu ra vẫn qua
+                            # cùng bước kiểm tra của RAG.
+                            body = {k: v for k, v in body.items() if k != "response_format"}
+                            r, streamed = await self._stream(client, url, headers, body, on_progress)
                 except httpx.TimeoutException:
                     last_err = "timeout"
                 except httpx.HTTPError as e:
@@ -120,16 +139,17 @@ class LLMService:
                 else:
                     if r.status_code == 200:
                         try:
-                            packet = r.json()
-                            msg = packet["choices"][0]["message"] if self.s.llm_provider == "groq" else packet["message"]
-                            content = msg["content"]
+                            if streamed is not None:
+                                content, thinking = streamed
+                            else:
+                                content, thinking = self._packet_message(r.json())
                         except (ValueError, KeyError, TypeError, IndexError):
                             last_err = "invalid_response"
                         else:
                             if isinstance(content, str) and content.strip():
                                 return LLMResult(content=content.strip(), model=self.model,
                                                  elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,
-                                                 thinking=msg.get("thinking"))
+                                                 thinking=thinking)
                             last_err = "empty_response"
                     elif r.status_code == 402:
                         raise LLMUnavailable("Ollama Cloud yêu cầu bổ sung usage credits hoặc hạn mức tài khoản.", code="llm_quota_exceeded")
@@ -156,6 +176,66 @@ class LLMService:
         log.warning("LLM không khả dụng sau %d lần thử: %s", max_attempts, last_err)
         code = {"http_429": "llm_rate_limited", "timeout": "llm_timeout", "invalid_response": "llm_invalid_response"}.get(last_err, "llm_unavailable")
         raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code=code)
+
+    def _packet_message(self, packet) -> tuple:
+        """(content, thinking) từ một phản hồi JSON trọn gói của Groq hoặc Ollama."""
+        msg = packet["choices"][0]["message"] if self.s.llm_provider == "groq" else packet["message"]
+        return msg["content"], msg.get("thinking")
+
+    async def _stream(self, client: httpx.AsyncClient, url: str, headers: dict, body: dict,
+                      on_progress: Callable[[str], None]) -> tuple[httpx.Response, tuple | None]:
+        """Gửi một yêu cầu stream; trả (response, (content, thinking)), hoặc (response, None) khi mã khác 200
+        hay gói JSON trọn vẹn không đọc được (thân đã được đọc để bên gọi xử lý như nhánh thường).
+
+        Groq gửi SSE (`data: {...}` … `data: [DONE]`), Ollama gửi NDJSON. Máy chủ bỏ qua stream và trả
+        một gói JSON trọn vẹn cũng được chấp nhận. Gói có `error` hoặc dòng không phải JSON được coi là
+        lỗi mạng (httpx.DecodingError) để vòng retry xử lý.
+        """
+        async with client.stream("POST", url, headers=headers, json=body) as r:
+            if r.status_code != 200:
+                await r.aread()
+                return r, None
+            ctype = r.headers.get("content-type", "").lower()
+            if "json" in ctype and "ndjson" not in ctype:
+                await r.aread()
+                try:
+                    content, thinking = self._packet_message(r.json())
+                except (ValueError, KeyError, TypeError, IndexError):
+                    return r, None  # bên gọi phân tích lại và báo invalid_response
+                if isinstance(content, str) and content:
+                    on_progress(content)
+                return r, (content, thinking)
+            parts: list[str] = []
+            thoughts: list[str] = []
+            async for line in r.aiter_lines():
+                line = line.strip()
+                if not line or line.startswith((":", "event:", "id:", "retry:")):
+                    continue
+                if line.startswith("data:"):
+                    line = line[5:].strip()
+                    if line == "[DONE]":
+                        break
+                try:
+                    obj = json.loads(line)
+                except ValueError as exc:
+                    raise httpx.DecodingError("Dòng stream không phải JSON.") from exc
+                if not isinstance(obj, dict) or obj.get("error"):
+                    raise httpx.DecodingError("Máy chủ AI báo lỗi giữa stream.")
+                if self.s.llm_provider == "groq":
+                    choices = obj.get("choices") or [{}]
+                    delta = (choices[0] or {}).get("delta") or {}
+                    piece, thought = delta.get("content"), delta.get("reasoning")
+                else:
+                    msg = obj.get("message") or {}
+                    piece, thought = msg.get("content"), msg.get("thinking")
+                if isinstance(thought, str) and thought:
+                    thoughts.append(thought)  # chỉ giữ cho trace, không gửi cho khách
+                if isinstance(piece, str) and piece:
+                    parts.append(piece)
+                    on_progress("".join(parts))
+                if obj.get("done") is True:
+                    break
+            return r, ("".join(parts), "".join(thoughts) or None)
 
 
 def parse_json_loose(text: str) -> dict | None:

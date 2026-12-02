@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Loader2, Maximize2, Mic, Pause, Play, SendHorizontal, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react';
+import { BookOpen, Loader2, MapPin, Maximize2, MessageSquare, Mic, Pause, Play, SendHorizontal, Trash2 } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
 import { imgTitle, inlineCites, isDebug, mgUrl, type ChatImage, type VisitContext } from './mg';
 import { imageMeta } from './common';
@@ -16,23 +16,63 @@ export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; source
   /** Chế độ dự phòng (LLM bận): câu hỏi để gửi lại bằng nút "Thử lại". */
   retry?: string;
   /** Trả lời từ backend (không phải câu xã giao): có nút 👍/👎. */
-  mode?: string; vote?: 'up' | 'down'; session?: string; context?: VisitContext };
+  mode?: string; vote?: 'up' | 'down'; session?: string; context?: VisitContext;
+  /** Bản nháp đang stream, CHƯA kiểm nguồn: không có nút nghe / 👍👎, không tự đọc, không lưu. */
+  streaming?: boolean;
+  /** Hiện dần từng tiếng (câu trả lời đã có bản nháp stream). */
+  typing?: boolean };
+
+/** Các câu đã gõ xong: mở lại khung chat thì hiện ngay, không gõ lại. */
+const typedDone = new Set<string>();
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+/** Hiện dần `text` (~35 ms một tiếng; còn nhiều chữ thì hiện nhiều tiếng một lần) kèm con trỏ khi đang viết. */
+export function TypedText({ text, animate, streaming = false, onGrow }: { text: string; animate: boolean; streaming?: boolean; onGrow?: () => void }) {
+  const instant = !animate || reducedMotion() || typedDone.has(text);
+  const tokens = useMemo(() => text.match(/\s*\S+|\s+$/g) ?? [], [text]);
+  const [shown, setShown] = useState(() => (instant ? Number.MAX_SAFE_INTEGER : 0));
+  const total = tokens.length;
+  const visible = instant ? total : Math.min(shown, total);
+  useEffect(() => {
+    if (instant || visible >= total) return;
+    const timer = setTimeout(() => {
+      const remaining = tokens.slice(visible).join('').length;
+      setShown(Math.min(total, visible + 1 + Math.floor(remaining / 300)));
+    }, 35);
+    return () => clearTimeout(timer);
+  }, [instant, visible, total, tokens]);
+  const finished = visible >= total;
+  useEffect(() => { if (animate && finished && !streaming) typedDone.add(text); }, [animate, finished, streaming, text]);
+  useLayoutEffect(() => { onGrow?.(); }, [visible, text, onGrow]);
+  return <>{instant ? text : tokens.slice(0, visible).join('')}{(streaming || !finished) && <span className="chat-caret" aria-hidden="true" />}</>;
+}
 
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
 export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, autoRead = false, onAutoRead, onFeedback,
-  scope, chip, suggestions = [], placeholder, className = '' }: {
+  scope, chip, suggestions = [], placeholder, className = '', variant = 'drawer', intro }: {
   talks: Talk[]; busy: boolean; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
   /** Không truyền khi trình duyệt không có SpeechRecognition → ẩn nút micro. */
   onMic?: () => void; listening?: boolean; micNote?: boolean; autoRead?: boolean; onAutoRead?: () => void;
   onFeedback?: (index: number, vote: 'up' | 'down') => void;
   scope: string; chip?: string; suggestions?: string[]; placeholder: string; className?: string;
+  /** `immersive`: cột chat ngay trong trang khu (trợ lý ảo toàn màn hình): một vùng cuộn chung, ô hỏi ở đáy. */
+  variant?: 'drawer' | 'immersive';
+  /** Chỉ với `immersive`: khung tổng quan hiện khi chưa có hội thoại. */
+  intro?: ReactNode;
 }) {
+  const immersive = variant === 'immersive';
   const t = useT();
   const lang = useLang();
   const audio = useAudio();
   const [elapsed, setElapsed] = useState(0);
   const [lb, setLb] = useState<{ items: LbItem[]; i: number } | null>(null);
   const hist = useRef<HTMLDivElement>(null);
+  /** Khách đang ở đáy vùng lịch sử: chữ mới hiện thì cuộn theo; đã cuộn lên thì để yên. */
+  const stick = useRef(true);
+  const follow = useCallback(() => {
+    const h = hist.current;
+    if (h && stick.current) h.scrollTop = h.scrollHeight;
+  }, []);
   const expanded = talks.length > 0 || busy;
   // P2.1: câu cảnh báo khi mở chat lần đầu; đóng rồi thì nhớ lại (tm-chat-note)
   const [noteOpen, setNoteOpen] = useState(() => { try { return localStorage.getItem('tm-chat-note') !== '1'; } catch { return true; } });
@@ -62,6 +102,7 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
     i, items: imgs.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im) })),
   });
   const last = talks[talks.length - 1];
+  const drafting = !!last?.streaming;
   const followUps = !busy && last?.role === 'assistant' ? last.followUps ?? [] : [];
   // gợi ý ban đầu: khi chưa có câu hỏi tiếp theo (mới mở, vừa chuyển nơi, hoặc câu trước chưa trả lời được); bỏ câu đã hỏi
   const asked = talks.filter(x => x.role === 'user').map(x => x.text);
@@ -69,17 +110,25 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
   const chips = (label: string, qs: string[]) => (
     <div className="chat-suggest" role="group" aria-label={label}>
       <span>{label}</span>
-      {qs.map(q => <button type="button" key={q} onClick={() => send(q)} disabled={busy}>{q}</button>)}
+      {qs.map(q => <button type="button" key={q} onClick={() => send(q)} disabled={busy}>{immersive && <MessageSquare aria-hidden="true" />}{q}</button>)}
     </div>
   );
+  const onHistScroll = (e: UIEvent<HTMLDivElement>) => { const h = e.currentTarget; stick.current = h.scrollHeight - h.scrollTop - h.clientHeight < 48; };
+  const [chipBefore, chipAfter] = t('askingAbout', { x: '\u0000' }).split('\u0000');
+  const clearButton = talks.length > 0 && <button type="button" className="visit-icon" onClick={onClear} aria-label={t('clearChat')} title={t('clearChat')}><Trash2 size={17} /></button>;
   const suggested = initial.length > 0 && chips(t('suggestions'), initial);
 
-  return (
-    <section className={`chat-dock2 ${className}`} aria-label={t('askLabel')}>
+  // Trang khu: khi chưa hỏi, khung tổng quan đứng đầu cột; hàng chip ngữ cảnh / tự đọc nằm ngay dưới.
+  const introFirst = immersive && !talks.length;
+  const body = <>
       {noteOpen && <div className="chat-note" role="note"><p>{t('chatDisclaimer')}</p>
         <button type="button" onClick={dismissNote}>{t('dismiss')}</button></div>}
+      {introFirst && intro}
       <div className="chat-dock-top">
-        {chip && <p className="chat-context-chip">{t('askingAbout', { x: chip })}</p>}
+        {chip && (!immersive || talks.length > 0) && (immersive
+          ? <p className="chat-context-chip"><MapPin aria-hidden="true" />{chipBefore}<b>{chip}</b>{chipAfter}</p>
+          : <p className="chat-context-chip">{t('askingAbout', { x: chip })}</p>)}
+        {immersive && clearButton}
         {onAutoRead && (
           <button type="button" role="switch" aria-checked={autoRead} className="chat-autoread" onClick={onAutoRead}>
             <span className="chat-switch" aria-hidden="true"><i /></span>{t('autoRead')}
@@ -88,11 +137,12 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
       </div>
       {expanded && (
         <div className="chat-panel">
-          <div className="chat-panel-head">
+          {!immersive && <div className="chat-panel-head">
             <strong>{t('chatHistory')} <small>({talks.filter(x => x.role === 'user').length})</small></strong>
-            {talks.length > 0 && <button type="button" className="visit-icon" onClick={onClear} aria-label={t('clearChat')} title={t('clearChat')}><Trash2 size={17} /></button>}
-          </div>
-          <div className="chat-history2" ref={hist} aria-live="polite">
+            {clearButton}
+          </div>}
+          <div className="chat-history2" ref={immersive ? undefined : hist} aria-live="polite" aria-busy={busy || drafting}
+            onScroll={immersive ? undefined : onHistScroll}>
             {talks.map((talk, k) => {
               if (talk.role === 'system') return <p className="chat-sep" key={k}>{t('switchedTo', { x: talk.text })}</p>;
               const key = `chat:${k}`;
@@ -102,7 +152,11 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
               const listeningLabel = t(loading || playing ? 'pause' : 'listenAnswer');
               return (
                 <div className={`chat-msg ${talk.role} ${talk.error ? 'error' : ''}`} key={k}>
-                  <p>{talk.role === 'assistant' && !debug ? inlineCites(talk.text, (talk.sources ?? []).map(s => s.key)) : talk.text}</p>
+                  <p>{talk.role === 'assistant'
+                    ? <TypedText text={debug ? talk.text : inlineCites(talk.text, (talk.sources ?? []).map(s => s.key))}
+                        animate={!!talk.typing} streaming={!!talk.streaming} onGrow={follow} />
+                    : talk.text}</p>
+                  {talk.streaming && <small className="chat-drafting" role="status">{t('drafting')}</small>}
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
                   {talk.retry && <button type="button" className="chat-retry visit-action" disabled={busy} onClick={() => send(talk.retry)}>{t('tryAgain')}</button>}
                   {!!talk.excerpts?.length && <details className="chat-excerpts" open={!!talk.retry}>
@@ -122,10 +176,14 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
                       </div>
                     </div>
                   )}
-                  {!!talk.sources?.length && <small className="chat-src"><BookOpen size={12} /> {t('sources')}: {talk.sources.map((src, i) => (
-                    <span key={src.key} title={debug ? src.key : undefined}>{i ? '; ' : ''}{src.text}{debug ? ` [${src.key}]` : ''}</span>
-                  ))}</small>}
-                  {talk.role === 'assistant' && !talk.error && (
+                  {!!talk.sources?.length && (immersive
+                    ? <div className="chat-src chat-cites"><span className="sr-only">{t('sources')}:</span>{talk.sources.map(src => (
+                      <span key={src.key} className="chat-cite" title={debug ? src.key : undefined}><BookOpen aria-hidden="true" />{src.text}{debug ? ` [${src.key}]` : ''}</span>
+                    ))}</div>
+                    : <small className="chat-src"><BookOpen size={12} /> {t('sources')}: {talk.sources.map((src, i) => (
+                      <span key={src.key} title={debug ? src.key : undefined}>{i ? '; ' : ''}{src.text}{debug ? ` [${src.key}]` : ''}</span>
+                    ))}</small>)}
+                  {talk.role === 'assistant' && !talk.error && !talk.streaming && (
                     <div className="chat-listen">
                       <button type="button" aria-label={listeningLabel} onClick={() => toggle(key, talk.text, talk.language ?? lang)}>
                         {loading ? <Loader2 size={15} className="spin" /> : playing ? <Pause size={15} /> : <Play size={15} />}
@@ -144,10 +202,16 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
               );
             })}
             {followUps.length > 0 && chips(t('followUps'), followUps)}
-            {busy && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
+            {busy && !drafting && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
           </div>
         </div>
       )}
+      {immersive && suggested}
+  </>;
+
+  return (
+    <section className={`chat-dock2 ${immersive ? 'chat-immersive ' : ''}${className}`} aria-label={t('askLabel')}>
+      {immersive ? <div className="chat-stream" ref={hist} onScroll={onHistScroll} aria-busy={busy || drafting}>{body}</div> : body}
       <form className="chat-form2" onSubmit={e => { e.preventDefault(); send(); }}>
         {onMic && (
           <button type="button" className={`chat-mic${listening ? ' is-listening' : ''}`} onClick={onMic} aria-pressed={listening}
@@ -157,8 +221,10 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
         <button type="submit" className="chat-send" disabled={busy || !query.trim()} aria-label={t('send')} title={t('send')}><SendHorizontal size={19} aria-hidden="true" /></button>
       </form>
       {micNote && <small className="chat-mic-note" role="status">{t('micCloudNote')}</small>}
-      {suggested}
+      {!immersive && suggested}
       {lb && <Lightbox items={lb.items} index={lb.i} onIndex={i => setLb(v => (v ? { ...v, i } : v))} onClose={() => setLb(null)} />}
     </section>
   );
 }
+
+export type ChatDockProps = Parameters<typeof ChatDock>[0];

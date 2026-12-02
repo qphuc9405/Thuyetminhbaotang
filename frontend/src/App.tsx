@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Ticket, Volume2, X } from 'lucide-react';
 import { zones, type Zone, type ZoneId } from './data';
 import { narrators } from './guides';
@@ -6,7 +6,7 @@ import MuseumTopics from './Museum';
 import { MapCamera } from './MapCamera';
 import { useZoneNavigation } from './useZoneNavigation';
 import { isSmallTalk, remainingQuestions, suggestedQuestions } from './suggestedQuestions';
-import { PlaceView, StoryZoneView } from './Zones';
+import { PlaceView, StoryZoneView, type ImmersiveProps } from './Zones';
 import ChatDock, { type Talk } from './ChatDock';
 import { AssistantContext, AssistantLauncher, chatScope, type AssistantApi, type ChatCfg } from './Assistant';
 import { NarratorGuide } from './Guide';
@@ -18,7 +18,7 @@ import { portalLabels } from './VisitPortal';
 import { go } from './navigation';
 import { portal } from './visitPortalApi';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
-import { chatSourceLabel, cleanExcerpt, isDebug, mgChat } from './mg';
+import { chatSourceLabel, cleanExcerpt, isDebug, mgChatStream } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
@@ -87,8 +87,10 @@ function HomeNarrationButton({ lang }: { lang: Lang }) {
   );
 }
 
-export default function App({ initialVisited = [], onZoneVisited }: {
+export default function App({ initialVisited = [], onZoneVisited, account }: {
   initialVisited?: ZoneId[]; onZoneVisited?: (zone: ZoneId) => Promise<ZoneId[]>;
+  /** Nút tài khoản (MuseumAccount): bản nổi ở trang chủ / Nhà trưng bày, bản trong hàng nút ở 4 khu toàn màn hình. */
+  account?: (variant: 'floating' | 'toolbar') => ReactNode;
 } = {}) {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
   const [lang, setLangState] = useState<Lang>(() => storedLang() ?? guessLang());
@@ -139,6 +141,8 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     chatRequest.current = null;
     if (getAudio().key?.startsWith('chat:')) stopAll();
     setChatBusy(false);
+    // Bản nháp chưa kiểm nguồn của yêu cầu vừa huỷ: bỏ ngay (không đợi nhánh catch, lúc đó có thể đã có yêu cầu mới).
+    setTalks(cur => (cur.some(x => x.streaming) ? cur.filter(x => !x.streaming) : cur));
   }, []);
 
   const resetChat = useCallback(() => {
@@ -282,12 +286,20 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     const controller = new AbortController();
     chatRequest.current = controller;
     try {
-      const result = await mgChat(clean, lang, chatSession.current.id, controller.signal, context);
+      let drafted = false;
+      const result = await mgChatStream(clean, lang, chatSession.current.id, draft => {
+        if (controller.signal.aborted) return;
+        drafted = true;
+        // Bản nháp chỉ để hiện dần; TTS, 👍/👎, nguồn và lịch sử dùng câu chính thức trong gói `done`.
+        const talk: Talk = { role: 'assistant', text: draft, language: lang, streaming: true, typing: true };
+        setTalks(cur => (cur[cur.length - 1]?.streaming ? [...cur.slice(0, -1), talk] : [...cur, talk]));
+      }, controller.signal, context);
       if (controller.signal.aborted) return;
       // P2.2: LLM bận → câu thân thiện + nút "Thử lại" thay cho thông báo kỹ thuật của backend (dữ liệu nguồn giữ nguyên)
       const fallback = result.mode === 'extractive_fallback';
-      setTalks(cur => [...cur, {
+      setTalks(cur => [...cur.filter(x => !x.streaming), {
         role: 'assistant', text: fallback ? tr(lang, 'assistantBusy') : result.answer, language: lang, insufficient: result.insufficient_evidence,
+        typing: drafted || undefined,
         retry: fallback ? clean : undefined, mode: result.mode, session: chatSession.current.id, context,
         followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
         sources: result.sources.map((source, i) => ({ key: source.label, text: chatSourceLabel(source, lang, i + 1) })),
@@ -298,7 +310,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
       if (!chatOpenRef.current) setUnread(true);
     } catch {
       if (controller.signal.aborted) return;
-      setTalks(cur => [...cur, { role: 'assistant', text: tr(lang, 'chatError'), error: true }]);
+      setTalks(cur => [...cur.filter(x => !x.streaming), { role: 'assistant', text: tr(lang, 'chatError'), error: true }]);
     } finally {
       if (chatRequest.current === controller) { chatRequest.current = null; setChatBusy(false); }
     }
@@ -349,16 +361,16 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   const toggleAutoRead = () => {
     const next = !autoRead;
     setAutoRead(next);
-    readUpTo.current = talks.length;
+    readUpTo.current = talks.length - (talks[talks.length - 1]?.streaming ? 1 : 0); // câu đang viết vẫn được đọc khi xong
     try { localStorage.setItem('tm-autoread', next ? '1' : '0'); } catch { /* ignore */ }
     if (!next && getAudio().key?.startsWith('chat:')) stopAll();
   };
   useEffect(() => {
     if (talks.length < readUpTo.current) readUpTo.current = talks.length; // đã xoá hội thoại
-    if (!autoRead || talks.length <= readUpTo.current) return;
-    readUpTo.current = talks.length;
     const k = talks.length - 1;
     const last = talks[k];
+    if (!autoRead || talks.length <= readUpTo.current || last.streaming) return; // chỉ đọc câu chính thức
+    readUpTo.current = talks.length;
     if (last.role === 'assistant' && !last.error) toggle(`chat:${k}`, last.text, last.language ?? lang);
   }, [talks, autoRead, lang]);
 
@@ -372,17 +384,19 @@ export default function App({ initialVisited = [], onZoneVisited }: {
 
   const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
-  const chatDrawer = chatOpen && (
+  // Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp: trợ lý ảo toàn màn hình, chat nằm ngay trong trang (không có nút nổi / ngăn kéo).
+  const immersiveZone = !!active && active.id !== 'museum';
+  const dockProps = { talks, busy: chatBusy, query, setQuery, onSend: (q?: string) => void send(q), onMic: SpeechCtor ? () => speechInput() : undefined,
+    listening, micNote, autoRead, onAutoRead: toggleAutoRead, onFeedback: giveFeedback, onClear: resetChat, scope: chatScope(chatCfg.context),
+    chip: placeName(chatCfg, lang) || undefined, suggestions: chatCfg.suggestions, placeholder: chatCfg.placeholder || t('askPlaceholder') };
+  const chatDrawer = chatOpen && !immersiveZone && (
     <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closeChat} className="chat-drawer">
       {toast}
       {qrListen && active && <button type="button" className="qr-listen" onClick={listenFromQr}><Volume2 aria-hidden="true" />{t('listenNarration')}</button>}
-      <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q)} onMic={SpeechCtor ? () => speechInput() : undefined}
-        listening={listening} micNote={micNote} autoRead={autoRead} onAutoRead={toggleAutoRead} onFeedback={giveFeedback}
-        onClear={resetChat} scope={chatScope(chatCfg.context)} chip={placeName(chatCfg, lang) || undefined}
-        suggestions={chatCfg.suggestions} placeholder={chatCfg.placeholder || t('askPlaceholder')} className="home-chat" />
+      <ChatDock {...dockProps} className="home-chat" />
     </Modal>
   );
-  const launcher = <AssistantLauncher onOpen={assistant.open} unread={unread} onMap={!active} />;
+  const launcher = !immersiveZone && <AssistantLauncher onOpen={assistant.open} unread={unread} onMap={!active} />;
 
   let page;
   if (!active) {
@@ -456,18 +470,25 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   } else {
     const onNext = (id: ZoneId) => { const z = zones.find(x => x.id === id); if (z) openZone(z); };
     const common = { onBack: backHome, tools, onNext };
+    const immersive: ImmersiveProps = {
+      chat: dockProps,
+      tools: ({ onListen, listening: narrating }) => <VisitToolbar variant="round" fullscreen={fullscreen} sharing={sharing} copied={copied}
+        onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} onMap={backHome} onListen={onListen} listening={narrating}
+        extra={account?.('toolbar')} />,
+    };
     page = (
       <>
         {active.id === 'museum' && <MuseumTopics key={active.id} {...common} />}
-        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView key={active.id} {...common} zoneId={active.id} background={active.image} />}
-        {(active.id === 'monument' || active.id === 'union') && <PlaceView key={active.id} {...common} zoneId={active.id} />}
+        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView key={active.id} onBack={backHome} onNext={onNext} immersive={immersive} zoneId={active.id} background={active.image} />}
+        {(active.id === 'monument' || active.id === 'union') && <PlaceView key={active.id} onBack={backHome} onNext={onNext} immersive={immersive} zoneId={active.id} />}
       </>
     );
   }
   return (
     <LangContext.Provider value={lang}>
       <AssistantContext.Provider value={assistant}><AutoPlayContext.Provider value={!holdAutoPlay}>
-        {active && !chatOpen && toast}{page}{launcher}{chatDrawer}
+        {active && (!chatOpen || immersiveZone) && toast}{page}{launcher}{chatDrawer}
+        {!immersiveZone && account?.('floating')}
         {askLang && <LanguageDialog current={lang} onPick={pickFirstLang} />}
       </AutoPlayContext.Provider></AssistantContext.Provider>
     </LangContext.Provider>

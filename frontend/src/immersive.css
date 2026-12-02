@@ -1,0 +1,227 @@
+/* Trang khu dạng "trợ lý ảo toàn màn hình": Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp.
+   Mọi quy tắc có tiền tố .zone-immersive / .zi-* để không ảnh hưởng trang chủ và Nhà trưng bày.
+   Giá trị màu, kích thước lấy theo ui-mockup/mockup.html (2026-11-30). */
+.zone-immersive {
+  --zi-gold: #e9bf78; --zi-gold-soft: #e9bf7866; --zi-ink: #fff6df; --zi-panel: #0b2f3acc; --zi-panel-2: #0b2f3a99; --zi-line: #ffffff2e;
+  position: fixed; inset: 0; height: 100dvh; overflow: hidden; isolation: isolate;
+  background: #071e26; color: var(--zi-ink); font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.zone-immersive button { font-family: inherit; }
+.zi-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.zi-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Ảnh Nhà Liên hợp hiện chỉ có bản 500px: làm mờ nhẹ để không lộ vỡ ảnh. */
+.zi-bg img.soft { filter: blur(1px) saturate(1.05); transform: scale(1.04); }
+.zi-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, #04161dd9 0%, #04161d66 30%, #04161d33 60%, #04161d80 100%),
+              linear-gradient(180deg, #04161d99 0%, transparent 22%, transparent 62%, #04161de6 100%); }
+
+/* Biển tên khu (góc trái trên) */
+.zi-badge { position: absolute; top: calc(22px + env(safe-area-inset-top)); left: calc(24px + env(safe-area-inset-left)); z-index: 5; max-width: 34vw;
+  padding: 9px 30px 9px 20px; background: linear-gradient(90deg, #0b2f3af2, #0b2f3a99); border: 1px solid var(--zi-gold-soft); border-right: 0;
+  border-radius: 14px 0 0 14px; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
+.zi-badge small { display: block; color: var(--zi-gold); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.zi-badge h1 { margin: 0; font-family: Georgia, "DejaVu Serif", serif; font-weight: 500; font-size: 24px; line-height: 1.2; color: var(--zi-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Hàng nút tròn (góc phải trên) */
+.zi-tools { position: absolute; top: calc(28px + env(safe-area-inset-top)); right: calc(28px + env(safe-area-inset-right)); z-index: 6; }
+.zi-tools .visit-tools { position: relative; display: block; }
+.round-toolbar { display: flex; align-items: flex-start; gap: 18px; }
+.round-toolbar > button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 50px; padding: 0; border: 0;
+  background: none; color: var(--zi-ink); cursor: pointer; }
+.round-face { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: #0b2f3acc; border: 1px solid var(--zi-line);
+  box-shadow: 0 4px 14px #0006; transition: background .18s, border-color .18s; }
+.round-face svg { width: 22px; height: 22px; }
+.round-toolbar > button small { font-size: 11px; color: #e7f0ee; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.round-toolbar > button:hover .round-face, .round-toolbar > button:focus-visible .round-face { border-color: var(--zi-gold); background: #164854e6; }
+.round-toolbar > button:focus-visible { outline: none; }
+.round-toolbar > button:focus-visible .round-face { outline: 3px solid #f4cf83; outline-offset: 2px; }
+.round-toolbar > button[aria-pressed="true"] .round-face { border-color: var(--zi-gold); }
+.round-toolbar > button:disabled { opacity: .55; cursor: default; }
+.round-face.lang-face { background: #1f7a5c; border-color: #7fe0b9aa; font-weight: 700; font-size: 14px; }
+.round-toolbar > .toolbar-lang small { font-weight: 600; }
+.round-toolbar > .toolbar-more { display: none; width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center;
+  background: #0b2f3acc; border: 1px solid var(--zi-line); }
+.zi-tools .toolbar-language-menu:not([hidden]), .zi-tools .toolbar-more-menu:not([hidden]) {
+  position: absolute; top: calc(100% + 8px); right: 0; left: auto; z-index: 20; width: max-content; }
+
+/* Nút tài khoản dạng viên thuốc + popover */
+.zi-account { position: relative; margin-left: 6px; }
+.zi-account-trigger { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px 0 5px; border-radius: 999px; cursor: pointer;
+  background: #0b2f3ae6; border: 1px solid var(--zi-gold-soft); box-shadow: 0 4px 14px #0006; color: var(--zi-ink); }
+.zi-account-trigger b { font-size: 14px; font-weight: 600; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zi-account-trigger:focus-visible { outline: 3px solid #f4cf83; outline-offset: 2px; }
+.zi-chev { width: 16px; height: 16px; color: #cfe0dc; }
+.zi-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #e9bf78, #b8862f);
+  color: #1d1405; font-weight: 700; font-size: 16px; }
+.zi-account-pop { position: absolute; top: calc(100% + 14px); right: 0; width: 330px; z-index: 30; padding: 18px 18px 16px; border-radius: 18px;
+  background: #0b2f3af5; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--zi-gold-soft); box-shadow: 0 16px 40px #000a; color: var(--zi-ink); }
+.zi-account-pop header { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.zi-account-pop header .zi-avatar { width: 46px; height: 46px; font-size: 18px; }
+.zi-account-pop header b { display: block; font-size: 16px; }
+.zi-account-pop header span:not(.zi-avatar) { font-size: 13px; color: #b8cdc9; overflow-wrap: anywhere; }
+.zi-account-pop nav { display: grid; }
+.zi-account-pop nav :is(a, button) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px; border: 0;
+  border-bottom: 1px solid var(--zi-line); background: none; color: var(--zi-ink); font: inherit; font-size: 14.5px; text-align: left; text-decoration: none; cursor: pointer; }
+.zi-account-pop nav :is(a, button):last-child { border-bottom: 0; }
+.zi-account-pop nav svg { width: 16px; height: 16px; color: var(--zi-gold); flex: none; }
+.zi-account-pop nav :is(a, button):hover { color: var(--zi-gold); }
+.zi-logout { margin-top: 12px; width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--zi-gold-soft); background: transparent; color: var(--zi-gold);
+  font: 600 14px Inter, sans-serif; cursor: pointer; }
+.zi-logout:hover { background: #e9bf7814; }
+
+/* Thanh bên trái */
+.zi-rail { position: absolute; left: calc(30px + env(safe-area-inset-left)); top: 50%; transform: translateY(-36%); z-index: 4; display: flex; flex-direction: column; gap: 16px; }
+.zi-rail button { width: 96px; padding: 12px 4px 10px; border-radius: 16px; background: #0b2f3ab3; border: 1px solid var(--zi-line); color: var(--zi-ink);
+  display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; text-align: center; line-height: 1.25; box-shadow: 0 4px 14px #0005; cursor: pointer; }
+.zi-rail button svg { width: 26px; height: 26px; color: var(--zi-gold); flex: none; }
+.zi-rail button:hover, .zi-rail button:focus-visible { border-color: var(--zi-gold); background: #164854d9; }
+.zi-rail button:focus-visible { outline: 3px solid #f4cf83; outline-offset: 2px; }
+.zi-rail .zi-only-mob { display: none; }
+
+/* Nhân vật hướng dẫn: dưới lớp chat, không nhận chuột */
+.zone-immersive .zi-guide { position: absolute; left: 150px; bottom: 0; z-index: 3; width: auto; height: 51.2vh; aspect-ratio: 1417 / 1110;
+  pointer-events: none; filter: drop-shadow(0 18px 30px #000a); }
+.zone-immersive .zi-guide .soldier-sprite { width: 100%; height: 100%; filter: none; }
+
+/* Cột chat */
+.zi-chat { position: absolute; left: 36%; right: 7%; top: calc(128px + env(safe-area-inset-top)); bottom: calc(34px + env(safe-area-inset-bottom)); z-index: 4; display: flex; }
+.zone-immersive .chat-immersive { flex: 1; min-height: 0; gap: 12px; }
+.zone-immersive .chat-stream { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px 4px 6px 2px;
+  scrollbar-width: thin; scrollbar-color: #e9bf7866 transparent; overscroll-behavior: contain; }
+.zone-immersive .chat-stream > * { flex: none; }
+.zone-immersive .chat-note { display: flex; gap: 10px; align-items: center; margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px;
+  background: var(--zi-panel-2); border: 1px solid var(--zi-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.zone-immersive .chat-note p { margin: 0; flex: 1; }
+.zone-immersive .chat-dock-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zone-immersive .chat-dock-top:empty { display: none; }
+.zone-immersive .chat-context-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #cfe0dc; padding: 4px 10px;
+  border-radius: 999px; background: #0b2f3a99; border: 1px solid var(--zi-line); }
+.zone-immersive .chat-context-chip svg { width: 14px; height: 14px; flex: none; }
+.zone-immersive .chat-context-chip b { color: var(--zi-gold); font-weight: 600; }
+.zone-immersive .chat-autoread { margin-left: auto; font-size: 12px; }
+
+/* Khung tổng quan */
+.zi-overview, .zone-immersive .chat-msg.assistant { background: var(--zi-panel); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--zi-line); border-radius: 6px 18px 18px 18px; box-shadow: 0 8px 28px #0006; color: var(--zi-ink); }
+.zi-overview { padding: 16px 20px; font-size: 16.5px; line-height: 1.6; }
+.zi-overview p { margin: 0; }
+.zi-listen, .zone-immersive .chat-listen > button { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 38px; padding: 7px 14px;
+  border-radius: 999px; border: 1px solid var(--zi-gold-soft); background: #0a242d; color: var(--zi-gold); font-size: 14px; font-weight: 600; cursor: pointer; }
+.zi-listen svg, .zone-immersive .chat-listen > button svg { width: 18px; height: 18px; fill: currentColor; }
+.zi-listen:hover:not(:disabled), .zone-immersive .chat-listen > button:hover { border-color: var(--zi-gold); background: #123a45; color: #ffe0a6; }
+.zi-listen:disabled { opacity: .55; cursor: default; }
+.zi-overview .zone-state { margin-top: 8px; font-size: 13px; }
+.zone-immersive .chat-dock-top .visit-icon { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; background: #0b2f3acc; border: 1px solid var(--zi-line); }
+.zone-immersive .chat-dock-top .visit-icon svg { width: 15px; height: 15px; }
+
+/* Lịch sử hỏi đáp trong cột */
+.zone-immersive .chat-panel { border: 0; background: none; overflow: visible; border-radius: 0; }
+.zone-immersive .chat-history2 { max-height: none; overflow: visible; padding: 0; gap: 12px; }
+.zone-immersive .chat-msg { max-width: 100%; font-size: 16.5px; line-height: 1.6; }
+.zone-immersive .chat-msg.assistant { padding: 16px 20px; align-self: stretch; }
+.zone-immersive .chat-msg.user { align-self: flex-end; max-width: 70%; background: #c9952fe6; color: #1d1405; border-radius: 18px 6px 18px 18px;
+  padding: 11px 18px; font-size: 16px; font-weight: 500; box-shadow: 0 6px 18px #0006; }
+.zone-immersive .chat-msg.error { background: #3a1d1acc; border-color: #e98d7a88; }
+.zone-immersive .chat-msg.typing { align-self: flex-start; padding: 10px 16px; font-size: 14px; }
+.zone-immersive .chat-sep { align-self: center; margin: 0; padding: 3px 12px; border-radius: 999px; font-size: 12px; color: #cfe0dc; background: #0b2f3a99; }
+.zone-immersive .chat-cites { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.zone-immersive .chat-cite { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 10px; border-radius: 999px;
+  background: #ffffff14; border: 1px solid var(--zi-line); color: #e3ecea; line-height: 1.3; }
+.zone-immersive .chat-cite svg { width: 14px; height: 14px; color: var(--zi-gold); flex: none; }
+.zone-immersive .chat-listen { margin-top: 0; }
+.zone-immersive .chat-feedback button, .zone-immersive .chat-retry { margin-top: 10px; }
+
+/* Câu hỏi gợi ý: các chip xếp dọc */
+.zone-immersive .chat-suggest { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
+.zone-immersive .chat-suggest > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.zone-immersive .chat-suggest button { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 9px 16px; border-radius: 12px;
+  background: var(--zi-panel-2); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--zi-line); color: var(--zi-ink);
+  font-size: 15px; box-shadow: 0 4px 14px #0004; cursor: pointer; }
+.zone-immersive .chat-suggest button svg { width: 17px; height: 17px; color: var(--zi-gold); flex: none; }
+.zone-immersive .chat-suggest button:hover:not(:disabled) { border-color: var(--zi-gold); background: #164854d9; }
+
+/* Ô hỏi rộng ở đáy cột */
+.zone-immersive .chat-form2 { flex: none; align-items: flex-end; gap: 12px; min-height: 84px; padding: 14px 14px 14px 22px; border-radius: 18px;
+  background: #0b2f3ae6; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--zi-gold-soft); box-shadow: 0 10px 30px #0008; }
+.zone-immersive .chat-form2 input { align-self: flex-start; padding: 4px 0 0; font-size: 16.5px; color: var(--zi-ink); }
+.zone-immersive .chat-form2 input::placeholder { color: #a9c2be; }
+.zone-immersive .chat-form2 .chat-mic { order: 2; width: 46px; height: 46px; background: #ffffff14; border: 1px solid var(--zi-line); color: var(--zi-ink); }
+.zone-immersive .chat-form2 .chat-send { order: 3; width: 46px; height: 46px; background: var(--zi-gold); color: #1d1405; }
+.zone-immersive .chat-mic-note { font-size: 12px; color: #b8cdc9; }
+
+/* Panel nổi mở từ thanh bên (Modal đặt trong <body>, nên dùng lớp riêng .zi-panel) */
+.modal-card.zi-panel { color: #fff6df; }
+.zi-panel .zi-panel-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 22px; align-items: start; }
+.zi-panel .zi-reader h3 { margin: 4px 0 8px; font-family: Georgia, "DejaVu Serif", serif; font-weight: 500; font-size: 24px; line-height: 1.25; color: #fff6df; }
+.zi-panel .zi-reader .story-kicker { margin: 0; font-size: 12px; letter-spacing: .1em; color: #e9bf78; }
+.zi-panel .zi-reader .story-intro { margin: 0 0 10px; font-style: italic; color: #cfe0dc; }
+.zi-panel .exhibit-text p { margin: 0 0 10px; line-height: 1.65; }
+.zi-panel .zi-figure { margin: 0 0 14px; }
+.zi-panel .zi-figure button { display: block; width: 100%; padding: 0; border: 1px solid #e9bf7866; border-radius: 12px; overflow: hidden; background: #031116; cursor: zoom-in; }
+.zi-panel .zi-figure img { display: block; width: 100%; max-height: 300px; object-fit: cover; }
+.zi-panel .zi-figure figcaption { display: grid; gap: 2px; margin-top: 6px; font-size: 13px; }
+.zi-panel .zi-figure figcaption small { color: #b8cdc9; }
+.zi-panel .zi-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; position: sticky; top: 0; }
+.zi-panel .story-card { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; text-align: left;
+  border-radius: 12px; border: 1px solid #ffffff2e; background: #0b2f3acc; color: #fff6df; cursor: pointer; }
+.zi-panel .story-card small { display: block; font-size: 11.5px; color: #e9bf78; }
+.zi-panel .story-card.chosen, .zi-panel .zone-timeline .chosen { border-color: #e9bf78; background: #164854; }
+.zi-panel .zone-timeline button { display: grid; gap: 2px; width: 100%; padding: 9px 12px; text-align: left; border-radius: 12px; border: 1px solid #ffffff2e;
+  background: #0b2f3acc; color: #fff6df; cursor: pointer; }
+.zi-panel .zone-timeline b { color: #e9bf78; font-size: 12.5px; }
+.zi-panel .zi-place-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.zi-panel .zi-place-photos figure { margin: 0; }
+.zi-panel .zi-place-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; border: 1px solid #e9bf7866; }
+.zi-panel .zi-place-photos figcaption { display: grid; gap: 2px; margin-top: 6px; font-size: 13px; }
+.zi-panel .zi-place-photos small { color: #b8cdc9; }
+.zi-panel .place-note { font-size: 12.5px; color: #b8cdc9; }
+
+/* ------------------------------------------------ Điện thoại */
+@media (max-width: 600px) {
+  .zone-immersive .zi-shade { background: linear-gradient(180deg, #04161dcc 0%, #04161d55 20%, #04161d40 55%, #04161df0 100%); }
+  .zi-badge { top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); max-width: calc(100vw - 172px); padding: 6px 18px 6px 12px; }
+  .zi-badge small { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zi-badge h1 { font-size: 16px; }
+  .zi-tools { top: calc(16px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+  .round-toolbar { gap: 8px; align-items: center; }
+  .round-toolbar > button[data-secondary] { display: none; }
+  .round-toolbar > button small { display: none; }
+  .round-toolbar > button { width: 40px; }
+  .round-face { width: 40px; height: 40px; }
+  .round-face svg { width: 19px; height: 19px; }
+  .round-toolbar > .toolbar-more { display: flex; color: var(--zi-ink); box-shadow: 0 4px 14px #0006; }
+  .zi-tools .toolbar-more-menu [data-dup] { display: flex; }
+  .zi-account { margin-left: 0; position: static; }
+  .zi-account-trigger { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .zi-account-trigger b, .zi-chev { display: none; }
+  .zi-account-trigger .zi-avatar { width: 34px; height: 34px; font-size: 14px; }
+  .zi-account-pop { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; }
+
+  /* nằm trên cột chat (cột chat chừa 56px phía trên ô hỏi cho hàng nút này) */
+  .zi-rail { z-index: 5; top: auto; left: 10px; right: 10px; bottom: calc(84px + env(safe-area-inset-bottom)); transform: none; flex-direction: row; gap: 6px;
+    overflow-x: auto; scrollbar-width: none; }
+  .zi-rail::-webkit-scrollbar { display: none; }
+  .zi-rail button { width: auto; flex: none; flex-direction: row; padding: 7px 11px; font-size: 12px; border-radius: 999px; gap: 5px; white-space: nowrap; min-height: 36px; }
+  .zi-rail button svg { width: 15px; height: 15px; }
+  .zi-rail .zi-only-desk { display: none; }
+  .zi-rail .zi-only-mob { display: flex; }
+
+  .zone-immersive .zi-guide { left: -30%; height: 26.4vh; bottom: calc(122px + env(safe-area-inset-bottom)); }
+  .zone-immersive[data-talking] .zi-guide { display: none; }
+
+  .zi-chat { left: 12px; right: 12px; top: calc(78px + env(safe-area-inset-top)); bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .zone-immersive .chat-immersive { gap: 0; }
+  .zone-immersive .chat-stream { margin-bottom: 56px; gap: 10px; }
+  .zi-overview, .zone-immersive .chat-msg.assistant { padding: 12px 14px; font-size: 14.5px; line-height: 1.55; }
+  .zi-ov-extra { display: none; }
+  .zone-immersive .chat-msg.user { font-size: 14.5px; max-width: 82%; }
+  .zone-immersive:not([data-talking]) .chat-suggest { align-items: flex-end; margin-left: 34%; }
+  .zone-immersive:not([data-talking]) .chat-suggest button:nth-of-type(n + 4) { display: none; }
+  .zone-immersive .chat-suggest button { font-size: 13.5px; padding: 8px 12px; text-align: left; }
+  .zone-immersive .chat-form2 { min-height: 60px; padding: 8px 8px 8px 16px; align-items: center; }
+  .zone-immersive .chat-form2 input { align-self: center; padding: 0; font-size: 15px; }
+  .zone-immersive .chat-form2 :is(.chat-mic, .chat-send) { width: 42px; height: 42px; }
+  .zi-panel .zi-panel-grid { grid-template-columns: 1fr; }
+  .zi-panel .zi-list { position: static; }
+}
