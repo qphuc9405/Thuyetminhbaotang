@@ -16,14 +16,15 @@ import './immersive.css';
 
 /** Phần App cung cấp cho trang khu dạng "trợ lý ảo toàn màn hình": hàng nút góc phải và các props của khung chat. */
 export type ImmersiveProps = {
-  tools: (o: { onListen?: () => void; listening: boolean }) => ReactNode;
+  /** `onMap`/`mapLabel`: thay nút "Bản đồ" (ví dụ "Gian chính" bên trong một chủ đề của Nhà trưng bày). */
+  tools: (o: { onListen?: () => void; listening: boolean; onMap?: () => void; mapLabel?: { short: string; long: string } }) => ReactNode;
   chat: Omit<ChatDockProps, 'variant' | 'intro'>;
 };
 type Common = { onBack: () => void; onNext?: (id: ZoneId) => void; immersive: ImmersiveProps };
 type Item = { key: string; kicker: string; title: string; paras: string[]; cites: Citation[]; image?: MgImage; translated: boolean };
 type Panel = 'stories' | 'timeline' | 'photos' | 'history';
 
-const BANK: Record<Exclude<ZoneId, 'museum'>, Key> = { bridge: 'bankRiver', flag: 'bankNorth', union: 'bankNorth', monument: 'bankSouth' };
+const BANK: Record<ZoneId, Key> = { bridge: 'bankRiver', flag: 'bankNorth', museum: 'bankNorth', union: 'bankNorth', monument: 'bankSouth' };
 
 /** 2–3 câu đầu của đoạn tổng quan (ZONE_TEXT), cắt đúng ranh giới câu, giữ nguyên văn.
  *  Trả [2 câu đầu, câu thứ 3 nếu còn ngắn] để điện thoại có thể chỉ hiện 2 câu. */
@@ -38,7 +39,7 @@ export function overviewOf(text: string, lang: Lang): [string, string] {
 }
 
 /** Đoạn văn có giới hạn: mặc định 2 đoạn, bấm "Đọc tiếp" để mở hết. */
-function Paras({ paras, id }: { paras: string[]; id: string }) {
+export function Paras({ paras, id }: { paras: string[]; id: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const shown = open ? paras : paras.slice(0, 2);
@@ -54,14 +55,15 @@ function Paras({ paras, id }: { paras: string[]; id: string }) {
   );
 }
 
-/** Thuyết minh của khu: tự phát khi vào khu (như NarrationBar trước đây) và nút Nghe / tạm dừng dùng cùng khoá. */
-function useZoneNarration(id: string, text: string, voice: string) {
+/** Thuyết minh của khu: tự phát khi vào khu (như NarrationBar trước đây) và nút Nghe / tạm dừng dùng cùng khoá.
+ *  `autoPlay = false`: chỉ phát khi khách bấm. */
+export function useZoneNarration(id: string, text: string, voice: string, autoPlay = true) {
   const lang = useLang();
   const audio = useAudio();
   const allowAutoPlay = useContext(AutoPlayContext);
   const key = `${id}|${lang}`;
   useEffect(() => {
-    if (allowAutoPlay && text && !getAudio().muted) void speak(key, text, lang, voice);
+    if (autoPlay && allowAutoPlay && text && !getAudio().muted) void speak(key, text, lang, voice);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, text]);
   const listening = audio.key === key && (audio.status === 'playing' || audio.status === 'loading');
@@ -69,7 +71,7 @@ function useZoneNarration(id: string, text: string, voice: string) {
 }
 
 /** Nhân vật hướng dẫn đứng cạnh cột chat: trang trí (alt=""), mấp máy môi khi đang thuyết minh. */
-function GuideFigure({ narrator }: { narrator: Narrator }) {
+export function GuideFigure({ narrator }: { narrator: Narrator }) {
   const a = useAudio();
   const speaking = a.status === 'playing';
   const style = { '--mouth-x': narrator.mouthX, '--mouth-y': narrator.mouthY } as CSSProperties;
@@ -84,31 +86,37 @@ function GuideFigure({ narrator }: { narrator: Narrator }) {
   );
 }
 
-type RailItem = { id: string; label: string; aria?: string; icon: ReactNode; onClick: () => void; only?: 'desk' | 'mob' };
+export type RailItem = { id: string; label: string; aria?: string; icon: ReactNode; onClick: () => void; only?: 'desk' | 'mob' };
 
-/** Khung trang chung của 4 khu: nền, biển tên, hàng nút, thanh bên, nhân vật và cột chat. */
-function ImmersiveShell({ zoneId, title, background, soft = false, narration, rail, overview, immersive, children }: {
-  zoneId: Exclude<ZoneId, 'museum'>; title: string; background: string; soft?: boolean;
-  narration: { listening: boolean; onListen?: () => void }; rail: RailItem[]; overview: ReactNode; immersive: ImmersiveProps; children?: ReactNode;
+/** Khung trang chung (4 khu và Nhà trưng bày): nền, biển tên, hàng nút, thanh bên, nhân vật và cột chat.
+ *  Nhà trưng bày dùng thêm: `kicker` (dòng nhỏ trên biển tên), `backdrop` (nền tự dựng), `stage` (nội dung đặt trước cột chat),
+ *  `tools` (đổi nút bản đồ), `className` / `style` / `talking` cho phần tử gốc, và có thể bỏ `rail`. */
+export function ImmersiveShell({ zoneId, title, background, soft = false, narration, rail, overview, immersive, children,
+  kicker, backdrop, stage, tools, className, style, talking: talkingProp, chatClass, data }: {
+  zoneId: ZoneId; title: string; background?: string; soft?: boolean;
+  narration: { listening: boolean; onListen?: () => void }; rail?: RailItem[]; overview?: ReactNode; immersive: ImmersiveProps; children?: ReactNode;
+  kicker?: string; backdrop?: ReactNode; stage?: ReactNode; tools?: { onMap?: () => void; mapLabel?: { short: string; long: string } };
+  className?: string; style?: CSSProperties; talking?: boolean; chatClass?: string; data?: Record<string, string | undefined>;
 }) {
   const t = useT();
-  const talking = immersive.chat.talks.length > 0;
+  const talking = talkingProp ?? immersive.chat.talks.length > 0;
   return (
-    <main className="zone-immersive" data-room={zoneId} data-talking={talking || undefined}>
-      <div className="zi-bg" aria-hidden="true"><img className={soft ? 'soft' : ''} src={background} alt="" key={background} /></div>
+    <main className={`zone-immersive${className ? ` ${className}` : ''}`} data-room={zoneId} data-talking={talking || undefined} style={style} {...data}>
+      <div className="zi-bg" aria-hidden="true">{backdrop ?? <img className={soft ? 'soft' : ''} src={background} alt="" key={background} />}</div>
       <div className="zi-shade" aria-hidden="true" />
-      <header className="zi-badge"><small>{t(BANK[zoneId])}</small><h1>{title}</h1></header>
-      <div className="zi-tools">{immersive.tools(narration)}</div>
-      <nav className="zi-rail" aria-label={t('zoneMenu')}>
+      <header className="zi-badge"><small>{kicker ?? t(BANK[zoneId])}</small><h1>{title}</h1></header>
+      <div className="zi-tools">{immersive.tools({ ...narration, ...tools })}</div>
+      {rail && <nav className="zi-rail" aria-label={t('zoneMenu')}>
         {rail.map(r => (
           <button key={r.id} type="button" className={r.only ? `zi-only-${r.only}` : undefined} onClick={r.onClick}
             aria-label={r.aria} aria-haspopup={r.id === 'next' || r.id === 'map' ? undefined : 'dialog'}>
             {r.icon}<span>{r.label}</span>
           </button>
         ))}
-      </nav>
+      </nav>}
       <GuideFigure narrator={narrators[zoneId]} />
-      <div className="zi-chat">
+      {stage}
+      <div className={`zi-chat${chatClass ? ` ${chatClass}` : ''}`}>
         <ChatDock {...immersive.chat} variant="immersive" intro={overview} />
       </div>
       {children}
@@ -117,7 +125,7 @@ function ImmersiveShell({ zoneId, title, background, soft = false, narration, ra
 }
 
 /** Khung tổng quan: chỉ 2–3 câu đầu của mô tả khu và nút nghe thuyết minh. */
-function Overview({ zoneId, narration, error }: { zoneId: ZoneId; narration: { listening: boolean; onListen?: () => void }; error?: ReactNode }) {
+export function Overview({ zoneId, narration, error }: { zoneId: ZoneId; narration: { listening: boolean; onListen?: () => void }; error?: ReactNode }) {
   const t = useT();
   const lang = useLang();
   return (
@@ -133,7 +141,7 @@ function Overview({ zoneId, narration, error }: { zoneId: ZoneId; narration: { l
 }
 
 /** Nút "Điểm tiếp theo" (lộ trình museum → flag → bridge → union → monument); điểm cuối thì về bản đồ. */
-function nextRail(zoneId: ZoneId, lang: Lang, onBack: () => void, onNext?: (id: ZoneId) => void): RailItem[] {
+export function nextRail(zoneId: ZoneId, lang: Lang, onBack: () => void, onNext?: (id: ZoneId) => void): RailItem[] {
   const next = nextZoneId(zoneId);
   if (!next || !onNext) return [{ id: 'map', label: tr(lang, 'railBackMap'), icon: <ArrowLeftCircle aria-hidden="true" />, onClick: onBack }];
   const name = ZONE_TEXT[next].title[lang];

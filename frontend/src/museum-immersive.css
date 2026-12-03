@@ -1,0 +1,215 @@
+/* Nhà trưng bày dạng "trợ lý ảo toàn màn hình": gian chính (.mi-hall) và bên trong một chủ đề (.mi-topic).
+   Dùng chung khung .zone-immersive / .zi-* (immersive.css); mọi quy tắc ở đây có tiền tố .mi-* hoặc nằm dưới .mi-hall / .mi-topic
+   nên không đổi giao diện 4 khu còn lại. Giá trị theo tai_lieu_bo_sung/02_thiet_ke_va_bao_cao/nha-trung-bay/mockup. */
+
+.mi-label { margin: 6px 2px 0; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--zi-gold);
+  text-shadow: 0 1px 4px #000; }
+
+/* ------------------------------------------------------------------ gian chính */
+.mi-hall .zi-guide { height: 41vh; }
+.mi-topics { display: grid; gap: 8px; }
+.mi-topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mi-topic-card { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 16px 10px 12px; text-align: left; cursor: pointer;
+  border-radius: 14px; border: 1px solid var(--zi-line); background: var(--zi-panel-2); color: var(--zi-ink);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 4px 14px #0004; }
+.mi-topic-card:hover, .mi-topic-card:focus-visible { border-color: var(--zi-gold); background: #164854d9; }
+.mi-topic-card:focus-visible { outline: 3px solid #f4cf83; outline-offset: 2px; }
+.mi-topic-no { flex: 0 0 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--zi-gold-soft);
+  background: #0a242d; color: var(--zi-gold); font: 600 20px Georgia, "DejaVu Serif", serif; }
+.mi-topic-text { display: grid; gap: 2px; min-width: 0; }
+.mi-topic-text small { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--zi-gold); }
+.mi-topic-text strong { font-size: 14.5px; font-weight: 500; line-height: 1.3; }
+/* Tối đa 3 câu gợi ý ở gian chính */
+.mi-hall:not([data-talking]) .chat-suggest button:nth-of-type(n + 4) { display: none; }
+
+.mi-panel .mi-panel-note { margin: 0 0 12px; font-size: 13px; color: #b8cdc9; }
+.mi-overview-content { display: grid; gap: 12px; }
+.mi-related { display: flex; flex-wrap: wrap; gap: 8px; }
+.mi-links { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.mi-links a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; min-height: 40px; border-radius: 9px; border: 1px solid #b8ad97;
+  color: #5b3a12; font-size: 13px; background: #fbf7ee; }
+.mi-links a:hover { border-color: var(--acc, #8a4b2a); }
+.mi-links svg { flex-shrink: 0; }
+
+/* ------------------------------------------------------------------ bên trong một chủ đề */
+.mi-topic { --acc: #2f6f8f; --acc-l: #8fc7e6; }
+.mi-topic .zi-bg { background: #071e26; }
+.mi-topic .zi-bg .mi-bg-img { width: 100%; height: 100%; object-fit: cover; display: block; filter: blur(4px) saturate(1.05); transform: scale(1.04); }
+.mi-topic .zi-shade { background: linear-gradient(90deg, #04161de6 0%, #04161dc0 40%, #04161d73 75%, #04161d99 100%),
+  linear-gradient(180deg, #04161dbb 0%, transparent 22%, transparent 70%, #04161dcc 100%); }
+
+/* Thanh 4 chủ đề */
+.mi-tabs { position: absolute; top: calc(104px + env(safe-area-inset-top)); left: 150px; right: 40px; z-index: 5; display: flex; gap: 10px; }
+.mi-tab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 14px; cursor: pointer; text-align: left;
+  background: #0b2f3a99; border: 1px solid var(--zi-line); color: #d9e6e4; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.mi-tab b { font: 600 20px Georgia, "DejaVu Serif", serif; color: #cfe0dc; opacity: .8; }
+.mi-tab span { font-size: 13.5px; line-height: 1.25; }
+.mi-tab:hover { border-color: var(--zi-gold-soft); }
+.mi-tab:focus-visible { outline: 3px solid #f4cf83; outline-offset: 2px; }
+.mi-tab[aria-selected="true"] { background: var(--acc); border-color: transparent; color: #fff; box-shadow: 0 6px 20px #0006; }
+.mi-tab[aria-selected="true"] b { color: #fff; opacity: 1; }
+
+/* Cột trái: chủ đề + danh sách hiện vật (bắt đầu ở x = 500px để không che tay nhân vật) */
+.mi-side { position: absolute; top: calc(168px + env(safe-area-inset-top)); left: 500px; width: 320px; bottom: 162px; z-index: 4;
+  display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.mi-head { display: flex; gap: 12px; align-items: flex-start; }
+.mi-num { font: 500 46px/.95 Georgia, "DejaVu Serif", serif; color: var(--acc-l); text-shadow: 0 4px 18px #0008; }
+.mi-head small { display: block; margin: 2px 0 3px; color: var(--acc-l); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; }
+.mi-head h2 { margin: 0; font: 500 17px/1.25 Georgia, "DejaVu Serif", serif; color: var(--zi-ink); text-shadow: 0 3px 14px #000a; }
+.mi-story { padding: 9px 12px; border-left: 3px solid var(--acc-l); border-radius: 4px 12px 12px 4px; background: #0b2f3a8c;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 13.5px; line-height: 1.5; color: #d5e3e0; }
+.mi-story p { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.mi-story-actions { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.mi-story-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--zi-gold-soft); background: #0a242d; color: var(--zi-gold); font-size: 13px; font-weight: 600; }
+.mi-story-actions .mi-story-more { width: 32px; padding: 0; justify-content: center; border-color: var(--zi-line); color: #d5e3e0; }
+.mi-story-actions button:hover:not(:disabled) { border-color: var(--zi-gold); background: #123a45; }
+.mi-story-actions svg { width: 15px; height: 15px; }
+.mi-story-actions .mi-listen svg { fill: currentColor; }
+.mi-side .mi-label { color: var(--acc-l); margin: 4px 2px -2px; }
+.mi-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 2px; scrollbar-width: thin;
+  scrollbar-color: #e9bf7866 transparent; overscroll-behavior: contain; }
+.mi-row { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; border-radius: 12px; cursor: pointer; text-align: left;
+  background: #0b2f3a99; border: 1px solid var(--zi-line); color: var(--zi-ink); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.mi-row:hover { border-color: var(--zi-gold-soft); }
+.mi-row:focus-visible { outline: 3px solid #f4cf83; outline-offset: 1px; }
+.mi-thumb { flex: 0 0 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; background: #0a242d center / cover no-repeat;
+  color: #6f8a86; font: 600 15px Georgia, serif; }
+.mi-row-text { flex: 1; min-width: 0; display: grid; }
+.mi-row-text b { font-weight: 500; font-size: 13.5px; line-height: 1.3; }
+.mi-row-text i { font-style: normal; font-size: 11.5px; color: #9fb6b2; }
+.mi-row[aria-current="true"] { background: var(--acc); border-color: transparent; box-shadow: 0 6px 18px #0007; }
+.mi-row[aria-current="true"] .mi-row-text i { color: #ffffffcc; }
+
+/* Thẻ câu chuyện hiện vật (nền giấy sáng) */
+.mi-card { position: absolute; top: calc(172px + env(safe-area-inset-top)); left: 844px; right: 40px; bottom: 150px; z-index: 4;
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 6px; background: #f4efe4; color: #2a241b; box-shadow: 0 18px 44px #000b; }
+.mi-card[aria-hidden="true"] { visibility: hidden; }
+.mi-media { flex: 0 0 230px; min-height: 0; display: flex; gap: 8px; padding: 10px; background: #e6dfcf; }
+.mi-main-im { position: relative; flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 3px; overflow: hidden; background: #ddd5c3; cursor: zoom-in; }
+.mi-main-im img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mi-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 10px 6px; text-align: left; font-size: 12px; color: #fff;
+  background: linear-gradient(transparent, #000000b0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi-strip { flex: 0 0 80px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.mi-strip button { flex: 1; min-height: 0; padding: 0; border: 0; border-radius: 3px; overflow: hidden; background: #cfc6b2; cursor: pointer; }
+.mi-strip button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mi-strip button.on { outline: 3px solid var(--acc); outline-offset: -3px; }
+.mi-strip .mi-more-im { display: grid; place-items: center; font-size: 12px; color: #5b5243; background: #d8d0be; }
+.mi-strip button:focus-visible, .mi-main-im:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px; }
+.mi-none { flex: 1; display: grid; place-content: center; gap: 4px; padding: 10px; text-align: center; border: 1.5px dashed #b8ad97; border-radius: 4px;
+  color: #6b604c; font-size: 13px; overflow: auto; }
+.mi-none p { margin: 0; }
+.mi-none .mi-links { justify-items: center; }
+.mi-card-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 20px 0; }
+.mi-kicker { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.mi-card h2 { margin: 2px 0 8px; font: 600 21px/1.2 Georgia, "DejaVu Serif", serif; color: #1d1810; }
+.mi-text { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; font-size: 14px; line-height: 1.58; scrollbar-width: thin; overscroll-behavior: contain; }
+.mi-card .mi-text p { margin: 0 0 8px; font-size: 14px; line-height: 1.58; color: #2a241b; text-shadow: none; animation: none; }
+.mi-card .mi-text .tr-note { font-size: 12px; color: #6b604c; font-style: italic; }
+.mi-text:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.mi-more-src { margin: 6px 0 10px; padding: 10px 12px; border-radius: 8px; background: #e9e2d2; }
+.mi-card .mi-more-src .zone-sources { margin: 0; color: #2a241b; font-size: 12.5px; }
+.mi-card .mi-more-src .zone-sources a { color: #2d6b4a; }
+.mi-card .mi-text .mi-needs { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 8px; font-size: 12.5px; color: #8a4b12; }
+.mi-needs svg { flex: none; margin-top: 2px; }
+.mi-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 20px 12px; border-top: 1px solid #d9d0bd; }
+.mi-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.mi-src, .mi-warn { max-width: 100%; padding: 4px 10px; border: 0; border-radius: 999px; cursor: pointer; font-size: 11.5px; line-height: 1.4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi-src { color: #4b4335; background: #e9e2d2; }
+.mi-warn { color: #8a4b12; background: #f6e2c4; }
+.mi-src:hover, .mi-warn:hover { filter: brightness(.96); }
+.mi-src:focus-visible, .mi-warn:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.mi-btns { margin-left: auto; display: flex; gap: 8px; }
+.mi-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  font-size: 13.5px; font-weight: 600; background: var(--acc); color: #fff; border: 1.5px solid var(--acc); }
+.mi-btn.ghost { background: transparent; color: var(--acc); }
+.mi-btn svg { width: 15px; height: 15px; }
+.mi-btn.mi-play svg { fill: currentColor; }
+.mi-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.mi-btn:focus-visible { outline: 3px solid var(--acc-l); outline-offset: 2px; }
+.mi-btn:disabled { opacity: .55; cursor: default; }
+
+/* Nhân vật: ~40vh, cách đáy ~70px, phần dưới mờ dần; không che cột hiện vật */
+.mi-topic .zi-guide { left: 40px; bottom: 70px; height: 40vh; }
+.mi-topic .zi-guide .soldier-sprite { -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+
+/* Ô hỏi + câu gợi ý (ChatDock) ở đáy, bên phải nhân vật */
+.mi-topic .zi-chat.mi-ask { left: 500px; right: 40px; top: auto; bottom: calc(30px + env(safe-area-inset-bottom)); }
+.mi-topic .mi-ask .chat-immersive { position: relative; }
+.mi-topic .mi-ask .chat-form2 { min-height: 70px; }
+.mi-topic:not([data-talking]) .mi-ask :is(.chat-note, .chat-dock-top, .chat-panel) { display: none; }
+.mi-topic:not([data-talking]) .mi-ask .chat-stream { overflow: visible; padding: 0; }
+.mi-topic:not([data-talking]) .mi-ask .chat-suggest { flex-direction: row; flex-wrap: nowrap; overflow: hidden; padding-right: 220px; }
+.mi-topic:not([data-talking]) .mi-ask .chat-suggest button { flex: none; min-height: 36px; padding: 7px 12px; font-size: 13.5px; }
+.mi-topic:not([data-talking]) .mi-ask .chat-suggest button:nth-of-type(n + 3) { display: none; }
+/* Đang hỏi đáp: lịch sử mở thành lớp phủ đúng chỗ thẻ câu chuyện */
+.mi-topic[data-talking] .mi-ask .chat-stream { position: absolute; left: 344px; right: 0; bottom: calc(100% + 12px);
+  height: calc(100dvh - 172px - 30px - 12px - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 12px 16px 16px; border-radius: 6px; background: #0c2f3a; border: 1px solid var(--zi-line); box-shadow: 0 18px 44px #000b;
+  /* dải đầu không cuộn, giữ chỗ cho nút "Quay lại hiện vật" */
+  border-top: 50px solid #0c2f3a; background-clip: padding-box; }
+.mi-chat-back, .mi-show-chat { position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 14px;
+  border-radius: 999px; cursor: pointer; font-size: 13.5px; font-weight: 600; border: 1px solid var(--zi-gold-soft); background: #0a242d; color: var(--zi-gold);
+  box-shadow: 0 4px 14px #0006; }
+.mi-chat-back svg, .mi-show-chat svg { width: 16px; height: 16px; }
+.mi-chat-back:hover, .mi-show-chat:hover { border-color: var(--zi-gold); background: #123a45; }
+.mi-chat-back:focus-visible, .mi-show-chat:focus-visible { outline: 3px solid #f4cf83; outline-offset: 2px; }
+.mi-chat-back { top: calc(180px + env(safe-area-inset-top)); left: 858px; }
+.mi-show-chat { right: 40px; bottom: calc(118px + env(safe-area-inset-bottom)); }
+
+@media (max-width: 1180px) and (min-width: 601px) {
+  .mi-side { left: 360px; width: 290px; }
+  .mi-card { left: 670px; }
+  .mi-topic .zi-chat.mi-ask { left: 360px; }
+  .mi-topic[data-talking] .mi-ask .chat-stream { left: 310px; }
+  .mi-chat-back { left: 684px; }
+  .mi-topic .zi-guide { height: 30vh; left: 10px; }
+}
+
+/* ------------------------------------------------------------------ Điện thoại */
+@media (max-width: 600px) {
+  /* gian chính */
+  .mi-hall .zi-guide { left: -16%; height: 21vh; }
+  .mi-topic-grid { gap: 8px; }
+  .mi-topic-card { min-height: 52px; padding: 8px 10px; gap: 10px; }
+  .mi-topic-no { flex-basis: 30px; height: 30px; font-size: 16px; }
+  .mi-topic-text small { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--zi-ink); font-weight: 600; line-height: 1.25; }
+  .mi-topic-text strong { display: none; }
+  .mi-hall:not([data-talking]) .chat-suggest button:nth-of-type(n + 3) { display: none; }
+
+  /* bên trong chủ đề */
+  .mi-tabs { top: calc(76px + env(safe-area-inset-top)); left: 10px; right: 0; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-right: 10px; }
+  .mi-tabs::-webkit-scrollbar { display: none; }
+  .mi-tab { flex: 0 0 auto; padding: 7px 11px; }
+  .mi-tab b { font-size: 16px; }
+  .mi-tab span { font-size: 12.5px; white-space: nowrap; }
+  .mi-side { top: calc(128px + env(safe-area-inset-top)); left: 12px; right: 0; width: auto; bottom: auto; gap: 6px; }
+  .mi-head, .mi-story { display: none; }
+  .mi-side .mi-label { margin: 0 2px; }
+  .mi-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 2px 12px 2px 2px; }
+  .mi-list::-webkit-scrollbar { display: none; }
+  .mi-row { max-width: 210px; padding: 5px 10px 5px 5px; }
+  .mi-thumb { flex-basis: 34px; height: 34px; }
+  .mi-row-text b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mi-row-text i { display: none; }
+  .mi-card { top: calc(206px + env(safe-area-inset-top)); left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .mi-media { flex-basis: 190px; padding: 8px; }
+  .mi-strip { flex-basis: 64px; }
+  .mi-card-body { padding: 12px 14px 0; }
+  .mi-card h2 { font-size: 19px; }
+  .mi-foot { padding: 8px 14px 10px; gap: 6px; }
+  .mi-chips { flex-wrap: nowrap; width: 100%; }
+  .mi-src { flex: 0 1 auto; }
+  .mi-btns { margin-left: 0; width: 100%; }
+  .mi-btn { flex: 1; }
+  .mi-topic .zi-guide { display: none; }
+  .mi-topic .zi-chat.mi-ask { left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .mi-topic .mi-ask .chat-stream { margin-bottom: 0; }
+  .mi-topic .mi-ask .chat-form2 { min-height: 60px; }
+  .mi-topic:not([data-talking]) .mi-ask .chat-suggest { display: none; }
+  .mi-topic[data-talking] .mi-ask .chat-stream { left: 0; height: calc(100dvh - 206px - 14px - 10px - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    bottom: calc(100% + 10px); padding: 10px 12px 12px; border-top-width: 48px; }
+  .mi-chat-back { top: calc(212px + env(safe-area-inset-top)); left: 22px; }
+  .mi-show-chat { top: calc(124px + env(safe-area-inset-top)); bottom: auto; right: 12px; min-height: 30px; padding: 4px 10px; font-size: 12px; }
+}

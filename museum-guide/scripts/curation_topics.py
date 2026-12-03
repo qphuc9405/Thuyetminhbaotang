@@ -90,7 +90,7 @@ INTRO = {
 TOPICS = [
     dict(
         id="topic-1", no=1,
-        short=("Chia cắt", "Division", "分隔"),
+        short=("Dòng sông chia cắt", "The dividing river", "分隔的河流"),
         title=("Hiệp định Giơ-ne-vơ và giới tuyến quân sự tạm thời", "The Geneva Agreement and the provisional demarcation line", "日内瓦协定与临时军事分界线"),
         subtitle=("Khởi đầu của chia cắt – vạch nên vĩ tuyến 17 (1954)", "Where the division began – drawing the 17th parallel (1954)", "分隔的开始——划定十七度线（1954）"),
         room=(12.5, 29.0), focus=(14.0, 45.0, 2.0),
@@ -162,7 +162,7 @@ TOPICS = [
         ]),
     dict(
         id="topic-2", no=2,
-        short=("Lũy thép Vĩnh Linh", "Vinh Linh, the steel rampart", "钢铁堡垒永灵"),
+        short=("Lũy thép tuyến đầu", "Steel rampart at the front line", "前线钢铁堡垒"),
         title=("Tinh thần không khuất phục của người dân Vĩnh Linh và cuộc chiến đấu bảo vệ địa đầu giới tuyến",
                "The unyielding spirit of Vinh Linh and the defence of the front line", "永灵人民不屈的精神与保卫分界线前沿的战斗"),
         subtitle=("Bám đất, bám làng nơi tuyến đầu", "Holding on to land and village at the front line", "坚守前线的土地与村庄"),
@@ -208,7 +208,7 @@ TOPICS = [
         ]),
     dict(
         id="topic-3", no=3,
-        short=("Khát vọng thống nhất", "Longing for reunification", "统一的渴望"),
+        short=("Nam Bắc một nhà", "North and South, one family", "南北一家"),
         title=("Nhân dân vùng Nam vĩ tuyến 17 với cuộc đấu tranh vì khát vọng thống nhất đất nước",
                "The people south of the 17th parallel and their struggle for reunification", "十七度线以南人民为国家统一而进行的斗争"),
         subtitle=("Vượt qua chia cắt, giữ niềm tin, hướng về ngày sum họp", "Overcoming division, keeping faith in reunion", "跨越分隔，坚守信念，盼望团圆"),
@@ -259,7 +259,7 @@ TOPICS = [
         ]),
     dict(
         id="topic-4", no=4,
-        short=("Giải phóng – Hồi sinh", "Liberation – Rebirth", "解放与新生"),
+        short=("Ngày đôi bờ sum họp", "The two banks reunited", "两岸团聚"),
         title=("Vĩ tuyến 17 sau giải phóng Quảng Trị năm 1972", "The 17th parallel after the liberation of Quang Tri in 1972", "1972年广治解放后的十七度线"),
         subtitle=("Đôi bờ sum họp, gỡ bom mìn, hồi sinh quê hương", "The banks reunited, mines cleared, the land reborn", "两岸团圆，排雷复耕，家园新生"),
         room=(88.5, 37.0), focus=(86.0, 50.0, 1.55), scene=None,

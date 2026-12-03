@@ -95,7 +95,7 @@ function HomeNarrationButton({ lang }: { lang: Lang }) {
 
 export default function App({ initialVisited = [], onZoneVisited, account }: {
   initialVisited?: ZoneId[]; onZoneVisited?: (zone: ZoneId) => Promise<ZoneId[]>;
-  /** Nút tài khoản (MuseumAccount): viên thuốc trong hàng nút ở bản đồ 5 khu (`map`) và 4 khu toàn màn hình (`toolbar`), bản nổi ở Nhà trưng bày. */
+  /** Nút tài khoản (MuseumAccount): viên thuốc trong hàng nút ở bản đồ 5 khu (`map`) và 5 khu toàn màn hình (`toolbar`). */
   account?: (variant: AccountVariant) => ReactNode;
 } = {}) {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
@@ -424,16 +424,15 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   }, [active, assistant, lang]);
 
 
-  const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
-    onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} />;
   // Bản đồ 5 khu: nút tài khoản nằm cùng hàng nút như 4 khu, kèm vòng thời gian còn lại.
   const homeTools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
     onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} extra={account?.('map')} />;
 
   const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
-  // Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp: trợ lý ảo toàn màn hình, chat nằm ngay trong trang (không có nút nổi / ngăn kéo).
-  const immersiveZone = !!active && active.id !== 'museum';
+  // Cả 5 khu (Nhà trưng bày, Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp): trợ lý ảo toàn màn hình, chat nằm ngay trong trang
+  // (không có nút nổi / ngăn kéo). Bản đồ 5 khu giữ nút trợ lý nổi và ngăn kéo.
+  const immersiveZone = !!active;
   const dockProps = { talks, busy: chatBusy, query, setQuery, onSend: (q?: string) => void send(q), onMic: SpeechCtor ? () => speechInput() : undefined,
     listening, micNote, autoRead, onAutoRead: toggleAutoRead, onFeedback: giveFeedback, onClear: resetChat, scope: chatScope(chatCfg.context),
     chip: placeName(chatCfg, lang) || undefined, historyPlace: threadKey in ZONE_TEXT ? ZONE_TEXT[threadKey as ZoneId].title[lang] : t('wholeSite'), suggestions: chatCfg.suggestions, placeholder: chatCfg.placeholder || t('askPlaceholder') };
@@ -517,16 +516,15 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     );
   } else {
     const onNext = (id: ZoneId) => { const z = zones.find(x => x.id === id); if (z) openZone(z); };
-    const common = { onBack: backHome, tools, onNext };
     const immersive: ImmersiveProps = {
       chat: dockProps,
-      tools: ({ onListen, listening: narrating }) => <VisitToolbar variant="round" fullscreen={fullscreen} sharing={sharing} copied={copied}
-        onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} onMap={backHome} onListen={onListen} listening={narrating}
-        extra={account?.('toolbar')} />,
+      tools: ({ onListen, listening: narrating, onMap, mapLabel }) => <VisitToolbar variant="round" fullscreen={fullscreen} sharing={sharing} copied={copied}
+        onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} onMap={onMap ?? backHome} mapLabel={mapLabel}
+        onListen={onListen} listening={narrating} extra={account?.('toolbar')} />,
     };
     page = (
       <>
-        {active.id === 'museum' && <MuseumTopics key={active.id} {...common} />}
+        {active.id === 'museum' && <MuseumTopics key={active.id} onBack={backHome} onNext={onNext} immersive={immersive} />}
         {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView key={active.id} onBack={backHome} onNext={onNext} immersive={immersive} zoneId={active.id} background={active.image} />}
         {(active.id === 'monument' || active.id === 'union') && <PlaceView key={active.id} onBack={backHome} onNext={onNext} immersive={immersive} zoneId={active.id} />}
       </>
@@ -536,7 +534,6 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     <LangContext.Provider value={lang}>
       <AssistantContext.Provider value={assistant}><AutoPlayContext.Provider value={!holdAutoPlay}>
         {active && (!chatOpen || immersiveZone) && toast}{page}{launcher}{chatDrawer}
-        {active?.id === 'museum' && account?.('floating')}
         {askLang && <LanguageDialog current={lang} onPick={pickFirstLang} />}
       </AutoPlayContext.Provider></AssistantContext.Provider>
     </LangContext.Provider>

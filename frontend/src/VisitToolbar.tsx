@@ -19,9 +19,11 @@ type Props = {
   onListen?: () => void;
   listening?: boolean;
   extra?: ReactNode;
+  /** Chỉ dùng với `round`: nhãn của nút `onMap` (mặc định "Bản đồ" / "Quay lại bản đồ"). */
+  mapLabel?: { short: string; long: string };
 };
 
-export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, variant = 'bar', onMap, onListen, listening = false, extra }: Props) {
+export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, variant = 'bar', onMap, onListen, listening = false, extra, mapLabel }: Props) {
   const lang = useLang();
   const t = useT();
   const { muted } = useAudio();
@@ -72,6 +74,8 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
 
   const round = variant === 'round';
   const listenLabel = t(listening ? 'pause' : 'listenZone');
+  const mapLong = mapLabel?.long ?? t('backMap');
+  const mapShort = mapLabel?.short ?? t('toolMap');
   const langButton = (content: ReactNode) => (
     <button type="button" className="toolbar-lang" ref={trigger} onClick={() => setOpenMenu(v => (v === 'lang' ? null : 'lang'))} onKeyDown={e => {
       if (e.key === 'ArrowDown' && open !== 'lang') { e.preventDefault(); e.stopPropagation(); setOpenMenu('lang'); }
@@ -94,8 +98,8 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
       {round ? (
         <div className="round-toolbar" role="group" aria-label={t('tools')}>
           {langButton(<><span className="round-face lang-face" aria-hidden="true">{locale.short}</span><small aria-hidden="true">{t('language')}</small></>)}
-          {onMap && <button type="button" data-secondary="" onClick={onMap} aria-label={t('backMap')} title={t('backMap')}>
-            <span className="round-face"><MapIcon aria-hidden="true" /></span><small aria-hidden="true">{t('toolMap')}</small></button>}
+          {onMap && <button type="button" data-secondary="" onClick={onMap} aria-label={mapLong} title={mapLong}>
+            <span className="round-face"><MapIcon aria-hidden="true" /></span><small aria-hidden="true">{mapShort}</small></button>}
           {onListen && <button type="button" data-secondary="" onClick={onListen} aria-pressed={listening} aria-label={listenLabel} title={listenLabel}>
             <span className="round-face">{listening ? <Pause aria-hidden="true" /> : <Headphones aria-hidden="true" />}</span><small aria-hidden="true">{t('toolListen')}</small></button>}
           <button type="button" data-secondary="" onClick={onFullscreen} aria-pressed={fullscreen} aria-label={screen} title={screen}>
@@ -126,7 +130,7 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
       {!round && extra}
       <div id={moreId} ref={moreMenu} className="toolbar-more-menu" role="menu" aria-label={t('moreTools')} hidden={open !== 'more'} onKeyDown={menuKeys}>
         {round && onMap && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { close(); onMap(); }}>
-          <MapIcon aria-hidden="true" /><span>{t('backMap')}</span>
+          <MapIcon aria-hidden="true" /><span>{mapLong}</span>
         </button>}
         {round && onListen && <button type="button" role="menuitemcheckbox" aria-checked={listening} tabIndex={-1} onClick={() => { close(); onListen(); }}>
           {listening ? <Pause aria-hidden="true" /> : <Headphones aria-hidden="true" />}<span>{listenLabel}</span>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup Nhà trưng bày</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.chat{bottom:150px}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:880px}
+.tcard{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel-2);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 4px 14px #0004}
+.tcard .no{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e9bf7826;border:1px solid var(--gold-soft);color:var(--gold);font:600 18px Georgia,"DejaVu Serif",serif}
+.tcard small{display:block;color:var(--gold);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.tcard strong{display:block;font-size:14px;font-weight:500;line-height:1.35}
+.tcard.on{border-color:var(--gold);background:#164854d9}
+.sec{text-shadow:0 1px 4px #000,0 0 12px #000;font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:4px 2px -4px}
+.items{display:flex;gap:10px;max-width:880px;overflow:hidden}
+.icard{flex:1 1 0;min-width:0;border-radius:14px;overflow:hidden;background:var(--panel-2);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 4px 14px #0004}
+.icard .ph{height:84px;background:#0a242d center/cover;display:grid;place-items:center;color:#7d9894}
+.icard .ph svg{width:26px;height:26px}
+.icard span{display:block;padding:8px 10px 10px;font-size:13px;line-height:1.35}
+.icard.on{border-color:var(--gold)}
+.steps{display:flex;gap:6px;margin-top:8px}
+.steps i{width:26px;height:4px;border-radius:9px;background:#ffffff33}.steps i.on{background:var(--gold)}
+.item{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+.item .pic{border-radius:12px;overflow:hidden;background:#f4efe4;border:1px solid var(--line)}
+.item .pic img{display:block;width:100%;height:250px;object-fit:contain;background:#f4efe4}
+.item .pic small{display:block;background:#0a242d;color:#b8cdc9;font-size:11.5px;padding:6px 8px;line-height:1.35}
+.item h2{margin:0 0 6px;font:500 22px/1.25 Georgia,"DejaVu Serif",serif;color:var(--ink)}
+.item .nav{display:flex;gap:8px;margin-left:auto}
+.item .nav span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:#ffffff10}
+.item .nav svg{width:16px;height:16px}
+.item .top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.item .top small{color:var(--gold);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.item p{font-size:15px}
+.bubble.wide{max-width:880px}
+body.m .topics{grid-template-columns:1fr 1fr;gap:8px}
+body.m .tcard{padding:8px 9px;gap:8px}
+body.m .tcard .no{width:30px;height:30px;font-size:15px}
+body.m .tcard small{font-size:10px}
+body.m .tcard strong{font-size:13.5px;font-weight:600}body.m .ctx{display:block}
+body.m .items{overflow-x:auto}
+body.m .icard{flex:0 0 132px}
+body.m .icard .ph{height:72px}
+body.m .icard span{font-size:12px}
+body.m .item{grid-template-columns:1fr;gap:10px}
+body.m .item .pic img{height:190px}
+body.m .item h2{font-size:18px}
+body.m .item p{font-size:14px}
+body.m .chat{bottom:126px}
+body.m .chat .chips{margin-left:0;align-items:flex-start}
+body.m.view-hall .chat .chips,body.m.view-topic .chat .chips,body.m.view-chude .chat .chips,body.m.view-khanhtiet .chat .chips{margin-left:34%;align-items:flex-end}
+.guide{height:40.96vh}
+body.m .guide{height:21.1vh;left:-14%}
+body.view-hall .shade{background:linear-gradient(90deg,#04161d99 0%,#04161d33 30%,transparent 55%,#04161d40 100%),linear-gradient(180deg,#04161d80 0%,transparent 18%,transparent 70%,#04161dcc 100%)}
+body.m.view-hall .shade{background:linear-gradient(180deg,#04161daa 0%,#04161d33 20%,#04161d22 55%,#04161de6 100%)}
+.bg.fit{background:none}
+.bg.fit::before{content:"";position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(28px) brightness(.55)}
+.bg.fit::after{content:"";position:absolute;inset:0;background:var(--img) center/contain no-repeat}
+body.m .bg.fit::after{background-size:auto 62%;background-position:58% 42%}
+.bg.fit.native::after{background-size:auto min(725px,100%);background-position:62% 55%}
+body.m .bg.fit.native::after{background-size:auto 70%;background-position:50% 40%}
+</style></head>
+<body>
+<div class="stage" id="app"></div>
+<script src="icons.js"></script>
+<script>
+const P='a';
+const q=new URLSearchParams(location.search);const mobile=q.get('m')==='1';const view=q.get('view')||'hall';
+if(mobile)document.body.classList.add('m');document.body.classList.add('view-'+view);
+const tool=(ic,tip,cls='')=>`<div class="tool ${cls}" title="${tip}">${ic}<span class="tip">${tip}</span></div>`;
+const tools=mobile?tool('VI','Ngôn ngữ','lang')+tool(I.more,'Thêm')+ACCT
+ :tool('VI','Ngôn ngữ','lang')+tool(I.map,'Bản đồ')+tool(I.head,'Nghe')+tool(I.full,'Phóng to')+tool(I.vol,'Âm thanh')+tool(I.share,'Chia sẻ')+ACCT;
+const chips=l=>`<div class="chips">${l.map(s=>`<div class="chip">${I.msg}<span>${s}</span></div>`).join('')}</div>`;
+const TOPICS=[['1','Dòng sông chia cắt','Hiệp định Giơ-ne-vơ và giới tuyến quân sự tạm thời'],['2','Lũy thép tuyến đầu','Tinh thần không khuất phục của người dân Vĩnh Linh'],['3','Nam Bắc một nhà','Nhân dân vùng Nam vĩ tuyến 17 với khát vọng thống nhất'],['4','Ngày đôi bờ sum họp','Vĩ tuyến 17 sau giải phóng Quảng Trị năm 1972']];
+const ITEMS=[['Văn bản Hiệp định Giơ-ne-vơ (1954)',''],['Bản đồ giới tuyến và khu phi quân sự','arch/FIG_P027_1.png'],['Sổ thông hành, giấy phép qua giới tuyến',''],['Trang phục, phù hiệu lực lượng làm nhiệm vụ','arch/1793372536051_268603395816751780_6446343461710271592_2aa4e19b310a316b96a9e37dabe0ea60.jpg']];
+let bg,kicker,title,rail,chat,guide='/guides/museum-present.png',ph;
+if(view==='hall'){
+ bg=q.get('bg')==='ngoai'?'/museum-3d.png':'/museum-room.webp';kicker='Bờ Bắc · Gian trưng bày';title='Nhà trưng bày Vĩ tuyến 17';ph='Hỏi về Nhà trưng bày Vĩ tuyến 17…';
+ rail=[['book','Câu chuyện'],['img','Ảnh tư liệu'],['next','Điểm tiếp theo']];
+ chat=`<div class="bubble wide"><p>Nhà trưng bày "Vĩ tuyến 17 và khát vọng thống nhất" kể lại lịch sử đôi bờ Hiền Lương – Bến Hải qua ảnh, tài liệu và hiện vật. Ở gian khánh tiết có tượng Chủ tịch Hồ Chí Minh và mảng phù điêu. Gian trưng bày chính chia thành bốn chủ đề nối tiếp nhau.</p><span class="listen">${I.play} Nghe thuyết minh khu này</span></div>
+ <div class="sec">Bốn chủ đề trưng bày</div>
+ <div class="topics">${TOPICS.map(t=>`<div class="tcard"><span class="no">${t[0]}</span><span>${mobile?`<strong>${t[1]}</strong>`:`<small>${t[1]}</small><strong>${t[2]}</strong>`}</span></div>`).join('')}</div>
+ ${chips(mobile?['Nhà trưng bày có những chủ đề nào?','Hiệp định Genève quy định gì về vĩ tuyến 17?']:['Nhà trưng bày có những chủ đề nào?','Hiệp định Genève quy định gì về vĩ tuyến 17?','Loa phát thanh ở hai bờ dùng để làm gì?'])}`;
+}else if(view==='khanhtiet'){
+ bg='/room-khanhtiet.jpg';kicker='Nhà trưng bày · Gian khánh tiết';title='Gian khánh tiết';ph='Hỏi về Gian khánh tiết…';
+ rail=[['map','Gian chính'],['img','Ảnh tư liệu'],['next','Chủ đề 1']];
+ chat=`<div class="bubble wide"><p>Ở gian khánh tiết có tượng Chủ tịch Hồ Chí Minh và mảng phù điêu. Từ đây, gian trưng bày chính kể lại vĩ tuyến 17 qua bốn chủ đề nối nhau theo dòng lịch sử: Hiệp định Giơ-ne-vơ và giới tuyến quân sự tạm thời; tinh thần không khuất phục của Vĩnh Linh; nhân dân vùng Nam vĩ tuyến 17 với khát vọng thống nhất; và vĩ tuyến 17 sau giải phóng Quảng Trị năm 1972.</p><span class="listen">${I.play} Nghe thuyết minh gian này</span></div>
+ <div class="sec">Bắt đầu hành trình</div>
+ <div class="topics">${TOPICS.map((t,k)=>`<div class="tcard ${k===0?'on':''}"><span class="no">${t[0]}</span><span>${mobile?`<strong>${t[1]}</strong>`:`<small>${t[1]}</small><strong>${t[2]}</strong>`}</span></div>`).join('')}</div>
+ ${chips(['Nhà trưng bày có những chủ đề nào?','Hiệp định Genève quy định gì về vĩ tuyến 17?'])}`;
+}else if(view==='chude'){
+ const T={
+  2:{bg:'/room-t2.jpg',title:'Lũy thép Vĩnh Linh',ov:'Ở Vĩnh Linh, địa đạo gắn với việc bảo vệ dân làng dưới bom đạn, còn hệ thống truyền thanh giữ tiếng nói của bờ Bắc trên giới tuyến. Dụng cụ đào, mảnh bom và sơ đồ loa giúp đọc những cách người dân bám làng và duy trì sinh hoạt.',
+     items:[['Dụng cụ đào địa đạo',''],['Mảnh bom, vỏ đạn',''],['Cuộc chiến “chọi loa” – loa 500W',''],['Cuộc chiến “chọi màu sơn”','']],qs:['Người dân Vĩnh Linh đào địa đạo để làm gì?'],next:'Chủ đề 3'},
+  3:{bg:'/room-t3.jpg',title:'Khát vọng thống nhất',ov:'Nhìn từ Gio Linh và các làng bờ Nam, giới tuyến hiện ra qua những việc cụ thể: giữ liên lạc với người thân và tổ chức vượt sông. Bưu thiếp ghi lại đường liên lạc của các gia đình. Tư liệu về bến đò giúp hiểu vai trò của du kích và người chèo đò.',
+     items:[['Thư từ, bưu thiếp qua giới tuyến','arch/FIG_P077_1.png'],['Cuộc chiến “chọi cờ” và 267 lá cờ','arch/1793372536051_268603395816751780_6446343461710271592_2aa4e19b310a316b96a9e37dabe0ea60.jpg'],['Mẹ Vĩnh Linh vá cờ',''],['Ngôi sao trên đỉnh cột cờ',''],['Đò vượt sông và du kích bờ Nam',''],['Khẩu hiệu “Nam Bắc là một nhà”','arch/1793372536221_268603395816751780_6446343461710271592_b43780ff336a16300a3bbffb5f741ca8.jpg']],qs:['Nhà trưng bày có những chủ đề nào?','Loa phát thanh ở hai bờ dùng để làm gì?'],next:'Chủ đề 4'},
+  4:{bg:'/room-t4.jpg',title:'Giải phóng – Hồi sinh',ov:'Năm 1972 là bước ngoặt của Quảng Trị. Mốc 30 tháng 4 năm 1975 đặt những đổi thay ở đôi bờ trong tiến trình thống nhất đất nước. Chủ đề theo dấu hai việc diễn ra song song ở địa phương: người dân nối lại việc qua sông và khôi phục đất canh tác ở Gio Linh.',
+     items:[['O du kích Hoàng Thị Chẩm cắm cờ ở Dốc Miếu',''],['Dốc Miếu và hàng rào McNamara sụp đổ',''],['Gỡ bom mìn, khai hoang, tái thiết',''],['Đôi bờ sum họp',''],['Sổ tay, nhật ký chiến trường','']],qs:['Nhà trưng bày có những chủ đề nào?','Bến đò trên sông Bến Hải có vai trò gì?'],next:'Về bản đồ'}}[q.get('t')||'2'];
+ const n=q.get('t')||'2';
+ bg=T.bg;kicker=`Nhà trưng bày · Chủ đề ${n}/4`;title=T.title;ph=`Hỏi về chủ đề ${T.title}…`;
+ rail=[['map','Gian chính'],['book','Câu chuyện chủ đề'],['img','Ảnh tư liệu'],['next',T.next]];
+ const its=mobile?T.items:T.items.slice(0,5);
+ chat=`<div class="bubble wide"><p>${T.ov}</p><span class="listen">${I.play} Nghe thuyết minh chủ đề</span><div class="steps">${[1,2,3,4].map(k=>`<i class="${k==n?'on':''}"></i>`).join('')}</div></div>
+ <div class="sec">Hiện vật trong chủ đề (${T.items.length})</div><div class="items">${its.map(it=>`<div class="icard"><div class="ph" style="${it[1]?`background-image:url('${P}/${it[1]}')`:''}">${it[1]?'':I.book}</div><span>${it[0]}</span></div>`).join('')}</div>
+ ${chips(T.qs)}`;
+}else{
+ bg='/museum/topic-1-geneva.webp';kicker='Nhà trưng bày · Chủ đề 1/4';title='Chia cắt';
+ rail=[['map','Gian chính'],['book','Câu chuyện chủ đề'],['img','Ảnh tư liệu'],['next','Chủ đề 2']];
+ const itemsRow=`<div class="sec">Hiện vật trong chủ đề</div><div class="items">${ITEMS.map((it,k)=>`<div class="icard ${view==='item'&&k===1?'on':''}"><div class="ph" style="${it[1]?`background-image:url('${P}/${it[1]}')`:''}">${it[1]?'':I.book}</div><span>${it[0]}</span></div>`).join('')}</div>`;
+ if(view==='topic'){
+  ph='Hỏi về chủ đề Chia cắt…';
+  chat=`<div class="bubble wide"><p>Đọc Hiệp định đình chỉ chiến sự ngày 20 tháng 7 năm 1954 cùng Tuyên bố cuối cùng ngày hôm sau để hiểu giới tuyến quân sự tạm thời được xác lập ra sao. Bản đồ khu phi quân sự cho thấy quy định trên văn bản được thể hiện trên thực địa như thế nào.</p>
+  <span class="listen">${I.play} Nghe thuyết minh chủ đề</span><div class="steps"><i class="on"></i><i></i><i></i><i></i></div></div>
+  ${itemsRow}${chips(['Hiệp định Giơ-ne-vơ được ký khi nào?','Khu phi quân sự rộng bao nhiêu?'])}`;
+ }else{
+  ph='Hỏi về Bản đồ giới tuyến…';guide=mobile?'':guide;
+  chat=`<div class="ctx">${I.pin.replace('<svg','<svg style="width:14px;height:14px"')} Đang xem: <b>Chia cắt › Bản đồ giới tuyến và khu phi quân sự</b></div>
+  <div class="bubble wide"><div class="item"><div class="pic"><img src="${P}/arch/FIG_P027_1.png" alt=""><small>Bản đồ khu phi quân sự – Vĩ tuyến 17 năm 1957 (ảnh trong sách)</small></div>
+  <div><div class="top"><small>Hiện vật 2/4</small><div class="nav"><span><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span><span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+  <h2>Bản đồ giới tuyến và khu phi quân sự</h2>
+  <p>Hai bên giới tuyến là khu phi quân sự. Ngày 30-8-1954, cột mốc đầu tiên được cắm ở Mũi Si; ranh giới phía Bắc có 133 cột mốc, phía Nam có 141 cột mốc, khu phi quân sự dài khoảng 20 km.</p>
+  <p>Nhân dân chỉ được qua lại ở 10 địa điểm: cầu Hiền Lương và 9 bến đò nối đôi bờ.</p>
+  <div class="cites"><span class="cite">${I.book} Đôi bờ giới tuyến (1954–1967), tr. 27, 48, 51</span></div>
+  <span class="listen">${I.play} Nghe thuyết minh hiện vật</span></div></div></div>
+  ${mobile?'':itemsRow}${chips(['Khu phi quân sự rộng bao nhiêu?'])}`;
+ }
+}
+const railHtml=(mobile?rail.filter(r=>r[0]!=='next').concat(view==='hall'?[['map','Bản đồ']]:[]):rail).map(([ic,l])=>`<button>${I[ic]}<span>${l}</span></button>`).join('');
+document.getElementById('app').innerHTML=`
+ <div class="bg ${(view==='hall'&&q.get('bg')!=='ngoai')||view==='khanhtiet'||view==='chude'?'fit'+(view==='hall'?'':' native'):''}" style="--img:url('${P}${bg}');background-image:url('${P}${bg}')"></div><div class="shade"></div>
+ <div class="badge"><div class="plate"><small>${kicker}</small><strong>${title}</strong></div></div>
+ <div class="tools">${tools}</div>
+ <div class="rail">${railHtml}</div>
+ ${guide?`<div class="guide"><img src="${P}${guide}" alt=""></div>`:''}
+ <div class="chat">${chat}</div>
+ <div class="ask"><div class="box"><span class="ph">${ph}</span><span class="mic">${I.mic}</span><span class="send">${I.send}</span></div></div>`;
+</script></body></html>

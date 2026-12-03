@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Câu chuyện hiện vật</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.bg{background:var(--bgimg) center/cover;filter:blur(4px) saturate(1.05);transform:scale(1.04)}
+.shade{background:linear-gradient(90deg,#04161de6 0%,#04161dc0 40%,#04161d73 75%,#04161d99 100%),linear-gradient(180deg,#04161dbb 0%,transparent 22%,transparent 70%,#04161dcc 100%)}
+.tabs{position:absolute;top:104px;left:150px;right:40px;display:flex;gap:10px;z-index:5}
+.tab{flex:1;display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:14px;background:#0b2f3a99;border:1px solid var(--line);backdrop-filter:blur(8px)}
+.tab b{font:600 20px Georgia,"DejaVu Serif",serif;color:#cfe0dc;opacity:.8}
+.tab span{font-size:13.5px;line-height:1.25;color:#d9e6e4}
+.tab.on{background:var(--acc);border-color:transparent;box-shadow:0 6px 20px #0006}
+
+/* cột trái: chủ đề + danh sách hiện vật */
+.side{position:absolute;top:168px;left:500px;width:320px;bottom:162px;display:flex;flex-direction:column;gap:10px;z-index:4}
+.head{display:flex;gap:12px;align-items:flex-start}
+.num{font:500 46px/0.95 Georgia,"DejaVu Serif",serif;color:var(--acc-l);text-shadow:0 4px 18px #0008}
+.head small{display:block;color:var(--acc-l);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;margin:2px 0 3px}
+.head h1{margin:0;font:500 17px/1.25 Georgia,"DejaVu Serif",serif;text-shadow:0 3px 14px #000a}
+.story .tt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.story{font-size:13.5px;line-height:1.5;color:#d5e3e0;background:#0b2f3a8c;border-left:3px solid var(--acc-l);border-radius:4px 12px 12px 4px;padding:9px 12px;backdrop-filter:blur(8px)}
+.story .listen{margin-top:6px;font-size:13px;padding:5px 11px}
+.sec{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-l);font-weight:600;margin:4px 2px -2px;text-shadow:0 1px 4px #000}
+.list{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border-radius:12px;background:#0b2f3a99;border:1px solid var(--line);backdrop-filter:blur(8px)}
+.row .th{flex:0 0 38px;height:38px;border-radius:8px;background:#0a242d center/cover;display:grid;place-items:center;color:#6f8a86;font:600 15px Georgia,serif}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:500;font-size:13.5px;line-height:1.3}
+.row .tx i{font-style:normal;font-size:11.5px;color:#9fb6b2}
+.row.on{background:var(--acc);border-color:transparent;box-shadow:0 6px 18px #0007}
+.row.on .tx i{color:#ffffffcc}
+
+/* cột phải: câu chuyện hiện vật */
+.ex{position:absolute;top:172px;left:844px;right:40px;bottom:150px;z-index:4;display:flex;flex-direction:column;background:#f4efe4;color:#2a241b;border-radius:6px;box-shadow:0 18px 44px #000b;overflow:hidden}
+.ex .media{flex:0 0 230px;display:flex;gap:8px;background:#e6dfcf;padding:10px}
+.ex .main-im{flex:1;background:#ddd5c3 center/contain no-repeat;border-radius:3px;position:relative}
+.ex .main-im span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000000b0);color:#fff;font-size:12px;padding:16px 10px 6px}
+.ex .strip{flex:0 0 80px;display:flex;flex-direction:column;gap:6px}
+.ex .strip div{flex:1;background:#cfc6b2 center/cover;border-radius:3px;min-height:0}
+.ex .strip div.on{outline:3px solid var(--acc);outline-offset:-3px}
+.ex .strip .more{display:grid;place-items:center;font-size:12px;color:#5b5243;background:#d8d0be}
+.ex .none{flex:1;border:1.5px dashed #b8ad97;border-radius:4px;display:grid;place-items:center;text-align:center;color:#6b604c;font-size:13px;padding:10px}
+.ex .body{flex:1;min-height:0;padding:14px 20px 0;display:flex;flex-direction:column}
+.ex .kick{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.ex h2{margin:2px 0 8px;font:600 21px/1.2 Georgia,"DejaVu Serif",serif;color:#1d1810}
+.ex .txt{flex:1;min-height:0;overflow:hidden;font-size:14px;line-height:1.58;-webkit-mask:linear-gradient(#000 82%,transparent)}
+.ex .txt p{margin:0 0 8px}
+.ex .txt p.note{font-size:12.5px;color:#6b604c;font-style:italic}
+.ex .foot{display:flex;align-items:center;gap:8px;padding:9px 20px 12px;border-top:1px solid #d9d0bd;flex-wrap:wrap}
+.ex .src{font-size:11.5px;color:#4b4335;background:#e9e2d2;border-radius:999px;padding:4px 10px;display:inline-flex;gap:5px;align-items:center}
+.ex .src b{color:#2d6b4a}
+.ex .warn{font-size:11.5px;color:#8a4b12;background:#f6e2c4;border-radius:999px;padding:4px 10px}
+.ex .btns{margin-left:auto;display:flex;gap:8px}
+.ex .btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:7px 13px;background:var(--acc);color:#fff}
+.ex .btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.ex .btn svg{width:15px;height:15px}
+
+.chiprow{position:absolute;left:500px;right:40px;bottom:118px;display:flex;gap:8px;z-index:4}
+.chiprow .chip{font-size:13.5px;padding:7px 12px}
+.ask{left:500px;right:40px;bottom:30px}
+.ask .box{min-height:70px}
+.guide{left:40px;bottom:70px;height:40vh}
+.guide img{-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.rail{display:none}
+
+/* mobile */
+body.m .tabs{top:76px;left:10px;right:0;overflow:hidden;gap:6px}
+body.m .tab{flex:0 0 auto;padding:7px 11px}
+body.m .tab b{font-size:16px}
+body.m .tab span{font-size:12.5px}
+body.m .side{top:128px;left:12px;right:0;width:auto;bottom:auto;gap:8px}
+body.m .head,.m .story,.m .sec{margin-right:12px}
+body.m .head{display:none}
+body.m .num{font-size:34px}
+body.m .story{display:none}
+body.m .list{flex-direction:row;overflow:hidden;gap:6px}
+body.m .row{flex:0 0 auto;max-width:210px;padding:5px 10px 5px 5px}
+body.m .row .th{flex-basis:34px;height:34px}
+body.m .row .tx b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.m .row .tx i{display:none}
+body.m .ex{top:206px;left:12px;right:12px;bottom:96px}
+body.m .ex .media{flex-basis:200px;padding:8px}
+body.m .ex .strip{flex-basis:64px}
+body.m .ex h2{font-size:19px}
+body.m .ex .txt{font-size:14px}
+body.m .ex .foot{padding:8px 14px 10px;gap:6px}
+body.m .ex .src{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body.m .ex .btns{margin-left:0;width:100%}
+body.m .ex .btn{flex:1;justify-content:center}
+body.m .ex .body{padding:12px 14px 0}
+body.m .chiprow{display:none}
+body.m .ask{left:10px;right:10px;bottom:14px}
+body.m .ask .box{min-height:60px}
+body.m .guide{display:none}
+</style></head>
+<body>
+<div class="stage" id="app"></div>
+<script src="icons.js"></script>
+<script src="topics-data.js"></script>
+<script>
+const q=new URLSearchParams(location.search);const mobile=q.get('m')==='1';const n=+(q.get('t')||1);
+if(mobile)document.body.classList.add('m');
+const A='a/img/';
+const t=TOPICS[n-1];const cur=t.items.find(x=>x.id===(q.get('i')||t.sel));
+const R=document.documentElement.style;
+R.setProperty('--acc',t.acc);R.setProperty('--acc-l',t.accl);
+R.setProperty('--bgimg',`url(${['a/museum/topic-1-geneva.webp','a/room-t2.jpg','a/room-t3.jpg','a/room-t4.jpg'][n-1]})`);
+const tool=(ic,tip,cls='')=>`<div class="tool ${cls}" title="${tip}">${ic}<span class="tip">${tip}</span></div>`;
+const tools=mobile?tool('VI','Ngôn ngữ','lang')+tool(I.more,'Thêm')+ACCT
+ :tool('VI','Ngôn ngữ','lang')+tool(I.map,'Gian chính')+tool(I.head,'Nghe')+tool(I.full,'Phóng to')+tool(I.vol,'Âm thanh')+tool(I.share,'Chia sẻ')+ACCT;
+const tabs=TOPICS.map((x,k)=>`<div class="tab ${k+1===n?'on':''}"><b>${k+1}</b><span>${x.short}</span></div>`).join('');
+const tag=it=>it.imgs.length?`${it.imgs.length} ảnh tư liệu`:(it.needs?'Đang bổ sung nguồn':'Chưa có ảnh tư liệu');
+const rows=t.items.map((it,k)=>`<div class="row ${it===cur?'on':''}"><div class="th" style="${it.imgs[0]?`background-image:url('${A}${it.imgs[0][0]}.jpg')`:''}">${it.imgs[0]?'':k+1}</div><div class="tx"><b>${it.label}</b><i>${tag(it)}</i></div></div>`).join('');
+const im=cur.imgs;
+const media=im.length?`<div class="main-im" style="background-image:url('${A}${im[0][0]}.jpg')"><span>${im[0][1]}</span></div>
+ ${im.length>1?`<div class="strip">${im.slice(0,3).map((g,k)=>k===2&&im.length>3?`<div class="more">+${im.length-2} ảnh</div>`:`<div class="${k===0?'on':''}" style="background-image:url('${A}${g[0]}.jpg')"></div>`).join('')}</div>`:''}`
+ :`<div class="none">Chưa có ảnh tư liệu đã xác minh cho hiện vật này.<br>Ảnh sẽ được thêm khi có nguồn.</div>`;
+const paras=cur.p.map(s=>`<p class="${/hình minh ho|minh hoạ\.$/i.test(s)&&s.length<140?'note':''}">${s}</p>`).join('');
+const srcs=cur.src.slice(0,1).map(([a,pg])=>`<span class="src">${a.length>44?a.slice(0,42)+'…':a}${pg.length?` · tr. ${pg.sort((x,y)=>x-y).join(', ')}`:''}</span>`).join('')
+ +(cur.src.length>1?`<span class="src">+${cur.src.length-1} nguồn</span>`:'')
+ +(cur.needs?`<span class="warn">Một phần chưa đủ nguồn</span>`:'');
+document.getElementById('app').innerHTML=`
+ <div class="bg"></div><div class="shade"></div>
+ <div class="badge"><div class="plate"><small>Nhà trưng bày · Bên trong</small><strong>Vĩ tuyến 17 và khát vọng thống nhất</strong></div></div>
+ <div class="tools">${tools}</div>
+ <div class="tabs">${tabs}</div>
+ <div class="guide"><img src="a/guides/museum-present.png" alt=""></div>
+ <div class="side">
+  <div class="head"><span class="num">0${n}</span><div><small>Chủ đề ${n}/4</small><h1>${t.title}</h1></div></div>
+  <div class="story"><div class="tt">${t.ov}</div><span class="listen">${I.play} Nghe câu chuyện chủ đề</span></div>
+  <div class="sec">Hiện vật trưng bày (${t.items.length})</div>
+  <div class="list">${rows}</div>
+ </div>
+ <article class="ex">
+  <div class="media">${media}</div>
+  <div class="body"><div class="kick">Hiện vật ${t.items.indexOf(cur)+1}/${t.items.length} · ${t.short}</div><h2>${cur.label}</h2><div class="txt">${paras}</div></div>
+  <div class="foot">${srcs}<div class="btns"><span class="btn">${I.play} Nghe câu chuyện</span><span class="btn ghost">${I.msg} Hỏi về hiện vật</span></div></div>
+ </article>
+ <div class="chiprow">${t.qs.map(s=>`<div class="chip">${I.msg}<span>${s}</span></div>`).join('')}</div>
+ <div class="ask"><div class="box"><span class="ph">Hỏi về ${cur.label}…</span><span class="mic">${I.mic}</span><span class="send">${I.send}</span></div></div>`;
+</script></body></html>

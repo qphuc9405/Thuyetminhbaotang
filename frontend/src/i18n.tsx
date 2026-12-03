@@ -192,6 +192,24 @@ const D = {
   meterBackToTickets: { vi: 'Bạn sẽ trở về trang vé khi hết giờ.', en: 'You will return to the tickets page when time is up.', zh: '时间结束后将返回门票页面。' },
   meterIdle: { vi: 'Chưa bắt đầu lượt tham quan', en: 'No visit started yet', zh: '尚未开始参观' },
   meterAdmin: { vi: 'Quyền quản trị · không giới hạn lượt', en: 'Admin access · unlimited visits', zh: '管理员权限 · 不限次数' },
+  // Nhà trưng bày dạng trợ lý ảo toàn màn hình
+  galleryHall: { vi: 'Gian trưng bày', en: 'Exhibition hall', zh: '展厅' },
+  insideHall: { vi: 'Nhà trưng bày · Bên trong', en: 'Exhibition hall · Inside', zh: '展厅 · 内部' },
+  fourTopics: { vi: 'Bốn chủ đề trưng bày', en: 'Four exhibition themes', zh: '四个展览主题' },
+  topicOfN: { vi: 'Chủ đề {a}/{b}', en: 'Topic {a}/{b}', zh: '主题 {a}/{b}' },
+  listenTopicStory: { vi: 'Nghe câu chuyện chủ đề', en: 'Listen to the topic story', zh: '收听主题故事' },
+  listenStory: { vi: 'Nghe câu chuyện', en: 'Listen to the story', zh: '收听故事' },
+  askExhibit: { vi: 'Hỏi về hiện vật', en: 'Ask about this exhibit', zh: '询问此展品' },
+  photoCount: { vi: '{x} ảnh tư liệu', en: '{x} archive photos', zh: '{x}张档案照片' },
+  sourcePending: { vi: 'Đang bổ sung nguồn', en: 'Sources being added', zh: '来源补充中' },
+  noPhotoYet: { vi: 'Chưa có ảnh tư liệu', en: 'No archive photo yet', zh: '暂无档案照片' },
+  partlyUnsourced: { vi: 'Một phần chưa đủ nguồn', en: 'Partly unsourced', zh: '部分内容来源不足' },
+  morePhotos: { vi: '+{x} ảnh', en: '+{x} photos', zh: '+{x}张' },
+  moreSources: { vi: '+{x} nguồn', en: '+{x} sources', zh: '+{x}个来源' },
+  mainHall: { vi: 'Gian chính', en: 'Main hall', zh: '主厅' },
+  backToExhibit: { vi: 'Quay lại hiện vật', en: 'Back to the exhibit', zh: '返回展品' },
+  showChat: { vi: 'Xem hội thoại ({x})', en: 'Show conversation ({x})', zh: '查看对话（{x}）' },
+  hallPhotosNote: { vi: 'Ảnh ở gian khánh tiết và ảnh đại diện của bốn chủ đề.', en: 'Photos from the reception hall and the cover photo of each of the four themes.', zh: '礼宾厅照片及四个主题的代表照片。' },
 } as const;
 
 export type Key = keyof typeof D;
@@ -223,7 +241,7 @@ export const ZONE_TEXT: Record<ZoneId, ZoneText> = {
     title: { vi: 'Nhà trưng bày Vĩ tuyến 17', en: '17th Parallel Exhibition Hall', zh: '十七度线展厅' },
     short: { vi: 'Tư liệu, hiện vật về hơn hai mươi năm giới tuyến', en: 'Documents and artefacts from two decades of division', zh: '二十余年分界岁月的资料与文物' },
     description: { vi: 'Nhà trưng bày "Vĩ tuyến 17 và khát vọng thống nhất" kể lại lịch sử đôi bờ Hiền Lương – Bến Hải qua ảnh, tài liệu và hiện vật. Ở gian khánh tiết có tượng Chủ tịch Hồ Chí Minh và mảng phù điêu. Gian trưng bày chính chia thành bốn chủ đề nối tiếp nhau: Hiệp định Genève và sự hình thành giới tuyến; cuộc đấu tranh của quân dân Vĩnh Linh nơi tuyến đầu; cuộc đấu tranh của đồng bào phía Nam vĩ tuyến 17; và vùng giới tuyến sau ngày giải phóng Quảng Trị năm 1972. Trong số hiện vật có hình ảnh người mẹ vá cờ, một ngôi sao bằng đồng và chiếc loa phát thanh gợi lại "cuộc chiến âm thanh" hai bờ. Đây là nơi nên ghé đầu tiên để nắm bối cảnh trước khi ra cầu và kỳ đài.', en: 'The exhibition "The 17th Parallel and the Aspiration for Reunification" tells the history of the Hien Luong – Ben Hai banks through photographs, documents and artefacts. The reception hall holds a statue of President Hồ Chí Minh and a relief panel. The main hall follows four themes in sequence: the Geneva Agreement and the creation of the demarcation line; the struggle of the people and soldiers of Vinh Linh on the front line; the struggle of the people south of the 17th parallel; and the border area after the liberation of Quang Tri in 1972. Among the artefacts are an image of a mother mending the flag, a bronze star and a loudspeaker that recalls the "battle of sound" between the two banks. It is the best place to start, to understand the background before visiting the bridge and the Flag Tower.', zh: '展览“十七度线与统一的渴望”通过照片、文献和文物讲述贤良—边海两岸的历史。礼宾厅内有胡志明主席塑像和浮雕。主展厅依次分为四个主题：日内瓦协定与分界线的形成；永灵军民在前线的斗争；十七度线以南人民的斗争；以及1972年广治解放后的分界地区。展品中有母亲缝补国旗的画面、一颗铜星和一只广播喇叭，让人回想起两岸之间的“声音之战”。建议首先参观这里，了解历史背景后再去桥和旗台。' },
-    highlights: { vi: ['Gian khánh tiết với tượng Chủ tịch Hồ Chí Minh và phù điêu', 'Bốn chủ đề: Chia cắt, Lũy thép Vĩnh Linh, Khát vọng thống nhất của đồng bào bờ Nam, Sau giải phóng 1972', 'Hệ thống loa: bờ Bắc có 5 cụm trên khoảng 1.500 m, mỗi cụm 24 loa, hoạt động đến năm 1965', 'Đò vượt sông và du kích bờ Nam (chủ đề 3)'], en: ['The reception hall with the statue of President Hồ Chí Minh and a relief', 'Four themes: Division, Vinh Linh\'s steel rampart, the South\'s aspiration for reunification, after liberation in 1972', 'The loudspeakers: 5 clusters of 24 speakers each along about 1,500 m of the north bank, in use until 1965', 'Ferries and southern guerrillas (theme 3)'], zh: ['设有胡志明主席塑像与浮雕的礼宾厅', '四个主题：分裂、永灵钢铁堡垒、南岸同胞的统一渴望、1972年解放之后', '广播喇叭：北岸约1500米内设5组，每组24只，一直使用到1965年', '渡船与南岸游击队（主题3）'] },
+    highlights: { vi: ['Gian khánh tiết với tượng Chủ tịch Hồ Chí Minh và phù điêu', 'Bốn chủ đề: Dòng sông chia cắt, Lũy thép tuyến đầu, Nam Bắc một nhà, Ngày đôi bờ sum họp', 'Hệ thống loa: bờ Bắc có 5 cụm trên khoảng 1.500 m, mỗi cụm 24 loa, hoạt động đến năm 1965', 'Đò vượt sông và du kích bờ Nam (chủ đề 3)'], en: ['The reception hall with the statue of President Hồ Chí Minh and a relief', 'Four themes: The dividing river, Steel rampart at the front line, North and South, one family, The two banks reunited', 'The loudspeakers: 5 clusters of 24 speakers each along about 1,500 m of the north bank, in use until 1965', 'Ferries and southern guerrillas (theme 3)'], zh: ['设有胡志明主席塑像与浮雕的礼宾厅', '四个主题：分隔的河流、前线钢铁堡垒、南北一家、两岸团聚', '广播喇叭：北岸约1500米内设5组，每组24只，一直使用到1965年', '渡船与南岸游击队（主题3）'] },
   },
   flag: {
     title: { vi: 'Kỳ đài Hiền Lương', en: 'Hien Luong Flag Tower', zh: '贤良旗台' },
