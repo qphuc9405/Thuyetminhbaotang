@@ -57,6 +57,7 @@ button:is(:hover, :focus-visible) > :is(.photo-cap, .chat-img-cap) svg { color: 
 .chat-panel { border: 1px solid #e3c27e88; border-radius: 14px; background: #072a35; overflow: hidden; }
 .chat-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 14px; font-size: 13px; color: #f0d79e; border-bottom: 1px solid #e3c27e33; }
 .chat-panel-head small { color: #b8c7c5; }
+.chat-panel-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-history2 { max-height: min(46vh, 460px); overflow-y: auto; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: #e3c27e66 transparent; }
 .chat-msg { max-width: 92%; padding: 10px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; animation: msg-in .35s ease both; }
 @keyframes msg-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }

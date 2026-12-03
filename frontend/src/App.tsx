@@ -8,6 +8,7 @@ import { useZoneNavigation } from './useZoneNavigation';
 import { isSmallTalk, remainingQuestions, suggestedQuestions } from './suggestedQuestions';
 import { PlaceView, StoryZoneView, type ImmersiveProps } from './Zones';
 import ChatDock, { type Talk } from './ChatDock';
+import type { AccountVariant } from './MuseumAccount';
 import { AssistantContext, AssistantLauncher, chatScope, type AssistantApi, type ChatCfg } from './Assistant';
 import { NarratorGuide } from './Guide';
 import { AutoPlayContext, useAudio } from './Narration';
@@ -18,10 +19,15 @@ import { portalLabels } from './VisitPortal';
 import { go } from './navigation';
 import { portal } from './visitPortalApi';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
-import { chatSourceLabel, cleanExcerpt, isDebug, mgChatStream } from './mg';
+import { chatSourceLabel, cleanExcerpt, isDebug, mgChatStream, type VisitContext } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
+/** Luồng hội thoại của bản đồ tổng quan (chưa vào khu nào). */
+const SITE_THREAD = 'site';
+const NO_TALKS: Talk[] = [];
+/** Mỗi khu một luồng hội thoại: đổi hiện vật/chủ đề trong khu vẫn ở cùng luồng. */
+const threadOf = (context?: VisitContext) => context?.zone_id || SITE_THREAD;
 const homeAudioSource = '/audio/home-introduction.mp3';
 type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | Zone | null;
 
@@ -89,8 +95,8 @@ function HomeNarrationButton({ lang }: { lang: Lang }) {
 
 export default function App({ initialVisited = [], onZoneVisited, account }: {
   initialVisited?: ZoneId[]; onZoneVisited?: (zone: ZoneId) => Promise<ZoneId[]>;
-  /** Nút tài khoản (MuseumAccount): bản nổi ở trang chủ / Nhà trưng bày, bản trong hàng nút ở 4 khu toàn màn hình. */
-  account?: (variant: 'floating' | 'toolbar') => ReactNode;
+  /** Nút tài khoản (MuseumAccount): viên thuốc trong hàng nút ở bản đồ 5 khu (`map`) và 4 khu toàn màn hình (`toolbar`), bản nổi ở Nhà trưng bày. */
+  account?: (variant: AccountVariant) => ReactNode;
 } = {}) {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
   const [lang, setLangState] = useState<Lang>(() => storedLang() ?? guessLang());
@@ -98,7 +104,17 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   const [fullscreen, setFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [talks, setTalks] = useState<Talk[]>([]);
+  // Lịch sử riêng cho từng khu, chỉ trong lượt vào này (tải lại trang / lượt mới bắt đầu lại).
+  const [threads, setThreads] = useState<Record<string, Talk[]>>({});
+  const [threadKey, setThreadKey] = useState(SITE_THREAD);
+  const threadKeyRef = useRef(threadKey);
+  const talks = threads[threadKey] ?? NO_TALKS;
+  /** Cập nhật đúng luồng `key` (yêu cầu đang chạy vẫn ghi vào khu nơi câu hỏi được đặt). */
+  const updateThread = useCallback((key: string, fn: (cur: Talk[]) => Talk[]) => setThreads(all => {
+    const cur = all[key] ?? NO_TALKS;
+    const next = fn(cur);
+    return next === cur ? all : { ...all, [key]: next };
+  }), []);
   const [chatBusy, setChatBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
@@ -119,7 +135,12 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     onNavigate: () => { resetLocation(); setHomePanel(null); setChatOpen(false); setHoldAutoPlay(false); setQrListen(false); setNotice(''); },
   });
   const chatRequest = useRef<AbortController | null>(null);
-  const chatSession = useRef({ scope: '', id: newSession() });
+  /** Phiên backend theo từng chỗ hỏi (khu + chủ đề + hiện vật): không trộn ngữ cảnh, quay lại đúng chỗ thì tiếp tục phiên cũ. */
+  const chatSessions = useRef<Record<string, string>>({});
+  const chatScopeNow = useRef('');
+  /** Chỗ của câu hỏi gần nhất trong mỗi luồng, để biết khi nào cần dòng phân cách. */
+  const askedScope = useRef<Record<string, string>>({});
+  const sessionOf = (key: string, scope: string) => (chatSessions.current[`${key}|${scope}`] ??= newSession());
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((k: Parameters<typeof tr>[1], v?: Record<string, string | number>) => tr(lang, k, v), [lang]);
 
@@ -142,28 +163,44 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     if (getAudio().key?.startsWith('chat:')) stopAll();
     setChatBusy(false);
     // Bản nháp chưa kiểm nguồn của yêu cầu vừa huỷ: bỏ ngay (không đợi nhánh catch, lúc đó có thể đã có yêu cầu mới).
-    setTalks(cur => (cur.some(x => x.streaming) ? cur.filter(x => !x.streaming) : cur));
+    setThreads(all => {
+      let changed = false;
+      const next: Record<string, Talk[]> = {};
+      for (const [key, list] of Object.entries(all)) {
+        if (list.some(x => x.streaming)) { changed = true; next[key] = list.filter(x => !x.streaming); } else next[key] = list;
+      }
+      return changed ? next : all;
+    });
   }, []);
 
+  /** Xoá hội thoại: chỉ luồng của khu đang xem; các khu khác giữ nguyên. */
   const resetChat = useCallback(() => {
     abortChat();
-    chatSession.current.id = newSession();
-    setTalks([]);
+    const key = threadKeyRef.current;
+    for (const id of Object.keys(chatSessions.current)) if (id.startsWith(`${key}|`)) delete chatSessions.current[id];
+    delete askedScope.current[key];
+    updateThread(key, () => NO_TALKS);
     setQuery('');
-  }, [abortChat]);
+  }, [abortChat, updateThread]);
 
-  /** Đổi khu vực / hiện vật: phiên backend mới (không trộn ngữ cảnh), lịch sử giữ lại kèm dòng phân cách. */
-  const changeChatScope = useCallback((scope: string, place: string) => {
-    if (chatSession.current.scope === scope) return;
-    chatSession.current.scope = scope;
+  /**
+   * Đổi nơi đang hỏi. Sang khu khác: hiện luồng riêng của khu đó (quay lại khu cũ thấy lại câu đã hỏi).
+   * Đổi hiện vật / chủ đề trong cùng khu: giữ hội thoại, chèn dòng phân cách; câu hỏi ở chỗ mới dùng phiên backend riêng.
+   */
+  const changeChatScope = useCallback((scope: string, key: string, place: string) => {
+    if (chatScopeNow.current === scope && threadKeyRef.current === key) return;
+    chatScopeNow.current = scope;
     abortChat();
-    chatSession.current.id = newSession();
-    setTalks(cur => {
-      if (!cur.some(x => x.role !== 'system')) return cur;
-      const sep: Talk = { role: 'system', text: place };
-      return cur[cur.length - 1]?.role === 'system' ? [...cur.slice(0, -1), sep] : [...cur, sep];
+    threadKeyRef.current = key;
+    setThreadKey(key);
+    updateThread(key, cur => {
+      const end = cur[cur.length - 1]?.role === 'system' ? cur.slice(0, -1) : cur;
+      const asked = askedScope.current[key];
+      // Còn ở đúng chỗ vừa hỏi (hoặc khu chưa có câu hỏi): không cần phân cách.
+      if (asked === undefined || asked === scope || !end.some(x => x.role !== 'system')) return end.length === cur.length ? cur : end;
+      return [...end, { role: 'system', text: place }];
     });
-  }, [abortChat]);
+  }, [abortChat, updateThread]);
 
   /** Rời khu vực: tắt âm thanh và hủy yêu cầu đang chờ. */
   const resetLocation = () => {
@@ -181,7 +218,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   const assistant = useMemo<AssistantApi>(() => ({
     register: cfg => {
       setChatCfg(cfg);
-      changeChatScope(chatScope(cfg.context), placeName(cfg, langRef.current) || tr(langRef.current, 'wholeSite'));
+      changeChatScope(chatScope(cfg.context), threadOf(cfg.context), placeName(cfg, langRef.current) || tr(langRef.current, 'wholeSite'));
     },
     open: () => { setUnread(false); setChatOpen(true); },
   }), [changeChatScope, placeName]);
@@ -190,10 +227,11 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     const talk = talks[k];
     if (!talk || talk.vote) return;
     const question = talks.slice(0, k).reverse().find(x => x.role === 'user')?.text ?? '';
-    setTalks(cur => cur.map((x, i) => (i === k ? { ...x, vote } : x)));
+    const thread = threadKeyRef.current;
+    updateThread(thread, cur => cur.map((x, i) => (i === k ? { ...x, vote } : x)));
     portal('/chat/feedback', 'POST', { vote, language: talk.language ?? lang, session_id: talk.session, question,
       answer: talk.text, mode: talk.mode, context: talk.context }).catch(() => {
-      setTalks(cur => cur.map((x, i) => (i === k ? { ...x, vote: undefined } : x))); // gửi lỗi: cho bấm lại
+      updateThread(thread, cur => cur.map((x, i) => (i === k ? { ...x, vote: undefined } : x))); // gửi lỗi: cho bấm lại
     });
   };
   const closeChat = () => { stopListening(); setChatOpen(false); setHoldAutoPlay(false); };
@@ -268,6 +306,10 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     const context = chatCfgRef.current.context;
     const clean = question.trim();
     if (!clean || chatRequest.current) return;
+    const thread = threadKeyRef.current;
+    const session = sessionOf(thread, chatScopeNow.current);
+    askedScope.current[thread] = chatScopeNow.current;
+    const setTalks = (fn: (cur: Talk[]) => Talk[]) => updateThread(thread, fn);
     const suggestions = chatCfgRef.current.suggestions;
     const nextQuestions = (cur: Talk[], n: number) => remainingQuestions(suggestions, [...cur.filter(x => x.role === 'user').map(x => x.text), clean], n);
     if (isSmallTalk(clean)) {
@@ -287,7 +329,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     chatRequest.current = controller;
     try {
       let drafted = false;
-      const result = await mgChatStream(clean, lang, chatSession.current.id, draft => {
+      const result = await mgChatStream(clean, lang, session, draft => {
         if (controller.signal.aborted) return;
         drafted = true;
         // Bản nháp chỉ để hiện dần; TTS, 👍/👎, nguồn và lịch sử dùng câu chính thức trong gói `done`.
@@ -300,7 +342,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
       setTalks(cur => [...cur.filter(x => !x.streaming), {
         role: 'assistant', text: fallback ? tr(lang, 'assistantBusy') : result.answer, language: lang, insufficient: result.insufficient_evidence,
         typing: drafted || undefined,
-        retry: fallback ? clean : undefined, mode: result.mode, session: chatSession.current.id, context,
+        retry: fallback ? clean : undefined, mode: result.mode, session, context,
         followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
         sources: result.sources.map((source, i) => ({ key: source.label, text: chatSourceLabel(source, lang, i + 1) })),
         images: result.images,
@@ -365,14 +407,17 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     try { localStorage.setItem('tm-autoread', next ? '1' : '0'); } catch { /* ignore */ }
     if (!next && getAudio().key?.startsWith('chat:')) stopAll();
   };
+  const readThread = useRef(threadKey);
   useEffect(() => {
+    // Mở lại luồng của khu khác: không tự đọc lại câu trả lời cũ.
+    if (readThread.current !== threadKey) { readThread.current = threadKey; readUpTo.current = talks.length; return; }
     if (talks.length < readUpTo.current) readUpTo.current = talks.length; // đã xoá hội thoại
     const k = talks.length - 1;
     const last = talks[k];
     if (!autoRead || talks.length <= readUpTo.current || last.streaming) return; // chỉ đọc câu chính thức
     readUpTo.current = talks.length;
     if (last.role === 'assistant' && !last.error) toggle(`chat:${k}`, last.text, last.language ?? lang);
-  }, [talks, autoRead, lang]);
+  }, [talks, threadKey, autoRead, lang]);
 
   useEffect(() => {
     if (!active) assistant.register({ placeholder: tr(lang, 'askPlaceholder'), suggestions: suggestedQuestions.home[lang] });
@@ -381,6 +426,9 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
 
   const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
     onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} />;
+  // Bản đồ 5 khu: nút tài khoản nằm cùng hàng nút như 4 khu, kèm vòng thời gian còn lại.
+  const homeTools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
+    onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} extra={account?.('map')} />;
 
   const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
@@ -388,7 +436,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   const immersiveZone = !!active && active.id !== 'museum';
   const dockProps = { talks, busy: chatBusy, query, setQuery, onSend: (q?: string) => void send(q), onMic: SpeechCtor ? () => speechInput() : undefined,
     listening, micNote, autoRead, onAutoRead: toggleAutoRead, onFeedback: giveFeedback, onClear: resetChat, scope: chatScope(chatCfg.context),
-    chip: placeName(chatCfg, lang) || undefined, suggestions: chatCfg.suggestions, placeholder: chatCfg.placeholder || t('askPlaceholder') };
+    chip: placeName(chatCfg, lang) || undefined, historyPlace: threadKey in ZONE_TEXT ? ZONE_TEXT[threadKey as ZoneId].title[lang] : t('wholeSite'), suggestions: chatCfg.suggestions, placeholder: chatCfg.placeholder || t('askPlaceholder') };
   const chatDrawer = chatOpen && !immersiveZone && (
     <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closeChat} className="chat-drawer">
       {toast}
@@ -416,7 +464,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
             <div className="home-branding"><span>{t('homeKicker')}</span><h1>{t('homeTitle')}</h1>
               <small className="home-visited" data-progress={visited.length ? 'started' : 'empty'}>{visited.length ? '✓' : '◌'} <span className="visited-long">{t('visitedCount', { a: visited.length, b: zones.length })}</span>
                 <span className="visited-short" aria-hidden="true">{visited.length}/{zones.length}</span></small></div>
-            {tools}
+            {homeTools}
           </header>}
           destinationsLabel={t('chooseDestination')} portrait={<NarratorGuide narrator={narrators.home} />}
           markers={zones.map((zone, i) => {
@@ -488,7 +536,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     <LangContext.Provider value={lang}>
       <AssistantContext.Provider value={assistant}><AutoPlayContext.Provider value={!holdAutoPlay}>
         {active && (!chatOpen || immersiveZone) && toast}{page}{launcher}{chatDrawer}
-        {!immersiveZone && account?.('floating')}
+        {active?.id === 'museum' && account?.('floating')}
         {askLang && <LanguageDialog current={lang} onPick={pickFirstLang} />}
       </AutoPlayContext.Provider></AssistantContext.Provider>
     </LangContext.Provider>

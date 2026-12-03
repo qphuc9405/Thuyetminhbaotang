@@ -49,12 +49,14 @@ export function TypedText({ text, animate, streaming = false, onGrow }: { text: 
 
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
 export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, autoRead = false, onAutoRead, onFeedback,
-  scope, chip, suggestions = [], placeholder, className = '', variant = 'drawer', intro }: {
+  scope, chip, historyPlace, suggestions = [], placeholder, className = '', variant = 'drawer', intro }: {
   talks: Talk[]; busy: boolean; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
   /** Không truyền khi trình duyệt không có SpeechRecognition → ẩn nút micro. */
   onMic?: () => void; listening?: boolean; micNote?: boolean; autoRead?: boolean; onAutoRead?: () => void;
   onFeedback?: (index: number, vote: 'up' | 'down') => void;
   scope: string; chip?: string; suggestions?: string[]; placeholder: string; className?: string;
+  /** Tên khu sở hữu luồng hội thoại đang hiện (mỗi khu một lịch sử riêng). */
+  historyPlace?: string;
   /** `immersive`: cột chat ngay trong trang khu (trợ lý ảo toàn màn hình): một vùng cuộn chung, ô hỏi ở đáy. */
   variant?: 'drawer' | 'immersive';
   /** Chỉ với `immersive`: khung tổng quan hiện khi chưa có hội thoại. */
@@ -138,10 +140,11 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
       {expanded && (
         <div className="chat-panel">
           {!immersive && <div className="chat-panel-head">
-            <strong>{t('chatHistory')} <small>({talks.filter(x => x.role === 'user').length})</small></strong>
+            <strong>{historyPlace ? t('chatHistoryAt', { x: historyPlace }) : t('chatHistory')} <small>({talks.filter(x => x.role === 'user').length})</small></strong>
             {clearButton}
           </div>}
-          <div className="chat-history2" ref={immersive ? undefined : hist} aria-live="polite" aria-busy={busy || drafting}
+          <div className="chat-history2" role="log" ref={immersive ? undefined : hist} aria-live="polite" aria-busy={busy || drafting}
+            aria-label={historyPlace ? t('chatHistoryAt', { x: historyPlace }) : t('chatHistory')}
             onScroll={immersive ? undefined : onHistScroll}>
             {talks.map((talk, k) => {
               if (talk.role === 'system') return <p className="chat-sep" key={k}>{t('switchedTo', { x: talk.text })}</p>;

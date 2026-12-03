@@ -99,7 +99,64 @@ it('renders a five-minute countdown and percentage using the server deadline', a
 it('keeps admin sign-in separate and disallows public admin registration', async () => {
   window.history.replaceState({}, '', '/admin'); responses(() => ({ account: null, allowed: false }));
   render(<SiteEntry />); expect(await screen.findByRole('heading', { name: 'Đăng nhập quản trị' })).toBeTruthy();
-  expect(screen.queryByRole('link', { name: 'Đăng ký ngay' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Tạo tài khoản' })).toBeNull();
+  expect(screen.queryByRole('navigation', { name: /tạo tài khoản/i })).toBeNull();
+});
+
+it('hides the sign-in/register tabs on the admin sign-in screen', () => {
+  render(<AuthView admin />);
+  expect(screen.getByRole('heading', { name: 'Đăng nhập quản trị' })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Tạo tài khoản' })).toBeNull();
+  expect(screen.queryAllByRole('link', { name: /register|đăng ký|tạo tài khoản/i })).toHaveLength(0);
+});
+
+it('keeps the next path in both mode tabs on the visitor sign-in screen', () => {
+  window.history.replaceState({}, '', '/login?next=%2F');
+  render(<AuthView />);
+  const tabs = screen.getByRole('navigation', { name: 'Chọn đăng nhập hoặc tạo tài khoản' });
+  const links = Array.from(tabs.querySelectorAll('a'));
+  expect(links.map(a => a.getAttribute('href'))).toEqual(['/login?next=%2F', '/register?next=%2F']);
+  expect(links[0].getAttribute('aria-current')).toBe('page');
+});
+
+it('switches the sign-in screen language and remembers the choice', async () => {
+  localStorage.removeItem('tm-lang');
+  const fetch = responses(() => ({}));
+  render(<AuthView register />);
+  expect(screen.getByRole('heading', { name: 'Bắt đầu hành trình' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'English' }));
+  expect(screen.getByRole('heading', { name: 'Begin your journey' })).toBeTruthy();
+  expect(localStorage.getItem('tm-lang')).toBe('en');
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: '123' } });
+  fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
+  expect((await screen.findByRole('alert')).textContent).toBe('Password must be at least 10 characters.');
+  fireEvent.click(screen.getByRole('button', { name: '中文' }));
+  expect(screen.getByRole('heading', { name: '开始您的旅程' })).toBeTruthy();
+  expect(screen.getByRole('alert').textContent).toBe('密码至少需要 10 个字符。');
+  expect(fetch).not.toHaveBeenCalled();
+  localStorage.removeItem('tm-lang');
+});
+
+it('translates known server sign-in errors outside Vietnamese', async () => {
+  localStorage.setItem('tm-lang', 'en');
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ detail: 'Email hoặc mật khẩu không đúng.' }), { status: 401 }));
+  render(<AuthView />);
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: account.email } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'sai-mat-khau-01' } });
+  fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
+  expect((await screen.findByRole('alert')).textContent).toBe('Incorrect email or password.');
+  fireEvent.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
+  expect(screen.getByRole('alert').textContent).toBe('Email hoặc mật khẩu không đúng.');
+  localStorage.removeItem('tm-lang');
+});
+
+it('toggles password visibility without changing the field label', () => {
+  render(<AuthView />);
+  const input = screen.getByLabelText('Mật khẩu') as HTMLInputElement;
+  expect(input.type).toBe('password');
+  fireEvent.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
+  expect(input.type).toBe('text');
+  expect(screen.getByRole('button', { name: 'Ẩn mật khẩu' })).toBeTruthy();
 });
 
 it('requires a private first-admin setup link', async () => {

@@ -1,0 +1,85 @@
+/* Nút tài khoản dạng viên thuốc + popover: 4 khu toàn màn hình (toolbar) và bản đồ 5 khu (map).
+   Biến màu khai báo ngay trên .zi-account để dùng được cả ngoài .zone-immersive. */
+.zi-account { --zi-gold: #e9bf78; --zi-gold-soft: #e9bf7866; --zi-ink: #fff6df; --zi-line: #ffffff2e;
+  position: relative; margin-left: 6px; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+.zi-account-trigger { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px 0 5px; border-radius: 999px; cursor: pointer;
+  background: #0b2f3ae6; border: 1px solid var(--zi-gold-soft); box-shadow: 0 4px 14px #0006; color: var(--zi-ink); }
+.zi-account-trigger b { font-size: 14px; font-weight: 600; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zi-account-trigger:focus-visible { outline: 3px solid #f4cf83; outline-offset: 2px; }
+.zi-chev { width: 16px; height: 16px; color: #cfe0dc; }
+.zi-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #e9bf78, #b8862f);
+  color: #1d1405; font-weight: 700; font-size: 16px; }
+.zi-account-pop { position: absolute; top: calc(100% + 14px); right: 0; width: 330px; z-index: 30; padding: 18px 18px 16px; border-radius: 18px;
+  background: #0b2f3af5; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--zi-gold-soft); box-shadow: 0 16px 40px #000a; color: var(--zi-ink); }
+.zi-account-pop header { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.zi-account-pop header .zi-avatar { width: 46px; height: 46px; font-size: 18px; }
+.zi-account-pop header b { display: block; font-size: 16px; }
+.zi-account-pop header span:not(.zi-avatar) { font-size: 13px; color: #b8cdc9; overflow-wrap: anywhere; }
+.zi-account-pop nav { display: grid; }
+.zi-account-pop nav :is(a, button) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px; border: 0;
+  border-bottom: 1px solid var(--zi-line); background: none; color: var(--zi-ink); font: inherit; font-size: 14.5px; text-align: left; text-decoration: none; cursor: pointer; }
+.zi-account-pop nav :is(a, button):last-child { border-bottom: 0; }
+.zi-account-pop nav svg { width: 16px; height: 16px; color: var(--zi-gold); flex: none; }
+.zi-account-pop nav :is(a, button):hover { color: var(--zi-gold); }
+.zi-logout { margin-top: 12px; width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--zi-gold-soft); background: transparent; color: var(--zi-gold);
+  font: 600 14px Inter, sans-serif; cursor: pointer; }
+
+/* Bản đồ 5 khu: cùng viên thuốc, thêm vòng thời gian còn lại quanh avatar và dòng "Còn m:ss". */
+.home-heading .visit-tools:has(.zi-account) { grid-auto-flow: column; align-items: center; gap: clamp(8px, 1vw, 12px); }
+.zi-account-map { margin-left: 0; }
+.zi-account-map .zi-account-trigger { height: 54px; padding: 0 14px 0 4px; gap: 10px; }
+.zi-avatar-ring { --zi-ring: #7fd3a3; flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: conic-gradient(var(--zi-ring) var(--zi-progress, 0%), #ffffff26 0); transition: background .3s; }
+.zi-avatar-ring .zi-avatar { width: 38px; height: 38px; box-shadow: 0 0 0 2px #0b2f3a; }
+.zi-avatar-ring.warning { --zi-ring: #f2c063; }
+.zi-avatar-ring.urgent { --zi-ring: #ff8a6e; }
+.zi-avatar-ring.idle { background: #ffffff26; }
+.zi-account-text { display: grid; gap: 2px; min-width: 0; text-align: left; line-height: 1.15; }
+.zi-account-text b { font-size: 14px; font-weight: 600; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zi-account-text small { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #b8cdc9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zi-account-text small svg { width: 12px; height: 12px; color: var(--zi-gold); }
+.zi-account-text small.warning { color: #f2c063; }
+.zi-account-text small.urgent { color: #ff9f86; }
+.zi-account-alert { position: absolute; top: calc(100% + 10px); right: 0; width: 280px; margin: 0; padding: 10px 12px; border-radius: 12px; z-index: 25;
+  background: #3a2d0ff0; border: 1px solid #f2c06399; color: #ffe9b8; font-size: 12.5px; line-height: 1.45; box-shadow: 0 10px 28px #0008; }
+.zi-account-alert.urgent { background: #43190ff0; border-color: #ff8a6e99; color: #ffd9cd; }
+
+/* Đồng hồ đầy đủ trong popover (nền tối, khớp màu viên thuốc) */
+.zi-account-pop .visit-meter { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: #ffffff12; border: 1px solid var(--zi-line); color: var(--zi-ink); font-size: 12.5px; }
+.zi-account-pop .visit-meter .meter-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.zi-account-pop .visit-meter .meter-title > span { display: inline-flex; align-items: center; gap: 6px; color: #cfe0dc; }
+.zi-account-pop .visit-meter .meter-title svg { color: var(--zi-gold); }
+.zi-account-pop .visit-meter .meter-title > strong { font: 600 22px Georgia, serif; color: var(--zi-gold); font-variant-numeric: tabular-nums; }
+.zi-account-pop .visit-meter progress { background: #ffffff1f; height: 6px; margin: 9px 0 7px; }
+.zi-account-pop .visit-meter progress::-webkit-progress-bar { background: #ffffff1f; }
+.zi-account-pop .visit-meter progress::-webkit-progress-value { background: var(--zi-gold); }
+.zi-account-pop .visit-meter progress::-moz-progress-bar { background: var(--zi-gold); }
+.zi-account-pop .visit-meter small { color: #b8cdc9; font-size: 11.5px; }
+.zi-account-pop .visit-meter p { color: #ffe1a6; }
+.zi-account-pop .visit-meter.warning { background: #f2c0631f; border-color: #f2c06366; }
+.zi-account-pop .visit-meter.urgent { background: #ff8a6e1f; border-color: #ff8a6e66; }
+.zi-account-pop .visit-meter.idle { display: flex; align-items: center; gap: 10px; color: #cfe0dc; }
+
+/* Bản đồ trên màn hẹp: chỉ còn avatar có vòng thời gian, popover trải ngang màn hình */
+@media (max-width: 900px) {
+  .zi-account-map .zi-account-trigger { width: 50px; height: 50px; padding: 0; justify-content: center; }
+  .zi-account-map .zi-account-text, .zi-account-map .zi-chev { display: none; }
+  .zi-account-map .zi-avatar-ring { width: 44px; height: 44px; }
+  .zi-account-map .zi-avatar-ring .zi-avatar { width: 36px; height: 36px; font-size: 15px; }
+}
+@media (max-width: 620px) {
+  .zi-account-map { position: static; }
+  .zi-account-map .zi-account-trigger { width: 46px; height: 46px; }
+  .zi-account-map .zi-avatar-ring { width: 40px; height: 40px; }
+  .zi-account-map .zi-avatar-ring .zi-avatar { width: 33px; height: 33px; font-size: 14px; }
+  .zi-account-map .zi-account-pop, .zi-account-map .zi-account-alert { position: fixed; top: calc(var(--map-header, 94px) + 6px); left: 10px; right: 10px; width: auto; }
+}
+@media (max-width: 400px) {
+  .home-heading .visit-tools:has(.zi-account) { gap: 6px; }
+  .home-heading .visit-tools:has(.zi-account) .visit-toolbar { grid-template-columns: repeat(6, 40px); gap: 4px; }
+  .home-heading .visit-tools:has(.zi-account) .visit-toolbar > button { width: 40px; min-height: 40px; }
+  .zi-account-map .zi-account-trigger { width: 42px; height: 42px; }
+  .zi-account-map .zi-avatar-ring { width: 37px; height: 37px; }
+  .zi-account-map .zi-avatar-ring .zi-avatar { width: 31px; height: 31px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .zi-avatar-ring { transition: none; } }

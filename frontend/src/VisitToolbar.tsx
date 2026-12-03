@@ -123,6 +123,7 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
         {moreButton}
       </div>
       )}
+      {!round && extra}
       <div id={moreId} ref={moreMenu} className="toolbar-more-menu" role="menu" aria-label={t('moreTools')} hidden={open !== 'more'} onKeyDown={menuKeys}>
         {round && onMap && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { close(); onMap(); }}>
           <MapIcon aria-hidden="true" /><span>{t('backMap')}</span>

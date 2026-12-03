@@ -59,6 +59,7 @@ const D = {
   sourcesFull: { vi: 'Nguồn tư liệu', en: 'Sources', zh: '资料来源' },
   suggestions: { vi: 'Gợi ý câu hỏi', en: 'Try asking', zh: '推荐问题' },
   chatHistory: { vi: 'Hội thoại', en: 'Conversation', zh: '对话' },
+  chatHistoryAt: { vi: 'Hội thoại tại {x}', en: 'Conversation at {x}', zh: '在{x}的对话' },
   clearChat: { vi: 'Xoá hội thoại', en: 'Clear conversation', zh: '清除对话' },
   imagesInAnswer: { vi: 'Ảnh tư liệu liên quan – chạm để xem lớn', en: 'Related archive photos – tap to enlarge', zh: '相关档案照片——点击放大' },
   askAssistant: { vi: 'Hỏi trợ lý', en: 'Ask the guide', zh: '问讲解员' },
@@ -180,6 +181,17 @@ const D = {
   accountReplay: { vi: 'Xem lại lời chào & video', en: 'Replay the welcome & video', zh: '重看欢迎词与视频' },
   accountAdmin: { vi: 'Bảng quản trị', en: 'Admin panel', zh: '管理面板' },
   logout: { vi: 'Đăng xuất', en: 'Sign out', zh: '退出登录' },
+  accountTimeLeft: { vi: 'Còn {x}', en: '{x} left', zh: '剩余 {x}' },
+  meterActive: { vi: 'Lượt đang sử dụng', en: 'Current visit', zh: '当前参观' },
+  meterLeft: { vi: 'Thời gian còn lại', en: 'Time left', zh: '剩余时间' },
+  meterPercent: { vi: 'Phần trăm thời gian còn lại', en: 'Percentage of time left', zh: '剩余时间百分比' },
+  meterSummary: { vi: '{p}% thời gian · Còn {n} lượt dự phòng hôm nay', en: '{p}% of time · {n} spare visits left today', zh: '剩余 {p}% 时间 · 今天还有 {n} 次备用参观' },
+  meterEndSoon: { vi: 'Lượt tham quan sắp kết thúc.', en: 'Your visit is about to end.', zh: '参观即将结束。' },
+  meterUnderMinute: { vi: 'Bạn còn dưới một phút tham quan.', en: 'Less than a minute of your visit is left.', zh: '参观时间已不足一分钟。' },
+  meterAutoNext: { vi: 'Lượt tiếp theo sẽ tự động được sử dụng.', en: 'Your next visit will start automatically.', zh: '下一次参观将自动开始。' },
+  meterBackToTickets: { vi: 'Bạn sẽ trở về trang vé khi hết giờ.', en: 'You will return to the tickets page when time is up.', zh: '时间结束后将返回门票页面。' },
+  meterIdle: { vi: 'Chưa bắt đầu lượt tham quan', en: 'No visit started yet', zh: '尚未开始参观' },
+  meterAdmin: { vi: 'Quyền quản trị · không giới hạn lượt', en: 'Admin access · unlimited visits', zh: '管理员权限 · 不限次数' },
 } as const;
 
 export type Key = keyof typeof D;

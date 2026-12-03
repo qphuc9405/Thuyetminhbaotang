@@ -45,29 +45,7 @@
 .zi-tools .toolbar-language-menu:not([hidden]), .zi-tools .toolbar-more-menu:not([hidden]) {
   position: absolute; top: calc(100% + 8px); right: 0; left: auto; z-index: 20; width: max-content; }
 
-/* Nút tài khoản dạng viên thuốc + popover */
-.zi-account { position: relative; margin-left: 6px; }
-.zi-account-trigger { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px 0 5px; border-radius: 999px; cursor: pointer;
-  background: #0b2f3ae6; border: 1px solid var(--zi-gold-soft); box-shadow: 0 4px 14px #0006; color: var(--zi-ink); }
-.zi-account-trigger b { font-size: 14px; font-weight: 600; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.zi-account-trigger:focus-visible { outline: 3px solid #f4cf83; outline-offset: 2px; }
-.zi-chev { width: 16px; height: 16px; color: #cfe0dc; }
-.zi-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #e9bf78, #b8862f);
-  color: #1d1405; font-weight: 700; font-size: 16px; }
-.zi-account-pop { position: absolute; top: calc(100% + 14px); right: 0; width: 330px; z-index: 30; padding: 18px 18px 16px; border-radius: 18px;
-  background: #0b2f3af5; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--zi-gold-soft); box-shadow: 0 16px 40px #000a; color: var(--zi-ink); }
-.zi-account-pop header { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
-.zi-account-pop header .zi-avatar { width: 46px; height: 46px; font-size: 18px; }
-.zi-account-pop header b { display: block; font-size: 16px; }
-.zi-account-pop header span:not(.zi-avatar) { font-size: 13px; color: #b8cdc9; overflow-wrap: anywhere; }
-.zi-account-pop nav { display: grid; }
-.zi-account-pop nav :is(a, button) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px; border: 0;
-  border-bottom: 1px solid var(--zi-line); background: none; color: var(--zi-ink); font: inherit; font-size: 14.5px; text-align: left; text-decoration: none; cursor: pointer; }
-.zi-account-pop nav :is(a, button):last-child { border-bottom: 0; }
-.zi-account-pop nav svg { width: 16px; height: 16px; color: var(--zi-gold); flex: none; }
-.zi-account-pop nav :is(a, button):hover { color: var(--zi-gold); }
-.zi-logout { margin-top: 12px; width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--zi-gold-soft); background: transparent; color: var(--zi-gold);
-  font: 600 14px Inter, sans-serif; cursor: pointer; }
+/* Nút tài khoản dạng viên thuốc + popover: xem account-menu.css (dùng chung với bản đồ 5 khu). */
 .zi-logout:hover { background: #e9bf7814; }
 
 /* Thanh bên trái */
@@ -192,11 +170,11 @@
   .round-face svg { width: 19px; height: 19px; }
   .round-toolbar > .toolbar-more { display: flex; color: var(--zi-ink); box-shadow: 0 4px 14px #0006; }
   .zi-tools .toolbar-more-menu [data-dup] { display: flex; }
-  .zi-account { margin-left: 0; position: static; }
-  .zi-account-trigger { width: 40px; height: 40px; padding: 0; justify-content: center; }
-  .zi-account-trigger b, .zi-chev { display: none; }
-  .zi-account-trigger .zi-avatar { width: 34px; height: 34px; font-size: 14px; }
-  .zi-account-pop { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; }
+  .zone-immersive .zi-account { margin-left: 0; position: static; }
+  .zone-immersive .zi-account-trigger { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .zone-immersive .zi-account-trigger b, .zone-immersive .zi-chev { display: none; }
+  .zone-immersive .zi-account-trigger .zi-avatar { width: 34px; height: 34px; font-size: 14px; }
+  .zone-immersive .zi-account-pop { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; }
 
   /* nằm trên cột chat (cột chat chừa 56px phía trên ô hỏi cho hàng nút này) */
   .zi-rail { z-index: 5; top: auto; left: 10px; right: 10px; bottom: calc(84px + env(safe-area-inset-bottom)); transform: none; flex-direction: row; gap: 6px;
