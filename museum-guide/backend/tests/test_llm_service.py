@@ -223,3 +223,20 @@ def test_cloud_respects_decimal_retry_after(monkeypatch):
     s = Settings(_env_file=None, llm_provider="groq", groq_api_key=SecretStr("fake-key"), llm_max_retries=1)
     result = run(mk(s, handler).chat([]))
     assert result.attempts == 2 and waits == [18.5]
+
+
+def test_groq_usage_is_kept_for_trace_in_plain_and_streamed_calls():
+    s = Settings(_env_file=None, llm_provider="groq", groq_api_key=SecretStr("fake-key"))
+    usage = {"prompt_tokens": 900, "completion_tokens": 120, "total_tokens": 1020,
+             "completion_tokens_details": {"reasoning_tokens": 40}}
+    plain = run(mk(s, lambda req: httpx.Response(200, json={
+        "choices": [{"message": {"content": "{}"}}], "usage": usage})).chat([]))
+    assert plain.usage == {"prompt_tokens": 900, "completion_tokens": 120, "total_tokens": 1020, "reasoning_tokens": 40}
+    sse = ('data: {"choices":[{"delta":{"content":"{}"}}]}\n\n'
+           'data: {"choices":[{"delta":{}}],"x_groq":{"usage":{"prompt_tokens":5,"completion_tokens":2,"total_tokens":7}}}\n\n'
+           'data: [DONE]\n\n')
+    streamed = run(mk(s, lambda req: httpx.Response(200, text=sse, headers={"content-type": "text/event-stream"}))
+                   .chat([], on_progress=lambda text: None))
+    assert streamed.content == "{}" and streamed.usage == {"prompt_tokens": 5, "completion_tokens": 2, "total_tokens": 7}
+    no_usage = run(mk(s, lambda req: httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})).chat([]))
+    assert no_usage.usage is None

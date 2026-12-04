@@ -176,7 +176,11 @@ it('stream: bản nháp hiện dần chưa có nút nghe; gói done thay bằng 
   const chat = await openChat();
   fireEvent.change(within(chat).getByRole('textbox'), { target: { value: 'Cầu dài bao nhiêu?' } });
   fireEvent.submit(within(chat).getByRole('textbox').closest('form')!);
+  // Pha tìm tư liệu (agentic RAG): dòng trạng thái thay chữ "đang tìm", không thành câu trả lời.
+  await act(async () => { push('status', { text: 'Đang tìm trong kho tư liệu…' }); });
+  expect(await within(chat).findByText(/Đang tìm trong kho tư liệu…/)).toBeTruthy();
   await act(async () => { push('delta', { text: 'Cầu Hiền Lương ' }); push('delta', { text: 'dài 178 m.' }); });
+  expect(within(chat).queryByText(/Đang tìm trong kho tư liệu…/)).toBeNull();
   expect(await within(chat).findByText('Cầu Hiền Lương dài 178 m.')).toBeTruthy();
   expect(within(chat).getByText(/Đang viết… nguồn trích dẫn sẽ được kiểm tra/)).toBeTruthy();
   expect(within(chat).queryByRole('button', { name: 'Nghe câu trả lời' })).toBeNull();
@@ -193,6 +197,29 @@ it('stream: bản nháp hiện dần chưa có nút nghe; gói done thay bằng 
   expect(within(chat).queryByText(/Đang viết…/)).toBeNull();
   expect(within(chat).queryByText(/\[S/)).toBeNull();
   expect(request.mock.calls.some(([url]) => String(url).endsWith('/api/chat'))).toBe(false);
+});
+
+it('hết hạn mức model: thông báo thân thiện, đếm ngược rồi mới cho thử lại', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const request = mockFetch();
+    const fallback = request.getMockImplementation()!;
+    request.mockImplementation((input, init) => String(input).endsWith('/api/chat')
+      ? Promise.resolve(new Response(JSON.stringify({ ...CHAT, answer: 'Tôi chưa thể soạn câu trả lời lúc này.', insufficient_evidence: true,
+        sources: [], images: [], mode: 'abstain', warnings: ['llm_error:llm_rate_limited'] }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+      : fallback(input, init));
+    render(<App />);
+    const chat = await openChat();
+    fireEvent.change(within(chat).getByRole('textbox'), { target: { value: 'Cầu dài bao nhiêu?' } });
+    fireEvent.submit(within(chat).getByRole('textbox').closest('form')!);
+    expect(await within(chat).findByText(tr('vi', 'rateLimited'))).toBeTruthy();
+    const wait = within(chat).getByRole('button', { name: /Thử lại sau \d+ giây/ }) as HTMLButtonElement;
+    expect(wait.disabled).toBe(true);
+    await act(async () => { vi.advanceTimersByTime(31_000); });
+    expect((within(chat).getByRole('button', { name: 'Thử lại' }) as HTMLButtonElement).disabled).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it('chỉ đọc câu trả lời khi bấm nghe và dừng khi đổi khu vực', async () => {
@@ -636,7 +663,8 @@ describe('Trợ lý nổi (P0.1)', () => {
     const bodies = request.mock.calls.filter(([url]) => String(url).endsWith('/api/chat')).map(([, o]) => JSON.parse(String(o?.body)));
     expect(bodies.map(b => b.context.zone_id)).toEqual(['museum', 'museum']);
     expect(bodies[1].context.topic_id).toBe('topic-3');
-    expect(bodies[0].session_id).not.toBe(bodies[1].session_id); // ngữ cảnh mới không trộn với hiện vật trước
+    // Cùng khu: cùng phiên, để câu nối tiếp ở hiện vật mới vẫn hiểu câu trước; phạm vi truy xuất đi theo context.
+    expect(bodies[1].session_id).toBe(bodies[0].session_id);
   });
 
   it('hiện chấm báo khi có câu trả lời mới lúc khung chat đang đóng', async () => {

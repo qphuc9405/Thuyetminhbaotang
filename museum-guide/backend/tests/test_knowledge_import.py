@@ -306,3 +306,11 @@ def test_chroma_incremental_skips_unchanged_and_metadata_only(tmp_path, monkeypa
     assert encoded == ["first text", "second text"]
     _, collection = vectors.dense_collection(settings, [{**two, "language": "vi"}])
     assert collection.get()["ids"] == ["two"]
+
+
+def test_provision_is_taken_from_article_or_paragraph_section_titles():
+    from app.services.document_import import provision_of
+    assert provision_of("Chapter I · Article 6") == "Article 6"
+    assert provision_of("Hồ sơ HB4524 · Chương I, Điều 3 đến 5") == "Điều 3 đến 5"
+    assert provision_of("Final Declaration · Paragraph 7") == "Paragraph 7"
+    assert provision_of("Vị trí lưu trữ") is None and provision_of(None) is None

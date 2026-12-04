@@ -214,7 +214,10 @@ class RetrievalIndex:
         if self.dense is not None and mask.any():
             try:
                 allowed = [self.chunks[i]["chunk_id"] for i in np.flatnonzero(mask)] if flt or restrict_ids is not None else None
+                t_embed = time.perf_counter()
                 scores = self.dense.scores(query, max(k, self.dense_top_k), allowed)
+                # Thời gian mã hoá câu hỏi bằng E5 + truy vấn Chroma, ghi riêng để thấy phần dense trong retrieval_ms.
+                qp["dense_ms"] = round((time.perf_counter() - t_embed) * 1000, 2)
                 comps["dense"] = np.array([scores.get(c["chunk_id"], 0.0) for c in self.chunks], dtype=np.float32)
             except Exception as exc:
                 log.warning("Chroma/E5 truy xuất lỗi (%s). Đang dùng lexical.", type(exc).__name__)

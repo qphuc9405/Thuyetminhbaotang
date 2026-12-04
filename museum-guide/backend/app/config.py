@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     groq_base_url: str = "https://api.groq.com/openai/v1"
     groq_model: str = "openai/gpt-oss-120b"
     groq_reasoning_effort: Literal["low", "medium", "high"] = "medium"
+    # Viết lại câu nối tiếp thành câu độc lập bằng model nhỏ, CHỈ để truy xuất (câu gửi model chính giữ nguyên).
+    # llama-3.1-8b-instant (gợi ý trong lộ trình) không có trong tài khoản Groq hiện tại (12/2026), nên mặc định gpt-oss-20b.
+    groq_rewrite_model: str = "openai/gpt-oss-20b"
     offline_mode: bool = False
     ollama_host: str = "http://127.0.0.1:11434"
     ollama_model: str = "gpt-oss:120b-cloud"
@@ -29,6 +32,25 @@ class Settings(BaseSettings):
     llm_context_tokens: int = Field(default=8192, ge=4096, le=32768)
     local_fast_mode: bool = True
     rag_guide_mode: bool = True
+    rag_query_rewrite: bool = False
+    # v1: prompt hiện hành (giữ để A/B); v2: services/prompts.py, dùng chung cho Groq và Ollama ở guide mode.
+    rag_prompt_version: Literal["v1", "v2"] = "v1"
+    # Agentic RAG hai pha: pha 1 model gọi tool cục bộ để gom bằng chứng, pha 2 là pipeline hiện có.
+    rag_agent_mode: Literal["off", "auto", "always"] = "off"
+    rag_agent_max_rounds: int = 3
+    rag_agent_budget_s: float = 8.0
+    rag_agent_max_passages: int = 8
+    groq_reasoning_agent: Literal["low", "medium", "high"] = "low"
+    # Bước C: mức suy luận theo loại câu, model dự phòng khi 429, giới hạn song song, làm nóng cache.
+    groq_reasoning_fact: Literal["low", "medium", "high"] = "low"
+    groq_reasoning_explain: Literal["low", "medium", "high"] = "medium"
+    groq_fact_max_tokens: int = 900
+    groq_fallback_models: str = ""  # danh sách cách nhau bằng dấu phẩy, vd. "openai/gpt-oss-20b"
+    llm_max_concurrency: int = 2
+    chat_prewarm: bool = False
+    chat_prewarm_delay_s: float = 4.0
+    chat_prewarm_langs: str = "vi"
+    rag_query_rewrite_timeout_s: float = 1.5
     embedding_strategy: Literal["body", "historical_passages"] = "body"
     chat_cache_ttl_s: int = Field(default=600, ge=0)
 

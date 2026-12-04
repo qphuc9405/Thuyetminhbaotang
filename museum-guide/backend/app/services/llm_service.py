@@ -25,6 +25,8 @@ class LLMResult:
     elapsed_ms: int
     attempts: int
     thinking: str | None = None
+    usage: dict | None = None  # token usage nếu nhà cung cấp trả về (chỉ ghi vào trace)
+    message: dict | None = None  # chat_with_tools: {content, tool_calls}
 
 
 class LLMService:
@@ -32,6 +34,34 @@ class LLMService:
         self.s = settings
         self._transport = transport  # tiêm mock transport cho unit test (không tốn quota)
         self._local_model_verified_until = 0.0
+        self._sem: asyncio.Semaphore | None = None
+        # model -> (token còn lại theo header Groq, thời điểm monotonic tới khi model dùng lại được)
+        self._limits: dict[str, tuple[float, float]] = {}
+
+    def _semaphore(self) -> asyncio.Semaphore:
+        if self._sem is None:
+            self._sem = asyncio.Semaphore(max(1, self.s.llm_max_concurrency))
+        return self._sem
+
+    def _groq_models(self) -> list[str]:
+        extra = [m.strip() for m in self.s.groq_fallback_models.split(",") if m.strip()]
+        return list(dict.fromkeys([self.model, *extra]))
+
+    def _usable(self, model: str, need_tokens: int) -> bool:
+        """False khi header gần nhất cho biết model còn ít token hơn yêu cầu (hoặc đang bị khoá do 429) và chưa tới lúc reset."""
+        remaining, until = self._limits.get(model, (float("inf"), 0.0))
+        return time.monotonic() >= until or remaining >= need_tokens
+
+    def _note_limits(self, model: str, r: httpx.Response, retry_after: float = 0.0) -> None:
+        now = time.monotonic()
+        if retry_after > 0:
+            self._limits[model] = (0, now + retry_after)
+            return
+        try:
+            remaining = float(r.headers["x-ratelimit-remaining-tokens"])
+        except (KeyError, ValueError):
+            return
+        self._limits[model] = (remaining, now + _duration_s(r.headers.get("x-ratelimit-reset-tokens", "")))
 
     @property
     def model(self) -> str:
@@ -67,7 +97,8 @@ class LLMService:
         self._local_model_verified_until = time.monotonic() + 60
 
     async def chat(self, messages: list[dict], *, json_mode: bool = True, temperature: float = 0.1, max_tokens: int = 1200,
-                   output_schema: dict | None = None, on_progress: Callable[[str], None] | None = None) -> LLMResult:
+                   output_schema: dict | None = None, on_progress: Callable[[str], None] | None = None,
+                   reasoning_effort: str | None = None) -> LLMResult:
         """Gọi model và trả nội dung trọn vẹn.
 
         Với `on_progress`, yêu cầu được gửi ở chế độ stream và callback nhận TOÀN BỘ nội dung đã gom
@@ -108,18 +139,27 @@ class LLMService:
             headers["Authorization"] = "Bearer " + self.s.groq_api_key.get_secret_value()
             body = {"model": self.model, "messages": body["messages"], "stream": False,
                     "temperature": temperature, "max_completion_tokens": min(max_tokens, 2048),
-                    "reasoning_effort": self.s.groq_reasoning_effort}
+                    "reasoning_effort": reasoning_effort or self.s.groq_reasoning_effort}
             if json_mode:
                 body["response_format"] = {"type": "json_object"}
         t0 = time.perf_counter()
         last_err = "unknown"
         max_attempts = 1 + max(0, self.s.llm_max_retries)
-        async with httpx.AsyncClient(timeout=self.s.llm_timeout_s, transport=self._transport, trust_env=not self.s.offline_mode) as client:
+        groq = self.s.llm_provider == "groq"
+        models = self._groq_models() if groq else [self.model]
+        need = len(json.dumps(body, ensure_ascii=False)) // 3 + body.get("max_completion_tokens", 0) // 2
+        mi = next((i for i, m in enumerate(models) if self._usable(m, need)), 0)
+        if groq:
+            body["model"] = models[mi]
+        async with self._semaphore() if groq else _nullcontext(), \
+                httpx.AsyncClient(timeout=self.s.llm_timeout_s, transport=self._transport, trust_env=not self.s.offline_mode) as client:
             if self.s.offline_mode:
                 await self._verify_local_model(client)
             if on_progress is not None:
                 body["stream"] = True
-            for attempt in range(1, max_attempts + 1):
+            attempt = 0
+            while attempt < max_attempts:
+                attempt += 1
                 try:
                     if on_progress is None:
                         r = await client.post(url, headers=headers, json=body)
@@ -140,16 +180,20 @@ class LLMService:
                     if r.status_code == 200:
                         try:
                             if streamed is not None:
-                                content, thinking = streamed
+                                content, thinking, usage = streamed
                             else:
-                                content, thinking = self._packet_message(r.json())
+                                packet = r.json()
+                                content, thinking = self._packet_message(packet)
+                                usage = _usage(packet)
                         except (ValueError, KeyError, TypeError, IndexError):
                             last_err = "invalid_response"
                         else:
+                            if groq:
+                                self._note_limits(body["model"], r)
                             if isinstance(content, str) and content.strip():
-                                return LLMResult(content=content.strip(), model=self.model,
+                                return LLMResult(content=content.strip(), model=body.get("model") or self.model,
                                                  elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,
-                                                 thinking=thinking)
+                                                 thinking=thinking, usage=usage)
                             last_err = "empty_response"
                     elif r.status_code == 402:
                         raise LLMUnavailable("Ollama Cloud yêu cầu bổ sung usage credits hoặc hạn mức tài khoản.", code="llm_quota_exceeded")
@@ -166,6 +210,15 @@ class LLMService:
                             retry_after = float(ra) if ra else 0
                         except ValueError:
                             retry_after = 0
+                        if groq and r.status_code == 429:
+                            self._note_limits(body["model"], r, retry_after if retry_after > 5 else 0)
+                            if mi + 1 < len(models) and (retry_after <= 0 or retry_after > 5):
+                                # Hạn mức của model này cần chờ lâu: chuyển ngay sang model dự phòng (không tính lượt thử).
+                                mi += 1
+                                body["model"] = models[mi]
+                                log.info("Groq 429 → chuyển sang model dự phòng %s", models[mi])
+                                attempt -= 1
+                                continue
                         if 0 < retry_after <= 60 and attempt < max_attempts:
                             await asyncio.sleep(retry_after)
                             continue
@@ -176,6 +229,79 @@ class LLMService:
         log.warning("LLM không khả dụng sau %d lần thử: %s", max_attempts, last_err)
         code = {"http_429": "llm_rate_limited", "timeout": "llm_timeout", "invalid_response": "llm_invalid_response"}.get(last_err, "llm_unavailable")
         raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code=code)
+
+    async def chat_with_tools(self, messages: list[dict], tools: list[dict], *, tool_choice: str = "auto",
+                              reasoning_effort: str = "low", max_tokens: int = 700, timeout_s: float = 8.0) -> LLMResult:
+        """Một lượt Groq có tool (không response_format). Trả LLMResult với `message` = {content, tool_calls}.
+        400 tool_use_failed: thử lại đúng một lần. 429, lỗi khác hay hết giờ: LLMUnavailable ngay (bên gọi bỏ pha tool)."""
+        self._check_config()
+        if self.s.llm_provider != "groq":
+            raise LLMUnavailable("Tool chỉ hỗ trợ Groq.", code="llm_tools_unsupported")
+        url = self.s.groq_base_url.rstrip("/") + "/chat/completions"
+        headers = {"Content-Type": "application/json",
+                   "Authorization": "Bearer " + self.s.groq_api_key.get_secret_value()}
+        body = {"model": self.model, "messages": messages, "tools": tools, "tool_choice": tool_choice, "stream": False,
+                "temperature": 0, "max_completion_tokens": max_tokens, "reasoning_effort": reasoning_effort}
+        t0 = time.perf_counter()
+        timeout_s = max(0.5, timeout_s)
+        async with httpx.AsyncClient(timeout=timeout_s, transport=self._transport, trust_env=True) as client:
+            for attempt in (1, 2):
+                try:
+                    r = await asyncio.wait_for(client.post(url, headers=headers, json=body), timeout_s)
+                except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
+                    raise LLMUnavailable("Hết thời gian.", code="llm_timeout") from exc
+                except httpx.HTTPError as exc:
+                    raise LLMUnavailable("Lỗi mạng.", code="llm_unavailable") from exc
+                if r.status_code == 400 and attempt == 1 and "tool_use_failed" in r.text:
+                    continue
+                if r.status_code == 429:
+                    raise LLMUnavailable("Hết hạn mức.", code="llm_rate_limited")
+                if r.status_code == 400 and "tool_use_failed" in r.text:
+                    raise LLMUnavailable("Model gọi tool sai.", code="llm_tool_use_failed")
+                if r.status_code != 200:
+                    raise LLMUnavailable(f"Mã {r.status_code}.", code="llm_bad_request")
+                try:
+                    packet = r.json()
+                    msg = packet["choices"][0]["message"]
+                except (ValueError, KeyError, TypeError, IndexError) as exc:
+                    raise LLMUnavailable("Phản hồi không hợp lệ.", code="llm_invalid_response") from exc
+                message = {"content": msg.get("content") or "", "tool_calls": msg.get("tool_calls") or []}
+                return LLMResult(content=message["content"], model=self.model,
+                                 elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,
+                                 usage=_usage(packet), message=message)
+        raise LLMUnavailable("Model gọi tool sai.", code="llm_tool_use_failed")
+
+    async def quick_text(self, messages: list[dict], *, model: str, timeout_s: float, max_tokens: int = 96) -> str:
+        """Một lần gọi Groq ngắn, không thử lại, không JSON mode (dùng cho bước viết lại câu hỏi để truy xuất).
+        Lỗi, mã khác 200, nội dung rỗng hay quá thời gian đều thành LLMUnavailable để bên gọi quay về cách cũ."""
+        self._check_config()
+        if self.s.llm_provider != "groq":
+            raise LLMUnavailable("Chỉ hỗ trợ Groq.", code="llm_unavailable")
+        url = self.s.groq_base_url.rstrip("/") + "/chat/completions"
+        headers = {"Content-Type": "application/json",
+                   "Authorization": "Bearer " + self.s.groq_api_key.get_secret_value()}
+        body = {"model": model, "messages": messages, "stream": False, "temperature": 0,
+                "max_completion_tokens": max_tokens}
+        if model.lower().startswith("openai/gpt-oss"):
+            # gpt-oss luôn suy luận trước khi trả lời: giữ mức thấp và chừa token cho phần suy luận.
+            body["reasoning_effort"] = "low"
+            body["max_completion_tokens"] = max(max_tokens, 320)
+        try:
+            async with httpx.AsyncClient(timeout=timeout_s, transport=self._transport, trust_env=True) as client:
+                r = await asyncio.wait_for(client.post(url, headers=headers, json=body), timeout_s)
+        except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
+            raise LLMUnavailable("Hết thời gian.", code="llm_timeout") from exc
+        except httpx.HTTPError as exc:
+            raise LLMUnavailable("Lỗi mạng.", code="llm_unavailable") from exc
+        if r.status_code != 200:
+            raise LLMUnavailable(f"Mã {r.status_code}.", code="llm_rate_limited" if r.status_code == 429 else "llm_bad_request")
+        try:
+            content = r.json()["choices"][0]["message"]["content"]
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            raise LLMUnavailable("Phản hồi không hợp lệ.", code="llm_invalid_response") from exc
+        if not isinstance(content, str) or not content.strip():
+            raise LLMUnavailable("Phản hồi rỗng.", code="llm_invalid_response")
+        return content.strip()
 
     def _packet_message(self, packet) -> tuple:
         """(content, thinking) từ một phản hồi JSON trọn gói của Groq hoặc Ollama."""
@@ -199,14 +325,16 @@ class LLMService:
             if "json" in ctype and "ndjson" not in ctype:
                 await r.aread()
                 try:
-                    content, thinking = self._packet_message(r.json())
+                    packet = r.json()
+                    content, thinking = self._packet_message(packet)
                 except (ValueError, KeyError, TypeError, IndexError):
                     return r, None  # bên gọi phân tích lại và báo invalid_response
                 if isinstance(content, str) and content:
                     on_progress(content)
-                return r, (content, thinking)
+                return r, (content, thinking, _usage(packet))
             parts: list[str] = []
             thoughts: list[str] = []
+            usage: dict | None = None
             async for line in r.aiter_lines():
                 line = line.strip()
                 if not line or line.startswith((":", "event:", "id:", "retry:")):
@@ -221,6 +349,7 @@ class LLMService:
                     raise httpx.DecodingError("Dòng stream không phải JSON.") from exc
                 if not isinstance(obj, dict) or obj.get("error"):
                     raise httpx.DecodingError("Máy chủ AI báo lỗi giữa stream.")
+                usage = _usage(obj) or usage
                 if self.s.llm_provider == "groq":
                     choices = obj.get("choices") or [{}]
                     delta = (choices[0] or {}).get("delta") or {}
@@ -235,7 +364,41 @@ class LLMService:
                     on_progress("".join(parts))
                 if obj.get("done") is True:
                     break
-            return r, ("".join(parts), "".join(thoughts) or None)
+            return r, ("".join(parts), "".join(thoughts) or None, usage)
+
+
+class _nullcontext:
+    async def __aenter__(self):
+        return None
+
+    async def __aexit__(self, *exc):
+        return False
+
+
+def _duration_s(text: str) -> float:
+    """'600ms', '7.66s', '1m2.5s', '26m3.84s' -> giây."""
+    total = 0.0
+    for value, unit in re.findall(r"([\d.]+)(ms|h|m|s)", text or ""):
+        total += float(value) * {"ms": 0.001, "s": 1, "m": 60, "h": 3600}[unit]
+    return total
+
+
+def _usage(packet) -> dict | None:
+    """Số token từ gói Groq/OpenAI (`usage`, hoặc `x_groq.usage` ở mẩu stream cuối) hay Ollama
+    (`prompt_eval_count`/`eval_count`). Không có thì None."""
+    if not isinstance(packet, dict):
+        return None
+    u = packet.get("usage") or (packet.get("x_groq") or {}).get("usage")
+    if isinstance(u, dict):
+        keys = ("prompt_tokens", "completion_tokens", "total_tokens")
+        out = {k: u[k] for k in keys if isinstance(u.get(k), int)}
+        details = u.get("completion_tokens_details") or {}
+        if isinstance(details.get("reasoning_tokens"), int):
+            out["reasoning_tokens"] = details["reasoning_tokens"]
+        return out or None
+    if isinstance(packet.get("eval_count"), int):
+        return {"prompt_tokens": packet.get("prompt_eval_count") or 0, "completion_tokens": packet["eval_count"]}
+    return None
 
 
 def parse_json_loose(text: str) -> dict | None:

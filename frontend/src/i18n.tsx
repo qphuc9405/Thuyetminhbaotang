@@ -28,6 +28,8 @@ const D = {
   listenNarration: { vi: 'Nghe thuyết minh', en: 'Listen to the narration', zh: '收听解说' },
   chatDisclaimer: { vi: 'Trợ lý trả lời dựa trên tư liệu đã kiểm chứng; xem nguồn ở cuối mỗi câu trả lời.', en: 'The assistant answers from verified sources; see the sources at the end of each answer.', zh: '助手根据已核实的资料回答；请查看每个回答末尾的来源。' },
   tryAgain: { vi: 'Thử lại', en: 'Try again', zh: '再试一次' },
+  rateLimited: { vi: 'Trợ lý đang nhận nhiều câu hỏi cùng lúc nên chưa trả lời kịp. Bạn đợi một chút rồi hỏi lại nhé.', en: 'The assistant is receiving many questions right now. Please wait a moment and ask again.', zh: '助手此刻收到的问题较多，请稍等片刻再提问。' },
+  tryAgainIn: { vi: 'Thử lại sau {s} giây', en: 'Try again in {s} s', zh: '{s} 秒后可重试' },
   feedbackUp: { vi: 'Câu trả lời hữu ích', en: 'Helpful answer', zh: '回答有帮助' },
   feedbackDown: { vi: 'Câu trả lời chưa tốt', en: 'Not a good answer', zh: '回答不够好' },
   feedbackThanks: { vi: 'Cảm ơn bạn đã góp ý!', en: 'Thanks for your feedback!', zh: '感谢您的反馈！' },

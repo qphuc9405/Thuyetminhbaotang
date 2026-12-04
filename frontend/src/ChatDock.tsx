@@ -15,6 +15,8 @@ export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; source
   followUps?: string[];
   /** Chế độ dự phòng (LLM bận): câu hỏi để gửi lại bằng nút "Thử lại". */
   retry?: string;
+  /** Hết hạn mức (429): mốc thời gian (ms) trước đó nút "Thử lại" còn đếm ngược. */
+  retryAt?: number;
   /** Trả lời từ backend (không phải câu xã giao): có nút 👍/👎. */
   mode?: string; vote?: 'up' | 'down'; session?: string; context?: VisitContext;
   /** Bản nháp đang stream, CHƯA kiểm nguồn: không có nút nghe / 👍👎, không tự đọc, không lưu. */
@@ -48,9 +50,24 @@ export function TypedText({ text, animate, streaming = false, onGrow }: { text: 
 }
 
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
-export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, autoRead = false, onAutoRead, onFeedback,
+/** Nút "Thử lại"; khi có `at` thì đếm ngược tới mốc đó rồi mới cho bấm. */
+function RetryButton({ at, disabled, label, waiting, onRetry }: { at?: number; disabled: boolean; label: string;
+  waiting: (s: number) => string; onRetry: () => void }) {
+  const left = () => (at ? Math.max(0, Math.ceil((at - Date.now()) / 1000)) : 0);
+  const [secs, setSecs] = useState(left);
+  useEffect(() => {
+    if (!at) return;
+    setSecs(left());
+    const id = setInterval(() => { const s = left(); setSecs(s); if (!s) clearInterval(id); }, 1000);
+    return () => clearInterval(id);
+  }, [at]);
+  return <button type="button" className="chat-retry visit-action" disabled={disabled || secs > 0} onClick={onRetry}>
+    {secs > 0 ? waiting(secs) : label}</button>;
+}
+
+export default function ChatDock({ talks, busy, status = '', query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, autoRead = false, onAutoRead, onFeedback,
   scope, chip, historyPlace, suggestions = [], placeholder, className = '', variant = 'drawer', intro }: {
-  talks: Talk[]; busy: boolean; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
+  talks: Talk[]; busy: boolean; /** Trạng thái pha tìm tư liệu, hiện thay chữ "đang tìm" khi có. */ status?: string; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
   /** Không truyền khi trình duyệt không có SpeechRecognition → ẩn nút micro. */
   onMic?: () => void; listening?: boolean; micNote?: boolean; autoRead?: boolean; onAutoRead?: () => void;
   onFeedback?: (index: number, vote: 'up' | 'down') => void;
@@ -161,7 +178,8 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
                     : talk.text}</p>
                   {talk.streaming && <small className="chat-drafting" role="status">{t('drafting')}</small>}
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
-                  {talk.retry && <button type="button" className="chat-retry visit-action" disabled={busy} onClick={() => send(talk.retry)}>{t('tryAgain')}</button>}
+                  {talk.retry && <RetryButton at={talk.retryAt} disabled={busy} label={t('tryAgain')}
+                    waiting={s => t('tryAgainIn', { s })} onRetry={() => send(talk.retry)} />}
                   {!!talk.excerpts?.length && <details className="chat-excerpts" open={!!talk.retry}>
                     <summary>{t('chatExcerpts')}</summary>
                     {talk.excerpts.map((excerpt, i) => <blockquote key={i}>{excerpt}</blockquote>)}
@@ -205,7 +223,7 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
               );
             })}
             {followUps.length > 0 && chips(t('followUps'), followUps)}
-            {busy && !drafting && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
+            {busy && !drafting && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={status || t('searching')}><i /><i /><i /></span> {status || t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
           </div>
         </div>
       )}

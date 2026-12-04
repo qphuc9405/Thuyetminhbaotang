@@ -1,6 +1,7 @@
 """FastAPI app factory. Chạy: uvicorn app.main:app --reload --port 8000 (từ thư mục backend/)."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -39,6 +40,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         with session_scope() as db:
             chunks, imgs, links = R.load_chunks(db), R.load_images(db), R.chunk_image_links(db)
             event_links = R.event_chunk_links(db)
+            events = R.load_events(db)
         if not chunks:
             raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem KNOWLEDGE_IMPORT_GUIDE.md.")
         app.state.settings = settings
@@ -55,11 +57,18 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         app.state.narration = NarrationService(settings, app.state.tts)
         app.state.visits = ContextManager(Path(settings.images_root) / "knowledge_base/zones.json", chunks, links, event_links)
         app.state.rag = RagService(settings, app.state.index, app.state.image_index, app.state.llm, {i["image_id"]: i for i in imgs}, links,
-                                   visits=app.state.visits)
+                                   visits=app.state.visits, events=events, event_links=event_links)
         log.info("Sẵn sàng: %d chunk, %d ảnh, retrieval=%s", len(chunks), len(imgs), app.state.index.backend)
+        warm = None
+        if settings.chat_prewarm and settings.chat_cache_ttl_s:
+            from .services.prewarm import prewarm
+            warm = asyncio.create_task(prewarm(app, Path(settings.images_root) / "knowledge_base/prewarm_questions.json"))
+        app.state.prewarm_task = warm
         try:
             yield
         finally:
+            if warm is not None and not warm.done():
+                warm.cancel()
             if app.state.mongo is not None:
                 app.state.mongo.client.close()
             app.state.runtime_sessions.kw["bind"].dispose()

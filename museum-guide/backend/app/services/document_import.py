@@ -352,6 +352,17 @@ def parse(path: Path, data: tuple[bytes, dict, str, str], max_chars: int) -> Par
     return Parsed(path, metadata, identity, file_hash, input_hash, content_hash, revision, chunks, pages)
 
 
+_PROVISION = re.compile(r"(?:Article|Articles|Điều|Paragraph|Đoạn)\s+\d+[\w,–-]*(?:\s*(?:,|–|-|đến|and|to)\s*\d+\w*)*$")
+
+
+def provision_of(section: str | None) -> str | None:
+    """Điều/đoạn của văn kiện khi tên mục (phần cuối) có dạng 'Article 6', 'Điều 3 đến 5', 'Paragraph 7'."""
+    if not section:
+        return None
+    match = _PROVISION.search(section.split(" / ")[-1].strip())
+    return match.group(0)[:64] if match else None
+
+
 def chunk_rows(doc: Parsed, source_id: str) -> dict[str, dict]:
     rows = {}
     for part in doc.chunks:
@@ -361,7 +372,7 @@ def chunk_rows(doc: Parsed, source_id: str) -> dict[str, dict]:
                               title=part.section or doc.metadata.title, category="imported_document",
                               chapter=part.section.split(" / ")[0] if part.section else None, section=part.section,
                               pdf_page=part.pdf_page, printed_page=part.printed_page,
-                              content=part.text, folded=fold(part.text), image_ids=[], keywords=[],
+                              provision=provision_of(part.section), content=part.text, folded=fold(part.text), image_ids=[], keywords=[],
                               confidence="unreviewed", verification_status="pending_review",
                               needs_review=True, config_id="kb-import-v1")
     return rows

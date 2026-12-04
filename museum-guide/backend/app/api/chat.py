@@ -19,6 +19,8 @@ from ..schemas import ChatRequest
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["chat"])
+# Đọc đủ lượt để còn tối đa 4 lượt hợp lệ sau khi RAG bỏ lời từ chối.
+HISTORY_MESSAGES = 16
 
 
 def _prepare(req: ChatRequest, st, db: Session, archive: Session):
@@ -26,12 +28,14 @@ def _prepare(req: ChatRequest, st, db: Session, archive: Session):
     scope = st.visits.resolve(req.context, req.language)
     session_id = req.session_id
     if req.context is not None:
-        context_key = scope.ids.model_dump_json() if scope else "invalid-context"
+        # Một phiên cho mỗi khu: đổi hiện vật/chủ đề trong cùng khu vẫn thấy lịch sử; khu khác là phiên khác.
+        # Phạm vi hiện vật vẫn dùng đầy đủ cho truy xuất qua `scope`.
+        context_key = f"zone:{scope.ids.zone_id}" if scope else "invalid-context"
         session_id = sha256(f"{session_id}|{context_key}".encode()).hexdigest()
-    history = R.recent_messages(db, session_id, 6) if scope or req.context is None else []
+    history = R.recent_messages(db, session_id, HISTORY_MESSAGES) if scope or req.context is None else []
     db.rollback()
-    if req.context is None and len(history) < 6 and st.settings.runtime_db_path is not None:
-        history = R.recent_messages(archive, session_id, 6 - len(history)) + history
+    if req.context is None and len(history) < HISTORY_MESSAGES and st.settings.runtime_db_path is not None:
+        history = R.recent_messages(archive, session_id, HISTORY_MESSAGES - len(history)) + history
         archive.rollback()
     return scope, session_id, history
 
@@ -39,8 +43,12 @@ def _prepare(req: ChatRequest, st, db: Session, archive: Session):
 def _record(db: Session, req: ChatRequest, session_id: str, scope, payload: dict) -> None:
     """Lưu câu hỏi và câu trả lời CHÍNH THỨC (đã kiểm nguồn) vào lịch sử hội thoại."""
     if scope or req.context is None:
-        R.save_message(db, session_id, "user", req.message, payload["language"])
-        R.save_message(db, session_id, "assistant", payload["answer"], payload["language"])
+        # Nhãn nơi hỏi giúp model biết câu trước hỏi ở hiện vật nào; lời từ chối được đánh dấu để
+        # RAG bỏ khỏi lịch sử gửi model (câu hỏi của khách vẫn giữ để hiểu chủ thể câu nối tiếp).
+        R.save_message(db, session_id, "user", req.message, payload["language"],
+                       {"place": scope.label[:120], "ctx": scope.ids.model_dump(exclude_none=True)} if scope else None)
+        R.save_message(db, session_id, "assistant", payload["answer"], payload["language"],
+                       {"insufficient": True} if payload.get("insufficient_evidence") else None)
         db.commit()
 
 
@@ -48,8 +56,19 @@ def _server_timing(trace: dict, start: float) -> dict | None:
     if trace.get("answer_cached"):
         return None
     rerank_ms = trace.get("rerank_ms", 0)
-    return {"retrieval": max(0, trace.get("retrieval_ms", 0) - rerank_ms), "rerank": rerank_ms,
-            "llm": trace.get("generation_ms", 0), "total": (perf_counter() - start) * 1000}
+    timing = {"retrieval": max(0, trace.get("retrieval_ms", 0) - rerank_ms), "rerank": rerank_ms,
+              "llm": trace.get("generation_ms", 0), "total": (perf_counter() - start) * 1000}
+    if trace.get("rewrite_ms") is not None:  # chỉ khi bước viết lại câu nối tiếp thực sự chạy
+        timing["rewrite"] = trace["rewrite_ms"]
+    agent = trace.get("agent") or {}
+    if agent:
+        timing["agent"] = agent.get("ms", 0)
+        timing["agent_rounds"] = agent.get("rounds", 0)
+    # Tổng token (pha viết + sửa + pha tool) để đo chi phí; chỉ số, không có nội dung.
+    tokens = sum((u or {}).get("total_tokens") or 0 for u in (trace.get("llm_usage"), agent.get("usage")))
+    if tokens:
+        timing["tokens"] = tokens
+    return timing
 
 
 @router.post("/chat")
@@ -77,7 +96,8 @@ def _sse(event: str, data) -> str:
 @router.post("/chat/stream")
 async def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(get_runtime_session),
                       archive: Session = Depends(get_session)):
-    """Như /api/chat nhưng trả SSE: `delta`/`reset` là bản nháp CHƯA kiểm nguồn để hiện dần;
+    """Như /api/chat nhưng trả SSE: `status` là dòng trạng thái của pha tool (agentic RAG);
+    `delta`/`reset` là bản nháp CHƯA kiểm nguồn để hiện dần;
     `done` mang payload chính thức giống hệt /api/chat (+ server_timing); `error` cùng dạng AppError.
     Lịch sử hội thoại chỉ lưu câu trả lời trong `done`."""
     start = perf_counter()
@@ -88,7 +108,8 @@ async def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(
     async def run():
         try:
             result = await st.rag.answer(req.message, req.language, history, scope,
-                                         on_draft=lambda text: queue.put_nowait(("draft", text)))
+                                         on_draft=lambda text: queue.put_nowait(("draft", text)),
+                                         on_status=lambda text: queue.put_nowait(("status", text)))
         except Exception as exc:  # chuyển cho generator để gửi sự kiện error
             queue.put_nowait(("error", exc))
         else:
@@ -105,6 +126,10 @@ async def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(
         try:
             while True:
                 kind, value = await queue.get()
+                if kind == "status":
+                    # Dòng trạng thái ngắn khi pha tool đang chạy (vd. "Đang tìm trong kho tư liệu…"); không phải câu trả lời.
+                    yield _sse("status", {"text": value})
+                    continue
                 if kind == "draft":
                     if value == sent:
                         continue

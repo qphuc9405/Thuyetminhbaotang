@@ -1,6 +1,8 @@
 """Truy vấn DB → dict thuần (tách tầng dữ liệu khỏi API/service)."""
 from __future__ import annotations
 
+import json
+
 from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
@@ -36,13 +38,31 @@ def load_images(db: Session) -> list[dict]:
     return [row_to_dict(i) for i in db.scalars(select(M.Image).order_by(M.Image.image_id)).all()]
 
 
+# Siêu dữ liệu nhỏ của một lượt (nơi hỏi, lượt từ chối) nằm cuối `content` sau dấu phân cách này,
+# để không phải đổi lược đồ bảng chat_messages (bảng có cả trong kho lưu trữ, không có migrate cột).
+_META_SEP = "\n\x1f"
+
+
 def recent_messages(db: Session, session_id: str, limit: int = 6) -> list[dict]:
     rows = db.scalars(select(M.ChatMessage).where(M.ChatMessage.session_id == session_id).order_by(M.ChatMessage.id.desc()).limit(limit)).all()
-    return [{"role": r.role, "content": r.content} for r in reversed(rows)]
+    out = []
+    for r in reversed(rows):
+        content, _, raw = r.content.partition(_META_SEP)
+        try:
+            meta = json.loads(raw) if raw else {}
+        except ValueError:
+            meta = {}
+        out.append({**(meta if isinstance(meta, dict) else {}), "role": r.role, "content": content})
+    return out
 
 
-def save_message(db: Session, session_id: str, role: str, content: str, language: str | None) -> None:
-    db.add(M.ChatMessage(session_id=session_id, role=role, content=content[:4000], language=language))
+def save_message(db: Session, session_id: str, role: str, content: str, language: str | None,
+                 meta: dict | None = None) -> None:
+    """`meta` (tuỳ chọn, vd. {"place": "Cây cầu hai màu sơn"} hay {"insufficient": True}) được đọc lại qua recent_messages."""
+    text = content[:4000].replace("\x1f", " ")
+    if meta:
+        text += _META_SEP + json.dumps(meta, ensure_ascii=False)[:400]
+    db.add(M.ChatMessage(session_id=session_id, role=role, content=text, language=language))
 
 
 def chunk_image_links(db: Session) -> dict[str, list[tuple[str, str]]]:
@@ -54,6 +74,13 @@ def chunk_image_links(db: Session) -> dict[str, list[tuple[str, str]]]:
     for k in out:
         out[k].sort(key=lambda x: 0 if x[1] != "topic_corroborated" else 1)
     return out
+
+
+def load_events(db: Session) -> list[dict]:
+    """Dòng thời gian (bảng events) cho tool get_timeline, theo ngày."""
+    rows = db.scalars(select(M.Event).order_by(M.Event.date_iso, M.Event.event_id)).all()
+    keys = ("event_id", "date_iso", "date_label", "title_vi", "title_en", "title_zh", "summary_vi", "period", "source_id")
+    return [{k: getattr(r, k) for k in keys} for r in rows]
 
 
 def event_chunk_links(db: Session) -> dict[str, set[str]]:

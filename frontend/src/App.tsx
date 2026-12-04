@@ -27,6 +27,8 @@ const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
 const SITE_THREAD = 'site';
 const NO_TALKS: Talk[] = [];
 /** Mỗi khu một luồng hội thoại: đổi hiện vật/chủ đề trong khu vẫn ở cùng luồng. */
+/** Thời gian chờ trước khi cho hỏi lại sau lỗi hết hạn mức (Groq tính hạn mức theo phút). */
+const RATE_LIMIT_WAIT_MS = 30_000;
 const threadOf = (context?: VisitContext) => context?.zone_id || SITE_THREAD;
 const homeAudioSource = '/audio/home-introduction.mp3';
 type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | Zone | null;
@@ -126,6 +128,8 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   const [visited, setVisited] = useState<ZoneId[]>(() => initialVisited.filter(id => zones.some(z => z.id === id)));
   const [unread, setUnread] = useState(false);
   const [chatCfg, setChatCfg] = useState<ChatCfg>({ placeholder: '' });
+  /** Dòng trạng thái của pha tìm tư liệu (SSE `status`) trong lúc chờ câu trả lời. */
+  const [chatStatus, setChatStatus] = useState('');
   const chatOpenRef = useRef(false);
   const chatCfgRef = useRef(chatCfg);
   chatOpenRef.current = chatOpen;
@@ -135,12 +139,12 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     onNavigate: () => { resetLocation(); setHomePanel(null); setChatOpen(false); setHoldAutoPlay(false); setQrListen(false); setNotice(''); },
   });
   const chatRequest = useRef<AbortController | null>(null);
-  /** Phiên backend theo từng chỗ hỏi (khu + chủ đề + hiện vật): không trộn ngữ cảnh, quay lại đúng chỗ thì tiếp tục phiên cũ. */
+  /** Một phiên backend cho mỗi khu: đổi hiện vật/chủ đề trong cùng khu vẫn nhớ hội thoại; sang khu khác là phiên khác. */
   const chatSessions = useRef<Record<string, string>>({});
   const chatScopeNow = useRef('');
   /** Chỗ của câu hỏi gần nhất trong mỗi luồng, để biết khi nào cần dòng phân cách. */
   const askedScope = useRef<Record<string, string>>({});
-  const sessionOf = (key: string, scope: string) => (chatSessions.current[`${key}|${scope}`] ??= newSession());
+  const sessionOf = (key: string) => (chatSessions.current[key] ??= newSession());
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((k: Parameters<typeof tr>[1], v?: Record<string, string | number>) => tr(lang, k, v), [lang]);
 
@@ -162,6 +166,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     chatRequest.current = null;
     if (getAudio().key?.startsWith('chat:')) stopAll();
     setChatBusy(false);
+    setChatStatus('');
     // Bản nháp chưa kiểm nguồn của yêu cầu vừa huỷ: bỏ ngay (không đợi nhánh catch, lúc đó có thể đã có yêu cầu mới).
     setThreads(all => {
       let changed = false;
@@ -177,7 +182,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   const resetChat = useCallback(() => {
     abortChat();
     const key = threadKeyRef.current;
-    for (const id of Object.keys(chatSessions.current)) if (id.startsWith(`${key}|`)) delete chatSessions.current[id];
+    delete chatSessions.current[key];
     delete askedScope.current[key];
     updateThread(key, () => NO_TALKS);
     setQuery('');
@@ -185,7 +190,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
 
   /**
    * Đổi nơi đang hỏi. Sang khu khác: hiện luồng riêng của khu đó (quay lại khu cũ thấy lại câu đã hỏi).
-   * Đổi hiện vật / chủ đề trong cùng khu: giữ hội thoại, chèn dòng phân cách; câu hỏi ở chỗ mới dùng phiên backend riêng.
+   * Đổi hiện vật / chủ đề trong cùng khu: giữ hội thoại và phiên backend, chèn dòng phân cách.
    */
   const changeChatScope = useCallback((scope: string, key: string, place: string) => {
     if (chatScopeNow.current === scope && threadKeyRef.current === key) return;
@@ -307,7 +312,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     const clean = question.trim();
     if (!clean || chatRequest.current) return;
     const thread = threadKeyRef.current;
-    const session = sessionOf(thread, chatScopeNow.current);
+    const session = sessionOf(thread);
     askedScope.current[thread] = chatScopeNow.current;
     const setTalks = (fn: (cur: Talk[]) => Talk[]) => updateThread(thread, fn);
     const suggestions = chatCfgRef.current.suggestions;
@@ -335,8 +340,14 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
         // Bản nháp chỉ để hiện dần; TTS, 👍/👎, nguồn và lịch sử dùng câu chính thức trong gói `done`.
         const talk: Talk = { role: 'assistant', text: draft, language: lang, streaming: true, typing: true };
         setTalks(cur => (cur[cur.length - 1]?.streaming ? [...cur.slice(0, -1), talk] : [...cur, talk]));
-      }, controller.signal, context);
+      }, controller.signal, context, status => { if (!controller.signal.aborted) setChatStatus(status); });
       if (controller.signal.aborted) return;
+      if (result.warnings?.includes('llm_error:llm_rate_limited')) {
+        // Hết hạn mức model: không phải "thiếu tư liệu"; mời khách hỏi lại sau ít giây.
+        setTalks(cur => [...cur.filter(x => !x.streaming), { role: 'assistant', text: tr(lang, 'rateLimited'), language: lang,
+          retry: clean, retryAt: Date.now() + RATE_LIMIT_WAIT_MS, error: true }]);
+        return;
+      }
       // P2.2: LLM bận → câu thân thiện + nút "Thử lại" thay cho thông báo kỹ thuật của backend (dữ liệu nguồn giữ nguyên)
       const fallback = result.mode === 'extractive_fallback';
       setTalks(cur => [...cur.filter(x => !x.streaming), {
@@ -350,11 +361,14 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
           ? result.sources.flatMap(s => s.content ? [`${isDebug() ? `[${s.label}] ` : ''}${cleanExcerpt(s.content)}`] : []) : undefined,
       }]);
       if (!chatOpenRef.current) setUnread(true);
-    } catch {
+    } catch (err) {
       if (controller.signal.aborted) return;
-      setTalks(cur => [...cur.filter(x => !x.streaming), { role: 'assistant', text: tr(lang, 'chatError'), error: true }]);
+      const limited = err instanceof Error && err.message === 'llm_rate_limited';
+      setTalks(cur => [...cur.filter(x => !x.streaming), limited
+        ? { role: 'assistant', text: tr(lang, 'rateLimited'), retry: clean, retryAt: Date.now() + RATE_LIMIT_WAIT_MS, error: true }
+        : { role: 'assistant', text: tr(lang, 'chatError'), error: true }]);
     } finally {
-      if (chatRequest.current === controller) { chatRequest.current = null; setChatBusy(false); }
+      if (chatRequest.current === controller) { chatRequest.current = null; setChatBusy(false); setChatStatus(''); }
     }
   };
 
@@ -433,7 +447,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   // Cả 5 khu (Nhà trưng bày, Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp): trợ lý ảo toàn màn hình, chat nằm ngay trong trang
   // (không có nút nổi / ngăn kéo). Bản đồ 5 khu giữ nút trợ lý nổi và ngăn kéo.
   const immersiveZone = !!active;
-  const dockProps = { talks, busy: chatBusy, query, setQuery, onSend: (q?: string) => void send(q), onMic: SpeechCtor ? () => speechInput() : undefined,
+  const dockProps = { talks, busy: chatBusy, status: chatStatus, query, setQuery, onSend: (q?: string) => void send(q), onMic: SpeechCtor ? () => speechInput() : undefined,
     listening, micNote, autoRead, onAutoRead: toggleAutoRead, onFeedback: giveFeedback, onClear: resetChat, scope: chatScope(chatCfg.context),
     chip: placeName(chatCfg, lang) || undefined, historyPlace: threadKey in ZONE_TEXT ? ZONE_TEXT[threadKey as ZoneId].title[lang] : t('wholeSite'), suggestions: chatCfg.suggestions, placeholder: chatCfg.placeholder || t('askPlaceholder') };
   const chatDrawer = chatOpen && !immersiveZone && (

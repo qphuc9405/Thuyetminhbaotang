@@ -28,6 +28,8 @@ GLOSSARY = [
     ("river_mouth", ["đổ ra biển", "cửa biển", "cửa sông"], ["river mouth", "reach the sea"], ["入海口"]),
     ("announcer", ["phát thanh viên", "o nhạn"], ["announcer", "radio announcer", "broadcaster"], ["播音员"]),
     ("postcard", ["bưu thiếp", "trao đổi bưu thiếp"], ["postcard", "postcards", "mail", "postal"], ["明信片", "邮政"]),
+    # Mặt cầu Hiền Lương: số tấm ván/tấm gỗ lát của mỗi nửa cầu (sách viết "tấm gỗ", bài báo viết "tấm ván").
+    ("planks", ["tấm ván", "tấm gỗ", "ván mặt cầu", "ván lát"], ["planks", "plank", "deck boards", "floor boards"], ["木板", "桥面板"]),
     ("secretline", ["đường dây liên lạc bí mật", "liên lạc bí mật"], ["secret liaison", "secret communication", "secret line", "clandestine"], ["秘密联络线", "秘密交通线"]),
     ("migration", ["di cư", "cưỡng ép di cư"], ["migration", "exodus", "forced migration", "refugees", "migrate"], ["迁移", "移民", "难民", "强迫迁移"]),
     ("police", ["công an", "cảnh sát", "đồn công an"], ["police", "public security", "security force"], ["公安", "警察"]),

@@ -100,7 +100,9 @@ def test_visit_context_resolves_exhibit_and_isolates_history(client):
                                              "message": "Vậy sau đó?", "language": "vi"}).json()
     assert followup["mode"] == "llm" and followup["retrieval"]["visit_context"] == visit
     assert any(s["source_id"] == "DOC001" or s["printed_page"] == 26 for s in followup["sources"])
-    assert any(m["content"] == "Hiện vật này có ý nghĩa gì?" for m in client.fake.llm_calls[-1]["body"]["messages"])
+    # Câu hỏi trước được gửi kèm nhãn nơi hỏi: "[<hiện vật>] <câu hỏi>".
+    assert any(m["role"] == "user" and m["content"].startswith("[") and m["content"].endswith("Hiện vật này có ý nghĩa gì?")
+               for m in client.fake.llm_calls[-1]["body"]["messages"][1:-1])
     bad = client.post("/api/chat", json={"context": {**visit, "topic_id": "topic-2"}, "session_id": "visitor",
                                        "message": "Hiện vật này có ý nghĩa gì?", "language": "vi"}).json()
     assert "visit_context" not in bad["retrieval"] and bad["insufficient_evidence"]
@@ -311,3 +313,154 @@ def test_evidence_gate_dense_rescue_needs_coverage_phrase_and_similarity():
     assert not evidence_ok([hit(0.74, 0.90, phrase=0)], **kw)
     assert not evidence_ok([hit(0.74, 0.90)], **{**kw, "dense_min": None})  # sparse: giữ luật cũ
     assert not evidence_ok([hit(0.90, 0.90)], **kw, unknown_entities=["Xyz"])
+
+
+# --- Bước B: ngữ cảnh hội thoại -------------------------------------------------------------------
+
+def test_pronoun_questions_are_followups_and_carry_only_the_previous_subject():
+    from app.services.rag_service import conversation_subject, is_followup
+    for q in ("Nó dài bao nhiêu mét?", "Ông ấy may một lá cờ mất bao lâu?", "Lúc đó ai kiểm soát?",
+              "When did they raise it to 38.6 metres?", "它在1952年重建时有多长？", "当时是哪一年？",
+              "So với lúc nãy thì nửa phía Nam có bao nhiêu tấm?"):
+        assert is_followup(q), q
+    assert not is_followup("Cầu Hiền Lương được xây dựng lại vào năm nào và dài bao nhiêu mét?")
+    subject = conversation_subject("Địa đạo Vịnh Mốc bắt đầu được đào khi nào?")
+    assert "Vịnh Mốc" in subject and "khi nào" not in subject
+    assert "hiền lương" in conversation_subject("Cầu Hiền Lương bị đánh sập năm nào?").casefold()
+    assert "Cây cầu hai màu" in conversation_subject("Có mấy màu?", "Cây cầu hai màu")
+
+
+def test_history_for_model_drops_refusals_strips_labels_and_keeps_four_turns():
+    from app.services.rag_service import history_for_model
+    hist = []
+    for i in range(6):
+        hist += [{"role": "user", "content": f"Câu {i}", "place": "Cột cờ"},
+                 {"role": "assistant", "content": f"Trả lời {i} [S1] [S2, S3]. " + "x" * 600}]
+    hist += [{"role": "user", "content": "Câu từ chối"}, {"role": "assistant", "content": MSG["insufficient"]["vi"]},
+             {"role": "user", "content": "Câu đánh dấu"}, {"role": "assistant", "content": "Gì đó", "insufficient": True},
+             {"role": "user", "content": "Câu lỗi model"},
+             {"role": "assistant", "content": "Tôi chưa thể soạn câu trả lời lúc này vì model đang không khả dụng."}]
+    out = history_for_model(hist)
+    assert [m["content"] for m in out if m["role"] == "user"] == [f"[Cột cờ] Câu {i}" for i in range(2, 6)]
+    answers = [m["content"] for m in out if m["role"] == "assistant"]
+    assert all(len(a) <= 400 and "[S" not in a for a in answers)
+
+
+def _questions_sent(client):
+    return [m["content"] for m in client.fake.llm_calls[-1]["body"]["messages"][1:-1] if m["role"] == "user"]
+
+
+def test_same_zone_item_switch_keeps_history_but_zone_switch_does_not(client):
+    histories = []
+    original = client.app.state.rag.answer
+
+    async def spy(message, language, history=None, visit=None, **kw):
+        histories.append([h["content"] for h in history or [] if h["role"] == "user"])
+        return await original(message, language, history, visit, **kw)
+    client.app.state.rag.answer = spy
+    client.fake.llm_script.append(llm_json("Cầu được sơn hai màu khác nhau [S1]."))
+    client.post("/api/chat", json={"context": {"zone_id": "bridge", "item_id": "cau-hai-mau"}, "session_id": "zone-memory",
+                                   "language": "vi", "message": "Vì sao cầu Hiền Lương có hai màu sơn?"})
+    client.post("/api/chat", json={"context": {"zone_id": "bridge", "item_id": "450-tam-van"}, "session_id": "zone-memory",
+                                   "language": "vi", "message": "Còn nửa phía Bắc có bao nhiêu tấm ván?"})
+    client.post("/api/chat", json={"context": {"zone_id": "flag"}, "session_id": "zone-memory", "language": "vi",
+                                   "message": "Cột cờ ở bờ Bắc cao bao nhiêu mét?"})
+    client.post("/api/chat", json={"context": {"zone_id": "bridge"}, "session_id": "zone-memory", "language": "vi",
+                                   "message": "Cầu dài bao nhiêu?"})
+    assert histories[1] == ["Vì sao cầu Hiền Lương có hai màu sơn?"]   # đổi hiện vật trong cùng khu: nhớ
+    assert histories[2] == []                                            # sang khu khác: phiên mới
+    assert histories[3][:2] == ["Vì sao cầu Hiền Lương có hai màu sơn?", "Còn nửa phía Bắc có bao nhiêu tấm ván?"]
+
+
+def test_refused_turn_is_not_sent_as_history(client):
+    visit = {"zone_id": "bridge", "item_id": "cau-hai-mau"}
+    refused = client.post("/api/chat", json={"context": visit, "session_id": "refusal-history", "language": "vi",
+                                             "message": "Đội bóng nào vô địch World Cup 2018?"}).json()
+    assert refused["insufficient_evidence"] and not client.fake.llm_calls
+    client.fake.llm_script.append(llm_json("Cầu được sơn hai màu khác nhau [S1]."))
+    client.post("/api/chat", json={"context": visit, "session_id": "refusal-history", "language": "vi",
+                                   "message": "Vì sao cầu Hiền Lương có hai màu sơn?"})
+    assert client.fake.llm_calls and _questions_sent(client) == []
+
+
+def _groq_rewrite_app(settings, rewrite_reply):
+    import httpx
+    from fastapi.testclient import TestClient
+    from pydantic import SecretStr
+    from app.main import create_app
+    from app.services.llm_service import LLMService
+    calls = []
+    answer = json.dumps({"answer": "Địa đạo dài gần 2 km [S1].", "used_sources": ["S1"], "used_images": [],
+                         "insufficient_evidence": False, "confidence": "high"}, ensure_ascii=False)
+
+    def handler(request):
+        body = json.loads(request.content)
+        calls.append(body)
+        if body["model"] == "openai/gpt-oss-20b":
+            return rewrite_reply(request)
+        return httpx.Response(200, json={"choices": [{"message": {"content": answer}}]})
+
+    s = settings.model_copy(update={"llm_provider": "groq", "groq_api_key": SecretStr("fake-groq-test-key"),
+                                    "rag_query_rewrite": True})
+    app = create_app(s, llm=LLMService(s, transport=httpx.MockTransport(handler)))
+    return TestClient(app), calls
+
+
+def _traced_turns(app):
+    rag, traces = app.state.rag, []
+    original = rag.answer
+
+    async def traced(*a, **k):
+        result = await original(*a, **k)
+        traces.append(result.trace)
+        return result
+    rag.answer = traced
+    return traces
+
+
+@pytest.mark.parametrize("reply, expect_rewrite", [
+    (lambda r: __import__("httpx").Response(500, json={"error": {"message": "down"}}), False),
+    (lambda r: __import__("httpx").Response(200, json={"choices": [{"message": {"content": "Địa đạo Vịnh Mốc dài bao nhiêu mét?"}}]}), True),
+])
+def test_query_rewrite_only_changes_retrieval_and_falls_back_on_failure(settings, reply, expect_rewrite):
+    client, calls = _groq_rewrite_app(settings, reply)
+    visit = {"zone_id": "museum", "topic_id": "topic-2", "item_id": "dia-dao"}
+    with client:
+        traces = _traced_turns(client.app)
+        client.post("/api/chat", json={"context": visit, "session_id": "rw", "language": "vi",
+                                       "message": "Địa đạo Vịnh Mốc bắt đầu được đào khi nào?"})
+        assert not any(c["model"] == "openai/gpt-oss-20b" for c in calls)  # câu đầu không viết lại
+        client.post("/api/chat", json={"context": visit, "session_id": "rw", "language": "vi",
+                                       "message": "Nó dài bao nhiêu mét?"})
+    trace = traces[-1]
+    assert any(c["model"] == "openai/gpt-oss-20b" for c in calls)
+    if expect_rewrite:
+        assert trace["rewrite_query"] == "Địa đạo Vịnh Mốc dài bao nhiêu mét?" == trace["retrieval_query"]
+        assert trace["rewrite_ms"] is not None
+    else:
+        assert trace["rewrite_query"] is None and trace["rewrite_error"]
+        assert "Vịnh Mốc" in trace["retrieval_query"]  # quay về cách ghép chủ thể
+    main = [c for c in calls if c["model"] != "openai/gpt-oss-20b"]
+    # Câu viết lại chỉ dùng để truy xuất, không bao giờ thay câu hỏi gửi model chính.
+    assert not any("Địa đạo Vịnh Mốc dài bao nhiêu mét?" in c["messages"][-1]["content"] for c in main)
+
+
+def test_followup_after_item_switch_also_searches_previous_item_scope(client):
+    """Hỏi số tấm ván ở hiện vật 450-tam-van rồi chuyển sang doi-bo hỏi "so với lúc nãy…": vẫn tìm được đoạn tấm ván."""
+    traces = []
+    original = client.app.state.rag.answer
+
+    async def spy(*a, **k):
+        result = await original(*a, **k)
+        traces.append(result.trace)
+        return result
+    client.app.state.rag.answer = spy
+    client.fake.llm_script.append(llm_json("Nửa cầu phía Bắc có 450 tấm ván [S1]."))
+    client.post("/api/chat", json={"context": {"zone_id": "bridge", "item_id": "450-tam-van"}, "session_id": "planks",
+                                   "language": "vi", "message": "Nửa cầu phía Bắc có bao nhiêu tấm ván?"})
+    client.fake.llm_script.append(llm_json("Nửa phía Nam có 444 tấm [S1]."))
+    client.post("/api/chat", json={"context": {"zone_id": "bridge", "item_id": "doi-bo"}, "session_id": "planks",
+                                   "language": "vi", "message": "So với lúc nãy thì nửa phía Nam có bao nhiêu tấm?"})
+    second = traces[-1]
+    assert second["followup"] and "tấm ván" in second["retrieval_query"]
+    assert second.get("reason") != "evidence_gate"

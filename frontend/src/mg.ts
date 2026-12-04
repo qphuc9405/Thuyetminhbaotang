@@ -64,6 +64,8 @@ export type ChatResult = {
   answer: string; mode: string; insufficient_evidence: boolean;
   sources: ChatSource[];
   images: ChatImage[];
+  /** Cảnh báo của backend, vd. `llm_error:llm_rate_limited` khi model hết hạn mức. */
+  warnings?: string[];
 };
 
 /** `?debug=1` (trên URL hoặc sau dấu ? của hash) hiện thêm mã gốc cho nhóm phát triển. */
@@ -182,11 +184,12 @@ export async function mgChat(message: string, language: Lang, sessionId: string,
   return r.json() as Promise<ChatResult>;
 }
 
-/** Hỏi trợ lý qua SSE (POST /api/chat/stream). `onDraft` nhận TOÀN BỘ bản nháp hiện có mỗi khi nó đổi:
+/** Hỏi trợ lý qua SSE (POST /api/chat/stream). `onStatus` nhận dòng trạng thái khi backend đang gom tư liệu.
+ *  `onDraft` nhận TOÀN BỘ bản nháp hiện có mỗi khi nó đổi:
  *  bản nháp chưa qua kiểm nguồn, chỉ để hiện tạm. Giá trị trả về là gói `done`, giống hệt /api/chat.
  *  Backend cũ không có đường dẫn này (404/405) thì gọi lại mgChat. */
 export async function mgChatStream(message: string, language: Lang, sessionId: string, onDraft: (draft: string) => void,
-  signal?: AbortSignal, context?: VisitContext): Promise<ChatResult> {
+  signal?: AbortSignal, context?: VisitContext, onStatus?: (status: string) => void): Promise<ChatResult> {
   const r = await fetch(`${MG}/api/chat/stream`, {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
     body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }) }),
@@ -211,6 +214,9 @@ export async function mgChatStream(message: string, language: Lang, sessionId: s
     if (event === 'delta' || event === 'reset') {
       draft = event === 'delta' ? draft + String(value.text ?? '') : String(value.text ?? '');
       onDraft(draft);
+    } else if (event === 'status') {
+      // Trạng thái pha tìm tư liệu (vd. "Đang tìm trong kho tư liệu…"): chỉ là dòng nhắc, không phải câu trả lời.
+      onStatus?.(String(value.text ?? ''));
     } else if (event === 'done') {
       return value as ChatResult;
     } else if (event === 'error') {

@@ -49,6 +49,8 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", nargs="+", help="ID câu hỏi, giữ thứ tự trong bộ đánh giá")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--allow-cloud", action="store_true", help="Cho phép đo backend dùng LLM cloud (Groq) thay vì Ollama offline")
+    ap.add_argument("--delay-seconds", type=float, default=0.0, help="Nghỉ giữa hai câu để tránh hạn mức Groq (429)")
     a = ap.parse_args()
     if urlparse(a.base).hostname not in {"localhost", "127.0.0.1", "::1"}:
         ap.error("Chỉ đánh giá qua backend loopback.")
@@ -64,9 +66,11 @@ def main() -> None:
         (out / "traces.jsonl").open("w", encoding="utf-8") if out else nullcontext()
     ) as f:
         h = client.get("/api/health", timeout=10).raise_for_status().json()
-        if not h["llm"]["configured"] or not h.get("offline_mode"):
+        if not h["llm"]["configured"] or not (h.get("offline_mode") or a.allow_cloud):
             sys.exit("Backend cần bật chế độ offline và cấu hình Ollama cục bộ để đánh giá.")
-        for it in items:
+        for n, it in enumerate(items):
+            if n and a.delay_seconds > 0:
+                time.sleep(a.delay_seconds)
             t0 = time.perf_counter()
             response = client.post("/api/chat", json={"message": it["question"], "language": it["language"],
                                                       "session_id": f"eval-{uuid4().hex}"}).raise_for_status()
