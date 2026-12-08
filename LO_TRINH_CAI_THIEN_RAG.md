@@ -31,11 +31,11 @@ Muốn biết lý do và cách đo chi tiết của từng bước thì xem hai 
 
 - [x] Bước 1: Prompt A – Bộ đo hội thoại nhiều lượt và độ trễ
 - [x] Bước 2: Prompt F – Lấp nguồn rỗng, nhập văn kiện gốc, ghi chú tên hành chính
-- [x] Bước 3: Prompt B – Ngữ cảnh hội thoại (đã đo tắt/bật rewrite; khuyến nghị giữ tắt)
-- [ ] Bước 4: Prompt G – System prompt v2 (code + test xong; chờ quota để đo v1/v2)
+- [x] Bước 3: Prompt B – Ngữ cảnh hội thoại (còn đo rewrite bật, chờ quota)
+- [ ] Bước 4: Prompt G – System prompt v2 (đã đo llm + cause; còn đo hội thoại v2, chờ quota)
 - [ ] Bước 5: Prompt H – Chatbot dùng tool (agentic RAG hai pha) (code + test xong; chờ quota để đo)
 - [ ] Bước 6: Prompt C – Tốc độ và chống lỗi 429 (code + test xong; chờ quota để đo)
-- [ ] Bước 7: Prompt D – Kiểm chủ thể câu "vì sao" (chờ kết quả đo H)
+- [x] Bước 7: Prompt D – Kiểm chủ thể câu "vì sao" (07/12: sai chủ thể v1 2→0, v2 2→1; xem worklog)
 - [ ] Bước 8: Prompt E – Tinh chỉnh truy xuất (facet song song xong; chờ tải reranker)
 
 ---

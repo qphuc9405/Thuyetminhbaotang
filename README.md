@@ -25,14 +25,14 @@ Mở **http://localhost:5173**. Script chạy MongoDB cục bộ nếu cần, ki
 | Thành phần | GitHub Download ZIP / git clone | ZIP bàn giao tạo bằng script |
 | --- | --- | --- |
 | Code, tài liệu, ảnh, video intro | Có | Có |
-| Kho lịch sử khôi phục: 57 nguồn, 877 đoạn tổng, 66 ảnh | Có, `museum-guide/data/published/` | Có thêm snapshot kho đang chạy |
+| Kho lịch sử khôi phục: 59 nguồn, 991 đoạn tổng, 66 ảnh | Có, `museum-guide/data/published/` | Có thêm snapshot kho đang chạy |
 | Chroma, model E5 và giọng Piper | Tạo/tải ở bước chuẩn bị | Có sẵn; bước chuẩn bị tái sử dụng |
 | MongoDB server | **Không**, cài hoặc chạy Docker | **Không**, cài hoặc chạy Docker |
 | Schema/index MongoDB | Có trong backend, tự tạo khi kết nối DB | Có |
 | Dữ liệu khách, mật khẩu, vé, phiên cũ | Không; máy nhận tạo dữ liệu mới | Không |
 | API key cloud | Không; người chạy tự điền | Không |
 
-877 đoạn gồm cả đoạn chờ duyệt; 812 đoạn đủ điều kiện truy xuất, có hồ sơ ảnh. Snapshot đã loại lịch sử chat và thuyết minh phát sinh. Kho gốc 683 đoạn vẫn giữ riêng phục vụ kiểm thử. Không cần tự dựng lại kho từ PDF để chạy thử.
+991 đoạn gồm cả đoạn chờ duyệt; 847 đoạn đủ điều kiện truy xuất, có hồ sơ ảnh. Snapshot đã loại lịch sử chat và thuyết minh phát sinh. Kho gốc 683 đoạn vẫn giữ riêng phục vụ kiểm thử. Không cần tự dựng lại kho từ PDF để chạy thử.
 
 ## Cài đặt từng bước
 

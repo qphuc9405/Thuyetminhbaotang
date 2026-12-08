@@ -16,7 +16,7 @@ Current workspace: `/login` and `/register` are authentication routes; `/tickets
 
 Museum entry now creates an account-owned Mongo `journeys` document with empty visited zones; never use browser-global `tm-visited`. App progress is scoped to that entry. Page reload/new entry resets progress, billing rollover does not. `MuseumIntro.tsx` presents the personalized greeting and local 24-second MP4 with Piper narration/captions in vi/en/zh; intro time does not pause the server pass. `curated-galleries.css` restyles the four non-hall areas using existing assets. See `MUSEUM_INTRO_AND_JOURNEYS_REPORT.txt` and `build_welcome_video.py`.
 
-GitHub downloads now include a sanitized knowledge snapshot at `museum-guide/data/published/museum-guide.db` (877 total chunks, 812 retrieval-eligible) and the formerly ignored 66th photo at `data/images/published/`. `.env.example` selects that snapshot. `setup-online` creates .env if missing, installs dependencies, reuses bundled models and builds Chroma without requiring MongoDB; stop backend first. Bash 3 cleanup must handle empty PIDS arrays under nounset. `compose.mongodb.yml` supplies local MongoDB on 127.0.0.1:27018 with a persistent Docker volume; users must set MONGODB_URI to that port. MongoDB server and private operational data are not embedded in Git/ZIP. See README beginner guide and GITHUB_BEGINNER_INSTALL_REPORT.txt.
+GitHub downloads now include a sanitized knowledge snapshot at `museum-guide/data/published/museum-guide.db` (991 total chunks, 847 retrieval-eligible; updated 06/12/2026) and the formerly ignored 66th photo at `data/images/published/`. `.env.example` selects that snapshot. `setup-online` creates .env if missing, installs dependencies, reuses bundled models and builds Chroma without requiring MongoDB; stop backend first. Bash 3 cleanup must handle empty PIDS arrays under nounset. `compose.mongodb.yml` supplies local MongoDB on 127.0.0.1:27018 with a persistent Docker volume; users must set MONGODB_URI to that port. MongoDB server and private operational data are not embedded in Git/ZIP. See README beginner guide and GITHUB_BEGINNER_INSTALL_REPORT.txt.
 
 ## Commands
 
@@ -84,3 +84,12 @@ There is no separate linter configured; `npm run build` is the TypeScript check.
 
 - `README_BAN_GIAO.md` (Vietnamese) lists where every book, document, image and source link lives, the current RAG backlog (section 5.3) and what the account/ticket/admin flow already implements (section 6). Read it before starting RAG or ticketing work.
 - `tai_lieu_bo_sung/` holds requirement prompts, design scripts (draw.io UML/DB), UI mock-ups and the source-link catalog. It is reference material, not code.
+
+## Sub agent
+
+- Việc giao diện trong `frontend/` → `frontend-react`.
+- API, tài khoản, MongoDB, vé, thanh toán demo, QR, TTS → `backend-api`.
+- Truy hồi, prompt, LLM, kiểm chứng câu trả lời, nhập/duyệt kho, eval chất lượng → `rag-chatbot`.
+- Tìm, đọc, đối chiếu tư liệu lịch sử (không sửa code) → `tai-lieu-kiem-chung`.
+- Việc chạm hai mảng (ví dụ thêm trường API mới hiển thị trên UI): `backend-api` làm trước, trả về hợp đồng API (đường dẫn, request, response, mã lỗi); sau đó `frontend-react` làm theo hợp đồng đó.
+- Kết quả `tai-lieu-kiem-chung` chỉ là đề xuất; nhập kho do `rag-chatbot` làm sau khi tôi duyệt.

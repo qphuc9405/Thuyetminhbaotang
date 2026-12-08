@@ -33,6 +33,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 from app.services.text_utils import detect_language, fold  # noqa: E402
 
+_SPACES = re.compile(r"[\u00a0\u2000-\u200b\u202f\u205f\u3000]")
+_DASHES = re.compile(r"[\u2010-\u2015\u2212]")
+
+
+def kw_fold(text: str) -> str:
+    """fold() và coi dấu cách hẹp/không ngắt (U+202F…) là dấu cách, gạch nối Unicode (U+2011…) là '-', rồi bỏ khoảng trắng."""
+    # Bỏ hẳn khoảng trắng để '89 m' khớp '89m', '24 / 24' khớp '24/24'.
+    return re.sub(r"\s+", "", _DASHES.sub("-", _SPACES.sub(" ", fold(text))))
+
 
 def page_ok(s: dict, it: dict) -> bool:
     if s["chunk_id"] in it["expected_chunk_ids"]:
@@ -85,7 +94,7 @@ def main() -> None:
             cited = [s for s in rec["sources"] if s.get("cited")]
             rec["cit_acc"] = (sum(page_ok(s, it) for s in cited) / len(cited)) if (cited and it["answerable"]) else None
             mi = it.get("must_include") or []
-            rec["kw"] = (sum(1 for k in mi if fold(k) in fold(ans)) / len(mi)) if mi else None
+            rec["kw"] = (sum(1 for k in mi if kw_fold(k) in kw_fold(ans)) / len(mi)) if mi else None
             rec["abst_ok"] = (bool(rec["insufficient"]) == (not it["answerable"]))
             rec["lang_ok"] = detect_language(ans) == it["language"] if ans else False
             rows.append(rec)

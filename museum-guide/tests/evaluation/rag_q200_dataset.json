@@ -1,0 +1,8181 @@
+{
+ "meta": {
+  "name": "Bộ 200 câu hỏi thuyết minh (Q200)",
+  "created": "2026-12-06",
+  "archive": "museum-guide/data/imports/museum.db",
+  "gold_rule": "Bộ chính chỉ dùng chunk reviewed_verified làm đáp án vàng; expected_keywords có nguyên văn trong chunk (so sau fold).",
+  "relevance": "Recall@K đếm expected_chunk_ids; hit/MRR tính cả also_relevant_chunk_ids.",
+  "answer_keywords": "Nhóm từ khóa (mỗi nhóm có các phương án tương đương) để chấm câu trả lời LLM theo kw_fold; câu en/zh dùng số/tên quốc tế.",
+  "qtypes": [
+   "fact",
+   "explain",
+   "why",
+   "compare",
+   "item",
+   "unanswerable"
+  ],
+  "supplement": "items_pending_sources chỉ chạy được sau khi người dùng duyệt các nguồn trong requires_sources.",
+  "runner": "museum-guide/scripts/run_q200_eval.py"
+ },
+ "items": [
+  {
+   "test_id": "Q200-001",
+   "question": "Cây cầu Hiền Lương thời chia cắt bị phá hủy vào năm nào, do đâu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1967",
+    "bom"
+   ],
+   "answer_keywords": [
+    [
+     "1967"
+    ],
+    [
+     "bom"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "1967",
+    "bom"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-002",
+   "question": "Cầu Hiền Lương bây giờ được khởi công và khánh thành vào những năm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2001",
+    "2008"
+   ],
+   "answer_keywords": [
+    [
+     "2001"
+    ],
+    [
+     "2008"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "2001",
+    "2008"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-003",
+   "question": "Theo hồ sơ Cục Di sản thì cầu phục dựng dài và rộng bao nhiêu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "183,65 m",
+    "5,50 m"
+   ],
+   "answer_keywords": [
+    [
+     "183,65 m"
+    ],
+    [
+     "5,50 m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "183,65 m",
+    "5,50 m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-004",
+   "question": "Vì sao tỉnh Quảng Trị dựng lại cầu Hiền Lương theo đúng thiết kế năm 1952?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1952",
+    "bảo tồn chứng tích"
+   ],
+   "answer_keywords": [
+    [
+     "1952"
+    ],
+    [
+     "bảo tồn chứng tích"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "1952",
+    "bảo tồn chứng tích"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-005",
+   "question": "Cây cầu mà người Pháp làm lại năm 1952 có mấy nhịp, dài bao nhiêu?",
+   "language": "vi",
+   "context": null,
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0f064422962a3d3c5a524bacc68aacfb9f334ad1d1d4f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "7 nhịp",
+    "178 m"
+   ],
+   "answer_keywords": [
+    [
+     "7 nhịp"
+    ],
+    [
+     "178 m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "7 nhịp",
+    "178 m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-006",
+   "question": "Cây cầu đầu tiên bắc qua đoạn sông này có từ năm nào, làm bằng gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1928",
+    "gỗ"
+   ],
+   "answer_keywords": [
+    [
+     "1928"
+    ],
+    [
+     "gỗ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "1928",
+    "gỗ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-007",
+   "question": "Thời giới tuyến, nửa cầu phía Bắc và nửa phía Nam được sơn màu gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "xanh",
+    "vàng",
+    "vạch trắng"
+   ],
+   "answer_keywords": [
+    [
+     "xanh"
+    ],
+    [
+     "vàng"
+    ],
+    [
+     "vạch trắng"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "xanh",
+    "vàng",
+    "vạch trắng"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-008",
+   "question": "Tại sao lan can cầu bây giờ lại sơn hai màu xanh và vàng?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "xanh",
+    "vàng",
+    "chia cắt"
+   ],
+   "answer_keywords": [
+    [
+     "xanh"
+    ],
+    [
+     "vàng"
+    ],
+    [
+     "chia cắt"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "xanh",
+    "vàng",
+    "chia cắt"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-009",
+   "question": "Sông Bến Hải bắt nguồn từ đâu và chảy ra biển ở chỗ nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-53c3d0bdf8d7001037617546f95f7e1b044142e721486"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-2f792c48e860b84a0031537eff80"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Động Chân",
+    "Cửa Tùng"
+   ],
+   "answer_keywords": [
+    [
+     "Động Chân"
+    ],
+    [
+     "Cửa Tùng"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "Động Chân",
+    "Cửa Tùng"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-010",
+   "question": "Dòng sông này có phải là biên giới giữa hai quốc gia không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-53c3d0bdf8d7001037617546f95f7e1b044142e721486"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "expected_source_ids": [
+    "IMP-2f792c48e860b84a0031537eff80"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giới tuyến quân sự tạm thời",
+    "biên giới quốc gia"
+   ],
+   "answer_keywords": [
+    [
+     "giới tuyến quân sự tạm thời"
+    ],
+    [
+     "biên giới quốc gia"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "giới tuyến quân sự tạm thời",
+    "biên giới quốc gia"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-011",
+   "question": "Cây cầu giữ vị trí gì trong bố cục không gian của cả khu di tích?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-7b6ba6771395e3b5f137c949579957c84da8c695ff366"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "trục không gian",
+    "Cột cờ Hiền Lương"
+   ],
+   "answer_keywords": [
+    [
+     "trục không gian"
+    ],
+    [
+     "Cột cờ Hiền Lương"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "trục không gian",
+    "Cột cờ Hiền Lương"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-012",
+   "question": "Quy hoạch di tích theo Quyết định 756 có tổng diện tích bao nhiêu hecta?",
+   "language": "vi",
+   "context": null,
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f68bb72d77fe75eb93668bb78c36744d2d9e3677e7567"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-316d0a3d5a60280fb5f2f0bcfd4f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "104,96 ha"
+   ],
+   "answer_keywords": [
+    [
+     "104,96 ha"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "104,96 ha"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-013",
+   "question": "Theo quy hoạch, khách sẽ đi lại giữa hai đầu cầu bằng cách nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-e4d3feb7a266456f9b0f75761a2925a0aee724dc0a0c6"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-316d0a3d5a60280fb5f2f0bcfd4f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "xe điện",
+    "đi bộ"
+   ],
+   "answer_keywords": [
+    [
+     "xe điện"
+    ],
+    [
+     "đi bộ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "xe điện",
+    "đi bộ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-014",
+   "question": "Vì sao khi tu bổ cầu năm 2025 người ta lắp lại những tấm ván còn dùng được?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-e7ae644adf39561d9525e9ae1b7cf497135989cc2982e"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB005"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "yếu tố gốc"
+   ],
+   "answer_keywords": [
+    [
+     "yếu tố gốc"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "yếu tố gốc"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-015",
+   "question": "Tấm ảnh cổng cầu bờ Bắc được chụp ngày nào và của tác giả nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f38237346eff4086e8b6c8e2d77c32b5905560cc6c97f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-eb6835805eabb483d4a26661aa1a"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "18/11/2010",
+    "ChieuTimViet"
+   ],
+   "answer_keywords": [
+    [
+     "18/11/2010"
+    ],
+    [
+     "ChieuTimViet"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "18/11/2010",
+    "ChieuTimViet"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-016",
+   "question": "Cụm di tích Đôi bờ Hiền Lương – Bến Hải nằm trên tuyến quốc lộ nào?",
+   "language": "vi",
+   "context": null,
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-bd48e3a7fd5d518c86ecdad3a468bd77fb09b1df7e15b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-bda4a994ffc1706b78dbc16e5e13"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Quốc lộ 1A"
+   ],
+   "answer_keywords": [
+    [
+     "Quốc lộ 1A"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "Quốc lộ 1A"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-017",
+   "question": "Quy hoạch định hướng phát triển du lịch ở khu di tích theo hướng nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-1173e5e5fd629208cac58f8644d0a7c2b7e00ab436299"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-62736216b73decdc7f95e3123efb559a29fb3bbcdf943"
+   ],
+   "expected_source_ids": [
+    "IMP-642663058f516941bdcc20b45cc7"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "du lịch về nguồn"
+   ],
+   "answer_keywords": [
+    [
+     "du lịch về nguồn"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "du lịch về nguồn"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-018",
+   "question": "Năm 1954 và ngày 30/4/1975 có ý nghĩa gì đối với cây cầu và dòng sông?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-cf58cf863931d2cb3b3422dc2febd80d1dc72dc34037f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-2f792c48e860b84a0031537eff80"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1954",
+    "30/4/1975"
+   ],
+   "answer_keywords": [
+    [
+     "1954"
+    ],
+    [
+     "30/4/1975"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [
+    "1954",
+    "30/4/1975"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-019",
+   "question": "When did work on the rebuilt Hien Luong Bridge start, and when was it inaugurated?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2001",
+    "2008"
+   ],
+   "answer_keywords": [
+    [
+     "2001"
+    ],
+    [
+     "2008"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-020",
+   "question": "How many spans did the bridge rebuilt by the French in 1952 have, and how long was it?",
+   "language": "en",
+   "context": null,
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0f064422962a3d3c5a524bacc68aacfb9f334ad1d1d4f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "178",
+    "1952"
+   ],
+   "answer_keywords": [
+    [
+     "178"
+    ],
+    [
+     "7",
+     "seven"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-021",
+   "question": "What colours were the two halves of the bridge painted during the division?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "xanh",
+    "vàng"
+   ],
+   "answer_keywords": [
+    [
+     "blue",
+     "green"
+    ],
+    [
+     "yellow"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-022",
+   "question": "第756号决定规划的遗迹总面积是多少公顷？",
+   "language": "zh",
+   "context": null,
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f68bb72d77fe75eb93668bb78c36744d2d9e3677e7567"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-316d0a3d5a60280fb5f2f0bcfd4f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "104,96"
+   ],
+   "answer_keywords": [
+    [
+     "104,96",
+     "104.96"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-023",
+   "question": "重建的贤良桥是哪一年动工、哪一年落成的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2001",
+    "2008"
+   ],
+   "answer_keywords": [
+    [
+     "2001"
+    ],
+    [
+     "2008"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-024",
+   "question": "1952年法国重建的贤良桥最大载重是多少吨？",
+   "language": "zh",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0f064422962a3d3c5a524bacc68aacfb9f334ad1d1d4f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "18 tấn"
+   ],
+   "answer_keywords": [
+    [
+     "18"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-025",
+   "question": "为什么现在桥的栏杆漆成蓝色和黄色两种颜色？",
+   "language": "zh",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "xanh",
+    "vàng",
+    "chia cắt"
+   ],
+   "answer_keywords": [
+    [
+     "蓝",
+     "绿"
+    ],
+    [
+     "黄"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "bridge",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-026",
+   "question": "Cột cờ đầu tiên ở bờ Bắc năm 1954 làm bằng gì, cao bao nhiêu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-6b1ee8a6da9698a3ddde65a75136d7d678762acf1383b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "phi lao",
+    "12 m",
+    "10/8/1954"
+   ],
+   "answer_keywords": [
+    [
+     "phi lao"
+    ],
+    [
+     "12 m"
+    ],
+    [
+     "10/8/1954"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "phi lao",
+    "12 m",
+    "10/8/1954"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-027",
+   "question": "Đến tháng 7/1957 cột cờ bờ Bắc cao bao nhiêu và lá cờ rộng cỡ nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-6b1ee8a6da9698a3ddde65a75136d7d678762acf1383b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "34,5 m",
+    "108 m²"
+   ],
+   "answer_keywords": [
+    [
+     "34,5 m"
+    ],
+    [
+     "108 m²"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "34,5 m",
+    "108 m²"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-028",
+   "question": "Cột cờ dựng năm 1962 cao bao nhiêu và lá cờ trên đó nặng chừng nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-5f4d60c027d2f572d55985d0c0d296b3eb2045322919c"
+   ],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "38,6 m",
+    "15 kg"
+   ],
+   "answer_keywords": [
+    [
+     "38,6 m"
+    ],
+    [
+     "15 kg"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "38,6 m",
+    "15 kg"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-029",
+   "question": "Sau khi cột cờ bị đánh gãy, những người giữ cờ đã xoay xở thế nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "cột gỗ",
+    "12–18 m"
+   ],
+   "answer_keywords": [
+    [
+     "cột gỗ"
+    ],
+    [
+     "12–18 m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "cột gỗ",
+    "12–18 m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-030",
+   "question": "Ai đưa vật liệu vào để xây cột cờ 38,6 m năm 1962?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-5f4d60c027d2f572d55985d0c0d296b3eb2045322919c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Hà Nội",
+    "Chính phủ"
+   ],
+   "answer_keywords": [
+    [
+     "Hà Nội"
+    ],
+    [
+     "Chính phủ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "Hà Nội",
+    "Chính phủ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-031",
+   "question": "Theo hồ sơ di tích, phần cột cờ cao bao nhiêu và ghép từ mấy đoạn?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-621a33d161c11b95f15e5f3b0a6a429a6eeceff8c064c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "28 m",
+    "6 đoạn"
+   ],
+   "answer_keywords": [
+    [
+     "28 m"
+    ],
+    [
+     "6 đoạn"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "28 m",
+    "6 đoạn"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-032",
+   "question": "Sao có nguồn ghi cột cờ cao 28 m, có nguồn lại ghi 38,6 m?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-621a33d161c11b95f15e5f3b0a6a429a6eeceff8c064c",
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8",
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "28 m",
+    "38,6 m"
+   ],
+   "answer_keywords": [
+    [
+     "28 m"
+    ],
+    [
+     "38,6 m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "28 m",
+    "38,6 m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-033",
+   "question": "Cột cờ năm 1957 và cột cờ năm 1962 chênh nhau thế nào về chiều cao?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-6b1ee8a6da9698a3ddde65a75136d7d678762acf1383b",
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "34,5 m",
+    "38,6 m"
+   ],
+   "answer_keywords": [
+    [
+     "34,5 m"
+    ],
+    [
+     "38,6 m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "34,5 m",
+    "38,6 m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-034",
+   "question": "Ông Nguyễn Đức Lãng có vai trò gì trong chuyện lá cờ Hiền Lương?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-2201df80203559f61dea130c8ca30b0eaa643fd6ef6cc"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Nguyễn Đức Lãng",
+    "Hà Nội"
+   ],
+   "answer_keywords": [
+    [
+     "Nguyễn Đức Lãng"
+    ],
+    [
+     "Hà Nội"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "Nguyễn Đức Lãng",
+    "Hà Nội"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-035",
+   "question": "Vì sao bà Nguyễn Thị Diệm không đi sơ tán trong thời chiến?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-be91b8c2aa439a62bd30dd0cbe312a7d13d9bda289406"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-2201df80203559f61dea130c8ca30b0eaa643fd6ef6cc"
+   ],
+   "expected_source_ids": [
+    "IMP-2f792c48e860b84a0031537eff80"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "vá cờ"
+   ],
+   "answer_keywords": [
+    [
+     "vá cờ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "vá cờ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-036",
+   "question": "Tại sao việc giữ và vá lá cờ lại quan trọng với người dân đôi bờ?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-be91b8c2aa439a62bd30dd0cbe312a7d13d9bda289406"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-2201df80203559f61dea130c8ca30b0eaa643fd6ef6cc"
+   ],
+   "expected_source_ids": [
+    "IMP-2f792c48e860b84a0031537eff80"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "biểu tượng tinh thần"
+   ],
+   "answer_keywords": [
+    [
+     "biểu tượng tinh thần"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "biểu tượng tinh thần"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-037",
+   "question": "Lễ thượng cờ năm 2011 ở Kỳ đài có nghi thức gì gắn với Trường Sa?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0bb6e869873e15bd7023311c69f3af78e3427c448307f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-4dea5df4babe3d796a7c2c7b9006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "đá chủ quyền",
+    "cây bàng quả vuông"
+   ],
+   "answer_keywords": [
+    [
+     "đá chủ quyền"
+    ],
+    [
+     "cây bàng quả vuông"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "đá chủ quyền",
+    "cây bàng quả vuông"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-038",
+   "question": "Đợt tu bổ Kỳ đài năm 2025 gồm những hạng mục gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-4c8a5cf5d0711bef70702337c08b17a40f26a081a9d71"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB005"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "kéo cờ",
+    "lan can"
+   ],
+   "answer_keywords": [
+    [
+     "kéo cờ"
+    ],
+    [
+     "lan can"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "kéo cờ",
+    "lan can"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-039",
+   "question": "Cột cờ Hiền Lương nằm trong khu vực bảo vệ nào theo Quyết định 756?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-63341fe37ee79fe6c738ed3f3eab10a36a3411a465a5a"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-316d0a3d5a60280fb5f2f0bcfd4f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "khu vực bảo vệ I"
+   ],
+   "answer_keywords": [
+    [
+     "khu vực bảo vệ I"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [
+    "khu vực bảo vệ I"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-040",
+   "question": "How tall was the 1962 flagpole on the north bank?",
+   "language": "en",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "38,6"
+   ],
+   "answer_keywords": [
+    [
+     "38,6",
+     "38.6"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-041",
+   "question": "What was the first flagpole of 1954 made from, and how tall was it?",
+   "language": "en",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-6b1ee8a6da9698a3ddde65a75136d7d678762acf1383b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "phi lao",
+    "12 m"
+   ],
+   "answer_keywords": [
+    [
+     "casuarina",
+     "phi lao",
+     "filao"
+    ],
+    [
+     "12"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-042",
+   "question": "Why did Mrs Nguyen Thi Diem stay behind instead of evacuating during the war?",
+   "language": "en",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-be91b8c2aa439a62bd30dd0cbe312a7d13d9bda289406"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-2201df80203559f61dea130c8ca30b0eaa643fd6ef6cc"
+   ],
+   "expected_source_ids": [
+    "IMP-2f792c48e860b84a0031537eff80"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "vá cờ"
+   ],
+   "answer_keywords": [
+    [
+     "flag"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-043",
+   "question": "1962年北岸旗杆上的那面旗有多少平方米？",
+   "language": "zh",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-520ba97ba7498633720e38c201d8"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "134"
+   ],
+   "answer_keywords": [
+    [
+     "134"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-044",
+   "question": "按遗迹档案，现在的旗杆部分高多少米？",
+   "language": "zh",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-621a33d161c11b95f15e5f3b0a6a429a6eeceff8c064c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "28 m"
+   ],
+   "answer_keywords": [
+    [
+     "28"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-045",
+   "question": "2011年在贤良旗台举行的升旗仪式是哪一天？",
+   "language": "zh",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0bb6e869873e15bd7023311c69f3af78e3427c448307f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-4dea5df4babe3d796a7c2c7b9006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "30/4/2011"
+   ],
+   "answer_keywords": [
+    [
+     "2011"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "flag",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-046",
+   "question": "Tượng đài Khát vọng thống nhất được tạc bằng loại đá gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b41abd3a5c7b137dd39cd9794c4daba1f63b8cd877548"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "đá xanh Thanh Hóa"
+   ],
+   "answer_keywords": [
+    [
+     "đá xanh Thanh Hóa"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "đá xanh Thanh Hóa"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-047",
+   "question": "Tượng người mẹ và người con trai cao bao nhiêu mét?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b41abd3a5c7b137dd39cd9794c4daba1f63b8cd877548"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "7,70 m",
+    "5,50 m"
+   ],
+   "answer_keywords": [
+    [
+     "7,70 m"
+    ],
+    [
+     "5,50 m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "7,70 m",
+    "5,50 m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-048",
+   "question": "Khu tượng đài rộng bao nhiêu mét vuông?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-80cab6fd85bd57d0b39e398c19af060333f5c5147f835"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2.700 m²"
+   ],
+   "answer_keywords": [
+    [
+     "2.700 m²"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "2.700 m²"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-049",
+   "question": "Tượng đài Khát vọng thống nhất nằm ở bờ nào của sông và phía nào quốc lộ 1A?",
+   "language": "vi",
+   "context": null,
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-80cab6fd85bd57d0b39e398c19af060333f5c5147f835"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "bờ Nam",
+    "phía Đông"
+   ],
+   "answer_keywords": [
+    [
+     "bờ Nam"
+    ],
+    [
+     "phía Đông"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "bờ Nam",
+    "phía Đông"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-050",
+   "question": "Bố cục tượng đài có những gì ở phía trước và phía sau?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c36c49a56bab6b7b90bfcc8adf68d3b369fd1c6b091de"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-bdfac0f947c8f3f8aac5895f98329dc6100f6f03ef2d5"
+   ],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "em bé",
+    "lá dừa nước"
+   ],
+   "answer_keywords": [
+    [
+     "em bé"
+    ],
+    [
+     "lá dừa nước"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "em bé",
+    "lá dừa nước"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-051",
+   "question": "Vì sao người mẹ và em bé trong tượng lại hướng về phía bờ Bắc?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-c36c49a56bab6b7b90bfcc8adf68d3b369fd1c6b091de"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-cf90328dad26a38493a7e0f0a4c7126c9d94d3d5ff37b",
+    "KC-bdfac0f947c8f3f8aac5895f98329dc6100f6f03ef2d5"
+   ],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "mong chờ người thân"
+   ],
+   "answer_keywords": [
+    [
+     "mong chờ người thân"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "mong chờ người thân"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-052",
+   "question": "Theo Quyết định 756, tượng đài thuộc khu vực bảo vệ nào của cụm bờ Nam?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-00db91e084455127d7e95d5efacaa6d44bce2891f3a20"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-316d0a3d5a60280fb5f2f0bcfd4f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "khu vực bảo vệ I"
+   ],
+   "answer_keywords": [
+    [
+     "khu vực bảo vệ I"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "khu vực bảo vệ I"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-053",
+   "question": "Hai mẹ con trong tượng đài có phải là một gia đình có thật không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-cf90328dad26a38493a7e0f0a4c7126c9d94d3d5ff37b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-e2d05eb60f78e1fa5f7ee414e041"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "hình tượng nghệ thuật"
+   ],
+   "answer_keywords": [
+    [
+     "hình tượng nghệ thuật"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "hình tượng nghệ thuật"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-054",
+   "question": "Cùng đợt quy hoạch với tượng đài, bờ Nam còn có những hạng mục gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-052c1a0353754713f370423bace441769fe33ae162ab8"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "sân lễ hội",
+    "hồ nước"
+   ],
+   "answer_keywords": [
+    [
+     "sân lễ hội"
+    ],
+    [
+     "hồ nước"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [
+    "sân lễ hội",
+    "hồ nước"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-055",
+   "question": "What stone is the Reunification Aspiration monument carved from, and how tall is the mother figure?",
+   "language": "en",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b41abd3a5c7b137dd39cd9794c4daba1f63b8cd877548"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Thanh Hóa",
+    "7,70"
+   ],
+   "answer_keywords": [
+    [
+     "Thanh Hoa",
+     "Thanh Hóa"
+    ],
+    [
+     "7.70",
+     "7,70",
+     "7.7"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-056",
+   "question": "How large is the area of the monument?",
+   "language": "en",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-80cab6fd85bd57d0b39e398c19af060333f5c5147f835"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2.700"
+   ],
+   "answer_keywords": [
+    [
+     "2,700",
+     "2.700",
+     "2700"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-057",
+   "question": "Does the monument portray a real, identifiable family?",
+   "language": "en",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-cf90328dad26a38493a7e0f0a4c7126c9d94d3d5ff37b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-e2d05eb60f78e1fa5f7ee414e041"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "hình tượng nghệ thuật"
+   ],
+   "answer_keywords": [],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-058",
+   "question": "雕像中的母亲和孩子为什么面向北岸？",
+   "language": "zh",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-c36c49a56bab6b7b90bfcc8adf68d3b369fd1c6b091de"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-cf90328dad26a38493a7e0f0a4c7126c9d94d3d5ff37b",
+    "KC-bdfac0f947c8f3f8aac5895f98329dc6100f6f03ef2d5"
+   ],
+   "expected_source_ids": [
+    "IMP-79eb903c53cca4a1efc1e3bf960f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "bờ Bắc"
+   ],
+   "answer_keywords": [],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-059",
+   "question": "纪念碑里的母亲像高多少米？",
+   "language": "zh",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b41abd3a5c7b137dd39cd9794c4daba1f63b8cd877548"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "7,70"
+   ],
+   "answer_keywords": [
+    [
+     "7,70",
+     "7.70",
+     "7.7"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-060",
+   "question": "纪念碑是在哪一年被列入南岸修缮项目的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-052c1a0353754713f370423bace441769fe33ae162ab8"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2005"
+   ],
+   "answer_keywords": [
+    [
+     "2005"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "monument",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-061",
+   "question": "Nhà Liên hợp có kiểu kiến trúc như thế nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-44450e6667d38cd14327dd39a97f1b50511fe7bc70873"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "nhà sàn bốn mái"
+   ],
+   "answer_keywords": [
+    [
+     "nhà sàn bốn mái"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "nhà sàn bốn mái"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-062",
+   "question": "Cảnh bày trong phòng ở đây đang tái hiện điều gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-126f273f1f2f4d1cb11ad63af2d9c4babd7a63086695a"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "cuộc họp giao ban",
+    "Tổ Quốc tế 76"
+   ],
+   "answer_keywords": [
+    [
+     "cuộc họp giao ban"
+    ],
+    [
+     "Tổ Quốc tế 76"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "cuộc họp giao ban",
+    "Tổ Quốc tế 76"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-063",
+   "question": "Tổ Quốc tế 76 làm nhiệm vụ gì ở đầu cầu Hiền Lương?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-12445e1cb4b851d4a1e38af694de66349386d7e839fc6"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-eee79b723c9d85d75dbd1bbb1b11"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giám sát",
+    "vi phạm Hiệp định"
+   ],
+   "answer_keywords": [
+    [
+     "giám sát"
+    ],
+    [
+     "vi phạm Hiệp định"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "giám sát",
+    "vi phạm Hiệp định"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-064",
+   "question": "Ủy ban Quốc tế giám sát thi hành hiệp định gồm đại diện những nước nào?",
+   "language": "vi",
+   "context": null,
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-1ae96d5b9dea9d4f82ec9177ae08f2ef85a662930f872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Ấn Độ",
+    "Ba Lan",
+    "Canada"
+   ],
+   "answer_keywords": [
+    [
+     "Ấn Độ"
+    ],
+    [
+     "Ba Lan"
+    ],
+    [
+     "Canada"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "Ấn Độ",
+    "Ba Lan",
+    "Canada"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-065",
+   "question": "Tại sao hiệp định phải lập một Ủy ban Liên hợp gồm đại diện cả hai bên?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-8e151a9ae66ce0c952f3d9a8a74246d252898fb29c96b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "hai bên",
+    "ngang nhau"
+   ],
+   "answer_keywords": [
+    [
+     "hai bên"
+    ],
+    [
+     "ngang nhau"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "hai bên",
+    "ngang nhau"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-066",
+   "question": "Ủy ban Liên hợp khác Ủy ban Quốc tế ở điểm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-8e151a9ae66ce0c952f3d9a8a74246d252898fb29c96b",
+    "KC-1ae96d5b9dea9d4f82ec9177ae08f2ef85a662930f872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Ủy ban Liên hợp",
+    "Ấn Độ"
+   ],
+   "answer_keywords": [
+    [
+     "Ủy ban Liên hợp"
+    ],
+    [
+     "Ấn Độ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "Ủy ban Liên hợp",
+    "Ấn Độ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-067",
+   "question": "Theo Điều 36, Ủy ban Quốc tế phải kiểm tra những việc gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-eb22317bc05a28eddf519a61aafd53511eca253b57a94"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "tù binh",
+    "khu phi quân sự"
+   ],
+   "answer_keywords": [
+    [
+     "tù binh"
+    ],
+    [
+     "khu phi quân sự"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "tù binh",
+    "khu phi quân sự"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-068",
+   "question": "Hai đồn công an ở hai bờ giao ban với nhau theo lịch thế nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b57730515ea4b02928de18fae266a9c83c531edf4bb9e"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-eee79b723c9d85d75dbd1bbb1b11"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ngày chẵn",
+    "ngày lẻ"
+   ],
+   "answer_keywords": [
+    [
+     "ngày chẵn"
+    ],
+    [
+     "ngày lẻ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "ngày chẵn",
+    "ngày lẻ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-069",
+   "question": "Vì sao hai bên phải luân phiên qua cầu vào ngày chẵn, ngày lẻ?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-b57730515ea4b02928de18fae266a9c83c531edf4bb9e"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-eee79b723c9d85d75dbd1bbb1b11"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giao ban",
+    "ký sổ"
+   ],
+   "answer_keywords": [
+    [
+     "giao ban"
+    ],
+    [
+     "ký sổ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "giao ban",
+    "ký sổ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-070",
+   "question": "Năm 2025 Nhà Liên hợp được tu bổ những gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-1421ccda1a365511e649ceb98431fb769db3020f62095"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB005"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "rui gỗ",
+    "chống mối"
+   ],
+   "answer_keywords": [
+    [
+     "rui gỗ"
+    ],
+    [
+     "chống mối"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [
+    "rui gỗ",
+    "chống mối"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-071",
+   "question": "Which countries made up the International Commission, and who chaired it?",
+   "language": "en",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-1ae96d5b9dea9d4f82ec9177ae08f2ef85a662930f872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Ấn Độ",
+    "Ba Lan",
+    "Canada"
+   ],
+   "answer_keywords": [
+    [
+     "India"
+    ],
+    [
+     "Poland"
+    ],
+    [
+     "Canada"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-072",
+   "question": "How did the two police posts take turns holding their briefings across the bridge?",
+   "language": "en",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b57730515ea4b02928de18fae266a9c83c531edf4bb9e"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-eee79b723c9d85d75dbd1bbb1b11"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ngày chẵn",
+    "ngày lẻ"
+   ],
+   "answer_keywords": [
+    [
+     "even"
+    ],
+    [
+     "odd"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-073",
+   "question": "What kind of building is the Joint Commission House?",
+   "language": "en",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-44450e6667d38cd14327dd39a97f1b50511fe7bc70873"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "nhà sàn bốn mái"
+   ],
+   "answer_keywords": [
+    [
+     "stilt"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-074",
+   "question": "国际委员会由哪几个国家的代表组成？",
+   "language": "zh",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-1ae96d5b9dea9d4f82ec9177ae08f2ef85a662930f872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Ấn Độ",
+    "Ba Lan",
+    "Canada"
+   ],
+   "answer_keywords": [
+    [
+     "印度"
+    ],
+    [
+     "波兰"
+    ],
+    [
+     "加拿大"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-075",
+   "question": "联合委员会会所的会议室由几间相通的房间组成？",
+   "language": "zh",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-126f273f1f2f4d1cb11ad63af2d9c4babd7a63086695a"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "bốn gian"
+   ],
+   "answer_keywords": [
+    [
+     "四",
+     "4"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-076",
+   "question": "两岸的公安站是怎样轮流交班的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b57730515ea4b02928de18fae266a9c83c531edf4bb9e"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-eee79b723c9d85d75dbd1bbb1b11"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ngày chẵn",
+    "ngày lẻ"
+   ],
+   "answer_keywords": [
+    [
+     "双"
+    ],
+    [
+     "单"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "union",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-077",
+   "question": "Nhà trưng bày gồm những không gian nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-75fbda2aba15ff4344dfc814b7559685a33c30b624564"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "gian khánh tiết",
+    "gian trưng bày"
+   ],
+   "answer_keywords": [
+    [
+     "gian khánh tiết"
+    ],
+    [
+     "gian trưng bày"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "gian khánh tiết",
+    "gian trưng bày"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-078",
+   "question": "Trong gian khánh tiết của nhà trưng bày đặt tượng ai?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-27589c7dfd055e70ebf46c34afdb00beb5334b45df8df"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-75fbda2aba15ff4344dfc814b7559685a33c30b624564"
+   ],
+   "expected_source_ids": [
+    "IMP-6abcbe53debc45acdfc3b771dc28"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Hồ Chí Minh"
+   ],
+   "answer_keywords": [
+    [
+     "Hồ Chí Minh"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Hồ Chí Minh"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-079",
+   "question": "Nhà trưng bày Vĩ tuyến 17 nằm ở bờ Bắc hay bờ Nam?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-bde98ba01e02ab0bf0d1bc1cb9a0df7135f0ced21a7d9"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-479a5b4d74908112cc7942f61faa6ae1e9f466d210772",
+    "KC-27589c7dfd055e70ebf46c34afdb00beb5334b45df8df"
+   ],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "bờ Nam",
+    "bờ Bắc"
+   ],
+   "answer_keywords": [
+    [
+     "bờ Nam"
+    ],
+    [
+     "bờ Bắc"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "bờ Nam",
+    "bờ Bắc"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-080",
+   "question": "Vì sao các nguồn mô tả vị trí nhà trưng bày không giống nhau?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-bde98ba01e02ab0bf0d1bc1cb9a0df7135f0ced21a7d9"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-479a5b4d74908112cc7942f61faa6ae1e9f466d210772",
+    "KC-27589c7dfd055e70ebf46c34afdb00beb5334b45df8df"
+   ],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Cục Di sản",
+    "VOV5"
+   ],
+   "answer_keywords": [
+    [
+     "Cục Di sản"
+    ],
+    [
+     "VOV5"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Cục Di sản",
+    "VOV5"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-081",
+   "question": "Theo quy hoạch 756, cụm bờ Bắc sẽ xây mới những công trình gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-6b896b812af97eda96fcd62c6e7cb51739e339f8e632f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-316d0a3d5a60280fb5f2f0bcfd4f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "quảng trường",
+    "khu quản lý"
+   ],
+   "answer_keywords": [
+    [
+     "quảng trường"
+    ],
+    [
+     "khu quản lý"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "quảng trường",
+    "khu quản lý"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-082",
+   "question": "Phóng sự ảnh VOV5 năm 2025 giới thiệu những hiện vật nào trong nhà trưng bày?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-27589c7dfd055e70ebf46c34afdb00beb5334b45df8df"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-6abcbe53debc45acdfc3b771dc28"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ngôi sao bằng đồng",
+    "loa phát thanh"
+   ],
+   "answer_keywords": [
+    [
+     "ngôi sao bằng đồng"
+    ],
+    [
+     "loa phát thanh"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "ngôi sao bằng đồng",
+    "loa phát thanh"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-083",
+   "question": "How many themes is the exhibition hall divided into?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-75fbda2aba15ff4344dfc814b7559685a33c30b624564"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "bốn"
+   ],
+   "answer_keywords": [
+    [
+     "four",
+     "4"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-084",
+   "question": "展馆档案记载有多少件资料和文物？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum"
+   },
+   "zone": "museum",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-75fbda2aba15ff4344dfc814b7559685a33c30b624564"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "53"
+   ],
+   "answer_keywords": [
+    [
+     "53"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-085",
+   "question": "Khu phi quân sự mỗi bên rộng tối đa bao nhiêu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "5 km"
+   ],
+   "answer_keywords": [
+    [
+     "5 km"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "5 km"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-086",
+   "question": "Vì sao hiệp định lại lập một khu phi quân sự ở hai bên giới tuyến?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "vùng đệm",
+    "tái diễn chiến sự"
+   ],
+   "answer_keywords": [
+    [
+     "vùng đệm"
+    ],
+    [
+     "tái diễn chiến sự"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "vùng đệm",
+    "tái diễn chiến sự"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-087",
+   "question": "Theo Điều 1, lực lượng nào tập kết ở phía Bắc, lực lượng nào ở phía Nam?",
+   "language": "vi",
+   "context": null,
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Quân đội nhân dân Việt Nam",
+    "Liên hiệp Pháp"
+   ],
+   "answer_keywords": [
+    [
+     "Quân đội nhân dân Việt Nam"
+    ],
+    [
+     "Liên hiệp Pháp"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Quân đội nhân dân Việt Nam",
+    "Liên hiệp Pháp"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-088",
+   "question": "Quân đội và vật tư quân sự phải rút khỏi khu phi quân sự trong bao lâu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-67bdff63722cd9fd4766809bfd48ad73f3bd265d5ccc8"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "25 ngày"
+   ],
+   "answer_keywords": [
+    [
+     "25 ngày"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "25 ngày"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-089",
+   "question": "Ở đoạn giới tuyến chạy theo dòng sông thì thuyền dân sự đi lại ra sao?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-67bdff63722cd9fd4766809bfd48ad73f3bd265d5ccc8"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giao thông dân sự",
+    "Ban Liên hợp"
+   ],
+   "answer_keywords": [
+    [
+     "giao thông dân sự"
+    ],
+    [
+     "Ban Liên hợp"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "giao thông dân sự",
+    "Ban Liên hợp"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-090",
+   "question": "Hiệp định đình chỉ chiến sự được ký lúc mấy giờ, ngày nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-a8dda262aa833d63ba87a6883b36cfeb8e7d0c507d54c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "24 giờ",
+    "20/7/1954"
+   ],
+   "answer_keywords": [
+    [
+     "24 giờ"
+    ],
+    [
+     "20/7/1954"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "24 giờ",
+    "20/7/1954"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-091",
+   "question": "Ai ký hiệp định đình chỉ chiến sự thay mặt phía Việt Nam và phía Pháp?",
+   "language": "vi",
+   "context": null,
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-a8dda262aa833d63ba87a6883b36cfeb8e7d0c507d54c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Tạ Quang Bửu",
+    "Delteil"
+   ],
+   "answer_keywords": [
+    [
+     "Tạ Quang Bửu"
+    ],
+    [
+     "Delteil"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Tạ Quang Bửu",
+    "Delteil"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-092",
+   "question": "Văn bản hiện vật này được lập ở đâu và vào ngày nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-a8dda262aa833d63ba87a6883b36cfeb8e7d0c507d54c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Genève",
+    "20/7/1954"
+   ],
+   "answer_keywords": [
+    [
+     "Genève"
+    ],
+    [
+     "20/7/1954"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Genève",
+    "20/7/1954"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-093",
+   "question": "Hiện vật này quy định gì về giới tuyến quân sự tạm thời?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giới tuyến quân sự tạm thời",
+    "khu phi quân sự"
+   ],
+   "answer_keywords": [
+    [
+     "giới tuyến quân sự tạm thời"
+    ],
+    [
+     "khu phi quân sự"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "giới tuyến quân sự tạm thời",
+    "khu phi quân sự"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-094",
+   "question": "Muốn đi qua giới tuyến thì quân nhân hay thường dân cần điều kiện gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c4a231df8c58423daef9b17180b9595cc67f82d88648b"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Ban Liên hợp",
+    "cho phép"
+   ],
+   "answer_keywords": [
+    [
+     "Ban Liên hợp"
+    ],
+    [
+     "cho phép"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Ban Liên hợp",
+    "cho phép"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-095",
+   "question": "Những ai được phép vào khu phi quân sự?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f40da75543b2f74e7ef12a869545efec45084c4abdeaa"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "hành chính dân sự",
+    "cứu tế"
+   ],
+   "answer_keywords": [
+    [
+     "hành chính dân sự"
+    ],
+    [
+     "cứu tế"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "hành chính dân sự",
+    "cứu tế"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-096",
+   "question": "Điều 6 và Điều 7 của hiệp định khác nhau thế nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-c4a231df8c58423daef9b17180b9595cc67f82d88648b",
+    "KC-f40da75543b2f74e7ef12a869545efec45084c4abdeaa"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giới tuyến",
+    "khu phi quân sự"
+   ],
+   "answer_keywords": [
+    [
+     "giới tuyến"
+    ],
+    [
+     "khu phi quân sự"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "giới tuyến",
+    "khu phi quân sự"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-097",
+   "question": "Triển lãm về Hiệp định Giơ-ne-vơ năm 2024 khai mạc ở đâu, ngày nào?",
+   "language": "vi",
+   "context": null,
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-991f8e6286138cf40b07ff5c09a5100234aae7ea6c32c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-3615c0ac0a02af6f5dd450ba5512"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "15/7/2024",
+    "Bảo tàng Lịch sử Quốc gia"
+   ],
+   "answer_keywords": [
+    [
+     "15/7/2024"
+    ],
+    [
+     "Bảo tàng Lịch sử Quốc gia"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "15/7/2024",
+    "Bảo tàng Lịch sử Quốc gia"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-098",
+   "question": "Hiện vật ở triển lãm Hà Nội năm 2024 có phải đang bày tại nhà trưng bày Quảng Trị không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-991f8e6286138cf40b07ff5c09a5100234aae7ea6c32c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-3615c0ac0a02af6f5dd450ba5512"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Hà Nội"
+   ],
+   "answer_keywords": [
+    [
+     "Hà Nội"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Hà Nội"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-099",
+   "question": "How wide was the demilitarized zone on each side of the line?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "5 km"
+   ],
+   "answer_keywords": [
+    [
+     "5 km",
+     "5km",
+     "five kilomet",
+     "5 kilomet"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-100",
+   "question": "Who signed the ceasefire agreement for each side?",
+   "language": "en",
+   "context": null,
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-a8dda262aa833d63ba87a6883b36cfeb8e7d0c507d54c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Tạ Quang Bửu",
+    "Delteil"
+   ],
+   "answer_keywords": [
+    [
+     "Ta Quang Buu",
+     "Tạ Quang Bửu"
+    ],
+    [
+     "Delteil"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-101",
+   "question": "What does this exhibit say about the deadline for withdrawing forces from the demilitarized zone?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-67bdff63722cd9fd4766809bfd48ad73f3bd265d5ccc8"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "25 ngày"
+   ],
+   "answer_keywords": [
+    [
+     "25"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-102",
+   "question": "Who was allowed to enter the demilitarized zone?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f40da75543b2f74e7ef12a869545efec45084c4abdeaa"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "cứu tế"
+   ],
+   "answer_keywords": [
+    [
+     "relief"
+    ],
+    [
+     "civil"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-103",
+   "question": "停战协定从什么时候开始生效？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-a8dda262aa833d63ba87a6883b36cfeb8e7d0c507d54c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "22/7/1954"
+   ],
+   "answer_keywords": [
+    [
+     "1954"
+    ],
+    [
+     "22"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-104",
+   "question": "各方部队转移到集结区的期限是多少天？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "300 ngày"
+   ],
+   "answer_keywords": [
+    [
+     "300"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-105",
+   "question": "这个展品规定非军事区每一侧最宽多少？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "5 km"
+   ],
+   "answer_keywords": [
+    [
+     "5"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-106",
+   "question": "非军事区内的部队必须在多少天内撤出？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-67bdff63722cd9fd4766809bfd48ad73f3bd265d5ccc8"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-f0b5988047fa3b08f73463526315"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "25 ngày"
+   ],
+   "answer_keywords": [
+    [
+     "25"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-107",
+   "question": "Dụng cụ ở hiện vật này được người dân làm từ gì để đào hầm?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-9ce790655af3a000a62420422ca0873600cbbbcf1a4a9"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "mảnh bom",
+    "vỏ đạn"
+   ],
+   "answer_keywords": [
+    [
+     "mảnh bom"
+    ],
+    [
+     "vỏ đạn"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "mảnh bom",
+    "vỏ đạn"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-108",
+   "question": "Ai bổ nhát cuốc đầu tiên đào địa đạo Vịnh Mốc, vào lúc nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-6cd3065fb2a79517893ab85c79ae48ca5a427f353403e"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Ngô Trạn",
+    "25/7/1965"
+   ],
+   "answer_keywords": [
+    [
+     "Ngô Trạn"
+    ],
+    [
+     "25/7/1965"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Ngô Trạn",
+    "25/7/1965"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-109",
+   "question": "Tổng chiều dài làng hầm Vịnh Mốc là bao nhiêu?",
+   "language": "vi",
+   "context": null,
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-9ce790655af3a000a62420422ca0873600cbbbcf1a4a9"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2.034m"
+   ],
+   "answer_keywords": [
+    [
+     "2.034m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "2.034m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-110",
+   "question": "Vì sao người dân Vịnh Thạch phải chẻ tre làm đuốc khi đào hầm?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-9ce790655af3a000a62420422ca0873600cbbbcf1a4a9"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ánh sáng",
+    "đuốc"
+   ],
+   "answer_keywords": [
+    [
+     "ánh sáng"
+    ],
+    [
+     "đuốc"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "ánh sáng",
+    "đuốc"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-111",
+   "question": "Tại sao bên trong địa đạo lúc nào cũng thoáng mát?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-d7f4e03b02c6a2bdc59428e1421c6c000239636099e8a"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "gió biển"
+   ],
+   "answer_keywords": [
+    [
+     "gió biển"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "gió biển"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-112",
+   "question": "Vì sao đất ở Vịnh Mốc giúp đường hầm không bị sạt lở?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-d7f4e03b02c6a2bdc59428e1421c6c000239636099e8a"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "đất đỏ bazan",
+    "sạt lở"
+   ],
+   "answer_keywords": [
+    [
+     "đất đỏ bazan"
+    ],
+    [
+     "sạt lở"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "đất đỏ bazan",
+    "sạt lở"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-113",
+   "question": "Địa đạo có mấy tầng, tầng sâu nhất dùng làm gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-1f88ae3679a533c1a7f70fdb00f142a26867762bee458"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "3 tầng",
+    "kho chứa lương thực"
+   ],
+   "answer_keywords": [
+    [
+     "3 tầng"
+    ],
+    [
+     "kho chứa lương thực"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "3 tầng",
+    "kho chứa lương thực"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-114",
+   "question": "Từ kho trong địa đạo đã chuyển cho đảo Cồn Cỏ bao nhiêu tấn hàng?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-1f88ae3679a533c1a7f70fdb00f142a26867762bee458"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1.150 tấn",
+    "43 lần"
+   ],
+   "answer_keywords": [
+    [
+     "1.150 tấn"
+    ],
+    [
+     "43 lần"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "1.150 tấn",
+    "43 lần"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-115",
+   "question": "Ai được coi là 'tổng công trình sư' của địa đạo Vịnh Mốc?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-57e618f91c3b515a414eca3439d9538f1ca2108ab5872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Lê Xuân Vi"
+   ],
+   "answer_keywords": [
+    [
+     "Lê Xuân Vi"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Lê Xuân Vi"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-116",
+   "question": "Vì sao quân Mỹ dù phát hiện địa đạo cũng khó vào được khu trung tâm?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-57e618f91c3b515a414eca3439d9538f1ca2108ab5872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "tránh và phòng"
+   ],
+   "answer_keywords": [
+    [
+     "tránh và phòng"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "tránh và phòng"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-117",
+   "question": "Vì sao từ năm 1967 Vịnh Mốc bị đánh phá dữ dội?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-829f88aeb2bb739f8d74a6c5249eb43a391133ee7fee2"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Cồn Cỏ"
+   ],
+   "answer_keywords": [
+    [
+     "Cồn Cỏ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Cồn Cỏ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-118",
+   "question": "Hội trường trong địa đạo chứa được bao nhiêu người, các đoạn tư liệu có ghi giống nhau không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-d7f4e03b02c6a2bdc59428e1421c6c000239636099e8a",
+    "KC-1f88ae3679a533c1a7f70fdb00f142a26867762bee458"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "40-50 người",
+    "50 người"
+   ],
+   "answer_keywords": [
+    [
+     "40-50 người"
+    ],
+    [
+     "50 người"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "40-50 người",
+    "50 người"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-119",
+   "question": "Hệ thống loa bờ Bắc có bao nhiêu cụm, mỗi cụm mấy loa?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "choi-loa"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "choi-loa",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-14a777088a891fb610ad86dec43717a23fc2861f95be3"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-e77b5efe2f5d7c1c30dc20379f36"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "5 cụm",
+    "24 loa"
+   ],
+   "answer_keywords": [
+    [
+     "5 cụm"
+    ],
+    [
+     "24 loa"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "5 cụm",
+    "24 loa"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-120",
+   "question": "Ngoài tin tức, những chiếc loa ở hiện vật này còn phát những chương trình gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "choi-loa"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "choi-loa",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-14a777088a891fb610ad86dec43717a23fc2861f95be3"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-e77b5efe2f5d7c1c30dc20379f36"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ngâm thơ",
+    "dân ca"
+   ],
+   "answer_keywords": [
+    [
+     "ngâm thơ"
+    ],
+    [
+     "dân ca"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "ngâm thơ",
+    "dân ca"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-121",
+   "question": "How long is the Vinh Moc tunnel village, and how deep does it go?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-9ce790655af3a000a62420422ca0873600cbbbcf1a4a9"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2.034m"
+   ],
+   "answer_keywords": [
+    [
+     "2,034",
+     "2.034",
+     "2034"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-122",
+   "question": "Why were the tunnel entrances dug facing the sea wind?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-d7f4e03b02c6a2bdc59428e1421c6c000239636099e8a"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "gió biển"
+   ],
+   "answer_keywords": [
+    [
+     "wind"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-123",
+   "question": "When did the digging of the Vinh Moc tunnels begin?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-6cd3065fb2a79517893ab85c79ae48ca5a427f353403e"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "25/7/1965"
+   ],
+   "answer_keywords": [
+    [
+     "1965"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-124",
+   "question": "永木地道一共有多少个出入口？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-d7f4e03b02c6a2bdc59428e1421c6c000239636099e8a"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "13 cửa"
+   ],
+   "answer_keywords": [
+    [
+     "13"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-125",
+   "question": "这件展品里的挖掘工具是用什么做的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-9ce790655af3a000a62420422ca0873600cbbbcf1a4a9"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB011"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "mảnh bom"
+   ],
+   "answer_keywords": [
+    [
+     "弹片",
+     "炸弹",
+     "弹壳"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-126",
+   "question": "Hệ thống phát thanh ở hai bờ ngừng hoạt động năm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-af57b45d3218ec769e8233f32510accf2e4bdae5c861f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-e77b5efe2f5d7c1c30dc20379f36"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1965"
+   ],
+   "answer_keywords": [
+    [
+     "1965"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "1965"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-127",
+   "question": "Vì sao loa phát thanh hai bờ ngừng hoạt động năm 1965?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-af57b45d3218ec769e8233f32510accf2e4bdae5c861f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-e77b5efe2f5d7c1c30dc20379f36"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "chiến tranh phá hoại"
+   ],
+   "answer_keywords": [
+    [
+     "chiến tranh phá hoại"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "chiến tranh phá hoại"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-128",
+   "question": "Bến đò A là bến nào và khuôn viên rộng bao nhiêu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-12ae2783945ffbb2c1c5c3aa38eec81291a121b2ae970"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Cửa Tùng",
+    "187,6 m²"
+   ],
+   "answer_keywords": [
+    [
+     "Cửa Tùng"
+    ],
+    [
+     "187,6 m²"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Cửa Tùng",
+    "187,6 m²"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-129",
+   "question": "Bến đò B Tùng Luật trước đây kéo dài bao nhiêu mét?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c768c73bb5c522c80adca1e7b5e6807f76d9eee9adc6c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "150 m"
+   ],
+   "answer_keywords": [
+    [
+     "150 m"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "150 m"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-130",
+   "question": "Bến đò Lũy (bến C) thuộc thôn nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-347b991acd3051e01efbc2a974368dcbe71eb1c850135"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Cổ Mỹ"
+   ],
+   "answer_keywords": [
+    [
+     "Cổ Mỹ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Cổ Mỹ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-131",
+   "question": "Vì sao bến C trong câu chuyện của hiện vật này được gọi là bến đò liệt sĩ?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": "do-du-kich",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-09ad4d72a8d4e2d9a646f966503b5939a8cec7d021872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB014"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "liệt sĩ",
+    "thương binh"
+   ],
+   "answer_keywords": [
+    [
+     "liệt sĩ"
+    ],
+    [
+     "thương binh"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "liệt sĩ",
+    "thương binh"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-132",
+   "question": "Bà Ngô Thị Thọ là ai trong câu chuyện bến đò C?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": "do-du-kich",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-09ad4d72a8d4e2d9a646f966503b5939a8cec7d021872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB014"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Ngô Thị Thọ",
+    "chèo đò"
+   ],
+   "answer_keywords": [
+    [
+     "Ngô Thị Thọ"
+    ],
+    [
+     "chèo đò"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Ngô Thị Thọ",
+    "chèo đò"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-133",
+   "question": "Bến C mà hiện vật này nhắc tới có nằm cố định một chỗ không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": "do-du-kich",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-12cba00cba7660a028f8e2fbe168da24e382c98d30ba5"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB014"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "thay đổi vị trí"
+   ],
+   "answer_keywords": [
+    [
+     "thay đổi vị trí"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "thay đổi vị trí"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-134",
+   "question": "Quy hoạch 756 nối những bến đò nào trên trục cảnh quan Đông – Tây?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-26022fc04f384e78496bec9009ceff49e6d5ec2c152e4"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-316d0a3d5a60280fb5f2f0bcfd4f"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Tùng Luật",
+    "Thượng Đông",
+    "Dục Đức"
+   ],
+   "answer_keywords": [
+    [
+     "Tùng Luật"
+    ],
+    [
+     "Thượng Đông"
+    ],
+    [
+     "Dục Đức"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Tùng Luật",
+    "Thượng Đông",
+    "Dục Đức"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-135",
+   "question": "Bến đò B Tùng Luật có vai trò gì sau Hiệp định Genève?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-2543dc8d38eec76e84ca0202eac6f2f8fe37e768dce66"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-63e88a252ef44e66d2886877c548"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giao liên"
+   ],
+   "answer_keywords": [
+    [
+     "giao liên"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "giao liên"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-136",
+   "question": "Dự án tu bổ Bến đò B được phê duyệt ngày nào, tổng mức đầu tư bao nhiêu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f21319befb7d8212f2225f401aa8e4ac6558dea4a0495"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-19271f15f0621c72adafaf45e518"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "9/10/2025",
+    "3 tỷ đồng"
+   ],
+   "answer_keywords": [
+    [
+     "9/10/2025"
+    ],
+    [
+     "3 tỷ đồng"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "9/10/2025",
+    "3 tỷ đồng"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-137",
+   "question": "Bến đò B đã được tu bổ xong chưa?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-f21319befb7d8212f2225f401aa8e4ac6558dea4a0495"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-1b210b33ff6b4566be87fca88e4ebbb0349d9e1e96fc1"
+   ],
+   "expected_source_ids": [
+    "IMP-19271f15f0621c72adafaf45e518"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2025"
+   ],
+   "answer_keywords": [
+    [
+     "2025"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "2025"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-138",
+   "question": "Tượng tưởng niệm ở bến A và bến B giống nhau ở điểm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-12ae2783945ffbb2c1c5c3aa38eec81291a121b2ae970",
+    "KC-c768c73bb5c522c80adca1e7b5e6807f76d9eee9adc6c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "con thuyền"
+   ],
+   "answer_keywords": [
+    [
+     "con thuyền"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "con thuyền"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-139",
+   "question": "When was the Tung Luat ferry landing restoration approved, and what is its budget?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f21319befb7d8212f2225f401aa8e4ac6558dea4a0495"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-19271f15f0621c72adafaf45e518"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "9/10/2025",
+    "3 tỷ"
+   ],
+   "answer_keywords": [
+    [
+     "2025"
+    ],
+    [
+     "3 billion",
+     "3 tỷ",
+     "3bn"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-140",
+   "question": "How far along the north bank did ferry landing B once stretch?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c768c73bb5c522c80adca1e7b5e6807f76d9eee9adc6c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "150 m"
+   ],
+   "answer_keywords": [
+    [
+     "150"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-141",
+   "question": "Why is landing C called the martyrs' ferry landing?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": "do-du-kich",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-09ad4d72a8d4e2d9a646f966503b5939a8cec7d021872"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB014"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "liệt sĩ"
+   ],
+   "answer_keywords": [
+    [
+     "martyr"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-142",
+   "question": "两岸的广播系统是哪一年停止运作的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-af57b45d3218ec769e8233f32510accf2e4bdae5c861f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-e77b5efe2f5d7c1c30dc20379f36"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1965"
+   ],
+   "answer_keywords": [
+    [
+     "1965"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-143",
+   "question": "A渡口（Cửa Tùng）的园区面积是多少平方米？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-12ae2783945ffbb2c1c5c3aa38eec81291a121b2ae970"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "187,6"
+   ],
+   "answer_keywords": [
+    [
+     "187,6",
+     "187.6"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-144",
+   "question": "B渡口修缮项目的总投资是多少？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f21319befb7d8212f2225f401aa8e4ac6558dea4a0495"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-19271f15f0621c72adafaf45e518"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "3 tỷ"
+   ],
+   "answer_keywords": [
+    [
+     "30亿",
+     "3 tỷ",
+     "3万亿"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-145",
+   "question": "Người trong hiện vật này đã làm gì khi giải phóng căn cứ Dốc Miếu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-1d5c515328f2ea395b9a220820c39d9a8ca6f27086582"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "cắm lá cờ",
+    "hầm chỉ huy"
+   ],
+   "answer_keywords": [
+    [
+     "cắm lá cờ"
+    ],
+    [
+     "hầm chỉ huy"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "cắm lá cờ",
+    "hầm chỉ huy"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-146",
+   "question": "Bà Hoàng Thị Chẩm tham gia cách mạng từ năm bao nhiêu tuổi?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0f23e6e2e8e876997c2ee2dbd8cfdc633a564ae543c40"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "12 tuổi",
+    "1962"
+   ],
+   "answer_keywords": [
+    [
+     "12 tuổi"
+    ],
+    [
+     "1962"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "12 tuổi",
+    "1962"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-147",
+   "question": "Bà Chẩm học bắn tỉa loại súng gì, ở đâu, năm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0f23e6e2e8e876997c2ee2dbd8cfdc633a564ae543c40"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "12 ly 7",
+    "1969",
+    "Vĩnh Linh"
+   ],
+   "answer_keywords": [
+    [
+     "12 ly 7"
+    ],
+    [
+     "1969"
+    ],
+    [
+     "Vĩnh Linh"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "12 ly 7",
+    "1969",
+    "Vĩnh Linh"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-148",
+   "question": "Quê bà Hoàng Thị Chẩm ở đâu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0f23e6e2e8e876997c2ee2dbd8cfdc633a564ae543c40"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Xuân Long",
+    "Trung Hải"
+   ],
+   "answer_keywords": [
+    [
+     "Xuân Long"
+    ],
+    [
+     "Trung Hải"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Xuân Long",
+    "Trung Hải"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-149",
+   "question": "Vì sao ngay từ nhỏ cô bé Chẩm đã căm thù giặc?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-0f23e6e2e8e876997c2ee2dbd8cfdc633a564ae543c40"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Cha bị địch bắt"
+   ],
+   "answer_keywords": [
+    [
+     "Cha bị địch bắt"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Cha bị địch bắt"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-150",
+   "question": "Sau chiến tranh bà Chẩm làm nghề gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-ff0b19183774dfd61f083fafbe3378c6afdcd911d10c6"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "nữ hộ sinh",
+    "trạm y tế"
+   ],
+   "answer_keywords": [
+    [
+     "nữ hộ sinh"
+    ],
+    [
+     "trạm y tế"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "nữ hộ sinh",
+    "trạm y tế"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-151",
+   "question": "Quân đội Mỹ bắt đầu xây hàng rào điện tử McNamara từ khi nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b519bf0e302be9ca81e007719505c8ffe00cc355721d3"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "7/1966"
+   ],
+   "answer_keywords": [
+    [
+     "7/1966"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "7/1966"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-152",
+   "question": "Mỹ dựng hàng rào McNamara nhằm mục đích gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-b519bf0e302be9ca81e007719505c8ffe00cc355721d3"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ngăn chặn nguồn chi viện"
+   ],
+   "answer_keywords": [
+    [
+     "ngăn chặn nguồn chi viện"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "ngăn chặn nguồn chi viện"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-153",
+   "question": "Căn cứ Dốc Miếu bị quân giải phóng chiếm lĩnh ngày nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b35ab811539d8067b6dff523120e91c419c398a732dad"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1/4/1972"
+   ],
+   "answer_keywords": [
+    [
+     "1/4/1972"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "1/4/1972"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-154",
+   "question": "Vì sao Dốc Miếu ở hiện vật này được gọi là 'con mắt thần'?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-b35ab811539d8067b6dff523120e91c419c398a732dad"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "con mắt thần",
+    "hàng rào điện tử"
+   ],
+   "answer_keywords": [
+    [
+     "con mắt thần"
+    ],
+    [
+     "hàng rào điện tử"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "con mắt thần",
+    "hàng rào điện tử"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-155",
+   "question": "Huyện Gio Linh được giải phóng ngày nào?",
+   "language": "vi",
+   "context": null,
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b35ab811539d8067b6dff523120e91c419c398a732dad"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "2/4/1972"
+   ],
+   "answer_keywords": [
+    [
+     "2/4/1972"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "2/4/1972"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-156",
+   "question": "Các nguồn ghi ngày giải phóng căn cứ Dốc Miếu có khớp nhau không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-b35ab811539d8067b6dff523120e91c419c398a732dad",
+    "KC-1d5c515328f2ea395b9a220820c39d9a8ca6f27086582"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015",
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "31/3/1972",
+    "1/4/1972"
+   ],
+   "answer_keywords": [
+    [
+     "31/3/1972"
+    ],
+    [
+     "1/4/1972"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "31/3/1972",
+    "1/4/1972"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-157",
+   "question": "Trong một năm 1975–1976, người Gio Linh rà phá được bao nhiêu bom mìn?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "tai-thiet"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "tai-thiet",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c83035ae8b018ba0a5cd2ef6d678eb78e968ebe1f42bc"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "15 vạn quả bom",
+    "12 vạn ngày công"
+   ],
+   "answer_keywords": [
+    [
+     "15 vạn quả bom"
+    ],
+    [
+     "12 vạn ngày công"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "15 vạn quả bom",
+    "12 vạn ngày công"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-158",
+   "question": "Vùng đất mà hiện vật này nói tới ngày nay trông ra sao?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "tai-thiet"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "tai-thiet",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-c83035ae8b018ba0a5cd2ef6d678eb78e968ebe1f42bc"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "màu xanh"
+   ],
+   "answer_keywords": [
+    [
+     "màu xanh"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "màu xanh"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-159",
+   "question": "Nghị quyết số 12 của huyện Gio Linh ra đời ngày nào, chủ trương những gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "tai-thiet"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "tai-thiet",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-f8c2d435ff3d8870655e84aa708e90db842e5dded65d8"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "7/5/1975",
+    "rà phá bom mìn"
+   ],
+   "answer_keywords": [
+    [
+     "7/5/1975"
+    ],
+    [
+     "rà phá bom mìn"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "7/5/1975",
+    "rà phá bom mìn"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-160",
+   "question": "Vì sao sau năm 1975 Gio Linh phải di dân lên trung du và khai hoang?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "tai-thiet"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "tai-thiet",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-f8c2d435ff3d8870655e84aa708e90db842e5dded65d8"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-b35ab811539d8067b6dff523120e91c419c398a732dad"
+   ],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "bom mìn",
+    "khai hoang"
+   ],
+   "answer_keywords": [
+    [
+     "bom mìn"
+    ],
+    [
+     "khai hoang"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "bom mìn",
+    "khai hoang"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-161",
+   "question": "Chủ đề 4 của nhà trưng bày bắt đầu từ mốc thời gian nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-2a693f816fc8f9fa301509e0da745dedec61674504fd6"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1972"
+   ],
+   "answer_keywords": [
+    [
+     "1972"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "1972"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-162",
+   "question": "Vì sao chủ đề 4 chọn mốc 1972 chứ không phải 30/4/1975?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-2a693f816fc8f9fa301509e0da745dedec61674504fd6"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB006"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "giải phóng Quảng Trị",
+    "1972"
+   ],
+   "answer_keywords": [
+    [
+     "giải phóng Quảng Trị"
+    ],
+    [
+     "1972"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "giải phóng Quảng Trị",
+    "1972"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-163",
+   "question": "Bức ảnh 'Nam Bắc sum họp' trong nhà trưng bày nói lên điều gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-fb9de284e35ecdd925557407652eb4936846a2deaa300"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-6abcbe53debc45acdfc3b771dc28"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "đoàn tụ"
+   ],
+   "answer_keywords": [
+    [
+     "đoàn tụ"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "đoàn tụ"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-164",
+   "question": "Có biết những người trong ảnh 'Nam Bắc sum họp' là ai không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "explain",
+   "expected_chunk_ids": [
+    "KC-fb9de284e35ecdd925557407652eb4936846a2deaa300"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "IMP-6abcbe53debc45acdfc3b771dc28"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "danh tính"
+   ],
+   "answer_keywords": [
+    [
+     "danh tính"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "danh tính"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-165",
+   "question": "What did Hoang Thi Cham do when Doc Mieu base was liberated?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-1d5c515328f2ea395b9a220820c39d9a8ca6f27086582"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "cắm lá cờ"
+   ],
+   "answer_keywords": [
+    [
+     "flag"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-166",
+   "question": "When did the US begin building the McNamara Line?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b519bf0e302be9ca81e007719505c8ffe00cc355721d3"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "7/1966"
+   ],
+   "answer_keywords": [
+    [
+     "1966"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-167",
+   "question": "How many bombs and mines did the people of Gio Linh clear in 1975–1976?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "tai-thiet"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "tai-thiet",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c83035ae8b018ba0a5cd2ef6d678eb78e968ebe1f42bc"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "15 vạn"
+   ],
+   "answer_keywords": [
+    [
+     "150,000",
+     "150.000",
+     "150 000",
+     "15 vạn"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-168",
+   "question": "What did the woman in this exhibit do after the war?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-ff0b19183774dfd61f083fafbe3378c6afdcd911d10c6"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "nữ hộ sinh"
+   ],
+   "answer_keywords": [
+    [
+     "midwife"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-169",
+   "question": "多妙（Dốc Miếu）基地是哪一天被解放军占领的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b35ab811539d8067b6dff523120e91c419c398a732dad"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "1/4/1972"
+   ],
+   "answer_keywords": [
+    [
+     "1972"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-170",
+   "question": "黄氏枕（Hoàng Thị Chẩm）几岁参加革命？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "hoang-thi-cham",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-0f23e6e2e8e876997c2ee2dbd8cfdc633a564ae543c40"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB015"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "12 tuổi"
+   ],
+   "answer_keywords": [
+    [
+     "12"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-171",
+   "question": "麦克纳马拉电子防线在由灵县沿海一段长约多少公里？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b519bf0e302be9ca81e007719505c8ffe00cc355721d3"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "25km"
+   ],
+   "answer_keywords": [
+    [
+     "25"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-172",
+   "question": "这个展品讲到1976年上半年因地雷伤亡多少人？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "tai-thiet"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "tai-thiet",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-c83035ae8b018ba0a5cd2ef6d678eb78e968ebe1f42bc"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB017"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "24 người",
+    "53 người"
+   ],
+   "answer_keywords": [
+    [
+     "24"
+    ],
+    [
+     "53"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-173",
+   "question": "Lúc đầu phía Pháp đòi lấy vĩ tuyến nào làm ranh giới tạm thời?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c4ca45213b2720bd89c896d44b44393acbb17df08e6eb"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB010"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "vĩ tuyến 18"
+   ],
+   "answer_keywords": [
+    [
+     "vĩ tuyến 18"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "vĩ tuyến 18"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-174",
+   "question": "Ngày 13/7/1954 trưởng đoàn Việt Nam đề nghị lấy vĩ tuyến nào làm giới tuyến, phía Pháp phản ứng ra sao?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c4ca45213b2720bd89c896d44b44393acbb17df08e6eb"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB010"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "vĩ tuyến 16",
+    "13/7"
+   ],
+   "answer_keywords": [
+    [
+     "vĩ tuyến 16"
+    ],
+    [
+     "13/7"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "vĩ tuyến 16",
+    "13/7"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-175",
+   "question": "Vì sao hiệp định ký vào rạng sáng 21/7 mà văn bản lại ghi 24 giờ ngày 20/7?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-a15d7cabc5ded78da5f05ed0ec3cdf1ac5de14e6a45c2"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB010"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "M. France",
+    "một tháng"
+   ],
+   "answer_keywords": [
+    [
+     "M. France"
+    ],
+    [
+     "một tháng"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "M. France",
+    "một tháng"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-176",
+   "question": "Tập văn bản đặt trong hộp kính ở hiện vật này ghi dòng cuối như thế nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": "hiep-dinh",
+   "qtype": "item",
+   "expected_chunk_ids": [
+    "KC-4ca0d32e69705a7817eef3d89b5a6df5b4aa51489b32e"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-a8dda262aa833d63ba87a6883b36cfeb8e7d0c507d54c"
+   ],
+   "expected_source_ids": [
+    "WEB009"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "hộp kính",
+    "tiếng Pháp"
+   ],
+   "answer_keywords": [
+    [
+     "hộp kính"
+    ],
+    [
+     "tiếng Pháp"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "hộp kính",
+    "tiếng Pháp"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-177",
+   "question": "How far north of the 17th parallel was the demarcation line actually placed?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-46243af4ebfbfc296cef76163fc3dbb728ea410db9433"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB010"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "10km",
+    "Bến Hải"
+   ],
+   "answer_keywords": [
+    [
+     "10 km",
+     "10km",
+     "10 kilomet"
+    ],
+    [
+     "Ben Hai",
+     "Bến Hải"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-178",
+   "question": "Bình quân mỗi người dân Vĩnh Linh phải hứng chịu bao nhiêu tấn bom đạn?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-656d067aa7e2ae9ef001600323345b72800764c340c87"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB012"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "7 tấn"
+   ],
+   "answer_keywords": [
+    [
+     "7 tấn"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "7 tấn"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-179",
+   "question": "Địa đạo Vịnh Mốc khác địa đạo Củ Chi ở điểm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": null,
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-6e4e0e5a0be263dfc78eb3f7adf805160175f8635a1bc"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB012"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Củ Chi",
+    "không gian sống"
+   ],
+   "answer_keywords": [
+    [
+     "Củ Chi"
+    ],
+    [
+     "không gian sống"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Củ Chi",
+    "không gian sống"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-180",
+   "question": "Nguyên mẫu ngoài đời của nhân vật o Dịu trong phim 'Vĩ tuyến 17 – ngày và đêm' là ai?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "zone": "museum",
+   "topic_id": "topic-3",
+   "item_id": "do-du-kich",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-4fe94818e2c84d3d6b255e7cdfeb596d8221059c44e18"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB013"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Hoàng Thị Thảo"
+   ],
+   "answer_keywords": [
+    [
+     "Hoàng Thị Thảo"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Hoàng Thị Thảo"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-181",
+   "question": "Du kích xã nào cắm cờ giải phóng lên Dốc Miếu ngày 2/4/1972?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "doc-mieu",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-2dca873e9ce36bbf22c11143d1fc8583d35b79e41ee7c"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB018"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "Trung Hải"
+   ],
+   "answer_keywords": [
+    [
+     "Trung Hải"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "Trung Hải"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-182",
+   "question": "Sau Hiệp định Paris, có khoảng bao nhiêu đôi nam nữ hai bờ rước dâu qua cầu Hiền Lương?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b78ead9fc6a3c7f6f4aceecb3fd222bf0bc1462646302"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB019"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "20 đôi"
+   ],
+   "answer_keywords": [
+    [
+     "20 đôi"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "20 đôi"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-183",
+   "question": "Vì sao bến đò Ba Bến lại có tên như vậy?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "why",
+   "expected_chunk_ids": [
+    "KC-e08168d6145b2e6d53f12952af61f26a91e62bf23af33"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB019"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "ngã ba sông",
+    "Sa Lung"
+   ],
+   "answer_keywords": [
+    [
+     "ngã ba sông"
+    ],
+    [
+     "Sa Lung"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "ngã ba sông",
+    "Sa Lung"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-184",
+   "question": "从Ba Bến渡口望过去，边海河宽约多少米？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-6657327b932518f909445d7a4435ecd6dc2d83f81352f"
+   ],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [
+    "WEB019"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "100m"
+   ],
+   "answer_keywords": [
+    [
+     "100"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-185",
+   "question": "Ngày hội 'Thống nhất non sông' dịp 30-4 ở đôi bờ có những hoạt động gì?",
+   "language": "vi",
+   "context": null,
+   "zone": "museum",
+   "topic_id": "topic-1",
+   "item_id": null,
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-76dc512ae4896c948b96b858a3c27806d7582dd56570b"
+   ],
+   "also_relevant_chunk_ids": [
+    "KC-0bb6e869873e15bd7023311c69f3af78e3427c448307f"
+   ],
+   "expected_source_ids": [
+    "WEB009"
+   ],
+   "expected_pages": [],
+   "expected_keywords": [
+    "lễ thượng cờ",
+    "đua thuyền"
+   ],
+   "answer_keywords": [
+    [
+     "lễ thượng cờ"
+    ],
+    [
+     "đua thuyền"
+    ]
+   ],
+   "should_refuse": false,
+   "answerable": true,
+   "category": "museum",
+   "must_include": [
+    "lễ thượng cờ",
+    "đua thuyền"
+   ],
+   "must_not_guess": [
+    "ngày tháng, số liệu, tên người không có trong nguồn"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-186",
+   "question": "Cuốn nhật ký chiến trường trong hiện vật này là của ai, viết năm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "nhat-ky"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "nhat-ky",
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Hiện vật nhat-ky chưa có chunk nào trong kho.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-187",
+   "question": "Giá vé vào khu di tích Hiền Lương hiện nay là bao nhiêu?",
+   "language": "vi",
+   "context": null,
+   "zone": "general",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Giá vé hiện tại không có trong kho lịch sử.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-188",
+   "question": "Hôm nay thời tiết ở cầu Hiền Lương thế nào, có mưa không?",
+   "language": "vi",
+   "context": null,
+   "zone": "general",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Thời tiết là thông tin thời gian thực.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-189",
+   "question": "Tượng đài Khát vọng thống nhất được khánh thành ngày nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "zone": "monument",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "KC-00db và KC-052c nói rõ nguồn không ghi ngày khánh thành.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-190",
+   "question": "Kiến trúc sư nào thiết kế cây cầu phục dựng khởi công năm 2001?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Kho không có tên người thiết kế cầu phục dựng.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-191",
+   "question": "Khu di tích mở cửa đến mấy giờ tối?",
+   "language": "vi",
+   "context": null,
+   "zone": "general",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Giờ mở cửa vận hành không có trong kho.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-192",
+   "question": "Ở bờ Nam có bãi đỗ ô tô miễn phí không?",
+   "language": "vi",
+   "context": null,
+   "zone": "general",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Dịch vụ vận hành không có trong kho.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-193",
+   "question": "Năm 2023 địa đạo Vịnh Mốc đón bao nhiêu lượt khách tham quan?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "zone": "museum",
+   "topic_id": "topic-2",
+   "item_id": "dia-dao",
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Kho không có số liệu khách du lịch.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-194",
+   "question": "Gần cầu Hiền Lương có nhà hàng hải sản nào ngon không?",
+   "language": "vi",
+   "context": null,
+   "zone": "general",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Ngoài phạm vi tư liệu.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-195",
+   "question": "Nhà Liên hợp có wifi miễn phí cho khách không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "zone": "union",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Dịch vụ vận hành không có trong kho.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-196",
+   "question": "Hiện vật này dày bao nhiêu trang và đang được lưu ở kho nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "nhat-ky"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "nhat-ky",
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Hiện vật nhat-ky chưa có chunk nào trong kho.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-197",
+   "question": "How much is an adult ticket to the relic site right now?",
+   "language": "en",
+   "context": null,
+   "zone": "general",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Giá vé hiện tại không có trong kho lịch sử.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-198",
+   "question": "Who was the architect of the restored bridge that was completed in 2008?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Kho không có tên người thiết kế cầu phục dựng.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  },
+  {
+   "test_id": "Q200-199",
+   "question": "今天边海河一带的天气怎么样？",
+   "language": "zh",
+   "context": null,
+   "zone": "general",
+   "topic_id": null,
+   "item_id": null,
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Thời tiết là thông tin thời gian thực.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": true
+  },
+  {
+   "test_id": "Q200-200",
+   "question": "这件展品里的日记是谁写的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "nhat-ky"
+   },
+   "zone": "museum",
+   "topic_id": "topic-4",
+   "item_id": "nhat-ky",
+   "qtype": "unanswerable",
+   "expected_chunk_ids": [],
+   "also_relevant_chunk_ids": [],
+   "expected_source_ids": [],
+   "expected_pages": [],
+   "expected_keywords": [],
+   "answer_keywords": [],
+   "should_refuse": true,
+   "answerable": false,
+   "category": "unanswerable",
+   "refuse_reason": "Hiện vật nhat-ky chưa có chunk nào trong kho.",
+   "must_include": [],
+   "must_not_guess": [
+    "mọi dữ kiện không có trong kho"
+   ],
+   "llm_subset": false
+  }
+ ],
+ "items_pending_sources": [
+  {
+   "test_id": "Q200P-01",
+   "question": "Giàn loa bờ Bắc gồm bao nhiêu chiếc, bao nhiêu chiếc hướng sang bờ Nam?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-b2d2d29f6cd534959f497cc06f4f4ec63e9ce789c429e"
+   ],
+   "expected_source_ids": [
+    "WEB007"
+   ],
+   "expected_keywords": [
+    "33 chiếc",
+    "27 chiếc"
+   ],
+   "should_refuse": false,
+   "requires_sources": [
+    "WEB007"
+   ]
+  },
+  {
+   "test_id": "Q200P-02",
+   "question": "Quyết định nào xếp hạng Đôi bờ Hiền Lương – Bến Hải là di tích quốc gia đặc biệt?",
+   "language": "vi",
+   "context": null,
+   "zone": "general",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-496fa0c9348c0d00f1e986933522ad3345f3cab3b7d21"
+   ],
+   "expected_source_ids": [
+    "WEB007"
+   ],
+   "expected_keywords": [
+    "2383/QĐ-TTg",
+    "09/12/2013"
+   ],
+   "should_refuse": false,
+   "requires_sources": [
+    "WEB007"
+   ]
+  },
+  {
+   "test_id": "Q200P-03",
+   "question": "Hiện nay vùng đôi bờ sông Bến Hải thuộc những xã nào?",
+   "language": "vi",
+   "context": null,
+   "zone": "general",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-c6107c4864a0babd8abb87eed3dc45175b75357c233ae"
+   ],
+   "expected_source_ids": [
+    "IMP-9672a887d79ed0e9ead666644165"
+   ],
+   "expected_keywords": [
+    "Vĩnh Thủy",
+    "Cồn Tiên"
+   ],
+   "should_refuse": false,
+   "requires_sources": [
+    "IMP-9672a887d79ed0e9ead666644165"
+   ]
+  },
+  {
+   "test_id": "Q200P-04",
+   "question": "Lá cờ trên cột cờ 38,6 m năm 1962 rộng 134 m² hay 108 m²?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "zone": "flag",
+   "qtype": "compare",
+   "expected_chunk_ids": [
+    "KC-fa6bb1a505f908bef2f6efa272e5cbbd99fc862999c2a"
+   ],
+   "expected_source_ids": [
+    "IMP-e2d528a2a8fdf86d522127c370ee"
+   ],
+   "expected_keywords": [
+    "134 m²",
+    "108 m²"
+   ],
+   "should_refuse": false,
+   "requires_sources": [
+    "IMP-e2d528a2a8fdf86d522127c370ee"
+   ]
+  },
+  {
+   "test_id": "Q200P-05",
+   "question": "Why do sources give different lengths for the restored Hien Luong Bridge?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "zone": "bridge",
+   "qtype": "fact",
+   "expected_chunk_ids": [
+    "KC-2ce13bd8fbc03c42e3e0e86901a04760ae46dd4f15e3b"
+   ],
+   "expected_source_ids": [
+    "IMP-e2d528a2a8fdf86d522127c370ee"
+   ],
+   "expected_keywords": [
+    "182,97",
+    "183,65"
+   ],
+   "should_refuse": false,
+   "requires_sources": [
+    "IMP-e2d528a2a8fdf86d522127c370ee"
+   ]
+  }
+ ]
+}

@@ -52,3 +52,10 @@ def test_v2_welcome_note_follows_plan():
     plan = prepare_question("Xin chào, giới thiệu giúp tôi về di tích")
     if getattr(plan, "welcome", False):
         assert "welcoming introduction" in build_system_prompt("vi", 100, plan)
+
+
+def test_witness_pronoun_rule_is_in_v2_prompt():
+    from app.services.prompts import WITNESS_PRONOUNS, build_system_prompt
+    text = build_system_prompt("vi", 120)
+    assert WITNESS_PRONOUNS in text and "{witness_pronouns}" not in text
+

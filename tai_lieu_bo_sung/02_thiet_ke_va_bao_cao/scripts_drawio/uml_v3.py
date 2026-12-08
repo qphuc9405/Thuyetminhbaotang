@@ -96,9 +96,10 @@ p = Page("Biểu đồ lớp", 1760, 1000)
 title(p, "Biểu đồ lớp", "Hệ thống thuyết minh bảo tàng Vĩ tuyến 17 – Hiền Lương")
 acc = klass(p, "Account", ["- accountId: long", "- email: String", "- passwordHash: String", "- fullName: String", "- status: AccountStatus"],
             ["+ login(email, password): bool", "+ logout(): void"], 230, 70, G_USER, True)
-chk = klass(p, "TicketChecker", ["- gate: String"], ["+ scanTicket(code: String): bool"], 20, 300, G_USER)
-vis = klass(p, "Visitor", ["- preferredLanguage: Language"], ["+ chooseLanguage(lang): void", "+ bookTicket(type, qty): TicketOrder"], 230, 300, G_USER)
-adm = klass(p, "Admin", ["- permissions: List<String>"], ["+ manageContent(): void", "+ manageTickets(): void"], 470, 300, G_USER)
+# Chỉ hai loại người dùng (quyết định 06/12/2026): Visitor (mặc định khi đăng ký) và Admin (tối đa 2 tài khoản).
+vis = klass(p, "Visitor", ["- preferredLanguage: Language"], ["+ chooseLanguage(lang): void", "+ bookTicket(type, qty): TicketOrder"], 20, 300, G_USER)
+adm = klass(p, "Admin", ["- role: admin {tối đa 2 tài khoản}"], ["+ manageContent(): void", "+ manageTickets(): void",
+            "+ reviewSource(sourceId): void", "+ scanTicket(code: String): bool"], 260, 300, G_USER)
 
 ci = klass(p, "ContentItem", ["- itemId: String", "- title: Map<Language, String>", "- description: Map<Language, String>"],
            ["+ getText(lang: Language): String"], 900, 70, G_CONT, True)
@@ -128,7 +129,7 @@ tty = klass(p, "TicketType", ["- typeId: int", "- name: String", "- price: int",
 
 # kế thừa
 yj = 250
-for c in (chk, vis, adm):
+for c in (vis, adm):
     p.e(c, acc, INH + EX(0.5, 0, 0.5, 1), pts=[(p.cx(c), yj), (p.cx(acc), yj)])
 yj2 = 250
 for c in (zone, top, exh, evt):
@@ -151,12 +152,13 @@ p.e(exh, img, ASSOC + EX(0.2, 1, 0.8, 0), "minh hoạ bằng", pts=[(xi, 740), (
 p.e(cit, src, ASSOC + EX(1, 0.5, 0, 0.5), "trích từ", labels=M("*", "1"))
 p.e(chu, src, ASSOC + EX(0, 0.5, 1, 0.5), "cắt từ", labels=M("*", "1"))
 p.e(evt, src, ASSOC + EX(0.5, 1, 0.5, 0), "căn cứ", labels=M("*", "1..*"))
-p.e(vis, tor, ASSOC + EX(0.4, 1, 0.5, 0), "đặt", labels=M("1", "*"))
+p.e(vis, tor, ASSOC + EX(0.4, 1, 0.5, 0), "đặt", pts=[(p.left(vis) + 0.4 * p.pos[vis][2], 470), (p.cx(tor), 470)], labels=M("1", "*"))
 p.e(tor, etk, COMP + EX(0.5, 1, 0.5, 0), "phát hành", labels=M("1", "1..*"))
 p.e(etk, tty, ASSOC + EX(1, 0.5, 0, 0.5), "thuộc loại", labels=M("*", "1"))
-p.e(chk, etk, ASSOC + EX(0.5, 1, 0, 0.5), "soát", pts=[(p.cx(chk), p.cy(etk))], labels=M("1", "*"))
+xa = p.left(adm) + 0.85 * p.pos[adm][2]
+p.e(adm, etk, ASSOC + EX(0.85, 1, 0.8, 0), "soát", pts=[(xa, 760), (p.left(etk) + 0.8 * p.pos[etk][2], 760)], labels=M("1", "*"))
 leg = ("<b>Nhóm lớp</b><br>"
-       f'<span style="background:{G_USER}">&nbsp;&nbsp;&nbsp;&nbsp;</span> Người dùng: Account, Visitor, Admin, TicketChecker<br>'
+       f'<span style="background:{G_USER}">&nbsp;&nbsp;&nbsp;&nbsp;</span> Người dùng: Account (trừu tượng), Visitor, Admin (tối đa 2)<br>'
        f'<span style="background:{G_CONT}">&nbsp;&nbsp;&nbsp;&nbsp;</span> Nội dung bảo tàng: Zone, Topic, Exhibit, HistoricalEvent<br>'
        f'<span style="background:{G_AI}">&nbsp;&nbsp;&nbsp;&nbsp;</span> Thuyết minh & trợ lý ảo: Narration, VirtualGuide, ChatSession, ChatMessage, AIAssistant<br>'
        f'<span style="background:{G_SRC}">&nbsp;&nbsp;&nbsp;&nbsp;</span> Tư liệu & nguồn: Source, Citation, ArchiveImage, KnowledgeChunk<br>'
@@ -291,7 +293,7 @@ n4 = A.box("Thông báo thanh toán thất bại", XR, 370)
 d2 = A.dia("Thử lại?", XR, 470, 100, 64)
 n5 = A.box("Tạo vé điện tử có mã QR", X, 470)
 n6 = A.box("Gửi vé cho khách", X, 535)
-n7 = A.box("Người soát vé quét mã QR tại cổng", X, 610, 170)
+n7 = A.box("Quản trị viên quét mã QR tại cổng", X, 610, 170)
 n8 = A.box("Tra cứu trạng thái vé", X, 675)
 d3 = A.dia("Vé hợp lệ và chưa dùng?", X, 770, 140, 96)
 n9 = A.box("Đánh dấu đã soát, cho khách vào", XL, 880)
@@ -442,7 +444,7 @@ pages.append(p)
 p = Page("Tuần tự 3 – Mua vé, soát vé", 1260, 1000)
 title(p, "Biểu đồ tuần tự (3) – Mua vé điện tử và soát vé")
 S = Seq(p, [("u", "Khách tham quan", "actor"), ("gd", "Giao diện web", "o"), ("bv", "Hệ thống bán vé", "o"), ("tt", "Cổng thanh toán", "o"),
-            ("db", "Cơ sở dữ liệu", "o"), ("app", "Ứng dụng soát vé", "o"), ("nsv", "Người soát vé", "actor")], gap=165, h=900)
+            ("db", "Cơ sở dữ liệu", "o"), ("app", "Ứng dụng soát vé", "o"), ("nsv", "Quản trị viên", "actor")], gap=165, h=900)
 y = 150
 S.msg("u", "gd", y, "Chọn loại vé, số lượng"); y += 34
 S.msg("gd", "bv", y, "Tạo đơn đặt vé"); y += 34
@@ -472,6 +474,8 @@ S.msg("app", "nsv", y, "Từ chối, hiển thị lý do", ret=True); y += 20
 S.frame("alt", S.x["gd"] + 40, f2, S.x["nsv"] + 40, y, "[Vé hợp lệ, chưa dùng]", [(s2, "[Vé sai / đã dùng / hết hạn]")])
 pages.append(p)
 
-out = "/home/claude/out/bieu-do-uml-vi-tuyen-17-v3.drawio"
+import sys
+from pathlib import Path
+out = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent.parent / "so_do" / "bieu-do-uml-vi-tuyen-17-v3.drawio")
 open(out, "w", encoding="utf-8").write('<mxfile host="app.diagrams.net">' + "".join(pg.xml(i) for i, pg in enumerate(pages)) + "</mxfile>")
 print("ok", len(pages))

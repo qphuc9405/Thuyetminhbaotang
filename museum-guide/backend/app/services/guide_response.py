@@ -1,7 +1,20 @@
 """Render model-authored guide paragraphs with application-owned source labels."""
 import json
 import re
-from .text_utils import split_sentences
+from difflib import SequenceMatcher
+from .text_utils import fold, split_sentences
+
+# Loại câu cần ghi chủ thể + câu trích nguyên văn cho mỗi statement (Bước 7, kiểm chủ thể câu "vì sao").
+ACTOR_KINDS = frozenset({"cause", "historical_explanation", "comparison"})
+ACTOR_PROMPT = (
+    "For this question every statement also has 'actor' and 'quote'. 'quote' is an exact excerpt of at most 25 words, "
+    "copied from one of the statement's evidence passages in the passage's own language (never translated), that contains the main action "
+    "or purpose the statement reports. 'actor' is who performs that action or holds that purpose, copied as the passage "
+    "writes it (a name, or the narrator's own pronoun such as 'chúng ta'), and it must be the actor the quoted sentence "
+    "itself gives that action or purpose to, never an actor from a neighbouring sentence. actor and quote are checked "
+    "against the passages and are not shown to the visitor. Inside 'quote', write any double quotation mark of the passage "
+    "as a single quote (') so the JSON stays valid."
+)
 
 
 def evidence_catalog(source_map):
@@ -10,19 +23,157 @@ def evidence_catalog(source_map):
             for i, sentence in enumerate(split_sentences(chunk["content"]), 1)}
 
 
-def guide_schema(source_map, image_labels, max_statements=4):
+def guide_schema(source_map, image_labels, max_statements=4, actor_fields=False):
     images = list(image_labels)
+    item = {"type": "object", "additionalProperties": False, "required": ["evidence", "text"],
+            "properties": {
+                "text": {"type": "string", "minLength": 1},
+                "evidence": {"type": "array", "minItems": 1, "maxItems": 5,
+                             "items": {"type": "string", "enum": list(source_map)}}}}
+    if actor_fields:
+        item["required"] = ["evidence", "actor", "quote", "text"]
+        item["properties"] = {"evidence": item["properties"]["evidence"],
+                              "actor": {"type": "string", "minLength": 1},
+                              "quote": {"type": "string", "minLength": 1},
+                              "text": item["properties"]["text"]}
     return {"type": "object", "additionalProperties": False,
         "required": ["statements", "used_images"],
         "properties": {
-            "statements": {"type": "array", "maxItems": max_statements, "items": {
-                "type": "object", "additionalProperties": False, "required": ["evidence", "text"],
-                "properties": {
-                    "text": {"type": "string", "minLength": 1},
-                    "evidence": {"type": "array", "minItems": 1, "maxItems": 5,
-                                 "items": {"type": "string", "enum": list(source_map)}}}}},
+            "statements": {"type": "array", "maxItems": max_statements, "items": item},
             "used_images": ({"type": "array", "items": {"type": "string", "enum": images}}
                             if images else {"type": "array", "maxItems": 0})}}
+
+
+def _norm(text):
+    return " ".join(re.findall(r"\w+", fold(text or "")))
+
+
+# Đại từ ngôi thứ nhất của người kể (lời nhân chứng): "chúng ta cũng sơn…".
+_FIRST_PERSON = re.compile(r"\b(?:chung ta|chung toi|phia ta|ta|we|our|us)\b|我们|咱们|我方")
+# Dấu hiệu mệnh đề mục đích, so trên chữ có dấu (không fold: "để" khác "đề", "dễ").
+_PURPOSE = re.compile(r"(?<!\w)(?:để|nhằm|in order to|so as to|aimed? to|to (?:show|affirm|assert|express|demonstrate|"
+                      r"signal|symboli[sz]e|declare))(?!\w)|为了|以表|以示|表明|旨在|目的", re.I)
+# Câu dẫn lời ("…", bà X kể lại): tên ở đây là người kể, không phải bên đối lập.
+_SPEECH = re.compile(r"\b(?:ke lai|ke|chia se|cho biet|nho lai|tam su|noi|said|says|recalled|recalls|told)\b|说|回忆")
+_ACTOR_STOP = {"cua", "va", "cac", "nhung", "the", "of", "and", "phia", "ben", "side"}
+
+
+def _actor_in(actor, sentence_norm):
+    """Chủ thể có trong câu: nguyên cụm, hoặc >= 60% từ có nghĩa của cụm (vd 'chính quyền miền Nam Việt Nam')."""
+    if not actor:
+        return False
+    if re.search(r"(?<!\w)" + re.escape(actor) + r"(?!\w)", sentence_norm):
+        return True
+    words = [w for w in actor.split() if len(w) > 1 and w not in _ACTOR_STOP]
+    have = set(sentence_norm.split())
+    return bool(words) and sum(w in have for w in words) >= max(2, -(-len(words) * 6 // 10))
+
+
+_CLAUSE_END = re.compile(r"[,.;:!?\"“”()，。；：]")
+
+
+def _purpose_words(text):
+    """Từ có nghĩa của các mệnh đề mục đích ('để …', 'nhằm …') trong một câu, tính tới hết mệnh đề."""
+    out = set()
+    for m in _PURPOSE.finditer(text):
+        clause = _CLAUSE_END.split(text[m.end():], maxsplit=1)[0]
+        out.update(w for w in _norm(clause).split() if len(w) > 1 and w not in _ACTOR_STOP)
+    return out
+
+
+def _moved_purpose(text, content, idx, quote):
+    """Mục đích trong lời văn trùng (>= 3 từ và >= 60%) với mệnh đề mục đích của một câu nguồn KHÁC câu trích,
+    trong khi câu trích không có mệnh đề mục đích đó: lỗi bê mục đích của chủ thể này sang chủ thể kia."""
+    said = _purpose_words(text)
+    if len(said) < 3:
+        return None
+    own = _purpose_words(quote)
+    for i, sentence in enumerate(split_sentences(content)):
+        if i == idx:
+            continue
+        theirs = _purpose_words(sentence)
+        common = said & theirs
+        if len(common) >= 3 and len(common) >= 0.6 * min(len(said), len(theirs)) and len(common & own) < len(common) / 2:
+            return " ".join(sorted(common))
+    return None
+
+
+def _near_sentence(parts, sentences):
+    words = " ".join(parts).split()
+    for i, sentence in enumerate(sentences):
+        have = sentence.split()
+        matched = sum(b.size for b in SequenceMatcher(None, words, have, autojunk=False).get_matching_blocks())
+        if matched >= 0.9 * len(words):
+            return i
+    return None
+
+
+def check_actor_quote(statement, source_map):
+    """Kiểm 'actor' và 'quote' của một statement. Trả [(mã cảnh báo, chi tiết cho vòng sửa)].
+
+    - quote phải là chuỗi con (sau fold, bỏ dấu câu) của một đoạn trong evidence của chính statement;
+    - actor phải có trong câu chứa quote; hoặc ở câu liền trước khi câu chứa quote không có đại từ ngôi
+      thứ nhất. Câu có 'chúng ta' của người kể mà actor là bên được gọi tên ở chỗ khác trong đoạn thì sai
+      (lỗi gán mục đích của người kể cho bên kia).
+    """
+    actor, quote = statement.get("actor"), statement.get("quote")
+    if not isinstance(actor, str) or not actor.strip() or not isinstance(quote, str) or not quote.strip():
+        return [("actor_quote_missing", "Thiếu actor hoặc quote.")]
+    labels = list(dict.fromkeys(str(key).split(".")[0] for key in statement.get("evidence") or []))
+    # Quote có thể gồm vài mảnh nguyên văn nối bằng "…"; mỗi mảnh phải có trong cùng một đoạn, đúng thứ tự.
+    parts = [_norm(x) for x in re.split(r"…|\.{3}|\[\.\.\.\]", quote)]
+    parts = [x for x in parts if x]
+    a = _norm(actor)
+    # Ưu tiên đoạn statement trích; sau đó mọi đoạn khác trong ngữ cảnh (vẫn là nguyên văn nguồn).
+    for label in labels + [x for x in source_map if x not in labels]:
+        chunk = source_map.get(label)
+        if chunk is None or not parts:
+            continue
+        text, pos = _norm(chunk["content"]), 0
+        sentences = [_norm(x) for x in split_sentences(chunk["content"])]
+        for part in parts:
+            pos = text.find(part, pos)
+            if pos < 0:
+                break
+            pos += len(part)
+        q = parts[0]
+        if pos < 0:
+            # Model hay thêm/bớt một hai chữ khi chép ("nước Pháp" thay cho "Pháp"): chấp nhận khi >= 90% số từ
+            # của quote khớp theo đúng thứ tự trong một câu nguồn. Quote ngắn (< 6 từ) vẫn phải khớp nguyên văn.
+            near = _near_sentence(parts, sentences) if len(" ".join(parts).split()) >= 6 else None
+            if near is None:
+                continue
+            q = sentences[near]
+        head = " ".join(q.split()[:4])
+        idx = next((i for i, x in enumerate(sentences) if q in x), None)
+        if idx is None:
+            idx = next((i for i, x in enumerate(sentences) if head in x), 0)
+        sentence = sentences[idx]
+        prev = sentences[idx - 1] if idx > 0 else ""
+        moved = _moved_purpose(statement.get("text") or "", chunk["content"], idx, quote)
+        if moved:
+            return [(f"purpose_not_in_quote:{label}",
+                     f"{label}: đoạn văn nêu mục đích '{moved}', nhưng trong nguồn mục đích này thuộc một câu khác với "
+                     "câu trích (có thể của chủ thể khác). Chép câu nguồn nêu mục đích ấy làm quote và lấy chủ thể của "
+                     "chính câu đó; nếu nguồn không nêu mục đích này cho chủ thể của đoạn thì bỏ mục đích.")]
+        if _actor_in(a, sentence):
+            return []
+        first_person = _FIRST_PERSON.search(sentence)
+        elsewhere = any(_actor_in(a, x) and not _SPEECH.search(x) for i, x in enumerate(sentences) if i != idx)
+        if first_person and elsewhere:
+            return [(f"actor_not_in_quote:{label}",
+                     f"{label}: câu chứa quote có chủ thể ngôi thứ nhất của người kể ('{first_person.group(0)}'), "
+                     f"còn actor '{actor}' là bên được nhắc ở câu khác. Hành động/mục đích trong quote thuộc về người kể "
+                     f"và phía của họ, không thuộc '{actor}'.")]
+        if not first_person and _actor_in(a, prev):
+            return []
+        if first_person:
+            return []  # actor là tên phía người kể, đoạn không nhắc tên này ở chỗ khác: không tự kiểm được.
+        return [(f"actor_not_in_quote:{label}",
+                 f"{label}: actor '{actor}' không có trong câu chứa quote hay câu liền trước. "
+                 "Chọn quote nêu đúng hành động/mục đích của actor, hoặc sửa actor theo câu nguồn.")]
+    return [(f"quote_not_in_evidence:{'/'.join(labels)}",
+             f"quote không phải nguyên văn của đoạn {', '.join(labels)}: chép đúng một cụm trong đoạn đó.")]
 
 
 def render_guide_response(value, source_map):

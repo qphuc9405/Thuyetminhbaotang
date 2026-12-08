@@ -16,6 +16,7 @@ PORT=${PORT:-8078}
 DELAY=${DELAY:-40}
 LLM_LIMIT=${LLM_LIMIT:-20}
 mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)  # đường dẫn tuyệt đối: script đổi thư mục làm việc ở dưới
 printf '%s\n' "$@" > "$OUT/config.env"
 
 cd "$HERE/backend"

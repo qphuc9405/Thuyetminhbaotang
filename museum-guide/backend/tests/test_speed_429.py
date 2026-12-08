@@ -134,3 +134,99 @@ def test_prewarm_plan_reads_shared_questions(settings):
     plan = prewarm_plan(path, ["vi"])
     assert plan and all(lang == "vi" for _, lang, _ in plan)
     assert any(ctx is None for _, _, ctx in plan) and any(ctx and ctx.topic_id == "topic-1" for _, _, ctx in plan)
+
+
+
+def test_chinese_cause_question_gets_witness_article_lead(settings):
+    """Câu 'vì sao' tiếng Trung cũng phải nhận đoạn mở bài cho biết người kể ở phía nào (SRC004-L001),
+    giống câu tiếng Việt; trước đây chỉ so từ tiếng Việt trong câu hỏi nên câu zh bị thiếu (đo 05/12: RAG-028)."""
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return ok()
+
+    with _app(settings, handler) as client:
+        client.post("/api/chat", json={"message": "贤良桥为什么有两种颜色？", "language": "zh"})
+    if not bodies:
+        pytest.skip("kho test chặn câu mẫu ở cổng")
+    sent = bodies[-1]["messages"][-1]["content"]
+    if "Hễ địch" not in sent:
+        pytest.skip("ngữ cảnh kho test không có lời kể bà Hương")
+    assert "chúng ta cũng sơn" in sent
+
+
+def test_general_question_at_an_item_searches_the_whole_zone(settings):
+    # Đo 06/12: đứng ở "Đổi bờ ngày chẵn, ngày lẻ" hỏi "Cầu Hiền Lương được xây lần đầu khi nào?" thì
+    # ngữ cảnh chỉ có đoạn của hiện vật (không có năm 1928) và model phải từ chối.
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return ok()
+
+    with _app(settings, handler) as client:
+        client.post("/api/chat", json={"message": "Cầu Hiền Lương được xây lần đầu khi nào?", "language": "vi",
+                                       "context": {"zone_id": "bridge", "item_id": "doi-bo"}})
+    prompt = " ".join(m["content"] for m in bodies[0]["messages"])
+    assert "1928" in prompt
+
+
+def test_groq_quota_exhausted_falls_back_to_local_ollama(settings):
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.path)
+        if request.url.path.endswith("/chat/completions"):
+            return httpx.Response(429, headers={"retry-after": "1564"}, json={"error": {"message": "TPD"}})
+        body = json.loads(request.content)
+        assert body["model"] == "qwen2.5:3b" and body["stream"] is False and body["format"]
+        return httpx.Response(200, json={"message": {"content": '{"answer":"x"}'}, "eval_count": 3})
+
+    s = groq(settings, llm_local_fallback_model="qwen2.5:3b", ollama_host="http://127.0.0.1:11434")
+    llm = LLMService(s, transport=httpx.MockTransport(handler))
+    res = asyncio.run(llm.chat([{"role": "user", "content": "hi"}]))
+    assert res.model == "ollama:qwen2.5:3b" and res.content == '{"answer":"x"}'
+    assert seen == ["/openai/v1/chat/completions", "/api/chat"]
+    # Lần sau Groq còn bị khoá theo Retry-After: đi thẳng sang Ollama, không tốn thêm một lượt 429.
+    seen.clear()
+    asyncio.run(llm.chat([{"role": "user", "content": "hi"}]))
+    assert seen == ["/api/chat"]
+
+
+def test_local_fallback_needs_loopback_ollama(settings):
+    def handler(request):
+        return httpx.Response(429, headers={"retry-after": "1564"}, json={"error": {"message": "TPD"}})
+    s = groq(settings, llm_local_fallback_model="qwen2.5:3b", ollama_host="https://ollama.com")
+    with pytest.raises(Exception) as exc:
+        asyncio.run(LLMService(s, transport=httpx.MockTransport(handler)).chat([{"role": "user", "content": "hi"}]))
+    assert getattr(exc.value, "code", "") == "llm_rate_limited"
+
+
+def test_groq_json_validate_failed_retries_once_without_response_format(settings):
+    seen = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        seen.append("response_format" in body)
+        if "response_format" in body:
+            return httpx.Response(400, json={"error": {"code": "json_validate_failed",
+                                                       "message": "Failed to generate JSON."}})
+        return ok()
+
+    llm = LLMService(groq(settings), transport=httpx.MockTransport(handler))
+    res = asyncio.run(llm.chat([{"role": "user", "content": "hi"}], output_schema={"type": "object"}))
+    assert seen == [True, False] and res.content == GOOD
+
+
+def test_groq_other_bad_request_is_not_retried(settings):
+    seen = []
+
+    def handler(request):
+        seen.append(1)
+        return httpx.Response(400, json={"error": {"code": "invalid_request_error", "message": "bad"}})
+
+    llm = LLMService(groq(settings), transport=httpx.MockTransport(handler))
+    with pytest.raises(Exception) as err:
+        asyncio.run(llm.chat([{"role": "user", "content": "hi"}], output_schema={"type": "object"}))
+    assert getattr(err.value, "code", None) == "llm_bad_request" and seen == [1]

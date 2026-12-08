@@ -25,7 +25,10 @@ def load_chunks(db: Session) -> list[dict]:
     result = []
     for chunk, url, author, publisher, date, accessed in db.execute(query):
         details = scopes.get(chunk.source_id, {})
-        scope = details.get("section_scopes", {}).get(chunk.section) or details
+        # Phạm vi theo từng đoạn (chunk_scopes, ghi khi sửa metadata) ưu tiên hơn theo mục và theo tài liệu:
+        # một bài báo trích nhiều đoạn chung một mục nhưng nói về các hiện vật khác nhau.
+        scope = (details.get("chunk_scopes", {}).get(chunk.chunk_id)
+                 or details.get("section_scopes", {}).get(chunk.section) or details)
         row = row_to_dict(chunk)
         if details:
             row.update({key: scope[key] for key in ("area_id", "zone_id", "topic_id", "item_id") if scope.get(key)})

@@ -32,7 +32,28 @@ def _label(node: dict, default="") -> dict:
     return label if isinstance(label, dict) else {"vi": label}
 
 
-def _matches_citation(chunk: dict, refs: list[dict]) -> bool:
+def _norm_url(url: str | None) -> str:
+    """So khớp URL bài báo: bỏ scheme, www., dấu / cuối; không phân biệt hoa thường."""
+    if not url:
+        return ""
+    url = re.sub(r"^[a-z][a-z0-9+.-]*://", "", url.strip().lower())
+    return url.removeprefix("www.").rstrip("/")
+
+
+def _url_within_scope(chunk: dict, scope: tuple | None) -> bool:
+    # Một bài báo có thể nói về nhiều khu. Chỉ nhận chunk mà siêu dữ liệu nhập kho đặt đúng khu
+    # và không mâu thuẫn chủ đề/hiện vật, để citation web không kéo theo cả bài.
+    if scope is None:
+        return False
+    zone, topic, item = scope
+    if chunk.get("zone_id") != zone:
+        return False
+    if topic is not None and chunk.get("topic_id") not in (None, topic):
+        return False
+    return item is None or chunk.get("item_id") in (None, item)
+
+
+def _matches_citation(chunk: dict, refs: list[dict], scope: tuple | None = None) -> bool:
     for ref in refs:
         if ref.get("source_id") != chunk["source_id"]:
             continue
@@ -59,6 +80,10 @@ def _matches_citation(chunk: dict, refs: list[dict]) -> bool:
                 return True
         if ref.get("url") and chunk.get("source_type") == "HISTORICAL_DOCUMENT":
             # Nguồn của tủ trưng bày có thể trỏ cả văn kiện, còn SQLite lưu từng điều.
+            return True
+        url = _norm_url(ref.get("url"))
+        if url and url == _norm_url(chunk.get("source_url")) and _url_within_scope(chunk, scope):
+            # Citation bài báo ghi "tên báo, năm" ở provision nên không khớp theo provision.
             return True
     return False
 
@@ -91,7 +116,7 @@ class ContextManager:
             linked = {cid for cid, values in image_links.items()
                       if any(im in images and basis != "topic_corroborated" for im, basis in values)}
             event_chunks = {cid for n in evidence for cid in event_links.get(n.get("event_id", ""), ())}
-            anchors = frozenset(c["chunk_id"] for c in chunks if c["chunk_id"] in event_chunks or _matches_citation(c, refs) or (
+            anchors = frozenset(c["chunk_id"] for c in chunks if c["chunk_id"] in event_chunks or _matches_citation(c, refs, (zone, topic, item)) or (
                 c.get("zone_id") == zone and (topic is None or c.get("topic_id") == topic)
                 and (item is None or c.get("item_id") == item)
             ))

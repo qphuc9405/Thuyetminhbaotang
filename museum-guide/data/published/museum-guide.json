@@ -1,13 +1,13 @@
 {
   "counts": {
-    "sources": 57,
-    "chunks": 877,
+    "sources": 59,
+    "chunks": 991,
     "images": 66,
     "pages": 260,
     "chat_messages": 0,
     "narrations": 0
   },
-  "sha256": "2af21bb44d1dec9ba2ae5ae8440e6c5b4e8b11616b6646ef4d0bf955fe3b0164",
+  "sha256": "f034ea7541a6b91a0b8fb3f481c464049f19aa4c6afe7cebe0c8d76c85f37fc4",
   "privacy": "No chats, generated narration history, visitor accounts, sessions or tickets.",
   "note": "Includes pending-review chunks; indexing filters ineligible sources. Image cards are attributed metadata."
 }

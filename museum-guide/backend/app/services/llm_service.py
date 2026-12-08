@@ -148,7 +148,11 @@ class LLMService:
         groq = self.s.llm_provider == "groq"
         models = self._groq_models() if groq else [self.model]
         need = len(json.dumps(body, ensure_ascii=False)) // 3 + body.get("max_completion_tokens", 0) // 2
-        mi = next((i for i, m in enumerate(models) if self._usable(m, need)), 0)
+        usable = [i for i, m in enumerate(models) if self._usable(m, need)]
+        mi = usable[0] if usable else 0
+        if groq and not usable and self._local_fallback_ready():
+            # Header Groq gần nhất cho biết mọi model còn đang bị khoá: không tốn thêm một lượt 429.
+            return await self._local_fallback(messages, json_mode, output_schema, max_tokens, on_progress, t0, "groq_limits")
         if groq:
             body["model"] = models[mi]
         async with self._semaphore() if groq else _nullcontext(), \
@@ -164,6 +168,19 @@ class LLMService:
                     if on_progress is None:
                         r = await client.post(url, headers=headers, json=body)
                         streamed = None
+                        if (r.status_code == 400 and groq and "response_format" in body
+                                and "json_validate_failed" in r.text):
+                            # Groq tự kiểm JSON ở json_object mode và trả 400 khi model viết JSON hỏng (vd dấu "
+                            # chưa escape trong câu trích). Gửi lại đúng một lần không kèm response_format;
+                            # hợp đồng JSON vẫn nằm trong prompt và đầu ra vẫn qua cùng bước kiểm của RAG.
+                            try:
+                                failed = (r.json().get("error") or {}).get("failed_generation") or ""
+                            except ValueError:
+                                failed = ""
+                            log.info("Groq json_validate_failed (failed_generation %d ký tự, cuối: %r) → thử lại "
+                                     "một lần không response_format", len(failed), failed[-160:])
+                            body = {k: v for k, v in body.items() if k != "response_format"}
+                            r = await client.post(url, headers=headers, json=body)
                     else:
                         r, streamed = await self._stream(client, url, headers, body, on_progress)
                         if (r.status_code == 400 and self.s.llm_provider == "groq" and "response_format" in body):
@@ -219,16 +236,58 @@ class LLMService:
                                 log.info("Groq 429 → chuyển sang model dự phòng %s", models[mi])
                                 attempt -= 1
                                 continue
+                            if retry_after > 60 and self._local_fallback_ready():
+                                break  # hết hạn mức dài: thử lại Groq vô ích, sang Ollama cục bộ ngay
                         if 0 < retry_after <= 60 and attempt < max_attempts:
                             await asyncio.sleep(retry_after)
                             continue
                     else:
+                        log.warning("LLM trả mã %s: %s", r.status_code, r.text[:300])
                         raise LLMUnavailable(f"Dịch vụ AI trả mã lỗi {r.status_code}.", code="llm_bad_request")
                 if attempt < max_attempts:
                     await asyncio.sleep(min(8, 0.8 * (2 ** (attempt - 1))) + random.random() * 0.2)
         log.warning("LLM không khả dụng sau %d lần thử: %s", max_attempts, last_err)
+        if groq and last_err == "http_429" and self._local_fallback_ready():
+            return await self._local_fallback(messages, json_mode, output_schema, max_tokens, on_progress, t0, last_err)
         code = {"http_429": "llm_rate_limited", "timeout": "llm_timeout", "invalid_response": "llm_invalid_response"}.get(last_err, "llm_unavailable")
         raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code=code)
+
+    def _local_fallback_ready(self) -> bool:
+        return bool(self.s.llm_local_fallback_model.strip()) and self.s.local_llm
+
+    async def _local_fallback(self, messages: list[dict], json_mode: bool, output_schema: dict | None, max_tokens: int,
+                              on_progress: Callable[[str], None] | None, t0: float, reason: str) -> LLMResult:
+        """Groq hết hạn mức: gọi một lần model Ollama cục bộ (LLM_LOCAL_FALLBACK_MODEL) với cùng messages.
+
+        Không stream; nếu bên gọi cần bản nháp thì nhận toàn văn một lần. Đầu ra vẫn đi qua bước kiểm nguồn
+        của RAG như mọi câu trả lời khác. Lỗi ở đây trả về LLMUnavailable mã llm_rate_limited như trước.
+        """
+        model = self.s.llm_local_fallback_model.strip()
+        log.info("Groq hết hạn mức (%s) → chuyển sang Ollama cục bộ %s", reason, model)
+        body = {"model": model, "messages": messages, "stream": False, "keep_alive": "30m",
+                "options": {"temperature": 0.0, "num_predict": min(max_tokens, 1024), "num_ctx": self.s.llm_context_tokens}}
+        if json_mode:
+            body["format"] = output_schema or "json"
+        if model.lower().startswith("qwen3"):
+            body["think"] = False
+        url = self.s.ollama_host.rstrip("/") + "/api/chat"
+        try:
+            async with httpx.AsyncClient(timeout=self.s.llm_timeout_s, transport=self._transport, trust_env=False) as client:
+                r = await client.post(url, json=body)
+            if r.status_code != 200:
+                raise ValueError(f"Ollama trả mã {r.status_code}")
+            packet = r.json()
+            msg = packet["message"]
+            content = msg["content"]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            log.warning("Ollama cục bộ dự phòng lỗi: %s", exc)
+            raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code="llm_rate_limited") from exc
+        if not isinstance(content, str) or not content.strip():
+            raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code="llm_rate_limited")
+        if on_progress is not None:
+            on_progress(content.strip())
+        return LLMResult(content=content.strip(), model=f"ollama:{model}", elapsed_ms=int((time.perf_counter() - t0) * 1000),
+                         attempts=1, thinking=msg.get("thinking"), usage=_usage(packet))
 
     async def chat_with_tools(self, messages: list[dict], tools: list[dict], *, tool_choice: str = "auto",
                               reasoning_effort: str = "low", max_tokens: int = 700, timeout_s: float = 8.0) -> LLMResult:

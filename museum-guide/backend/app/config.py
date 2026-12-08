@@ -44,8 +44,13 @@ class Settings(BaseSettings):
     # Bước C: mức suy luận theo loại câu, model dự phòng khi 429, giới hạn song song, làm nóng cache.
     groq_reasoning_fact: Literal["low", "medium", "high"] = "low"
     groq_reasoning_explain: Literal["low", "medium", "high"] = "medium"
+    # Câu có kiểm actor/quote (Bước 7): mức medium hay tiêu hết trần 2.048 token cho suy luận, JSON rỗng (400).
+    groq_reasoning_actor: Literal["low", "medium", "high"] = "low"
     groq_fact_max_tokens: int = 900
     groq_fallback_models: str = ""  # danh sách cách nhau bằng dấu phẩy, vd. "openai/gpt-oss-20b"
+    # Khi mọi model Groq hết hạn mức (429): gọi model Ollama CỤC BỘ này (OLLAMA_HOST phải là loopback), vd. "qwen2.5:3b".
+    # Rỗng = tắt (giữ hành vi cũ: báo model không khả dụng). Câu trả lời vẫn qua đủ bước kiểm nguồn của RAG.
+    llm_local_fallback_model: str = ""
     llm_max_concurrency: int = 2
     chat_prewarm: bool = False
     chat_prewarm_delay_s: float = 4.0
@@ -102,6 +107,8 @@ class Settings(BaseSettings):
     rag_final_top_k: int = Field(default=5, ge=1, le=20)
     # Cổng bằng chứng, nhánh không có khái niệm đặc thù: cho qua khi một đoạn top-3 có độ phủ >= dense_cov
     # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem RAG_WORKLOG.md).
+    # Bước 7: câu cause/historical_explanation/comparison ghi actor + quote cho mỗi statement, kiểm bằng code.
+    rag_actor_check: bool = True
     rag_gate_dense_min: float = Field(default=0.85, ge=0, le=1)
     rag_gate_dense_cov: float = Field(default=0.70, ge=0, le=1)
     audio_cache_dir: str = str(ROOT / "data/audio_cache")

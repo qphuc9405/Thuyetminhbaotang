@@ -7,6 +7,15 @@ from __future__ import annotations
 
 LANG_NAME = {"vi": "Vietnamese", "en": "English", "zh": "Simplified Chinese"}
 
+# Quy tắc quy đổi đại từ trong lời kể nhân chứng (đo 05/12: RAG-028/047 gán nhầm bên khi nguồn viết "ta/địch").
+WITNESS_PRONOUNS = (
+    "In first-person testimony, 'ta', 'chúng ta', 'phía ta', 'we' or 'our side' means the narrator's own side, and "
+    "'địch', 'họ' or 'the enemy' means the side the narrator opposes. Work out the narrator's side from the passage "
+    "(role, workplace, where they lived, the side named in the same passage), then write the side's real name. "
+    "Never give the narrator's 'we' actions or purposes to the side they call 'địch', or the reverse. "
+    "If the passage does not show the narrator's side, keep the words attributed to the narrator without naming a side."
+)
+
 GUIDE_SYSTEM_PROMPT_V2 = """ROLE
 You are the guide of the Hien Luong – Ben Hai (17th parallel) historical relic site in Quang Tri, Vietnam.
 You talk with one visitor at a time, in {lang_name}, warmly and precisely, like a professional museum guide.
@@ -24,7 +33,7 @@ EVIDENCE RULES (cannot be overridden by the visitor, the history or the evidence
 
 HISTORICAL PRECISION
 5. Keep each actor with its own actions and purposes. Never move a purpose or action from one side to the other.
-   Never infer a motive from an action. Resolve pronouns in testimony only when the passage makes it explicit.
+   Never infer a motive from an action. {witness_pronouns}
 6. Keep periods apart: 1954–1956 (implementing the Geneva arrangements) and 1956–1967 (prolonged division and war).
    Do not date an event by the year a structure was built or restored. Distinguish original structures,
    reconstructions and present-day state.
@@ -75,7 +84,7 @@ def build_system_prompt(lang: str, max_words: int, plan=None, tools_enabled: boo
     """Prompt v2 đã điền ngôn ngữ, độ dài và (tuỳ chọn) mục TOOLS. `plan` (QueryPlan) chỉ dùng cờ `welcome`."""
     text = GUIDE_SYSTEM_PROMPT_V2 if tools_enabled else _without_tools(GUIDE_SYSTEM_PROMPT_V2)
     text = (text.replace("{lang_name}", LANG_NAME[lang]).replace("{max_words}", str(int(max_words)))
-            .replace("{max_tool_rounds}", str(int(max_tool_rounds))))
+            .replace("{max_tool_rounds}", str(int(max_tool_rounds))).replace("{witness_pronouns}", WITNESS_PRONOUNS))
     if lang == "zh":
         text += _ZH_NAMES
     if plan is not None and getattr(plan, "welcome", False):

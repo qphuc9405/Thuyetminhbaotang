@@ -314,3 +314,28 @@ def test_provision_is_taken_from_article_or_paragraph_section_titles():
     assert provision_of("Hồ sơ HB4524 · Chương I, Điều 3 đến 5") == "Điều 3 đến 5"
     assert provision_of("Final Declaration · Paragraph 7") == "Paragraph 7"
     assert provision_of("Vị trí lưu trữ") is None and provision_of(None) is None
+
+
+def test_chunk_scopes_override_document_and_section_scopes(archive, tmp_path):
+    """Sửa metadata: phạm vi theo từng đoạn (chunk_scopes) thắng phạm vi theo mục và theo tài liệu."""
+    backups = tmp_path / "backups"
+    path = tmp_path / "chunk-scoped.json"
+    path.write_text(json.dumps({
+        "metadata": {"key": "chunk-scoped-test", "title": "Bài thử nhiều hiện vật", "url": "https://example.invalid/bai-thu",
+                     "accessed_at": "2026-12-06", "zone_id": "museum", "topic_id": "topic-4"},
+        "sections": [{"title": "Trích đoạn", "text": SAMPLE}],
+    }), encoding="utf-8")
+    report = store.import_files(archive, [path], 900, backups)
+    source = report["files"][0]["source_id"]
+    store.set_review(archive, source, store.APPROVED, "Thử nghiệm", "", backups)
+    with closing(sqlite3.connect(archive)) as db:
+        ids, details = db.execute("select chunk_ids, details from kb_import_documents where source_id=?", (source,)).fetchone()
+        first = json.loads(ids)[0]
+        details = json.loads(details)
+        details["chunk_scopes"] = {first: {"zone_id": "museum", "topic_id": "topic-4", "item_id": "doc-mieu"}}
+        db.execute("update kb_import_documents set details=? where source_id=?", (json.dumps(details), source))
+        db.commit()
+    with store.read_store(archive) as db:
+        chunks = {c["chunk_id"]: c for c in load_chunks(db) if c["source_id"] == source}
+    assert chunks[first]["item_id"] == "doc-mieu"
+    assert all(c.get("item_id") is None and c["topic_id"] == "topic-4" for cid, c in chunks.items() if cid != first)

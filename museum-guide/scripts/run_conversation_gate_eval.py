@@ -26,6 +26,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
+CALLER_CWD = Path.cwd()  # --out tương đối tính theo thư mục người chạy, trước khi chdir
 os.chdir(ROOT / "backend")  # .env dùng đường dẫn tương đối theo thư mục backend
 
 
@@ -35,6 +36,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--env", nargs="*", default=[], help="Ghi đè cấu hình, vd. RAG_QUERY_REWRITE=false")
     a = ap.parse_args()
+    if a.out:
+        a.out = (CALLER_CWD / a.out).resolve()  # script đã đổi thư mục làm việc sang backend/
     for kv in a.env:
         key, _, value = kv.partition("=")
         os.environ[key] = value

@@ -289,3 +289,274 @@ Nhận xét:
 | H-auto | `scripts/run_config_eval.sh data/imports/eval-runs/h-auto all RAG_PROMPT_VERSION=v2 RAG_AGENT_MODE=auto` | ~65 + tool |
 | C-10 câu | `DELAY=0 LLM_LIMIT=10 scripts/run_config_eval.sh data/imports/eval-runs/c-burst llm` | 10 |
 Lượt v1/off đầy đủ đã có ở trên (Sau B+C), nên không chạy lại hội thoại cho v1.
+
+### Kết quả tối 04/12 (21:44–22:30)
+**G-v1** (`data/imports/eval-runs/g-v1/`, prompt v1, agent off, rewrite off, delay 40 s), bộ 20 câu `run_llm_eval`:
+
+| Chỉ số | G-v1 |
+|---|---|
+| Câu trả lời / từ chối | 20 / 0 |
+| citation_page_accuracy | 0.554 |
+| completeness_keywords | 0.525 |
+| abstention_accuracy / language_match | 1.0 / 1.0 |
+| valid_label_rate / warning_rate | 1.0 / 0.0 |
+| Thời gian trung bình | 2.62 s (p50 ~1.5 s; RAG-003 15.5 s) |
+| Lượt 429 | 0 |
+
+Đây là mốc so sánh cho G-v2 (chưa có lượt Groq nào của bộ 20 câu trước đó). Ba câu "vì sao" (RAG-015/028/047) đều được trả lời, transcript ở `g-v1/cause/traces.jsonl`; chờ chấm tay cùng v2.
+
+**C13-1 đã trace xong, không phải lỗi reasoning.** Model trả `{"statements":[]}` (tự từ chối). Thử nâng reasoning lên `medium` cho lần hỏi lại: vẫn rỗng, tốn gấp đôi token. Nguyên nhân thật: ngày chiếm Dốc Miếu (31/3–1/4/1972) chỉ có trong các đoạn KC-… còn `pending_review`. Các đoạn SRC001 đã cho dùng (`ocr_unverified`) nhắc Dốc Miếu nhưng không có ngày này. Từ chối là **đúng theo dữ liệu hiện tại**. Lượt B tắt trả lời được có lẽ nhờ lấy năm từ đoạn khác, nên không nên coi đó là chuẩn. Đã bỏ thử nghiệm nâng mức, code giữ nguyên (backend 248 passed, 12 skipped). C13-1 xếp vào nhóm "chờ duyệt nguồn".
+
+Sửa nhỏ: `run_config_eval.sh` đổi thư mục kết quả sang đường dẫn tuyệt đối, vì script `cd backend` trước khi ghi log nên đường dẫn tương đối hỏng.
+
+Quota: tối nay dùng khoảng 90K/97K token được trả lại. Lịch tiếp:
+- **Sau ~10:00 ngày 05/12** (khoảng 100K): G-v2 phần `llm` rồi `cause` (~23 lượt), để so ngay với G-v1.
+- **Sau ~21:45 ngày 05/12**: G-v2 phần `conv` (~35–46 lượt). Sau đó mới đến H-auto và lượt C.
+
+### Kết quả sáng 05/12: G-v2 so với G-v1 (bộ 20 câu + 3 câu "vì sao")
+Lượt chạy 10:14–10:30 (`data/imports/eval-runs/g-v2/`), không có 429.
+
+Sửa bộ chấm `run_llm_eval.py`: dùng `kw_fold` cho độ đủ ý. Hàm này coi U+202F/U+00A0 là dấu cách, U+2010–2015 là '-', rồi bỏ hẳn khoảng trắng. Trước đó, "13‑8‑1954" (gạch nối không ngắt) và "89 m" bị chấm là thiếu, dù câu trả lời đúng. Hai lượt được chấm lại bằng cùng bộ chấm mới:
+
+| Chỉ số | v1 | v2 |
+|---|---|---|
+| completeness_keywords (bộ chấm cũ) | 0.525 | 0.475 |
+| completeness_keywords (chấm lại) | **0.933** | **0.892** |
+| citation_page_accuracy | 0.554 | 0.552 |
+| abstention / language / valid label | 1.0 / 1.0 / 1.0 | 1.0 / 1.0 / 1.0 |
+| Thời gian trung bình (s) | 2.62 | 2.95 (RAG-003 24.9 s) |
+
+Khác biệt theo từ khóa: v2 thiếu "120m" ở RAG-001 (bỏ chiều dài cầu 1928, thiếu thật). "chia đôi" (RAG-002) và "sơn cầu" (RAG-003) chỉ do diễn đạt khác ("chia làm hai phần", "sơn một nửa cầu"). v2 có thêm "5 Cao ủy" ở RAG-015.
+
+Câu "vì sao" (`data/imports/eval-runs/cause-v1-v2.md`, có ô chấm tay). Đối chiếu với SRC004-L001/L011/L020 (trong lời bà Hương, "ta" là phía Bắc, "địch" là chính quyền miền Nam):
+- RAG-015: cả hai đúng. v2 thêm suy diễn nhẹ "chính phủ không còn khả năng duy trì cuộc chiến".
+- RAG-028 (zh): **v2 tốt hơn**. v1 viết sai "北方把另一段刷成锈红色" (màu gỉ sắt là hiện trạng, không phải phía Bắc sơn). v2 nêu đúng đội của bà Hương cạo gỉ và sơn lại, và mỗi lần phía Nam đổi màu thì phía Bắc sơn lại.
+- RAG-047: **cả hai sai chủ thể, v2 sai nặng hơn**. Cả hai gán "để khẳng định quyết tâm thống nhất" cho chính quyền miền Nam. v2 còn đảo bên: viết "phía Bắc (được bà Hương gọi là 'địch')" và "miền Nam sơn lại để cầu có một màu chung".
+
+Lịch tiếp (đã gồm quy tắc ta/địch và sửa đoạn mở bài): sau ~11:00 ngày 06/12 chạy `g-v1-witness2 cause` và `g-v2-witness cause` (6 lượt) để xác nhận RAG-028, rồi chạy `g-v2 conv` (46 lượt × ~3.2K ≈ 150K token).
+
+Nhận định: v2 chưa tốt hơn v1 rõ ràng. Lỗi gán nhầm bên vẫn còn ở cả hai và bắt nguồn từ lời kể ngôi thứ nhất ("ta/địch") trong nguồn. Khuyến nghị **giữ `RAG_PROMPT_VERSION=v1` làm mặc định** cho đến khi có kết quả hội thoại G-v2. Có thể thêm vào prompt một quy tắc: "trong lời trích nhân chứng, quy đổi 'ta/chúng ta/địch' sang đúng bên theo người kể trước khi viết". Đây là thay đổi prompt, không nới bước kiểm nguồn. Chưa làm, để giữ lượt đo sạch; chờ người dùng quyết định.
+
+### Quy tắc quy đổi "ta/địch" (người dùng đồng ý 05/12)
+- `prompts.WITNESS_PRONOUNS` được chèn vào cả prompt v1 (Groq) lẫn v2. Nó thay câu cũ "Resolve witness pronouns using the whole context…" (v1) và "Resolve pronouns in testimony only when the passage makes it explicit" (v2). Nội dung: trong lời kể ngôi thứ nhất, "ta/chúng ta/we" là phía người kể, "địch/họ" là phía đối lập; xác định phía người kể từ đoạn nguồn rồi gọi đúng tên; nếu đoạn không cho biết thì giữ nguyên lời người kể, không đoán bên. Test mới `test_witness_pronoun_rule_is_in_v2_prompt`; backend 249 passed, 12 skipped.
+- Đo lại 3 câu "vì sao" với v1 + quy tắc (`data/imports/eval-runs/g-v1-witness/`, so sánh ở `cause-witness.md`):
+  - RAG-015: vẫn đúng.
+  - RAG-047: **đã đúng hoàn toàn**. Chính quyền miền Nam sơn nửa cầu màu xanh; phía Bắc (bà Hương) sơn nửa còn lại "để khẳng định quyết tâm thống nhất"; mỗi khi miền Nam đổi màu thì phía Bắc sơn lại.
+  - RAG-028 (zh): **vẫn sai, đảo bên theo kiểu khác**. Câu trả lời gọi phía Bắc là "敌对" và đặt đội bà Hương về phía Nam. Bản v1 trước đó cũng sai câu này. Đã trace ngoại tuyến (không gọi model): ngữ cảnh của câu tiếng Trung có SRC004-L011 ("phía Nam sơn màu xanh, nửa còn lại màu gỉ sắt… nhiệm vụ của bà Hương là cạo gỉ sắt") và L020 ("Hễ địch tạo ra 2 màu… ta lập tức sơn"), nhưng **thiếu L001**. L001 là đoạn duy nhất đối chiếu trực tiếp "chính quyền miền Nam đã sơn… chúng ta cũng sơn…". Câu tiếng Việt có L001. Đây là lỗi truy hồi, không phải lỗi prompt: thiếu L001 thì phía người kể chỉ suy được gián tiếp, và model đoán sai thay vì giữ nguyên lời người kể như quy tắc yêu cầu.
+  - v2 + quy tắc dính 429 vì hết quota ngày (cửa sổ 24 giờ có cả lượt tối 04/12 và sáng 05/12), nên đã xoá kết quả không hợp lệ. Đo lại cùng lượt hội thoại G-v2.
+- Mỗi cấu hình mới có 1 mẫu cho mỗi câu, nên đây chưa phải kết luận thống kê.
+
+### Sửa truy hồi cho lời kể nhân chứng ở câu không phải tiếng Việt (tối 05/12, không tốn quota)
+- `rag_service.py`: ở câu "vì sao" dùng bài báo làm đoạn chính, đoạn mở bài (giới thiệu người kể) trước đây chỉ được thêm khi câu hỏi có ≥ 2 từ trùng với đoạn mở bài. Câu tiếng Anh/Trung không có từ tiếng Việt nào trùng nên không bao giờ được thêm. Nay so bằng cả câu hỏi và truy vấn đã mở rộng bằng glossary (`qp["expanded"]`). Không đổi cổng bằng chứng hay bước kiểm nguồn.
+- Kiểm tra ngữ cảnh gửi model (model giả, không gọi Groq): câu tiếng Trung "贤良桥为什么有两种颜色？" giờ có SRC004-L001 ("chính quyền miền Nam đã sơn… chúng ta cũng sơn…"); trước đó thiếu. Ngữ cảnh các câu tiếng Việt không đổi. Câu tiếng Anh cũng không đổi, vì ngữ cảnh của nó vốn không có lời kể nhân chứng.
+- Test mới `test_chinese_cause_question_gets_witness_article_lead` (lỗi khi chưa sửa, đạt khi đã sửa).
+- Bộ đo cổng ngoại tuyến (`data/imports/eval-runs/2026-12-05-gate-witness/`) giống hệt 04/12: qua cổng 34/43, đủ ngữ cảnh 31/43, câu nối tiếp 16/23.
+- Sửa test `test_expired_cache_calls_model_again`: trước đây đặt mốc thời gian bộ nhớ đệm bằng 0, nên lỗi khi máy vừa khởi động (time.monotonic() còn nhỏ hơn TTL). Nay đặt mốc cũ hơn TTL. Backend **250 passed, 12 skipped**.
+- `run_conversation_gate_eval.py` đổi `--out` sang đường dẫn tuyệt đối. Trước đây kết quả rơi nhầm vào `backend/data/imports/eval-runs/`; đã chuyển `2026-12-04-gate` về đúng `museum-guide/data/imports/eval-runs/`.
+
+### Phạm vi hiện vật: so khớp citation bài báo theo URL (05/12, "việc 2", không tốn quota)
+- `visit_context.py`: citation bài báo trong `zones.json` ghi "tên báo, năm" ở `provision`, nên trước đây không khớp chunk nào. Nay khớp thêm theo URL đã chuẩn hoá (bỏ scheme, `www.`, dấu `/` cuối; không phân biệt hoa thường), so với `sources.url` của chunk, áp dụng cho mọi loại nguồn. Để không kéo theo cả bài, chỉ nhận chunk cùng `source_id` mà siêu dữ liệu nhập kho (`kb_import_documents.details`, kể cả `section_scopes`) đặt **đúng khu** và không mâu thuẫn chủ đề/hiện vật. Chunk chưa có khu trong siêu dữ liệu thì không khớp theo URL. Quy tắc cũ cho `HISTORICAL_DOCUMENT` giữ nguyên. Không đổi `rag_service.py` (cổng bằng chứng, anchor bắt buộc cho câu "hiện vật này").
+- Không sửa `zones.json`, DB hay import. Đã đọc nội dung chunk: WEB013 hợp với `do-du-kich` (3/4 đoạn: o Dịu, o Thảo, du kích bơi qua sông), có 1 đoạn nói Hoàng Thị Chẩm làm nữ hộ sinh. WEB017 có 2 đoạn về Dốc Miếu/McNamara (`doc-mieu`) và 2 đoạn về khai hoang, rà bom mìn (`tai-thiet`). Cả 4 đoạn WEB019 đều hợp `sum-hop`; không đoạn nào đỡ câu "rớ kéo tôm cá ở Ba Bến" của `tai-thiet`. Citation trong `zones.json` vẫn đúng với bài gốc. Phần lệch nằm ở độ thô của siêu dữ liệu nhập (gán cả nguồn vào một hiện vật), xem đề xuất bên dưới.
+- `run_conversation_gate_eval.py`: `--out` tương đối trước đây vẫn bị tính theo `backend/`, vì `resolve()` chạy sau `os.chdir` ở đầu module. Nay tính theo thư mục người chạy.
+- Test mới `tests/test_visit_context.py` (5 ca: chuẩn hoá URL; khớp trong phạm vi; không tràn sang nguồn khác, khu/chủ đề/hiện vật khác hoặc chunk chưa có khu; quy tắc văn kiện không đổi; ContextManager chỉ gắn vào hiện vật được trích). Backend **255 passed, 12 skipped**.
+
+| Đo (kho `data/imports/museum.db`, 812 chunk đủ điều kiện; bản published cho cùng kết quả) | Trước | Sau |
+|---|---|---|
+| Citation ContextManager dùng (không tính 60 citation ở `museum.hall`, phần ContextManager không đọc) | 135 | 135 |
+| Citation không khớp chunk đủ điều kiện nào | 30 | 26 (hết WEB005, WEB006 ở union, WEB014 ×2 ở topic-3) |
+| Scope 0 anchor | 4/54 | 4/54 (dia-dao, hoang-thi-cham, tai-thiet, nhat-ky) |
+| Anchor `museum/topic-3/do-du-kich` | 4 | 6 (+2 WEB014, bến đò C) |
+| Anchor của các scope khác (bridge 60, flag 30, museum 151, monument 7, union 16) | | không đổi |
+| Gate ngoại tuyến (`data/imports/eval-runs/2026-12-05-gate-scope/`) | 34/43, 31/43, 16/23, same_zone_switch 2/4 | giống hệt, không lượt nào đổi |
+
+Không chạy retrieval eval: phần truy hồi không theo phạm vi không đổi, vì `retrieval_service.py` và chỉ mục không bị sửa.
+
+Còn chờ người dùng:
+- Ba scope rỗng sẽ có anchor khi duyệt nguồn: dia-dao +6 (WEB011), hoang-thi-cham +3 (WEB015), tai-thiet +4 (WEB017, gồm cả 2 đoạn Dốc Miếu). `nhat-ky` không có nguồn ứng viên trong kho. Các đoạn "cuốn sổ" trong SRC001 tr.82–83 và 158–159 là sổ kiểm soát thuyền bè/bưu thiếp năm 1954–1955, không phải nhật ký chiến trường.
+- Nếu duyệt DOC004: theo quy tắc văn kiện cũ, cả 14 chunk thành anchor của `museum/topic-1` và cả khu `museum`. Chúng cũng vào `hiep-dinh` theo siêu dữ liệu nhập.
+- Đề xuất cho siêu dữ liệu nhập (chưa làm): tách `section_scopes` của WEB017 theo đoạn (doc-mieu / tai-thiet). Ghi thêm WEB013 đoạn KC-192f4a93… cho `hoang-thi-cham`. Gán khu cho WEB007/WEB008 theo từng đoạn trước khi duyệt. Hai nguồn này hiện không có khu nên sẽ không thành anchor cho `monument`.
+
+### Bằng chứng cho 4 hiện vật chưa có anchor (06/12, không tốn quota)
+- `tai-lieu-kiem-chung` đối chiếu WEB011, WEB015, WEB017 với bài gốc và nguồn khác (Nhân Dân "Một thế giới bên dưới cuộc chiến", Đại Đoàn Kết, Vietnam News). Người dùng duyệt; chạy `kb review --status approved --reviewer qphuc9405` cho 3 nguồn trên `data/imports/museum.db`, rồi `kb reindex --apply` (825 bản ghi, +13), `kb indexed` đạt cả 3.
+- `zones.json`: sửa lời hiện vật cho khớp nguồn (vi/en/zh).
+  - `dia-dao`: bỏ "đòn gánh" (không nguồn nào nêu) và "theo thiết kế"; ông Lê Xuân Vi là "tổng công trình sư" theo lời con trai. Độ sâu ghi "ba tầng, tầng sâu nhất khoảng 23 m", vì các nguồn lệch nhau về độ sâu từng tầng. "82 căn hộ" ghi kèm "theo báo Nhân Dân". `needs_note` chuyển đòn gánh sang mục chưa có nguồn.
+  - `hoang-thi-cham`: bỏ "trận từ đêm 31-3 đến 2-4-1972" (ghép từ hai nguồn); ghi theo lời bà kể: sau 3 ngày tấn công, đêm 31-3-1972 địch tháo chạy. Giải năm 2007 ghi theo bài báo ("Kovalevskaya", gọi tắt "Kova"), vì bài tự mâu thuẫn giữa hai giải khác nhau.
+  - `tai-thiet`: Nghị quyết 12 là của BCH Đảng bộ huyện Gio Linh, nội dung rộng hơn khai hoang; "gần 15 nghìn người… lên vùng trung du".
+- Kết quả: scope 0 anchor 4/54 → 1/54. dia-dao 6 (WEB011), hoang-thi-cham 3 (WEB015), tai-thiet 4 (WEB017), doc-mieu 7 (SRC001 + WEB017). `nhat-ky` vẫn 0: không tìm được nhật ký có tác giả, ngày và gắn với đôi bờ; giữ nguyên văn bản "chưa tìm được".
+- Gate ngoại tuyến (`data/imports/eval-runs/2026-12-06-gate-approve/`): qua cổng 34/43 → 36/43, đủ ngữ cảnh 31/43 → 32/43, câu nối tiếp 16/23 → 18/23, chặn câu không trả lời được 2/3 (không đổi). Backend 255 passed, 12 skipped.
+- Chưa làm (chờ người dùng): nhập nguồn mới về địa đạo và Vietnam News; tách đoạn "rớ… bến Ba Bến" của WEB019 và đoạn Hoàng Thị Chẩm của WEB013 thành tài liệu riêng; bổ sung ngày đăng và tác giả cho WEB011/017/019 trong `sources.json`. Link WEB016 đã chết (404). Bản `data/published/museum-guide.db` chưa cập nhật.
+
+### Duyệt thêm 7 bài báo (06/12)
+- `tai-lieu-kiem-chung` so máy từng câu của 31 chunk WEB với bài gốc tải ngày 06/12: tất cả chép đúng nguyên văn. Người dùng duyệt WEB009, WEB010, WEB012, WEB013, WEB018, WEB019, WEB020 (`--reviewer qphuc9405`, 22 chunk); reindex 847 bản ghi, `kb indexed` đạt cả 7.
+- Chưa duyệt: WEB007 (3/5 chunk trùng WEB006 đã duyệt), IMP-9672… (tên hành chính thiếu Đặc khu Vĩnh Linh 1955, lỗi thời sau NQ 1680/NQ-UBTVQH15), IMP-e2d5… (dẫn tới 3 nguồn IMP còn pending), WEB008.
+- Điểm cần biết khi đọc câu trả lời: KC-8a49 (WEB013) thiếu câu "o Thảo đã hy sinh từ năm 1971"; KC-92a7 (WEB010) ghi 7 phiên toàn thể + 24 phiên hẹp, SRC001-0085 ghi 8 + 23; WEB018 ghi mở màn 11 giờ 30/3/1972, Nhân Dân ghi 11 giờ 30; KC-c4ca/KC-92a7 (WEB010) mất ngữ cảnh Liễu Châu (3–5/7) và Bern (23/6); WEB012 dùng sai thuật ngữ "giới tuyến phi quân sự tạm thời".
+- Metadata còn phải sửa (chưa làm): nơi đăng WEB020 là Báo điện tử Giáo dục Việt Nam (ảnh TTXVN), không phải Giáo dục & Thời đại; ngày/tác giả WEB009 (An Du, 20/7/2024), WEB013 (Lê Đức Dục), WEB018 (Hải Hưng, 01/5/2022, URL mới), WEB019 (Lâm Quang Huy, 11/8/2024); phạm vi theo từng đoạn (`section_scopes`). Item `doc-mieu` trong zones.json đang link WEB020, nhưng WEB020 không nói về Dốc Miếu.
+
+### Bộ eval 200 câu (Q200) và baseline truy hồi (06/12, không gọi Groq)
+- `museum-guide/tests/evaluation/rag_q200_dataset.json`: 200 câu (vi 140, en 30, zh 30). Đáp án vàng chỉ dùng chunk `reviewed_verified` (82 chunk khác nhau, gồm 7 nguồn vừa duyệt). Phân bố theo khu (gắn theo context hoặc chunk): museum 113, bridge 27, flag 20, union 17, monument 16, câu chung 7. Theo loại: fact 123, why 26, item 15 ("hiện vật này", có context item), explain 12, compare 9, unanswerable 15 (`should_refuse`: giá vé, thời tiết, giờ mở cửa, nhat-ky, ngày khánh thành tượng đài, kiến trúc sư cầu phục dựng…). Có 50 câu `llm_subset`: vi 35, en 8, zh 7, trong đó 5 câu từ chối. `items_pending_sources` gồm 5 câu cho WEB007, IMP-9672…, IMP-e2d5… (chưa duyệt). Đã tránh hỏi năm mất o Thảo, số phiên họp Genève và giờ mở màn 30/3/1972.
+- Đã tự kiểm: mọi expected/also_relevant chunk tồn tại, `reviewed_verified` và có trong `load_chunks`. Mọi `expected_keywords` có trong chunk (so theo `kw_fold`). Mọi context resolve được trong `ContextManager`. 170/171 câu có context có chunk vàng nằm trong phạm vi.
+- `museum-guide/scripts/run_q200_eval.py --mode retrieval|gate|llm [--subset llm] [--delay-seconds] [--stream] --out`. Chế độ llm chấm theo `kw_fold` (nhóm `answer_keywords`), trích dẫn đúng chunk, từ chối đúng/nhầm và ngôn ngữ, giống `run_llm_eval.py`. Chưa chạy chế độ này.
+- Baseline trên kho 847 chunk, hybrid E5, không rerank (`data/imports/eval-runs/2026-12-06-q200-baseline/`). Truy hồi theo cách pipeline gọi (giới hạn theo context nếu có): R@5 0.843, R@10 0.941, MRR 0.677. Nếu tìm toàn kho thì R@5 0.749, MRR 0.559. Theo ngôn ngữ, R@5 là vi 0.884, en 0.679, zh 0.821. Gate thật với LLM giả: 167/185 câu trả lời được tới LLM. Câu từ chối bị chặn trước LLM 7/15; 8 câu còn lại phải dựa vào LLM từ chối. Ngữ cảnh gửi model có chunk vàng ở 133/185 câu; có đủ từ khóa ở 140/185 câu.
+- Phát hiện: (1) Câu en/zh về Hiệp định bị chunk văn kiện tiếng Anh KX00x (chèn "cùng ngôn ngữ") và SRC001-0044 (OCR nhiễu) đẩy chunk HB4524 ra khỏi top 10. (2) Cổng chặn nhầm 17 câu en/zh/so sánh vì lý do `evidence_gate`, dù chunk vàng đứng hạng 1–3. (3) Q200-172 (zh, "1976年上半年") bị chặn nhầm vì `live_data_outside_archive`. Ngược lại, "How much is an adult ticket… right now?" lại lọt qua bộ lọc dữ liệu thời gian thực. (4) Một số câu bị tính trượt vì gold hẹp: SRC004/SRC003/KX có cùng dữ kiện nhưng chưa duyệt, nên Recall ở đây là cận dưới.
+
+### Câu hỏi chung bị từ chối khi đang đứng ở một hiện vật; dự phòng Ollama khi Groq hết hạn mức (06/12)
+- Triệu chứng: đứng ở `bridge/doi-bo` ("Đổi bờ ngày chẵn, ngày lẻ") hỏi "Cầu Hiền Lương được xây lần đầu khi nào?" → "Kho tư liệu hiện có chưa đủ căn cứ". Log: Groq trả 200 (không 429), Chroma 847 bản ghi, E5 sẵn sàng. Cùng câu không có context hoặc ở `bridge` trả đúng "1928" (SRC003-L010).
+- Nguyên nhân: `rag_service.py` tìm trong phạm vi của hiện vật (`_search_scopes` trả chính `visit`, `_search_visit` lọc `restrict_ids=scope.chunk_ids`). Đoạn của hiện vật khớp đủ từ "cầu Hiền Lương" (coverage ≥ 0.45) nên không mở rộng; ngữ cảnh 6 đoạn không có năm 1928, model từ chối đúng theo ngữ cảnh.
+- Sửa: khi đứng ở hiện vật mà câu không trỏ "hiện vật này" (`item_reference` sai), phạm vi tìm = đoạn của hiện vật ∪ đoạn của cả khu. Câu "hiện vật này" vẫn đi nhánh anchor cũ; cổng bằng chứng và kiểm nguồn không đổi. Test `test_general_question_at_an_item_searches_the_whole_zone` (lỗi khi bỏ bản sửa).
+- Gate ngoại tuyến: 36/43 → 37/43 (câu nối tiếp 18/23 giữ nguyên); Q200 gate: tới LLM 167 → 168/185, ngữ cảnh có chunk vàng 133 → 134, không câu nào xấu đi.
+- Dự phòng: cấu hình mới `LLM_LOCAL_FALLBACK_MODEL` (mặc định rỗng = tắt; `.env` máy này đặt `qwen2.5:3b`). Khi Groq 429 hết mọi model (hoặc header cho biết đang khoá), `llm_service.py` gọi một lần Ollama cục bộ (`OLLAMA_HOST` phải loopback, `format` JSON, không stream). Trả lời vẫn qua đủ bước kiểm nguồn; payload ghi `llm_model: ollama:qwen2.5:3b`. 429 có Retry-After > 60 s không thử lại Groq nữa. Test: chuyển sang Ollama, lần sau đi thẳng Ollama, không chuyển khi Ollama không phải loopback. Thử thật với máy chủ giả trả 429: câu trên trả "1928" [SRC003-L010] bằng qwen2.5:3b.
+- Backend 258 passed, 12 skipped.
+
+### Q200: LLM Groq 50 câu đại diện (06/12, bản trước khi sửa phạm vi hiện vật)
+- `data/imports/eval-runs/2026-12-06-q200-llm/`, openai/gpt-oss-120b, prompt v1, delay 40 s, không gặp 429.
+- Trả lời được 39/45 (từ chối nhầm 6), từ chối đúng 5/5, đủ từ khóa 31/44 (độ phủ 0.873: vi 0.802, en 0.714, zh 0.5), trích dẫn đúng chunk 0.671, đúng ngôn ngữ 1.0, thời gian trung vị 1.1 s, p95 2.86 s.
+- Từ chối nhầm: Q200-028 lỗi mạng tạm thời (ConnectError, không phải chất lượng); Q200-055 (en), Q200-124 (zh, hiện vật dia-dao), Q200-156 (so sánh nguồn ở doc-mieu) bị cổng bằng chứng chặn trước LLM; Q200-074 (zh), Q200-083 (en) model từ chối vì ngữ cảnh thiếu đoạn đáp án (truy hồi chéo ngôn ngữ yếu).
+
+### Đo lại câu "vì sao" sau quy tắc ta/địch và sửa đoạn mở bài (06/12, 16:00, 6 lượt Groq)
+- `data/imports/eval-runs/g-v1-witness2/` (v1) và `g-v2-witness/` (v2), lần lượt RAG-015/028/047, chạy với `LLM_LOCAL_FALLBACK_MODEL=` để Ollama không chen vào khi Groq báo 429 (không gặp 429).
+- RAG-015: v2 trả lời đúng. v1 lần này tự từ chối (`statements` rỗng, 13,7 s), còn lần `g-v1-witness` trước đó trả lời đúng, nên đây là dao động của model, không phải do code.
+- RAG-028 (zh): ngữ cảnh đã có SRC004-L001, nhưng **cả hai vẫn sai chủ thể**. v1 viết sai tên (阮氏芳) và gán "为表明统一意愿" cho việc sơn xanh. v2 gán "坚持国家统一的决心" cho chính quyền miền Nam.
+- RAG-047: **cả hai vẫn sai, v1 còn đảo bên** ("phía Bắc (địch)", "phía miền Nam (ta)").
+- Nguyên nhân nằm trong câu nguồn SRC004-L001: "…chính quyền miền Nam đã sơn một nửa cầu thành màu xanh. Để khẳng định quyết tâm thống nhất đất nước, chúng ta cũng sơn…". Mệnh đề mục đích đứng đầu câu sau, và model gắn nó vào câu trước. Quy tắc ta/địch trong prompt không đủ để sửa. Đây đúng là trường hợp lộ trình dành cho Bước 7 (actor + quote, kiểm bằng code). Chưa làm, chờ người dùng quyết.
+
+### Sửa cổng bằng chứng chặn nhầm câu en/zh và bộ lọc dữ liệu thời gian thực (06/12, không tốn quota)
+Không đổi ngưỡng nào (`min_cov`, `rag_gate_dense_*`), không đổi bước kiểm nguồn hay validate. Ba chỗ sửa:
+- `glossary.py`: thêm tên riêng của hiện vật đã có trong kho để câu en/zh nhận ra thực thể. Gồm `vinhmoc` (Vịnh Mốc/địa đạo/tunnel/永木/地道), `docmieu` (德庙, 多妙), `mcnamara`, `hoangthicham` (黄氏枕), `ceasefire` (đình chiến/ngừng bắn/停火/停战). Thêm biến thể "reunification aspiration"/"khu tượng đài", 由灵 cho Gio Linh, 展馆/陈列馆 cho nhà trưng bày. Đã thử thêm "chiếc loa/hệ thống loa" nhưng bỏ lại, vì làm Q200-119/120 tụt khỏi top 10.
+- `retrieval_service.unknown_entities`: bỏ qua danh xưng viết hoa (`HONORIFICS`: Mrs, Miss, Madam…). Trước đây "Mrs" bị coi là thực thể ngoài kho nên cả câu bị chặn. "Aspiration" hết bị chặn nhờ glossary.
+- `rag_service`: tách `is_live_operational()`. Bỏ `多少人` đứng một mình và "how many people" chung chung (đây là số người trong tư liệu, vd "伤亡多少人"). Chỉ chặn "how many people visit/come…", `多少人参观`, `参观人数`. Bắt thêm "how much is an adult ticket", "mở cửa đến mấy giờ", "mấy giờ đóng cửa".
+- Test mới trong `test_rag_pipeline.py`: hai câu dữ liệu vận hành, ba câu số người lịch sử không bị chặn, danh xưng, và 7 câu glossary en/zh. Backend **271 passed, 12 skipped**.
+
+| Đo ngoại tuyến (LLM giả) | Trước | Sau |
+|---|---|---|
+| Q200 gate: câu trả lời được tới LLM (`2026-12-06-q200-gate-glossary/`) | 168/185 | **184/185** (còn Q200-120) |
+| Q200 gate: ngữ cảnh có chunk vàng / đủ từ khóa | 134 / 141 | **149 / 156** (en 15→23, zh 15→19, vi 104→107) |
+| Q200 gate: câu từ chối bị chặn trước LLM | 7/15 | 9/15 (thêm Q200-191 giờ mở cửa, Q200-197 giá vé) |
+| Q200 truy hồi pipeline R@5 / R@10 / MRR (`2026-12-06-q200-retrieval-glossary/`) | 0.843 / 0.941 / 0.677 | 0.849 / 0.941 / 0.668 |
+| Gate hội thoại 43 lượt (`2026-12-06-gate-glossary/`) | 37/43, ngữ cảnh 32/43, nối tiếp 18/23 | **41/43**, 36/43, 21/23 |
+| `run_retrieval_eval.py --mode hybrid` (bộ cũ) | R@5 0.726, MRR 0.578 | giống hệt |
+
+MRR Q200 giảm nhẹ: Q200-084 tụt từ hạng 1 xuống 5 (vẫn nằm trong ngữ cảnh) và 5 câu từ 1 xuống 2; Q200-122 lên từ hạng 6 lên 1, 121 từ 5 lên 3. Không câu nào bị chặn thêm. 6 câu từ chối còn tới LLM (lễ khánh thành, kiến trúc sư, bãi đỗ xe, nhà hàng, wifi) phải trông vào LLM tự từ chối: chúng không phải dữ liệu thời gian thực, nên không chặn bằng regex.
+
+### Lịch đo Groq còn lại (sau 06/12)
+Quota 24 giờ trượt: khoảng 160K đã dùng lúc 09:40–10:13 ngày 06/12 (Q200-llm), cộng 6 lượt lúc 16:00. Lượt lớn tiếp theo chỉ chạy được sau ~10:15 ngày 07/12. Mọi lượt đo đặt `LLM_LOCAL_FALLBACK_MODEL=`.
+1. `g-v2 conv` (~46 lượt) → quyết v1/v2.
+2. Q200 `--mode llm --subset llm` (50 lượt) để đo lại sau khi sửa cổng (~160K, ngày riêng).
+3. H-auto (~65 lượt + tool), C-burst (10 lượt).
+
+### Bước 7 (Prompt D): kiểm chủ thể câu "vì sao" — code xong, đo Groq chưa đủ (06/12)
+- `guide_response.py`: `ACTOR_KINDS` = {cause, historical_explanation, comparison}. Với các loại câu này, schema thêm `actor` và `quote` bắt buộc cho mỗi statement, và prompt thêm `ACTOR_PROMPT` (áp cho cả v1 lẫn v2). Bật/tắt bằng `RAG_ACTOR_CHECK` (mặc định true).
+- `check_actor_quote` kiểm bằng code, so khớp sau fold và bỏ dấu câu. Các mã cảnh báo:
+  - `quote_not_in_evidence`: quote không phải nguyên văn. Quote được phép gồm nhiều mảnh nối bằng "…", miễn là các mảnh nằm trong cùng một đoạn và đúng thứ tự. Tìm trước trong các đoạn statement trích, sau đó trong mọi đoạn của ngữ cảnh.
+  - `actor_not_in_quote`: actor không có trong câu chứa quote. Câu liền trước chỉ được tính khi câu chứa quote không có đại từ ngôi thứ nhất. Nếu câu chứa quote có "chúng ta/ta/we/我们" mà actor là bên được gọi tên ở câu khác (không phải câu dẫn lời "…bà X kể lại"), thì báo lỗi. Đây chính là lỗi RAG-047.
+  - `purpose_not_in_quote` (thêm ngoài lộ trình): lời văn nêu mục đích ("để/nhằm/to show/为了…") nhưng quote không chứa mục đích đó.
+  - `actor_quote_missing`: thiếu actor hoặc quote.
+  - Các lỗi này đi vào vòng repair sẵn có, kèm phản hồi cụ thể (đoạn nào, actor nào). Repair xong vẫn lỗi thì từ chối `failed_grounding_validation`. actor/quote chỉ ghi vào trace (`statement_actors`) và log, không hiện cho khách. Câu dữ kiện không bị ảnh hưởng.
+- `llm_service.py`: lỗi 400 `json_validate_failed` của Groq được gửi lại đúng một lần không kèm `response_format`, và nội dung lỗi 400 được ghi vào log. Nguyên nhân: quote chép lời nhân chứng có dấu `"` thẳng, model không escape nên Groq trả 400. Prompt cũng dặn thay `"` trong quote bằng `'`.
+- Test: 7 ca `check_actor_quote`, quote nhiều mảnh, sai actor → repair → đúng, sai cả sau repair → từ chối, câu dữ kiện không có trường actor, 2 test cho `json_validate_failed`. Backend **284 passed, 12 skipped**, frontend 99 passed.
+- Đo Groq (`data/imports/eval-runs/d-actor-v1/`, `d-actor-v1b/`, prompt v1), với số lượt rất ít vì đã hết quota:
+  - RAG-015 trả lời đúng.
+  - Ở lượt đầu, RAG-028/047 gặp 400 `json_validate_failed` (đã sửa như trên).
+  - Ở lượt sau, cả hai bị từ chối vì `quote_not_in_evidence` sau repair, và Groq đã bắt đầu 429. Không có trace nên chưa biết model chép quote thế nào. Sau đó tôi nới phần so khớp (nhiều mảnh, mọi đoạn ngữ cảnh) và thêm log, nhưng chưa đo lại.
+  - **Chưa có số câu sai chủ thể trước/sau**: cần đo lại sau ~10:15 ngày 07/12 với `CAUSE_IDS="RAG-015 RAG-028 RAG-047"` cho cả v1 và v2, rồi đọc log "Kiểm chủ thể không đạt". Nếu tỉ lệ từ chối cao, có thể đặt `RAG_ACTOR_CHECK=false` để quay về hành vi cũ.
+
+### Sửa metadata nguồn WEB và cập nhật bản phát hành (06/12, người dùng đồng ý)
+- Sao lưu: `data/imports/museum.db.kb-backups/before-metadata-2026-12-06.sqlite3`. Không đổi trạng thái duyệt nào. Dữ liệu theo báo cáo đối chiếu của `tai-lieu-kiem-chung` ngày 06/12:
+  - Tác giả: WEB009 An Du; WEB012 Ban Thanh thiếu niên – VTV (ngày 2016-09-01); WEB013 Lê Đức Dục; WEB017 Lâm Quang Huy, Thảo Lê, Thiên Lam (ngày 2024-08-26); WEB019 Lâm Quang Huy (ngày 2024-08-11).
+  - Ngày: WEB011 2024-08-15.
+  - WEB018: tác giả Hải Hưng, URL mới `…1651374041-a118251.html`.
+  - WEB020: nơi đăng là Báo điện tử Giáo dục Việt Nam (ảnh TTXVN), tác giả TTXVN, sửa tên.
+  - Ghi chú: WEB016 link 404.
+- Phạm vi theo từng đoạn: `repository.load_chunks` đọc thêm `chunk_scopes` trong `kb_import_documents.details`, ưu tiên hơn `section_scopes` và phạm vi tài liệu. Lý do: các bài báo chỉ có một mục "trích đoạn", nên không tách được bằng `section_scopes`. Test `test_chunk_scopes_override_document_and_section_scopes`.
+  - Đã gán: WEB009 (2 đoạn hiep-dinh, 1 flag, 1 topic-3), WEB012 (KC-6e4e → dia-dao), WEB013 (KC-192f → hoang-thi-cham), WEB017 (KC-b519 → doc-mieu; KC-f8c2, KC-c830 → tai-thiet; KC-b35a để chung topic-4 vì nói cả hai), WEB018 (KC-2dca → doc-mieu).
+  - **WEB019 giữ nguyên `sum-hop`.** Báo cáo 06/12 đề xuất chuyển KC-e081 sang bến đò và KC-6657 sang topic-1, mâu thuẫn với nhận định 05/12. Hơn nữa, khi thử, Q200-183/184 (Ba Bến) rơi khỏi phạm vi. Chờ người dùng quyết.
+  - Lưu ý: chạy lại `kb import` cho các nguồn này sẽ ghi đè `details` và mất `chunk_scopes`.
+- `zones.json`: đổi URL WEB018 trong citation doc-mieu, bỏ link WEB020 khỏi doc-mieu. `knowledge_base/sources.json` và `research_sources/SOURCES.md` đã đồng bộ metadata. `kb reindex --apply` (chỉ cập nhật metadata), `kb indexed` đạt.
+- Anchor thay đổi: hiep-dinh 21→19, bom-dan 6→5, dia-dao 6→7, do-du-kich 10→9, hoang-thi-cham 3→4, doc-mieu 10→8, tai-thiet 4→3, flag +1. `nhat-ky` vẫn 0.
+- Đo ngoại tuyến:
+  - Q200 gate (`2026-12-06-q200-gate-scopes/`): 184/185 tới LLM; ngữ cảnh có chunk vàng 149→150, đủ từ khóa 156→157 (Q200-036 tốt lên); không câu nào xấu đi.
+  - Q200 truy hồi: R@5 0.849, R@10 0.941 không đổi; MRR 0.668→0.662 (vài câu dia-dao/hoang-thi-cham tụt một hạng vì phạm vi có thêm đoạn).
+  - Gate hội thoại: giống hệt (41/43).
+- Bản phát hành: `tools/publish_knowledge.py --source data/imports/museum.db`, cho ra 59 nguồn, 991 đoạn (847 đủ điều kiện), 66 ảnh, 0 chat. Đã cập nhật số liệu trong README và CLAUDE.md. Lưu ý: snapshot nay có trường `review.reviewer = qphuc9405` (tên GitHub) trong `kb_import_documents`.
+
+### Bước 7: đo Groq và chỉnh (07/12, 22:27–22:50)
+Lượt đầu (`d-actor-v1c`, `d-actor-v2`) để lộ 3 vấn đề, đã sửa:
+1. **JSON rỗng (400 `json_validate_failed`, `failed_generation` 0 ký tự).** Ở mức medium, model tiêu hết trần 2.048 token cho suy luận. Lượt gửi lại liền sau đó vượt 8.000 token/phút nên dính 429. Sửa bằng cấu hình mới `GROQ_REASONING_ACTOR=low`, dùng cho câu có kiểm actor/quote; bước kiểm bằng code làm thay phần tự kiểm của model. Log nay ghi độ dài và phần cuối của `failed_generation`.
+2. **`purpose_not_in_quote` quá chặt.** Nó bắt cả đoạn bối cảnh Hiệp định Geneva. Nay chỉ báo khi mệnh đề mục đích trong lời văn trùng (≥ 3 từ, ≥ 60%) với mệnh đề "để/nhằm…" của một câu nguồn **khác** câu trích. Đó đúng là lỗi bê mục đích của RAG-047.
+3. **Quote lệch một chữ** ("nước Pháp" thay "Pháp") làm RAG-015 v2 bị từ chối nhầm. Nay chấp nhận khi ≥ 90% số từ của quote khớp theo thứ tự trong một câu nguồn; quote dưới 6 từ vẫn phải khớp nguyên văn.
+Test mới: mục đích bối cảnh không bị báo, quote thêm một chữ vẫn khớp còn quote diễn ý thì không. Backend **287 passed, 12 skipped**.
+
+Chấm tay lượt `d-actor-v1e` / `d-actor-v2c` (mức low, trước sửa 3), so với lượt `g-*-witness2` ngày 06/12 (không kiểm actor):
+
+| Câu | v1 trước | v1 + kiểm chủ thể | v2 trước | v2 + kiểm chủ thể |
+|---|---|---|---|---|
+| RAG-015 | từ chối (dao động) | đúng | đúng | từ chối nhầm (quote lệch một chữ, đã sửa ở mục 3) |
+| RAG-028 (zh) | sai chủ thể | **đúng chủ thể**: mục đích thuộc "我们"; nhưng để nguyên "我们" và chữ "địch" chưa quy ra bên | sai chủ thể | **đúng chủ thể**, cùng lỗi để nguyên "我们" |
+| RAG-047 | sai, đảo bên | **đúng**: "chúng ta (phía Bắc)… để khẳng định quyết tâm thống nhất"; "chính quyền miền Nam (địch)… ta lập tức sơn lại" | sai | **còn sai**: "miền Bắc sơn nửa còn lại màu vàng" (bịa màu), gộp mục đích cho "họ"; model viết một statement cho cả hai bên nên bước kiểm không bắt được |
+
+- Số câu sai chủ thể (RAG-028/047): v1 2 → 0, v2 2 → 1. Không gặp 429 ở lượt low; thời gian model trả lời 1,6–7,4 s.
+- Còn lại:
+  - Lời văn vẫn giữ đại từ của người kể ("ta", "我们") thay vì gọi tên bên.
+  - v2 có thể gộp hai bên vào một statement.
+  - Màu "vàng" là chi tiết bịa mà bước kiểm số/năm không bắt được.
+- Khuyến nghị:
+  - Giữ `RAG_PROMPT_VERSION=v1`, vì ở bộ câu "vì sao" v2 không tốt hơn mà còn tệ hơn ở RAG-047.
+  - Lượt `g-v2 conv` (~150K token) chỉ cần chạy nếu người dùng vẫn muốn cân nhắc v2.
+
+### Q200 với Groq sau các bản sửa (08/12, dừng giữa chừng theo yêu cầu)
+- Đợt 1 bắt đầu lúc 09:16 ngày 08/12 và bị dừng khi chưa xong câu nào; thư mục kết quả dở dang đã xoá.
+- Script mới `museum-guide/scripts/run_q200_llm_batch.sh <thư_mục> <id...>`: bật backend riêng ở cổng 8078 với v1, không cache, không prewarm, `LLM_LOCAL_FALLBACK_MODEL=` (tắt Ollama), nghỉ 45 s giữa các câu (đổi bằng `DELAY`).
+- Quota: lượt 22:27–22:50 ngày 07/12 dùng khoảng 120K token, trả lại dần đến ~22:50 ngày 08/12. 50 câu cần khoảng 175K, nên chia hai đợt 25 câu:
+  ```bash
+  cd museum-guide
+  IDS=$(python3 -c "import json;print(' '.join(q['test_id'] for q in json.load(open('tests/evaluation/rag_q200_dataset.json'))['items'] if q.get('llm_subset')))")
+  scripts/run_q200_llm_batch.sh data/imports/eval-runs/2026-12-08-q200-llm-b1 $(echo $IDS | cut -d' ' -f1-25)
+  scripts/run_q200_llm_batch.sh data/imports/eval-runs/2026-12-08-q200-llm-b2 $(echo $IDS | cut -d' ' -f26-50)
+  ```
+- So sánh với mốc `2026-12-06-q200-llm/` (trước khi sửa cổng): 39/45 trả lời được, từ chối nhầm Q200-028/055/074/083/124/156, đủ từ khóa 0.873 (vi 0.802, en 0.714, zh 0.5), trích dẫn đúng 0.671. Sau khi đo, nêu nguyên nhân và hướng khắc phục cho từng câu lỗi.
+
+### Q200 llm sau các bản sửa — kết quả (08/12, 2 đợt × 25 câu, prompt v1, không 429)
+
+Thư mục: `data/imports/eval-runs/2026-12-08-q200-llm-b1`, `-b2`. So với `2026-12-06-q200-llm` (cùng 50 câu):
+
+| Chỉ số | 06/12 | 08/12 |
+|---|---|---|
+| Câu trả lời được không bị từ chối sai | 39/45 | 42/45 |
+| Từ chối đúng (câu ngoài kho) | 5/5 | 5/5 |
+| Đủ từ khoá (TB) | 0.873 | 0.865 |
+| Câu đủ 100% từ khoá | 31/38 | 33/42 |
+| Độ chính xác trích nguồn | 0.671 | 0.766 |
+| Có trích ít nhất 1 chunk vàng | 34/45 | 38/45 |
+| Đúng ngôn ngữ | 50/50 | 49/50 |
+
+Hết từ chối sai: Q200-028, 055, 083, 124, 156. Còn/xuất hiện: Q200-058 (zh, mới), Q200-074 (zh), Q200-137 (vi, mới).
+
+Lỗi thật và hướng khắc phục:
+- **Q200-008 sai chủ thể** (đảo Bắc/Nam trong "chiến tranh màu sơn"): ngữ cảnh có SRC004-L004/L020 (hồi ký, ngôi "ta"/"địch") đứng trên KC-879ef (nguồn trung tính ghi nửa Bắc xanh, nửa Nam vàng). Kiểm chủ thể vẫn đạt vì trích dẫn đúng câu và có đại từ ngôi thứ nhất. Hướng: (1) khi câu trích có "ta/địch/我们/敌" thì buộc `actor` phải là bên được gọi tên trong nguồn trung tính cùng ngữ cảnh, nếu không có thì sửa lại 1 lượt; (2) ưu tiên nguồn trung tính (MUSEUM_DESCRIPTION/KC) lên trước hồi ký khi cùng điểm.
+- **Q200-103 sai ngày hiệu lực** (nói 21/7/1954 lúc ký; đáp án vàng cần ngày "22", phải đối chiếu lại KC-a8dda/nguồn): chunk vàng KC-a8dda không vào ngữ cảnh, model suy từ giờ ký. Hướng: thêm nhóm glossary 生效/有效/hiệu lực/take effect và gắn chunk hiệu lực theo vùng vào topic-1; nếu câu hỏi hỏi "khi nào có hiệu lực" mà không có câu nguồn chứa ngày hiệu lực thì từ chối.
+- **Q200-074 từ chối sai** (zh, thành phần Ủy ban Quốc tế): KC-1ae96 không vào top-8. Hướng: glossary 国际委员会 ↔ Ủy ban Quốc tế ↔ International Commission (ICSC) và 印度/波兰/加拿大.
+- **Q200-058 từ chối sai** (zh, mẹ con hướng bờ Bắc): chunk vàng KC-c36c ở hạng 6 nhưng không lọt ngữ cảnh. Bản vi (Q200-051) trả lời được. Hướng: glossary 北岸/南岸 ↔ bờ Bắc/bờ Nam, 母亲/孩子 ↔ người mẹ/em bé; nâng số chunk ngữ cảnh cho câu cause khi điểm sát nhau.
+- **Q200-137 từ chối sai** ("Bến đò B đã tu bổ xong chưa?"): KC-f21319 (QĐ 1949/QĐ-UBND 9/10/2025) không được truy hồi. Hướng: glossary "tu bổ/trùng tu/phê duyệt dự án"; đây là câu dạng tiến độ nên trả lời đúng là "đã phê duyệt dự án 10/2025, nguồn chưa ghi hoàn thành".
+- **Q200-086 thiếu ý + thêm số liệu**: ngữ cảnh bị cắt còn 2 chunk, chunk vàng KC-3142 (hạng 4) bị loại; câu trả lời thêm "5 km mỗi bên" cần đối chiếu nguồn SRC001. Hướng: không cắt ngữ cảnh xuống dưới 3 khi chunk vàng/anchor của item nằm trong top-5.
+- **Q200-062 thiếu ý** (không nêu Tổ Quốc tế 76), **Q200-065** (thiếu "ngang nhau"): model gọn quá với câu explain. Hướng: thêm dòng "nêu tên đơn vị/đối tượng cụ thể có trong nguồn" vào hồ sơ explain.
+
+Không phải lỗi (chấm từ khoá cứng): Q200-035 ("khâu vá lại từng lá cờ"), Q200-051 ("mong gặp người thân"), Q200-092 ("Geneva", "20 tháng 7 năm 1954"), Q200-026 (thiếu ngày 10/8/1954 nhưng không được hỏi), Q200-055 (tiếng Anh đúng nhưng bộ dò ngôn ngữ nhận nhầm vì "Thanh Hóa"), Q200-083 (trả lời đúng, trích chunk khác chunk vàng). Hướng: thêm biến thể từ khoá vào dataset (Geneva, 20 tháng 7, vá).
+
+### Glossary zh + Bến đò, bỏ ghép tên khu cho câu đã có chủ thể (08/12)
+
+Nguyên nhân thật của Q200-058/074/137 không phải thiếu glossary: `rag_service` ghép tên khu vào truy vấn khi câu
+"ngắn" (`len(message.split()) <= 10`). Câu tiếng Trung không có dấu cách nên luôn bị coi là 1 từ và bị ghép, đẩy đoạn
+đúng ra sau (074: hạng 2→7, 058: 1→6, 137: 4→10). Sửa:
+- `glossary.py`: thêm nhóm `effective` (hiệu lực / take effect / 生效), `mother_child` (người mẹ, em bé / 母亲, 孩子),
+  `renovation` (tu bổ, trùng tu / renovation / 修缮).
+- `rag_service.py`: chỉ ghép tên khu khi câu không gọi tên khái niệm riêng (không có nhóm glossary ngoài `WEAK_GROUPS`).
+- Test: 4 ca glossary mới, 1 ca truy vấn zh giữ nguyên còn câu "Nơi này được xây năm nào?" vẫn được ghép tên khu.
+
+Đo ngoại tuyến (`eval-runs/2026-12-08-q200-gate-glossary`):
+- Q200 gate: ngữ cảnh chứa chunk vàng 150→158/185 (zh 19→24/28, vi 108→111), đủ từ khoá trong ngữ cảnh 157→165,
+  recall@5 trên trace 0.859→0.908, MRR 0.702→0.735; câu tới LLM giữ 184/185; câu ngoài kho chặn giữ 9/15.
+- Mới có ngữ cảnh đúng: Q200-058, 074, 076, 095, 106, 137, 142, 144, 148.
+- Giảm 1: Q200-025 (zh, sơn cầu): chunk vàng lên hạng 2 (trước 4) nhưng bước chọn ngữ cảnh câu "vì sao" bỏ nó —
+  cùng cơ chế với Q200-008 (hồi ký "ta/địch" chiếm chỗ nguồn trung tính), xử lý chung khi sửa Q200-008.
+- Q200-103 (生效) chưa có chunk vàng trong top 6 dù đã thêm nhóm `effective`.
+- Không đổi: retrieval eval cũ (recall@5 0.726, MRR 0.578), conversation gate 41/43, 21/23 follow-up.
+- Pytest backend: 292 passed, 12 skipped. Chưa đo lại bằng Groq.

@@ -278,6 +278,8 @@ def test_answer_in_wrong_language_lowers_confidence():
     ("How many visitors are on the Hien Luong Bridge?", "en"),
     ("贤良桥的票价是多少？", "zh"),
     ("贤良桥天气怎么样？", "zh"),
+    ("How much is an adult ticket to the relic site right now?", "en"),
+    ("Khu di tích mở cửa đến mấy giờ tối?", "vi"),
 ])
 def test_live_operational_questions_always_abstain(client, question, lang):
     result = chat(client, question, lang).json()
@@ -464,3 +466,64 @@ def test_followup_after_item_switch_also_searches_previous_item_scope(client):
     second = traces[-1]
     assert second["followup"] and "tấm ván" in second["retrieval_query"]
     assert second.get("reason") != "evidence_gate"
+
+
+@pytest.mark.parametrize("question", [
+    "这个展品讲到1976年上半年因地雷伤亡多少人？",
+    "How many people lived in the Vinh Moc tunnels?",
+    "Bao nhiêu người đã hy sinh ở địa đạo Vịnh Mốc?",
+])
+def test_historical_head_counts_are_not_live_operational_data(question):
+    from app.services.rag_service import is_live_operational
+    from app.services.text_utils import fold
+    assert not is_live_operational(fold(question))
+
+
+def test_honorific_is_not_an_unknown_entity(client):
+    index = client.app.state.index
+    assert "Mrs" not in index.unknown_entities("Why did Mrs Nguyen Thi Diem stay behind?")
+    assert "Obama" in index.unknown_entities("Obama visited Hien Luong bridge in 1960")
+
+
+@pytest.mark.parametrize(("question", "key"), [
+    ("永木地道一共有多少个出入口？", "vinhmoc"),
+    ("How long is the Vinh Moc tunnel village?", "vinhmoc"),
+    ("When did the US begin building the McNamara Line?", "mcnamara"),
+    ("多妙（Dốc Miếu）基地是哪一天被解放军占领的？", "docmieu"),
+    ("What did Hoang Thi Cham do after the war?", "hoangthicham"),
+    ("Who signed the ceasefire agreement?", "ceasefire"),
+    ("What stone is the Reunification Aspiration monument carved from?", "unification_monument"),
+])
+def test_glossary_recognises_exhibit_names_across_languages(question, key):
+    from app.services.glossary import match_groups
+    assert key in [k for k, _ in match_groups(question)]
+
+
+@pytest.mark.parametrize(("question", "key"), [
+    ("停战协定从什么时候开始生效？", "effective"),
+    ("雕像中的母亲和孩子为什么面向北岸？", "mother_child"),
+    ("Bến đò B đã được tu bổ xong chưa?", "renovation"),
+    ("B渡口修缮项目的总投资是多少？", "renovation"),
+])
+def test_glossary_recognises_effect_statue_and_renovation_terms(question, key):
+    from app.services.glossary import match_groups
+    assert key in [k for k, _ in match_groups(question)]
+
+
+def test_zone_label_is_only_added_to_questions_without_their_own_subject(client):
+    """Câu zh không có dấu cách từng luôn bị coi là "ngắn" nên bị ghép tên khu, đẩy đoạn đúng ra khỏi ngữ cảnh."""
+    traces = []
+    original = client.app.state.rag.answer
+
+    async def spy(*a, **k):
+        result = await original(*a, **k)
+        traces.append(result.trace)
+        return result
+    client.app.state.rag.answer = spy
+    for i, (lang, message) in enumerate([("zh", "国际委员会由哪几个国家的代表组成？"), ("vi", "Nơi này được xây năm nào?")]):
+        client.fake.llm_script.append(llm_json("Không đủ dữ liệu [S1]."))
+        client.post("/api/chat", json={"context": {"zone_id": "union"}, "session_id": f"label-{i}",
+                                       "language": lang, "message": message})
+    own, short = traces[-2], traces[-1]
+    assert own["retrieval_query"] == "国际委员会由哪几个国家的代表组成？"
+    assert short["retrieval_query"] != "Nơi này được xây năm nào?"  # câu không chủ thể vẫn được ghép tên khu
