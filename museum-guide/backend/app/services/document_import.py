@@ -183,7 +183,7 @@ def _ocr_page(page, language: str) -> str:
     try:
         return pytesseract.image_to_string(image, lang=language, config="--psm 3", timeout=90)
     except (pytesseract.TesseractError, pytesseract.TesseractNotFoundError) as exc:
-        raise ValueError(f"OCR cần Tesseract và gói ngôn ngữ {language}. Xem KNOWLEDGE_IMPORT_GUIDE.md. {exc}") from exc
+        raise ValueError(f"OCR cần Tesseract và gói ngôn ngữ {language}. Xem docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md. {exc}") from exc
 
 
 def _pdf(raw: bytes, sections: Sections, metadata: dict, pages: list[dict]) -> dict:

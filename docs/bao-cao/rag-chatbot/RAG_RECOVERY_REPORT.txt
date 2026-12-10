@@ -1,5 +1,5 @@
 CẬP NHẬT: Chiến lược trả lời trích xuất trong báo cáo này đã được thay bằng
-LLM viết lời hướng dẫn, RAG chỉ cấp tư liệu. Xem LLM_FIRST_GUIDE_REPORT.txt
+LLM viết lời hướng dẫn, RAG chỉ cấp tư liệu. Xem docs/bao-cao/rag-chatbot/LLM_FIRST_GUIDE_REPORT.txt
 và các lượt thử mới trong museum-guide/data/imports/llm-first/.
 
 KHÔI PHỤC DỮ LIỆU VÀ KIỂM CHỨNG RAG — 30/11/2026
@@ -217,7 +217,7 @@ Các thư mục bằng chứng dưới museum-guide/data/imports/rag-recovery/:
   pending-import.json: bốn nguồn/65 đoạn chờ rà soát.
   tts-smoke/: kiểm tra tổng hợp âm thanh cục bộ.
 
-Cách chạy, đổi model và xây lại chỉ mục: RAG_RUNTIME_GUIDE.txt.
+Cách chạy, đổi model và xây lại chỉ mục: docs/huong-dan/RAG_RUNTIME_GUIDE.txt.
 
 
 9. KẾT QUẢ CHỐT VÀ ĐIỂM CẦN HIỂU ĐÚNG

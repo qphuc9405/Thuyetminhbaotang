@@ -23,11 +23,15 @@ Dữ liệu nghiệp vụ được tạo mới trong MongoDB của máy nhận. 
 
 ## Tài liệu tham chiếu
 
-- `MUSEUM_INTRO_AND_JOURNEYS_REPORT.txt`: intro, giao diện khu vực, tiến độ và kiểm tra.
-- `WORKSPACE_FIVE_MINUTE_REPORT.txt`: quy tắc 300 giây và bằng chứng kiểm thử.
-- `MONGODB_ACCOUNT_TICKET_DESIGN.txt`: thiết kế nghiệp vụ MongoDB.
-- `RAG_RECOVERY_REPORT.txt`, `LLM_FIRST_GUIDE_REPORT.txt`, `GROQ_RUNTIME_REPORT.txt`: kho, chiến lược trả lời và giới hạn cloud.
+Mọi hướng dẫn, đặc tả, nhật ký và báo cáo nằm trong `docs/`; mục lục ở `docs/README.md`.
+
+Máy nhận có Docker thì chạy toàn bộ (giao diện, API, MongoDB) bằng `docker compose up -d --build` ở gốc repo; xem `docs/huong-dan/DOCKER.md`.
+
+- `docs/bao-cao/ve-tai-khoan/MUSEUM_INTRO_AND_JOURNEYS_REPORT.txt`: intro, giao diện khu vực, tiến độ và kiểm tra.
+- `docs/bao-cao/ve-tai-khoan/WORKSPACE_FIVE_MINUTE_REPORT.txt`: quy tắc 300 giây và bằng chứng kiểm thử.
+- `docs/dac-ta-thiet-ke/MONGODB_ACCOUNT_TICKET_DESIGN.txt`: thiết kế nghiệp vụ MongoDB.
+- `docs/bao-cao/rag-chatbot/RAG_RECOVERY_REPORT.txt`, `docs/bao-cao/rag-chatbot/LLM_FIRST_GUIDE_REPORT.txt`, `docs/bao-cao/rag-chatbot/GROQ_RUNTIME_REPORT.txt`: kho, chiến lược trả lời và giới hạn cloud.
 - `museum-guide/research_sources/SOURCES.md`: danh mục nguồn lịch sử.
-- `tai_lieu_bo_sung/`: yêu cầu gốc, PDF, bản thiết kế và danh mục link.
+- `tai_lieu_bo_sung/`: yêu cầu gốc, PDF, bản thiết kế, mockup UI (`02_thiet_ke_va_bao_cao/ui-mockup/`), ảnh tham chiếu và danh mục link.
 
 Kiểm tra cài mới ngày 01/12: 224 test backend, 79 test frontend, build và 12 kiểm tra luồng trong thư mục nguồn không có Git đạt. Docker Compose chưa chạy container thực tế trên máy kiểm thử. Chất lượng lịch sử từng câu trả lời vẫn cần đối chiếu nguồn; không suy ra nghiệm thu toàn bộ LLM từ số test phần mềm.

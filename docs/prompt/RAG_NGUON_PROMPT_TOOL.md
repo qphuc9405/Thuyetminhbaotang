@@ -2,7 +2,7 @@
 
 Ngày lập: 03/12/2026. Dựa trên `main` @ `7cd8dc2` và kho `museum-guide/data/published/museum-guide.db`. Chỉ đọc, không sửa repo.
 
-Tài liệu này nối tiếp [HUONG_DAN_CAI_THIEN_CHATBOT.md](HUONG_DAN_CAI_THIEN_CHATBOT.md). **Prompt A** ở tài liệu đó (bộ đo hội thoại và độ trễ) vẫn nên chạy đầu tiên, vì mọi thay đổi dưới đây cần số liệu trước/sau.
+Tài liệu này nối tiếp [HUONG_DAN_CAI_THIEN_CHATBOT.md](../huong-dan/HUONG_DAN_CAI_THIEN_CHATBOT.md). **Prompt A** ở tài liệu đó (bộ đo hội thoại và độ trễ) vẫn nên chạy đầu tiên, vì mọi thay đổi dưới đây cần số liệu trước/sau.
 
 ---
 
@@ -26,7 +26,7 @@ Tài liệu này nối tiếp [HUONG_DAN_CAI_THIEN_CHATBOT.md](HUONG_DAN_CAI_THI
 
 ### 2.1 Việc nên làm trước khi thêm nguồn mới
 
-1. **Lấp 16 nguồn rỗng.** Tải nội dung (máy của bạn, vì cloud bị chặn nhiều báo), nhập qua `python -m app.knowledge_import` như `KNOWLEDGE_IMPORT_GUIDE.md`. DOC003/DOC004 là FRUS (văn bản Mỹ công bố, không có bản quyền ở Mỹ) nên nhập toàn văn được.
+1. **Lấp 16 nguồn rỗng.** Tải nội dung (máy của bạn, vì cloud bị chặn nhiều báo), nhập qua `python -m app.knowledge_import` như `docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md`. DOC003/DOC004 là FRUS (văn bản Mỹ công bố, không có bản quyền ở Mỹ) nên nhập toàn văn được.
 2. **Nhập toàn văn các điều khoản liên quan của Hiệp định 20/7/1954** từ [Wikisource](https://en.wikisource.org/wiki/Agreement_on_the_Cessation_of_Hostilities_in_Viet-Nam,_July_20,_1954). DOC001 hiện chỉ có 4 chunk. Khu `union` cần riêng các điều về giới tuyến, khu phi quân sự, Ban Liên hợp (Joint Commission) và Ủy ban Quốc tế (ICSC). Chia mỗi điều một chunk, gắn `provision`.
 3. **Duyệt có trọng tâm:** lấy 50 câu hỏi hay gặp nhất (chip gợi ý + bộ đánh giá), xem chunk nào hay được trích, ưu tiên duyệt các chunk đó sang `reviewed_verified`. Đây là việc người làm, Claude Code chỉ hỗ trợ lập danh sách.
 
@@ -233,15 +233,15 @@ So **ba cấu hình** trên cùng bộ câu: hiện tại (`v1`, agent off), pro
 
 ## 5. Prompt dán vào Claude Code
 
-Mỗi prompt một phiên mới. Dùng chung `CHATBOT_WORKLOG.md` với tài liệu trước. Không commit (bạn tự commit).
+Mỗi prompt một phiên mới. Dùng chung `docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md` với tài liệu trước. Không commit (bạn tự commit).
 
 ### Prompt F: lấp nguồn rỗng và nhập văn kiện gốc
 
 ```text
-Đọc KNOWLEDGE_IMPORT_GUIDE.md (mục nhập và duyệt), CHATBOT_WORKLOG.md nếu có. Không commit. Không tự duyệt sang reviewed_verified.
+Đọc docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md (mục nhập và duyệt), docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md nếu có. Không commit. Không tự duyệt sang reviewed_verified.
 
 1. Liệt kê các source trong kho đang cấu hình có 0 chunk (dự kiến WEB007–WEB013, WEB015–WEB020, DOC003–DOC005), kèm URL.
-   Ghi danh sách vào CHATBOT_WORKLOG.md. Với nguồn tải được, nhập nội dung qua `python -m app.knowledge_import` (check rồi import --apply),
+   Ghi danh sách vào docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md. Với nguồn tải được, nhập nội dung qua `python -m app.knowledge_import` (check rồi import --apply),
    trạng thái pending. Báo chí có bản quyền: chỉ trích đoạn liên quan kèm URL, không chép toàn văn. Nguồn không tải được: ghi lý do.
 2. Nhập toàn văn Hiệp định đình chỉ chiến sự 20/7/1954 từ Wikisource
    (https://en.wikisource.org/wiki/Agreement_on_the_Cessation_of_Hostilities_in_Viet-Nam,_July_20,_1954) vào nguồn DOC001 hoặc nguồn mới cùng loại,
@@ -256,7 +256,7 @@ Mỗi prompt một phiên mới. Dùng chung `CHATBOT_WORKLOG.md` với tài li�
 ### Prompt G: system prompt v2
 
 ```text
-Đọc CHATBOT_WORKLOG.md. Không commit. Không nới bất kỳ kiểm tra bằng chứng nào trong rag_service.py.
+Đọc docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md. Không commit. Không nới bất kỳ kiểm tra bằng chứng nào trong rag_service.py.
 
 Đọc: services/rag_service.py (SYSTEM_PROMPT, LOCAL_SYSTEM_PROMPT, đoạn tạo sp trong answer từ `sp = (` đến hết nhánh groq),
 services/query_plan.py (guide_instructions, guide_answer_plan), config.py.
@@ -268,7 +268,7 @@ services/query_plan.py (guide_instructions, guide_answer_plan), config.py.
 3. Thêm test: v2 có các quy tắc Genève 20/7–21/7, giới tuyến không phải biên giới, tên hành chính; không chứa nội dung câu hỏi khách;
    mục TOOLS chỉ xuất hiện khi bật tool.
 4. Chạy pytest các file test liên quan. Chạy run_conversation_eval.py (nếu đã có) và run_llm_eval.py --limit 20 với v1 rồi v2, cách nhau đủ lâu
-   để không dính 429. Ghi bảng so sánh vào CHATBOT_WORKLOG.md và xuất transcript câu nguyên nhân để tôi chấm tay. Dừng.
+   để không dính 429. Ghi bảng so sánh vào docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md và xuất transcript câu nguyên nhân để tôi chấm tay. Dừng.
 
 <DÁN NGUYÊN KHỐI PROMPT Ở MỤC 3.3 VÀO ĐÂY>
 ```
@@ -276,7 +276,7 @@ services/query_plan.py (guide_instructions, guide_answer_plan), config.py.
 ### Prompt H: agentic RAG hai pha
 
 ```text
-Đọc CHATBOT_WORKLOG.md. Không commit. Giữ nguyên validate_guide_output, cổng evidence_ok, missing_evidence_fields và cơ chế từ chối.
+Đọc docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md. Không commit. Giữ nguyên validate_guide_output, cổng evidence_ok, missing_evidence_fields và cơ chế từ chối.
 Không dùng tool có sẵn của Groq (browser_search, code execution). Chỉ tool cục bộ trên kho.
 
 Đọc: services/rag_service.py (hàm answer), services/llm_service.py (chat, _stream), services/retrieval_service.py (search, chunk,
@@ -300,7 +300,7 @@ expand_with_neighbors), services/visit_context.py, api/timeline.py, api/chat.py 
    429 ở pha 1 → fallback; không có bằng chứng → từ chối; nhãn lạ bị loại như cũ; RAG_AGENT_MODE=off không đổi hành vi.
 6. Chạy pytest các file liên quan và npx vitest run. Chạy so sánh 3 cấu hình (v1/off, v2/off, v2/auto) trên bộ conversation eval và các câu
    nguyên nhân với --delay-seconds đủ lớn. Ghi bảng (đúng chủ thể chấm tay, recall nguồn, từ chối nhầm, vòng tool, TTFT/tổng p50/p95,
-   token, 429) vào CHATBOT_WORKLOG.md. Dừng.
+   token, 429) vào docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md. Dừng.
 ```
 
 ---

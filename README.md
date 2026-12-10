@@ -25,14 +25,16 @@ Mở **http://localhost:5173**. Script chạy MongoDB cục bộ nếu cần, ki
 | Thành phần | GitHub Download ZIP / git clone | ZIP bàn giao tạo bằng script |
 | --- | --- | --- |
 | Code, tài liệu, ảnh, video intro | Có | Có |
-| Kho lịch sử khôi phục: 59 nguồn, 991 đoạn tổng, 66 ảnh | Có, `museum-guide/data/published/` | Có thêm snapshot kho đang chạy |
+| Kho lịch sử khôi phục: 64 nguồn, 1007 đoạn tổng, 66 ảnh | Có, `museum-guide/data/published/` | Có thêm snapshot kho đang chạy |
 | Chroma, model E5 và giọng Piper | Tạo/tải ở bước chuẩn bị | Có sẵn; bước chuẩn bị tái sử dụng |
 | MongoDB server | **Không**, cài hoặc chạy Docker | **Không**, cài hoặc chạy Docker |
 | Schema/index MongoDB | Có trong backend, tự tạo khi kết nối DB | Có |
 | Dữ liệu khách, mật khẩu, vé, phiên cũ | Không; máy nhận tạo dữ liệu mới | Không |
 | API key cloud | Không; người chạy tự điền | Không |
 
-991 đoạn gồm cả đoạn chờ duyệt; 847 đoạn đủ điều kiện truy xuất, có hồ sơ ảnh. Snapshot đã loại lịch sử chat và thuyết minh phát sinh. Kho gốc 683 đoạn vẫn giữ riêng phục vụ kiểm thử. Không cần tự dựng lại kho từ PDF để chạy thử.
+1007 đoạn gồm cả đoạn chờ duyệt; 847 đoạn đủ điều kiện truy xuất, có hồ sơ ảnh. Snapshot đã loại lịch sử chat và thuyết minh phát sinh. Kho gốc 683 đoạn vẫn giữ riêng phục vụ kiểm thử. Không cần tự dựng lại kho từ PDF để chạy thử.
+
+**Cách nhanh nhất nếu máy có Docker:** tạo `museum-guide/backend/.env` từ `.env.example`, điền `GROQ_API_KEY`, chạy `docker compose up -d --build` ở gốc repo rồi mở `http://localhost:8080`. Không cần cài Python, Node.js hay MongoDB. Chi tiết ở [docs/huong-dan/DOCKER.md](docs/huong-dan/DOCKER.md). Các bước dưới đây là cách chạy trực tiếp trên máy bằng `run.sh`.
 
 ## Cài đặt từng bước
 
@@ -168,7 +170,7 @@ docker compose -f compose.mongodb.yml up -d --wait
 bash run.sh run-online
 ```
 
-Không cần đăng ký lại hay mua lại vé chưa hết hạn. Nếu dùng MongoDB native, chỉ cần bật dịch vụ rồi chạy web. Không chạy `docker compose down -v` nếu muốn giữ tài khoản/vé: tùy chọn `-v` xóa volume dữ liệu.
+Không cần đăng ký lại hay mua lại vé chưa hết hạn. Nếu dùng MongoDB native, chỉ cần bật dịch vụ rồi chạy web. Không chạy `docker compose -f compose.mongodb.yml down -v` (hay `docker compose down -v` với bản Docker đầy đủ) nếu muốn giữ tài khoản/vé: tùy chọn `-v` xóa volume dữ liệu.
 
 ## Gỡ lỗi thường gặp
 
@@ -213,21 +215,29 @@ Các khu Cầu, Kỳ đài, Tượng đài và Nhà Liên hợp dùng phong các
 - Truy xuất hybrid BM25 + TF-IDF ký tự + E5 đa ngôn ngữ ONNX/Chroma, hợp nhất RRF. Giữ tiền tố `query:`/`passage:`; reranker tắt mặc định. Đổi model/chiến lược nhúng phải dựng lại chỉ mục.
 - SQLite lưu kho lịch sử, quan hệ nguồn và ảnh; MongoDB lưu nghiệp vụ khách/vé. SQLite runtime riêng lưu chat/biên tập. Không gộp dữ liệu tài khoản vào kho vector lịch sử.
 - Template dùng kho lịch sử đã làm sạch `museum-guide/data/published/museum-guide.db`; kho gốc `data/museum.db` giữ riêng. Chroma được dựng khi setup. Không đồng nhất điểm nghiệm thu cũ với chất lượng LLM cloud hiện tại.
-- Nguồn chưa duyệt, OCR và số liệu lịch sử còn bất đồng cần tiếp tục rà soát. Xem `RAG_RECOVERY_REPORT.txt`, `LLM_FIRST_GUIDE_REPORT.txt`, `GROQ_RUNTIME_REPORT.txt`.
+- Nguồn chưa duyệt, OCR và số liệu lịch sử còn bất đồng cần tiếp tục rà soát. Xem `docs/bao-cao/rag-chatbot/RAG_RECOVERY_REPORT.txt`, `docs/bao-cao/rag-chatbot/LLM_FIRST_GUIDE_REPORT.txt`, `docs/bao-cao/rag-chatbot/GROQ_RUNTIME_REPORT.txt`.
 
-## Cấu trúc đang chạy
+## Bản đồ thư mục
 
 ```text
-frontend/                         React + TypeScript + Vite
-museum-guide/backend/             FastAPI, RAG, tài khoản và nghiệp vụ MongoDB
-museum-guide/knowledge_base/      Hồ sơ nguồn, khu, hiện vật và ảnh
-museum-guide/research_sources/    Tài liệu gốc và danh mục nguồn
-museum-guide/data/                Kho SQLite, ảnh; model/chỉ mục/runtime ngoài Git
-museum-guide/scripts/             Nhập kho, đánh giá RAG, kiểm tra luồng, dựng video
-run.sh                           Khởi động và kiểm tra hệ thống
+README.md, README_BAN_GIAO.md, CLAUDE.md   Ba file nên đọc đầu tiên
+run.sh, compose.mongodb.yml                Khởi động, kiểm tra hệ thống; MongoDB cục bộ
+Dockerfile, compose.yml, docker/            Bản Docker đầy đủ: nginx + FastAPI + MongoDB (docs/huong-dan/DOCKER.md)
+frontend/                                  React + TypeScript + Vite (giao diện đang chạy)
+museum-guide/backend/                      FastAPI, RAG, tài khoản và nghiệp vụ MongoDB
+museum-guide/knowledge_base/               Hồ sơ nguồn, khu, hiện vật và ảnh
+museum-guide/research_sources/             Tài liệu gốc và danh mục nguồn
+museum-guide/data/                         Kho SQLite, ảnh; model/chỉ mục/runtime ngoài Git
+museum-guide/scripts/                      Nhập kho, đánh giá RAG, kiểm tra luồng, dựng video
+museum-guide/tests/evaluation/             Bộ câu hỏi đánh giá RAG
+museum-guide/docs/                         Kết quả đánh giá cũ do script ghi ra
+tools/                                     Đóng gói bàn giao, xuất kho, làm sạch ảnh nền (xem tools/README.md)
+docs/                                      Hướng dẫn, đặc tả, nhật ký, báo cáo, prompt (mục lục: docs/README.md)
+  huong-dan/  dac-ta-thiet-ke/  lo-trinh-nhat-ky/  bao-cao/  prompt/  frontend/
+tai_lieu_bo_sung/                          Yêu cầu, sơ đồ UML/CSDL, mockup UI, ảnh tham chiếu, danh mục link tư liệu
 ```
 
-`backend/` ở gốc và `museum-guide/frontend/` là bản cũ, không phải ứng dụng đang chạy. Vite proxy `/mg/*` sang FastAPI và bỏ tiền tố `/mg`.
+`backend/` ở gốc và `museum-guide/frontend/` (bản cũ) đã xoá ngày 10/12/2026; Git vẫn giữ lịch sử. Vite proxy `/mg/*` sang FastAPI và bỏ tiền tố `/mg`.
 
 ## Kiểm tra và bảo trì
 
@@ -241,7 +251,7 @@ run.sh                           Khởi động và kiểm tra hệ thống
 ./run.sh precompute-audio
 ```
 
-Nghiệm thu tính năng trước đợt cài mới: **223 test backend, 79 test frontend và 18 kiểm tra tích hợp đạt**; build TypeScript/Vite thành công. Kiểm tra đủ 300 giây đã ghi trong `WORKSPACE_FIVE_MINUTE_REPORT.txt`. Intro được kiểm metadata/khung hình video và DOM; chưa xác nhận trực quan toàn bộ giao diện mới do công cụ trình duyệt không kết nối được.
+Nghiệm thu tính năng trước đợt cài mới: **223 test backend, 79 test frontend và 18 kiểm tra tích hợp đạt**; build TypeScript/Vite thành công. Kiểm tra đủ 300 giây đã ghi trong `docs/bao-cao/ve-tai-khoan/WORKSPACE_FIVE_MINUTE_REPORT.txt`. Intro được kiểm metadata/khung hình video và DOM; chưa xác nhận trực quan toàn bộ giao diện mới do công cụ trình duyệt không kết nối được.
 
 ## Kiểm tra cài mới ngày 01/12/2026
 

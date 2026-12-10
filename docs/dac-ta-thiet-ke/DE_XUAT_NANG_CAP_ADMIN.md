@@ -319,7 +319,7 @@ Mọi chuyển trạng thái là UPDATE có điều kiện nguyên tử, giống
 2. `npm run build` đạt (đây cũng là bước kiểm kiểu TypeScript).
 3. Kiểm tay trên `./run.sh run-online` ở 360 px, 390 px và desktop.
 4. Riêng giai đoạn 2 và 3: chạy bộ đo cổng ngoại tuyến và bộ Q200 (chế độ `gate`, không tốn quota Groq). Kết quả không được xấu hơn mốc 06/12 (37/43; 168/185).
-5. Ghi vào `CHATBOT_WORKLOG.md` (phần chatbot) và báo cáo ngắn cho phần admin.
+5. Ghi vào `docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md` (phần chatbot) và báo cáo ngắn cho phần admin.
 6. Không commit hay push. Người dùng tự commit.
 
 ## 6. Rủi ro và cách giảm

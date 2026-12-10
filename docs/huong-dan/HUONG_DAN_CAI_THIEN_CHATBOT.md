@@ -2,7 +2,7 @@
 
 Ngày lập: 03/12/2026. Dựa trên code `main` @ `7cd8dc2` (chỉ đọc, không sửa repo).
 
-Các file đã đọc: `museum-guide/backend/app/api/chat.py`, `services/rag_service.py` (hàm `answer`), `services/llm_service.py`, `config.py`, `.env.example`, `frontend/src/App.tsx` (`changeChatScope`, `send`), `GROQ_RUNTIME_REPORT.txt`, các bộ đánh giá trong `museum-guide/tests/evaluation/`.
+Các file đã đọc: `museum-guide/backend/app/api/chat.py`, `services/rag_service.py` (hàm `answer`), `services/llm_service.py`, `config.py`, `.env.example`, `frontend/src/App.tsx` (`changeChatScope`, `send`), `docs/bao-cao/rag-chatbot/GROQ_RUNTIME_REPORT.txt`, các bộ đánh giá trong `museum-guide/tests/evaluation/`.
 
 ---
 
@@ -40,7 +40,7 @@ Lưu ý: khung chat đã tách luồng theo từng khu (`threadOf(context) = zon
 | 8 | Song song hoá truy xuất phụ, thử bật rerank có đo | P2 | 0,5 ngày | Tốc độ / độ chính xác |
 | 9 | Vòng phản hồi 👍/👎 và nhật ký lý do từ chối | P3 | 0,5 ngày | Cải tiến lâu dài |
 
-Làm theo thứ tự 0 → 1 → 2 → 3 rồi 4 → 5 → 6. Mỗi bước chạy lại bộ đo ở mục 0 và ghi vào một file nhật ký chung (đề xuất `CHATBOT_WORKLOG.md` ở gốc repo).
+Làm theo thứ tự 0 → 1 → 2 → 3 rồi 4 → 5 → 6. Mỗi bước chạy lại bộ đo ở mục 0 và ghi vào một file nhật ký chung (đề xuất `docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md`).
 
 ---
 
@@ -65,7 +65,7 @@ Làm theo thứ tự 0 → 1 → 2 → 3 rồi 4 → 5 → 6. Mỗi bước ch�
    - đúng/sai theo `expect_terms` / `forbid_terms` / từ chối đúng
    - `--delay-seconds` để không dính 429, `--out` thư mục tạm.
 
-**Chỉ số theo dõi** (ghi bảng trong `CHATBOT_WORKLOG.md`):
+**Chỉ số theo dõi** (ghi bảng trong `docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md`):
 
 | Chỉ số | Cách tính |
 |---|---|
@@ -187,7 +187,7 @@ Không ảnh hưởng cổng bằng chứng: câu viết lại vẫn phải qua 
 
 ## 4. Prompt dán vào Claude Code
 
-Mẹo chung: mỗi prompt chạy trong một phiên mới (hoặc `/clear` trước khi dán). Các phiên nối với nhau qua `CHATBOT_WORKLOG.md`. Chạy ở thư mục gốc repo. Theo CLAUDE.md, bạn tự commit/push, nên các prompt đều dặn không commit.
+Mẹo chung: mỗi prompt chạy trong một phiên mới (hoặc `/clear` trước khi dán). Các phiên nối với nhau qua `docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md`. Chạy ở thư mục gốc repo. Theo CLAUDE.md, bạn tự commit/push, nên các prompt đều dặn không commit.
 
 ### Prompt A: bộ đo (mục 0)
 
@@ -210,13 +210,13 @@ museum-guide/tests/evaluation/five_zones_cases.json (vài mục đầu, để l�
    In bảng tóm tắt: tỉ lệ lượt nối tiếp đúng, từ chối đúng/nhầm, TTFT p50/p95, tổng p50/p95, số 429.
 3. Thêm vào trace của rag_service (không đổi payload công khai) số token usage nếu Groq trả về, để script đọc được qua log hoặc bỏ qua nếu khó.
 4. Chạy script một lần với backend đang chạy (nếu backend chưa chạy, dừng và nhắc tôi chạy ./run.sh run-online).
-5. Tạo CHATBOT_WORKLOG.md ở gốc repo, ghi bảng "Mốc ban đầu" và danh sách id lượt sai. Dừng.
+5. Tạo docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md, ghi bảng "Mốc ban đầu" và danh sách id lượt sai. Dừng.
 ```
 
 ### Prompt B: ngữ cảnh hội thoại (mục 1, 2, 3)
 
 ```text
-Đọc CHATBOT_WORKLOG.md trước. Không commit. Không nới các kiểm tra bằng chứng trong rag_service.py.
+Đọc docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md trước. Không commit. Không nới các kiểm tra bằng chứng trong rag_service.py.
 
 Đọc: museum-guide/backend/app/api/chat.py (_prepare, _record), museum-guide/backend/app/services/rag_service.py
 (is_followup, _FOLLOWUP, đầu hàm answer tới chỗ tạo rq, vòng for h in history), services/visit_context.py (HERE, mentioned_zones),
@@ -236,13 +236,13 @@ services/query_plan.py (prepare_question), frontend/src/App.tsx (sessionOf, chan
 5. Thêm test trong tests/test_rag_pipeline.py và tests/test_api.py (dùng MockTransport như test hiện có) cho: đại từ "nó",
    đổi hiện vật cùng khu vẫn thấy lịch sử, đổi khu không thấy, lịch sử không chứa lời từ chối, rewrite lỗi thì quay về bước 2.
 6. Chạy chỉ các file test vừa sửa, rồi npx vitest run nếu đã sửa App.tsx. Chạy run_conversation_eval.py (tắt rồi bật RAG_QUERY_REWRITE)
-   và thêm 2 cột "Sau B" vào bảng trong CHATBOT_WORKLOG.md. Dừng.
+   và thêm 2 cột "Sau B" vào bảng trong docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md. Dừng.
 ```
 
 ### Prompt C: tốc độ và chống 429 (mục 4, 5, 6)
 
 ```text
-Đọc CHATBOT_WORKLOG.md trước. Không commit. Không nới các kiểm tra bằng chứng.
+Đọc docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md trước. Không commit. Không nới các kiểm tra bằng chứng.
 
 Đọc: services/llm_service.py (chat, _stream), services/rag_service.py (cacheable, cache_key, chỗ gọi self.llm.chat, đoạn repair),
 config.py, .env.example, frontend/src/App.tsx (xử lý lỗi trong send), frontend/src/i18n.tsx (chỉ khoá liên quan lỗi/bận).
@@ -266,7 +266,7 @@ config.py, .env.example, frontend/src/App.tsx (xử lý lỗi trong send), front
 ### Prompt D: câu "vì sao" kiểm chủ thể (mục 7)
 
 ```text
-Đọc CHATBOT_WORKLOG.md và LLM_FIRST_GUIDE_REPORT.txt (chỉ phần kết luận). Không commit.
+Đọc docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md và docs/bao-cao/rag-chatbot/LLM_FIRST_GUIDE_REPORT.txt (chỉ phần kết luận). Không commit.
 Quy tắc: LLM vẫn là người viết câu trả lời; không thay bằng câu trích ghép, không thêm FAQ; không nới kiểm tra hiện có.
 
 Đọc: services/guide_response.py (guide_schema, render_guide_response, evidence_catalog), services/rag_service.py
@@ -281,24 +281,24 @@ Quy tắc: LLM vẫn là người viết câu trả lời; không thay bằng c�
 3. actor và quote chỉ ghi vào trace, không hiện cho khách.
 4. Test: quote bịa → repair; actor sai bên → repair rồi từ chối nếu vẫn sai; câu dữ kiện (lookup) không bị ảnh hưởng.
 5. Chạy run_llm_eval.py --only <các id câu nguyên nhân> và run_conversation_eval.py; xuất transcript để tôi chấm tay.
-   Ghi vào CHATBOT_WORKLOG.md: số câu sai chủ thể trước/sau (chấm tay), tỉ lệ từ chối, độ trễ thêm. Dừng.
+   Ghi vào docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md: số câu sai chủ thể trước/sau (chấm tay), tỉ lệ từ chối, độ trễ thêm. Dừng.
 ```
 
 ### Prompt E: truy xuất (mục 8)
 
 ```text
-Đọc CHATBOT_WORKLOG.md. Không commit.
+Đọc docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md. Không commit.
 Đọc: services/rag_service.py (vòng for facet), services/retrieval_service.py (search, phần dense và rerank), scripts/run_retrieval_eval.py (tham số).
 1. Chạy 2 lần tìm facet song song bằng asyncio.gather + run_in_threadpool. Ghi thời gian embedding câu hỏi (E5) riêng vào qp/trace.
 2. Chạy run_retrieval_eval.py --mode hybrid và --mode hybrid --rerank, --out vào thư mục tạm (không ghi đè docs/retrieval_eval_results.json).
    So sánh Recall@5, MRR, NDCG@5, rerank_ms p95. Chỉ đề xuất bật RAG_RERANK_ENABLED nếu MRR hoặc Recall@5 tăng ≥ 3 điểm và rerank_ms p95 < 400 ms.
-3. Ghi bảng kết quả vào CHATBOT_WORKLOG.md. Dừng.
+3. Ghi bảng kết quả vào docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md. Dừng.
 ```
 
 ---
 
 ## 5. Gợi ý trình bày trong báo cáo
 
-Sau khi làm xong, bảng `CHATBOT_WORKLOG.md` cho bạn sẵn một bảng "trước/sau" gồm: tỉ lệ nối tiếp đúng, từ chối đúng/nhầm, TTFT và tổng p50/p95, token mỗi lượt, số 429, số câu "vì sao" sai chủ thể (chấm tay). Nên ghi rõ chỉ số nào chấm bằng từ khoá (tự động, chỉ là ước lượng) và chỉ số nào chấm tay, giống cách `GROQ_RUNTIME_REPORT.txt` đang làm.
+Sau khi làm xong, bảng `docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md` cho bạn sẵn một bảng "trước/sau" gồm: tỉ lệ nối tiếp đúng, từ chối đúng/nhầm, TTFT và tổng p50/p95, token mỗi lượt, số 429, số câu "vì sao" sai chủ thể (chấm tay). Nên ghi rõ chỉ số nào chấm bằng từ khoá (tự động, chỉ là ước lượng) và chỉ số nào chấm tay, giống cách `docs/bao-cao/rag-chatbot/GROQ_RUNTIME_REPORT.txt` đang làm.
 
 Tài liệu tham khảo về hạn mức Groq: https://console.groq.com/docs/rate-limits (hạn mức có thể đổi, kiểm tra trang Limits trong console trước buổi demo).

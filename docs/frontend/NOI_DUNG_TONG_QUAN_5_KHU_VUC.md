@@ -1,6 +1,6 @@
 # NỘI DUNG TỔNG QUAN 5 KHU VỰC (bản chuẩn cho Claude Code)
 
-> Tài liệu nguồn cho các mục P0.2 và P0.4 trong `docs/PROMPT_CLAUDE_CODE_FRONTEND.md`.
+> Tài liệu nguồn cho các mục P0.2 và P0.4 trong `docs/prompt/PROMPT_CLAUDE_CODE_FRONTEND.md`.
 > Soạn ngày 28/11/2026. Mọi dữ kiện đều lấy từ kho tư liệu của dự án và đã ghi nguồn.
 
 ## Quy ước (đọc trước khi dùng)

@@ -107,7 +107,7 @@ if [[ "$COMMAND" == run-tests ]]; then
 fi
 if [[ "$COMMAND" == --setup ]]; then exit; fi
 
-[[ -f "$MG/knowledge_base/zones.json" ]] || die "Thiếu dữ liệu kho gốc. Xem KNOWLEDGE_IMPORT_GUIDE.md để tạo bản dựng riêng hoặc phục hồi."
+[[ -f "$MG/knowledge_base/zones.json" ]] || die "Thiếu dữ liệu kho gốc. Xem docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md để tạo bản dựng riêng hoặc phục hồi."
 if [[ "$COMMAND" != setup-online ]] && port_busy "$MG_PORT"; then die "Cổng $MG_PORT đang bận. Dừng backend hoặc đổi MG_PORT."; fi
 if [[ "$COMMAND" == --build ]]; then
   mg build-index || printf '%s\n' "Chưa cập nhật được Chroma. Backend sẽ dùng truy xuất lexical." >&2

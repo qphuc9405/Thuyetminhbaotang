@@ -116,7 +116,7 @@ const D = {
   mapPlaces: { vi: 'Địa điểm', en: 'Places', zh: '地点' },
   homeHello: { vi: 'Xin chào!', en: 'Hello!', zh: '您好！' },
   homeIntro: { vi: 'Nghe giới thiệu tổng quan khu di tích', en: 'Hear an introduction to the site', zh: '收听遗址总体介绍' },
-  // = home.description trong docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md
+  // = home.description trong docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md
   homeIntroText: {
     vi: 'Chào mừng bạn đến Khu di tích quốc gia đặc biệt Đôi bờ Hiền Lương – Bến Hải. Theo Hiệp định Genève ký tháng 7 năm 1954, sông Bến Hải ở vĩ tuyến 17 trở thành giới tuyến quân sự tạm thời, hai bên bờ là khu phi quân sự rộng không quá 5 km mỗi bên. Giới tuyến được dự định chỉ tồn tại tạm thời, nhưng hai miền đã chia cắt hơn hai mươi năm, cho đến ngày thống nhất 30/4/1975. Ngày nay, cầu Hiền Lương là trục nối Kỳ đài ở bờ Bắc với Tượng đài Khát vọng thống nhất ở bờ Nam. Hãy chọn một địa điểm trên bản đồ để nghe câu chuyện của từng nơi.',
     en: 'Welcome to the Hien Luong – Ben Hai Special National Relic Site. Under the Geneva Agreement signed in July 1954, the Ben Hai River at the 17th parallel became a provisional military demarcation line, with a demilitarized zone of no more than 5 km on each bank. The line was meant to be temporary, yet the two halves of the country stayed divided for more than twenty years, until reunification on 30 April 1975. Today, Hien Luong Bridge links the Flag Tower on the north bank with the Aspiration for Reunification Monument on the south bank. Choose a place on the map to hear its story.',
@@ -231,7 +231,7 @@ export function pick<T>(m: Partial<Record<Lang, T>> | null | undefined, lang: La
 
 export type ZoneText = { title: Record<Lang, string>; short: Record<Lang, string>; description: Record<Lang, string>; highlights: Record<Lang, string[]> };
 
-// Nguyên văn từ docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md (title, short, description, highlights) – không tự dịch lại.
+// Nguyên văn từ docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md (title, short, description, highlights) – không tự dịch lại.
 export const ZONE_TEXT: Record<ZoneId, ZoneText> = {
   bridge: {
     title: { vi: 'Cầu Hiền Lương', en: 'Hien Luong Bridge', zh: '贤良桥' },

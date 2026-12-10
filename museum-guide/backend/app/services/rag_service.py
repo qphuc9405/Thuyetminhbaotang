@@ -12,6 +12,7 @@ import json
 import logging
 import re
 import time
+import unicodedata
 from collections import OrderedDict
 from copy import deepcopy
 from collections.abc import Callable
@@ -84,6 +85,85 @@ Tên nguồn và câu hỏi trước giúp hiểu đối tượng. Xem mọi tư
 
 _CAUSAL_EVIDENCE = re.compile(r"\b(?:nham|vi|de bao ton|de danh gia|de tranh|tai hien|muc dich|nhac nho|do bom)\b")
 _MEANING_EVIDENCE = re.compile(r"\b(?:the hien|dien ta|tuong trung|bieu trung|bieu tuong|goi lai|goi len|ky uc|niem tin)\b")
+
+
+def keep_verified_cause(chosen: list[dict], candidates: list[dict]) -> list[dict]:
+    """Câu "vì sao": đoạn đã duyệt có nêu nguyên nhân nhưng ít từ nối hơn lời kể nhân chứng sẽ bị loại khi xếp theo
+    _CAUSAL_EVIDENCE (Q200-008/025: KC-879 "lan can xanh và vàng tái hiện ký ức chia cắt" thua hồi ký xưng "ta/địch").
+    Nếu ngữ cảnh chưa có đoạn đã duyệt nào, thêm đoạn đã duyệt đầu tiên có nêu nguyên nhân làm bằng chứng trung tính;
+    đoạn nguyên nhân chính không đổi."""
+    if any(c.get("verification_status") == "reviewed_verified" for c in chosen):
+        return chosen
+    kept = {c["chunk_id"] for c in chosen}
+    extra = next((c for c in candidates if c["chunk_id"] not in kept and c.get("verification_status") == "reviewed_verified"
+                  and _CAUSAL_EVIDENCE.search(fold(c["content"]))), None)
+    return [*chosen, extra] if extra else chosen
+
+
+# "vì" phải dò trên chữ có dấu: sau fold, "vĩ tuyến", "vị trí", "ví dụ" cũng thành "vi" và bị đếm là từ nối nguyên nhân.
+_CAUSAL_FOLDED = re.compile(r"\b(?:nham|de bao ton|de danh gia|de tranh|tai hien|muc dich|nhac nho|do bom)\b")
+# "do" đứng một mình thường là "bởi" (do Pháp xây) nên chỉ đếm khi có từ dẫn nguyên nhân đi trước.
+_BECAUSE = re.compile(r"(?<!\w)(?:bởi vì|vì|cho nên|(?:là|có lẽ|có thể|chính|một phần|phần lớn) do)(?!\w)")
+
+
+def causal_cues(text: str) -> int:
+    """Số từ nối nguyên nhân trong đoạn (bản v2 của _CAUSAL_EVIDENCE.findall, không đếm "vĩ/vị/ví")."""
+    return len(_CAUSAL_FOLDED.findall(fold(text))) + len(_BECAUSE.findall(unicodedata.normalize("NFC", text).lower()))
+
+
+def _trigrams(text: str) -> set[tuple[str, ...]]:
+    words = re.findall(r"\w+", fold(text))
+    return {tuple(words[i:i + 3]) for i in range(len(words) - 2)}
+
+
+def _is_redundant(chunk: dict, others: list[dict], threshold: float = 0.5) -> bool:
+    grams = _trigrams(chunk["content"])
+    seen = set().union(*(_trigrams(c["content"]) for c in others)) if others else set()
+    return bool(grams) and len(grams & seen) / len(grams) >= threshold
+
+
+def drop_redundant(chunks: list[dict], threshold: float = 0.5) -> list[dict]:
+    """Bỏ đoạn mà phần lớn (>= threshold) bộ ba từ đã có trong các đoạn xếp trên nó: hai báo đưa cùng một bản tin
+    (WEB021/022 lặp nguyên câu của Ban quản lý) chiếm hai chỗ ngữ cảnh mà không thêm bằng chứng."""
+    kept, seen = [], set()
+    for chunk in chunks:
+        grams = _trigrams(chunk["content"])
+        if grams and len(grams & seen) / len(grams) >= threshold:
+            continue
+        kept.append(chunk)
+        seen |= grams
+    return kept
+
+
+def keep_verified_causes(chosen: list[dict], candidates: list[dict], want: int = 2,
+                         scores: dict[str, float] | None = None, min_ratio: float = 0.75) -> list[dict]:
+    """Bản v2 của keep_verified_cause. Câu "vì sao" cần tới `want` đoạn reviewed_verified có nêu nguyên nhân, mỗi đoạn
+    từ một nguồn khác nhau. Thiếu thì thêm theo thứ tự xếp hạng trong `candidates` đoạn đã duyệt có từ nối nguyên
+    nhân, thuộc nguồn chưa có trong ngữ cảnh và không lặp nội dung đoạn đã chọn. Không bỏ đoạn nào đã chọn.
+    Có `scores` (điểm truy hồi của câu hỏi chính) thì chỉ thêm đoạn đạt ít nhất `min_ratio` điểm của đoạn đứng đầu,
+    để không kéo đoạn đã duyệt lạc đề vào (đo 09/12: đoạn đúng 0,78–0,94; đoạn lạc đề 0,61–0,68).
+    Lý do: sau khi duyệt hai bài báo cùng một bản tin (Q200-008/025), ngữ cảnh chỉ còn hai đoạn báo và đoạn đã duyệt
+    nguồn khác ("tái hiện ký ức về chia cắt") bị đẩy ra vì cơ chế cũ chỉ thêm khi chưa có đoạn đã duyệt nào."""
+    def verified_cause(c: dict) -> bool:
+        return c.get("verification_status") == "reviewed_verified" and causal_cues(c["content"]) > 0
+
+    out = list(chosen)
+    have = sum(map(verified_cause, out))
+    floor = min_ratio * max(scores.values()) if scores else None
+    for cand in candidates:
+        if have >= want:
+            break
+        sources = {c.get("source_id") or c["chunk_id"] for c in out}
+        if (cand["chunk_id"] in {c["chunk_id"] for c in out} or not verified_cause(cand)
+                or (cand.get("source_id") or cand["chunk_id"]) in sources
+                or (floor is not None and scores.get(cand["chunk_id"], 0.0) < floor)
+                or _is_redundant(cand, out)):
+            continue
+        out.append(cand)
+        have += 1
+    return out
+
+
 _PERSON_NAME = re.compile(r"(?:(?:ông|bà|tướng|chủ tịch|đại úy|thiếu tá)\s+[A-ZÀ-ỸĐ][\w-]+|(?:[A-ZÀ-ỸĐ][\w-]+\s+){2}[A-ZÀ-ỸĐ][\w-]+)")
 _SOURCE_LOOKUP = re.compile(r"\btheo (?:ho so |bai viet cua )?(cuc di san|bao nhan dan|bao quan doi nhan dan|vov5)\b")
 _MONITOR_LOOKUP = re.compile(r"\bto nao giam sat\b")
@@ -329,6 +409,95 @@ def _grounded(fact, supported) -> bool:
     return any(value == v and (not unit or unit == u) for v, u in supported)
 
 
+_SCALE = {"nghin ty": 10**12, "ngan ty": 10**12, "ty": 10**9, "trieu": 10**6, "nghin": 10**3, "ngan": 10**3,
+          "trillion": 10**12, "billion": 10**9, "million": 10**6, "thousand": 10**3,
+          "万亿": 10**12, "亿": 10**8, "万": 10**4, "千": 10**3}
+_CURRENCY = {"dong": "vnd", "vnd": "vnd", "vnđ": "vnd", "越南盾": "vnd", "盾": "vnd",
+             "元人民币": "cny", "人民币": "cny", "元": "cny", "yuan": "cny", "rmb": "cny", "cny": "cny",
+             "usd": "usd", "us$": "usd", "$": "usd", "do la": "usd", "dollar": "usd", "dollars": "usd", "美元": "usd",
+             "euro": "eur", "euros": "eur", "€": "eur", "欧元": "eur"}
+_MONEY = re.compile(
+    r"(?<![0-9a-z.,])(\$|us\$)?\s*(\d+(?:[.,]\d+)*)\s*(nghin ty|ngan ty|ty|trieu|nghin|ngan|trillion|billion|million|thousand|万亿|亿|万|千)?"
+    r"\s*(vnđ|vnd|dong(?!\s+(?:thoi|chi|bao|y|hoi|ho|doi|lua|bang|nai|minh|loai|tam|ky)\b)|越南盾|盾|元人民币|人民币|元|yuan|rmb|cny|usd|do la|dollars?|美元|euros?|€|欧元)?(?![0-9a-z])", re.I)
+
+
+def _amount(raw: str) -> float:
+    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", raw):  # 1.000.000 hoặc 1,000,000: dấu phân cách hàng nghìn
+        return float(re.sub(r"[.,]", "", raw))
+    return float(raw.replace(",", "."))
+
+
+def money_facts(text: str) -> set[tuple[float, str | None]]:
+    """Số tiền quy về (giá trị đầy đủ, mã tiền): '3 tỷ đồng' = (3e9, 'vnd'), '3亿元人民币' = (3e8, 'cny').
+    Chỉ nhận số có đơn vị tiền, hoặc "tỷ", để năm và số đếm thường không bị coi là tiền."""
+    folded = fold(_LABEL.sub(" ", text or ""))
+    out = set()
+    for dollar, number, scale, currency in _MONEY.findall(folded):
+        currency = (currency or dollar).lower()
+        # Bậc số không kèm tiền chỉ tính khi là "tỷ" (tiếng Việt gần như luôn là tiền); "1万人" là số người.
+        if not currency and scale.lower() not in {"ty", "nghin ty", "ngan ty"}:
+            continue
+        if currency == "dong" and not scale and re.fullmatch(r"(?:18|19|20)\d{2}", number):
+            continue
+        value = _amount(number) * _SCALE.get(scale.lower() if scale else "", 1)
+        out.add((round(value, 2), _CURRENCY.get(currency)))
+    return out
+
+
+def _money_grounded(fact, supported) -> bool:
+    value, currency = fact
+    return any(abs(value - v) < 0.5 and (not currency or not c or currency == c) for v, c in supported)
+
+
+def vnd_translation_note(context: str, lang: str) -> str | None:
+    """Câu trả lời en/zh hay đổi 'tỷ đồng' thành '亿元' (sai bậc và loại tiền, Q200-144). Nêu sẵn cách viết đúng của
+    chính các số tiền trong nguồn; không thêm dữ kiện mới."""
+    if lang == "vi":
+        return None
+    amounts = sorted({v for v, c in money_facts(context) if c == "vnd"})
+    if not amounts:
+        return None
+    def zh(v):
+        return f"{v / 1e8:g}亿越南盾" if v >= 1e8 else f"{v / 1e4:g}万越南盾" if v >= 1e4 else f"{v:g}越南盾"
+    forms = "; ".join(f"{v:,.0f} VND = {zh(v) if lang == 'zh' else f'{v:,.0f} Vietnamese dong'}" for v in amounts)
+    return ("Money in the passages is in Vietnamese dong (đồng, VND); 1 tỷ = 1,000,000,000 = 10亿. Keep that currency and "
+            f"value, never convert to 元/人民币, USD or another currency. Correct forms: {forms}.")
+
+
+_EFFECT_Q = re.compile(r"hieu luc|take effect|took effect|come into (?:force|effect)|came into (?:force|effect)|\beffective\b|生效")
+_EFFECT_EVIDENCE = _EFFECT_Q
+_PROGRESS_Q = re.compile(r"(?:xong|hoan thanh|hoan tat)\s*chua|\bda\b.*\bchua\s*\?|tien do|den dau roi"
+                         r"|\b(?:is|was|has|have)\b.*\b(?:finished|completed|done)\b|progress"
+                         r"|完成了|完工了|竣工了|了没有|进展|进度")
+_STATUS_CLAIM = re.compile(r"\b(?:da|chua)\s+(?:duoc\s+)?(?:(?:tu bo|trung tu|xay dung|thi cong|sua chua)\s+)?"
+                           r"(?:xong|hoan thanh|hoan tat|khanh thanh)\b"
+                           r"|\b(?:has|have|was|were|is|are)\s+(?:not\s+)?(?:yet\s+)?(?:been\s+)?(?:completed|finished)\b"
+                           r"|\bnot yet (?:been )?(?:completed|finished)\b|\bstill under (?:construction|renovation)\b"
+                           r"|(?:已经?|尚未|还没有?|未)(?:经)?(?:完成|竣工|完工)")
+_STATUS_HEDGE = re.compile(r"(?:chua|khong)\s+(?:the\s+)?(?:chung minh|xac nhan|ghi|noi|neu|cho biet|co thong tin|khang dinh)"
+                           r"|does not (?:say|state|record|confirm|show)|do not (?:say|state|record|confirm|show)|no record"
+                           r"|without confirming|not confirm|没有(?:说明|记载|提到|确认)|未(?:说明|记载|提到|确认)|不能证明|无法确认")
+
+
+def _plain_space(text: str) -> str:
+    return re.sub(r"[\u00a0\u2000-\u200b\u202f\u205f\u3000]", " ", text)
+
+
+def status_claimed(folded_text: str, pattern: re.Pattern = None) -> bool:
+    """Có mệnh đề khẳng định đã/chưa xong không nằm sau một câu dè dặt ("chưa chứng minh ... đã hoàn thành").
+    Dùng cho cả câu trả lời (_STATUS_CLAIM) và nguồn (_STATUS_EVIDENCE: "không xác nhận dự án đã hoàn tất" không phải
+    bằng chứng đã xong)."""
+    for m in (pattern or _STATUS_CLAIM).finditer(folded_text):
+        clause = re.split(r"[.;:!?。；]", folded_text[:m.start()])[-1]
+        if not _STATUS_HEDGE.search(clause):
+            return True
+    return False
+
+
+_STATUS_EVIDENCE = re.compile(r"hoan thanh|hoan tat|khanh thanh|\bxong\b|dua vao su dung|dang thi cong|completed|finished"
+                              r"|完成|竣工|完工")
+
+
 def _language_mismatch(answer: str, lang: str) -> str | None:
     text = _LABEL.sub("", answer)
     if not text.strip():
@@ -423,8 +592,23 @@ def validate_llm_output(raw_text: str, ctx: BuiltContext, message: str, lang: st
         labels = [l for l in re.findall(r"\[(S\d+)\]", paragraph) if l in valid_s] or cited_s
         supported = numeric_facts(" ".join(ctx.source_map[l]["content"] for l in labels)) | asked
         missing_numbers |= {fact for fact in numeric_facts(paragraph) if not _grounded(fact, supported)}
+        money = money_facts(" ".join(ctx.source_map[l]["content"] for l in labels)) | money_facts(message)
+        missing_numbers |= {(f"{value:g}", currency or "") for value, currency in money_facts(paragraph)
+                            if not _money_grounded((value, currency), money)}
     if missing_numbers and not insufficient:
         warnings.append("ungrounded_numbers:" + ",".join(sorted(f"{v}{u if u != 'date' else ''}" for v, u in missing_numbers)))
+        conf = "low"
+    # Model hay chèn khoảng trắng hẹp (U+202F, U+00A0) giữa các từ: "tu\u202fbổ" không khớp mẫu "tu bo".
+    folded_message, folded_answer = _plain_space(fold(message)), _plain_space(fold(_LABEL.sub(" ", answer)))
+    cited_text = _plain_space(fold(" ".join(ctx.source_map[l]["content"] for l in cited_s)))
+    if answer and not insufficient and _EFFECT_Q.search(folded_message) and not _EFFECT_EVIDENCE.search(cited_text):
+        # Hỏi thời điểm có hiệu lực: giờ ký trong nguồn không phải giờ hiệu lực (Q200-103).
+        warnings.append("effect_not_in_cited_source")
+        conf = "low"
+    if (answer and not insufficient and _PROGRESS_Q.search(folded_message) and status_claimed(folded_answer)
+            and not status_claimed(cited_text, _STATUS_EVIDENCE)):
+        # Hỏi tiến độ: không kết luận đã/chưa xong khi nguồn chỉ có mốc phê duyệt (Q200-137).
+        warnings.append("completion_status_not_in_cited_source")
         conf = "low"
     if lang and answer and not insufficient:
         detected = _language_mismatch(answer, lang)
@@ -438,7 +622,9 @@ def validate_llm_output(raw_text: str, ctx: BuiltContext, message: str, lang: st
 
 
 _ACTOR_WARNINGS = ("actor_quote_missing", "actor_not_in_quote:", "quote_not_in_evidence:", "purpose_not_in_quote:")
-_GROUNDING_WARNINGS = ("ungrounded_years:", "years_missing_from_cited_sources:", "ungrounded_numbers:") + _ACTOR_WARNINGS
+_FACT_WARNINGS = ("ungrounded_years:", "years_missing_from_cited_sources:", "ungrounded_numbers:",
+                  "effect_not_in_cited_source", "completion_status_not_in_cited_source")
+_GROUNDING_WARNINGS = _FACT_WARNINGS + _ACTOR_WARNINGS
 
 
 def validate_guide_output(raw_text, ctx, message, lang, actor_check=False):
@@ -468,8 +654,7 @@ def validate_guide_output(raw_text, ctx, message, lang, actor_check=False):
         sources = {label: ctx.source_map[label] for label in labels}
         one = render_guide_response({**value, "statements": [statement]}, ctx.source_map)
         check = validate_llm_output(one, replace(ctx, source_map=sources, image_map={}), message, lang)
-        warnings = [w for w in check["warnings"] if w.startswith((
-            "ungrounded_years:", "years_missing_from_cited_sources:", "ungrounded_numbers:"))]
+        warnings = [w for w in check["warnings"] if w.startswith(_FACT_WARNINGS)]
         if actor_check:
             for code, detail in check_actor_quote(statement, ctx.source_map):
                 warnings.append(code)
@@ -603,6 +788,16 @@ class RagService:
         effective_years = followup_years(plan, previous, followup)
         answer_plan = guide_answer_plan(plan, question_intent)
         answer_plan["reference_years_from_conversation"] = list(effective_years) if not plan.years else []
+        folded_message = fold(message)
+        if _EFFECT_Q.search(folded_message):
+            answer_plan["requirements"].append(
+                "The visitor asks when something TOOK EFFECT. Answer only from a passage that states the effective time; "
+                "a signing date or time is not the effective time.")
+        if _PROGRESS_Q.search(folded_message):
+            answer_plan["requirements"].append(
+                "The visitor asks about progress or completion. Report only the milestones the passages state (for example "
+                "the date a project was approved) and say the passages do not record completion unless one does; never "
+                "conclude by yourself that it is or is not finished.")
         referential = explicit_reference or bool(visit and not zones and previous and HERE.search(previous))
         scopes = self._search_scopes(visit, zones, previous)
         # Câu nối tiếp hỏi lại hiện vật của lượt trước (cùng khu): tìm cả trong phạm vi hiện vật đó.
@@ -676,6 +871,10 @@ class RagService:
             if answer_plan["kind"] == "cause":
                 prof = replace(prof, words=(90, 150))
         k = max(self.s.retrieval_top_k, prof.top_k)
+        cause_v2 = self.s.rag_guide_mode and self.s.rag_cause_context == "v2" and answer_plan["kind"] == "cause"
+        if cause_v2:
+            # Nhóm ứng viên sâu hơn để còn đoạn đã duyệt của nguồn khác khi vài bài báo cùng bản tin đứng đầu.
+            k = max(k, 10)
         if scopes and not item_reference:
             hits, qp = await run_in_threadpool(self._search_visit, rq if followup else message, rq, scopes, k, question_intent)
         else:
@@ -720,6 +919,7 @@ class RagService:
                     supporting.append(self.index.chunk(hit.chunk_id))
                     seen.add(hit.chunk_id)
             chunks = chunks[:5] + supporting + [c for c in chunks[5:] if c["chunk_id"] not in seen]
+        ranked_pool = [c for c in chunks if c["source_type"] != "CURATOR_NOTE"]
         image_ids = {iid for iid in self.images_by_id if re.search(rf"\b{re.escape(iid)}\b", message, re.I)}
         image_cards = [self.index.chunk(f"IMAGE-CARD-{iid}") for iid in image_ids
                        if iid in self.images_by_id and f"IMAGE-CARD-{iid}" in self.index.by_id]
@@ -753,9 +953,18 @@ class RagService:
             # Broad source-comparison notes can distract from a simple causal
             # question. Keep complete main passages; explicit comparisons keep
             # the notes through the normal route.
-            chunks = [c for c in chunks if c["source_type"] != "CURATOR_NOTE"][:4]
+            chunks = [c for c in chunks if c["source_type"] != "CURATOR_NOTE"]
+            if cause_v2:
+                chunks = drop_redundant(chunks)
+                ids = {c["chunk_id"] for c in chunks}
+                candidates = chunks + [c for c in drop_redundant(ranked_pool) if c["chunk_id"] not in ids]
+                chunks = chunks[:4]
+            else:
+                chunks = chunks[:4]
+                candidates = list(chunks)
+            cues = causal_cues if cause_v2 else (lambda text: len(_CAUSAL_EVIDENCE.findall(fold(text))))
             if answer_plan["kind"] == "cause":
-                chunks.sort(key=lambda c: -len(_CAUSAL_EVIDENCE.findall(fold(c["content"]))))
+                chunks.sort(key=lambda c: -cues(c["content"]))
                 causal_primary_id = chunks[0]["chunk_id"] if chunks else None
                 if len(chunks) > 2:
                     # Pair the causal passage with historical background instead
@@ -785,6 +994,9 @@ class RagService:
                         # later first-person testimony and counteractions.
                         chunks = [*[c for c in opening
                             if c["chunk_id"] != primary_chunk["chunk_id"]], primary_chunk]
+                chunks = (keep_verified_causes(chunks, candidates, scores={h.chunk_id: h.score for h in hits})
+                          if cause_v2
+                          else keep_verified_cause(chunks, candidates))
         chunks = self.index.expand_with_neighbors(chunks, n_top=prof.expand) if prof.expand else chunks
         temporal_focus = []
         if self.s.rag_guide_mode and question_intent in {"lookup", "time", "architecture", "followup"}:
@@ -867,6 +1079,9 @@ class RagService:
                             focus=focus_terms(message) if compact else None)
         trace["context"] = ctx.text
         trace["context_truncated"] = ctx.truncated
+        money_note = vnd_translation_note(ctx.text, lang)
+        if self.s.rag_guide_mode and money_note:
+            answer_plan["requirements"].append(money_note)
         if causal_primary_id:
             primary = next((label for label, chunk in ctx.source_map.items()
                 if chunk["chunk_id"] == causal_primary_id), None)
@@ -1012,6 +1227,15 @@ class RagService:
                     for failure in failures for year in _YEAR.findall(failure)}
                 if year_support:
                     feedback += "\nCác đoạn thực sự có mốc năm này (mảng rỗng nghĩa là không có): " + json.dumps(year_support)
+                if any(f.startswith("ungrounded_numbers:") for f in failures):
+                    feedback += ("\nSố tiền phải giữ đúng giá trị và loại tiền của nguồn khi dịch (vd. 3 tỷ đồng = "
+                                 "30亿越南盾 = 3 billion VND); không đổi sang tiền khác.")
+                if "effect_not_in_cited_source" in failures:
+                    feedback += ("\nCâu hỏi hỏi thời điểm CÓ HIỆU LỰC: chỉ trả lời bằng đoạn ghi rõ hiệu lực; "
+                                 "giờ/ngày ký không phải thời điểm hiệu lực. Không có đoạn như vậy thì trả statements=[].")
+                if "completion_status_not_in_cited_source" in failures:
+                    feedback += ("\nKhông kết luận đã xong hay chưa xong khi nguồn không nói; chỉ nêu mốc nguồn ghi "
+                                 "(vd. ngày phê duyệt dự án) và nói nguồn chưa ghi kết quả hoàn thành.")
                 if v.get("actor_feedback"):
                     feedback += ("\nKiểm chủ thể (actor/quote): " + " | ".join(v["actor_feedback"]) +
                                  "\nViết lại để mỗi hành động và mục đích thuộc đúng chủ thể mà câu nguồn nêu.")

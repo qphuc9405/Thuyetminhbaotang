@@ -263,7 +263,7 @@ class RetrievalIndex:
             attributions = [name for name in ("cuc di san", "bao nhan dan", "quan doi nhan dan", "hb4524", "vov5")
                             if name in folded_query]
             article = re.search(r"\b(?:dieu|article)\s+(\d+)\b", folded_query)
-            specific_groups = [alts for key, alts in qp["groups"] if key in {"river_mouth", "paint", "team76"}]
+            specific_groups = [alts for key, alts in qp["groups"] if key in {"river_mouth", "paint", "team76", "effective"}]
             years = set(re.findall(r"\b(?:18|19|20)\d{2}\b", query))
             for i in np.flatnonzero(fused):
                 chunk = self.chunks[i]

@@ -6,7 +6,7 @@
 
 - 731 chunks từ snapshot `museum-guide/data/imports/five-areas/deploy/museum-five-areas.db`. SHA-256 `d2efa7642da3d49e2b54655327789c250c15b15887e03f7698b4b0b8312ff18a`.
 - Ollama cục bộ `qwen2.5:3b`, chế độ offline. Truy xuất `hybrid(chroma:intfloat/multilingual-e5-small)`. Reranker tắt.
-- [Bộ câu hỏi](museum-guide/tests/evaluation/rag_test_dataset_bridge.json) và [script chạy](museum-guide/scripts/run_bridge_rag_eval.py). SHA-256 bộ câu hỏi `30c23e229512ef436dfc17d1e878d7ef7dbba2fe204197980b8068df0a1ed1fd`.
+- [Bộ câu hỏi](../../../museum-guide/tests/evaluation/rag_test_dataset_bridge.json) và [script chạy](../../../museum-guide/scripts/run_bridge_rag_eval.py). SHA-256 bộ câu hỏi `30c23e229512ef436dfc17d1e878d7ef7dbba2fe204197980b8068df0a1ed1fd`.
 - Dùng app FastAPI hiện tại với kho SQLite chỉ đọc và SQLite tạm cho hội thoại. Mỗi ca có một session mới. BR-16 đến BR-19 gửi thêm một câu mở đầu trong cùng session. BR-20 mở mục `450-tam-van` trong vùng Cầu.
 - Đơn vị nguồn đối chiếu theo ID nguồn, ID chunk và metadata trang khi có. Một đơn vị có thể có nhiều chunk thay thế. R@5 là độ phủ đơn vị ở năm kết quả đầu. Cột Ngữ cảnh đo độ phủ trong context thực tế. Điểm Trích dẫn là trung bình độ chính xác và độ phủ chunk đã trích. Câu có đáp án mà thiếu trích dẫn nhận 0 ở mục này.
 - Hành vi đối chiếu trạng thái từ chối và các nhóm từ khóa với câu có đáp án. Chất lượng được soát tay theo từng câu và chứng cứ ở ba mức 0%, 50% hoặc 100%. Với câu thiếu bằng chứng, bỏ qua điểm retrieval và kiểm tra phản hồi có từ chối cũng như có viện dẫn chứng cứ cho dữ kiện thiếu hay không. Điểm mỗi câu là trung bình các thành phần áp dụng. Điểm nhóm và điểm tổng là trung bình từng câu. Khi tính điểm từ khóa, ký hiệu m và từ mét được chuẩn hóa trước khi so khớp.
@@ -372,7 +372,7 @@ Các mã dưới đây theo thứ tự top 5 và thứ tự nhãn khi ghép ng�
 
 ## Chạy lại
 
-[Trace đầy đủ của lần chạy](museum-guide/data/runtime/bridge-rag-eval/traces.jsonl) được lưu trong thư mục runtime cục bộ. Runner hiện sao chép Chroma vào thư mục tạm để tách chỉ mục làm việc khỏi chỉ mục dùng chung.
+[Trace đầy đủ của lần chạy](../../../museum-guide/data/runtime/bridge-rag-eval/traces.jsonl) được lưu trong thư mục runtime cục bộ. Runner hiện sao chép Chroma vào thư mục tạm để tách chỉ mục làm việc khỏi chỉ mục dùng chung.
 
 Từ thư mục gốc của workspace, với Ollama cục bộ và cấu hình archive/Chroma của snapshot tương ứng. Runner ghi JSONL mới gồm kết quả API, truy xuất, context và phản hồi Ollama để soát lại. Có thể thêm `--only BR-21 BR-22` để kiểm tra riêng các câu đối chiếu nguồn.
 

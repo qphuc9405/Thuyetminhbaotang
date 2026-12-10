@@ -1,6 +1,6 @@
 {
  "meta": {
-  "_comment": "Bộ câu hỏi đánh giá RAG độc lập. Đáp án tham chiếu được biên soạn từ văn bản sách (đối chiếu OCR trang in nêu trong expected_pages) và tóm tắt văn kiện ngoài, KHÔNG lấy từ trí nhớ LLM. Trang là trang IN của sách. Chưa được chuyên gia lịch sử kiểm duyệt độc lập (xem PROJECT_STATUS.md).",
+  "_comment": "Bộ câu hỏi đánh giá RAG độc lập. Đáp án tham chiếu được biên soạn từ văn bản sách (đối chiếu OCR trang in nêu trong expected_pages) và tóm tắt văn kiện ngoài, KHÔNG lấy từ trí nhớ LLM. Trang là trang IN của sách. Chưa được chuyên gia lịch sử kiểm duyệt độc lập (xem docs/bao-cao/trien-khai/PROJECT_STATUS.md).",
   "version": 2,
   "n_answerable": 49,
   "n_unanswerable": 11,

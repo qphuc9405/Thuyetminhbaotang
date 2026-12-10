@@ -560,3 +560,196 @@ Nguyên nhân thật của Q200-058/074/137 không phải thiếu glossary: `rag
 - Q200-103 (生效) chưa có chunk vàng trong top 6 dù đã thêm nhóm `effective`.
 - Không đổi: retrieval eval cũ (recall@5 0.726, MRR 0.578), conversation gate 41/43, 21/23 follow-up.
 - Pytest backend: 292 passed, 12 skipped. Chưa đo lại bằng Groq.
+
+### Q200-008/025: ngữ cảnh câu "vì sao" và phe người kể (08/12 tối)
+
+Nguyên nhân: với câu `cause`, `rag_service` xếp top-4 theo số từ nối nguyên nhân (`_CAUSAL_EVIDENCE`). Hồi ký SRC004-L020
+("nhằm", "nhắc nhớ") thắng, sau đó luật lấy đoạn mở bài của bài báo thay hết chỗ, nên đoạn đã duyệt KC-879 ("lan can xanh và
+vàng trên cầu phục dựng tái hiện ký ức về chia cắt", trả lời thẳng câu hỏi) bị loại. Model chỉ còn lời kể xưng "ta/địch"
+và gán hành động của "ta" (phía bà Hương) cho "phía Nam", dù L020 gọi tên "chính quyền miền Nam" là bên kia.
+Lưu ý dữ liệu: các nguồn lệch nhau về màu từng nửa cầu (SRC004-L001: miền Nam sơn xanh trước; KC-879: nửa Bắc xanh, nửa Nam
+vàng; NOTE-06 ghi SRC001 khác về thời điểm/màu). Chưa sửa dữ liệu, cần người dùng/tài liệu kiểm chứng quyết định.
+
+Sửa:
+- `rag_service.keep_verified_cause`: nếu ngữ cảnh câu "vì sao" chưa có đoạn `reviewed_verified`, thêm đoạn đã duyệt đầu tiên
+  trong top-4 có từ nối nguyên nhân (không thay đoạn nguyên nhân chính).
+- `guide_response.ACTOR_PROMPT`: thêm quy tắc "ta/chúng ta/我们" là phía người kể, "địch/họ" là phía bên kia; khi đoạn đã gọi
+  tên bên kia thì không gán hành động của người kể cho bên đó; không rõ phe thì thuật lại là lời kể của nhân chứng.
+- Test `test_cause_context_keeps_a_verified_causal_passage`. Pytest backend 293 passed, 12 skipped.
+
+Đo ngoại tuyến (`eval-runs/2026-12-08-q200-gate-cause`): ngữ cảnh chứa chunk vàng 158→162/185 (vi 111→114, zh 24→25), đủ từ
+khoá trong ngữ cảnh 165→167; mới có ngữ cảnh đúng: Q200-008, 025, 069, 086. Câu tới LLM 184/185, chặn câu ngoài kho 9/15,
+conversation gate 41/43, 21/23 không đổi.
+
+Chưa đo Groq (quota 08/12 đã dùng ~175K từ 19:25). Lệnh đo lại các câu đã đổi (~45K token), chạy sau ~20:10 ngày 09/12:
+`SUBSET=all DELAY=70 scripts/run_q200_llm_batch.sh data/imports/eval-runs/2026-12-09-q200-llm-fix Q200-008 Q200-025 Q200-058 Q200-069 Q200-074 Q200-086 Q200-103 Q200-137 Q200-144 Q200-148`
+(SUBSET=all vì một số câu ngoài llm_subset). Sau đó đo lại RAG-028/047 vì ACTOR_PROMPT đổi.
+
+### Groq đo lại 10 câu đã sửa (08/12 22:15, `eval-runs/2026-12-09-q200-llm-fix`, không 429)
+
+| Câu | Trước | Sau |
+|---|---|---|
+| Q200-008 vi vì sao sơn xanh-vàng | đảo phe, thiếu "chia cắt" | đúng phe (thuật theo bà Hương), trích KC-879 "tái hiện ký ức chia cắt"; câu đầu trích S3 (L020) cho chi tiết màu từng nửa vốn lấy từ KC-879 |
+| Q200-025 zh | (ngữ cảnh thiếu chunk vàng) | đúng, trích KC-879; viết lệch "1952年桥梁分为北段和南段" (nguồn: cầu 1952 chia hai phần trong thời kỳ giới tuyến) |
+| Q200-058 zh | từ chối sai | đúng |
+| Q200-069 vi | (ngữ cảnh thiếu chunk vàng) | đúng |
+| Q200-074 zh | từ chối sai | đúng (印度、波兰、加拿大) |
+| Q200-086 vi | thiếu "tái diễn chiến sự" | đủ ý, trích KC-3142 |
+| Q200-103 zh 生效 | sai | **vẫn sai**: "7月20日24时生效" — nguồn trích (KC-4ca0, KC-a15d) chỉ ghi giờ KÝ 24h 20/7; KC-a8dda (hiệu lực 24h 22/7) không vào ngữ cảnh |
+| Q200-137 vi Bến đò B | từ chối sai | trả lời được, nhưng câu đầu "chưa được tu bổ xong" là suy diễn; nguồn chỉ có QĐ phê duyệt 9/10/2025 |
+| Q200-144 zh tổng đầu tư | (chưa đo) | **sai**: "3 亿元人民币"; nguồn ghi 3 tỷ đồng (VND; 3 tỷ = 30亿越南盾). Kiểm số chỉ so "3" nên không bắt |
+| Q200-148 vi quê bà Chẩm | (ngữ cảnh thiếu chunk vàng) | đúng |
+
+Hướng sửa còn lại:
+- Q200-144: kiểm đơn vị tiền tệ và bậc số (tỷ/triệu ↔ 亿/万, đồng ↔ 越南盾/VND/dong). Số trong câu trả lời có đơn vị tiền
+  khác nguồn (元/人民币/美元/$) hoặc sai bậc → `ungrounded_numbers` → sửa lại 1 lượt/từ chối. Thêm vào prompt dịch: giữ đơn vị
+  tiền gốc.
+- Q200-103: câu hỏi "khi nào có hiệu lực" mà đoạn được trích không có "hiệu lực/生效/effect" → cảnh báo, sửa lại hoặc từ chối;
+  đẩy KC-a8dda lên (đoạn có "hiệu lực" + năm khớp) khi nhóm glossary `effective` khớp.
+- Q200-137: câu hỏi tiến độ ("xong chưa", "đã ... chưa") — yêu cầu chỉ nêu mốc có trong nguồn, không kết luận chưa/đã xong
+  khi nguồn không nói.
+
+### Sửa Q200-144 (tiền tệ), Q200-103 (hiệu lực), Q200-137 (tiến độ) (08/12 khuya)
+
+Code (`rag_service.py`, tất cả nằm trong `validate_llm_output` nên áp cho từng statement của guide mode):
+- `money_facts`: quy số tiền về (giá trị đầy đủ, mã tiền): "3 tỷ đồng" = (3e9, vnd), "3亿元人民币" = (3e8, cny),
+  "30亿越南盾" = (3e9, vnd). Chỉ nhận số có đơn vị tiền hoặc "tỷ"; bỏ "đồng chí/đồng bào/đồng thời", "1万人".
+  Sai giá trị hoặc loại tiền → `ungrounded_numbers:` → sửa 1 lượt rồi từ chối.
+- `vnd_translation_note`: câu trả lời en/zh mà ngữ cảnh có tiền VND → thêm yêu cầu nêu sẵn dạng đúng
+  (vd. "3,000,000,000 VND = 30亿越南盾"), chỉ đổi đơn vị của số trong nguồn.
+- `effect_not_in_cited_source`: câu hỏi "hiệu lực/生效/take effect" mà đoạn được trích không có chữ hiệu lực. Thêm yêu cầu
+  "giờ ký không phải giờ hiệu lực"; nhóm glossary `effective` được cộng điểm focus trong `retrieval_service`
+  (KC-a8dda hạng 8→4).
+- `completion_status_not_in_cited_source`: câu hỏi tiến độ ("xong chưa", "完成了吗"...) mà câu trả lời khẳng định đã/chưa
+  xong trong khi nguồn không có câu khẳng định hoàn thành. Bỏ qua mệnh đề dè dặt ("chưa chứng minh/không xác nhận ... đã
+  hoàn thành") ở cả câu trả lời lẫn nguồn; chuẩn hoá khoảng trắng hẹp U+202F mà model hay chèn. Thêm yêu cầu chỉ nêu mốc.
+- Gợi ý sửa riêng cho 3 cảnh báo trên trong vòng repair.
+- 8 test mới; pytest backend 299 passed, 12 skipped.
+
+Kiểm bắt nhầm: chấm lại mọi câu trả lời Groq đã lưu (06/12, b1, b2, llm-fix): chỉ bắt Q200-103 (cả 3 lần), Q200-137 và
+Q200-144 bản sai; không câu đúng nào bị bắt. Gate Q200 (`2026-12-09-q200-gate-checks`): ngữ cảnh có chunk vàng
+162→163/185 (zh 25→26), đủ từ khoá 167→168; conversation gate không đổi.
+
+Groq (`2026-12-09-q200-llm-checks`, `-checks2`):
+- Q200-103: "停战协定于1954年7月22日24时（日内瓦时间）生效。" trích KC-a8dda — đúng.
+- Q200-137: "Các nguồn không ghi nhận Bến đò B đã hoàn thành tu bổ; chỉ có Quyết định 1949/QĐ‑UBND ngày 9/10/2025 phê
+  duyệt dự án tu bổ" — đúng (còn thừa "(S4)" trong lời).
+- Q200-144: lần đầu bị bắt và từ chối (sửa lại vẫn ra 亿元); sau khi thêm `vnd_translation_note`:
+  "B渡口修缮项目的总投资为3,000,000,000 VND。" — đúng nhưng trượt từ khoá dataset.
+- Dataset Q200-144 `answer_keywords` có biến thể sai "3万亿" (= 3 nghìn tỷ) và thiếu "3,000,000,000"; chờ người dùng duyệt sửa.
+
+### Kiểm chứng màu sơn cầu Hiền Lương (08/12, tai-lieu-kiem-chung, chỉ đề xuất — chưa nhập kho)
+
+- 9-11-1958, Đội 337 (10 người) sơn lại nâu đỏ: chỉ SRC001 (dẫn công điện 4-1-1959 và The Nation 6-5-1960); "10 thợ" trong VnExpress
+  27-3-2014 là chú thích ảnh đợt sơn 2014, không xác nhận năm 1958 (rag-chatbot phát hiện khi nhập). Mốc 1956 và "đội 20 người" chỉ có trong lời kể bà Hương.
+- Lời bà Hương có 2 bản lệch: Dân trí 21-7-2024 (= SRC004) kết thúc 1960 với xanh–vàng; Nhân Dân 25-4-2022 kết thúc
+  ~1962–1963 với cầu một màu xanh.
+- "Bắc xanh / Nam vàng" giai đoạn 1960–1967: chỉ báo chí từ 2014 (dẫn BQL di tích, tham vấn nhân chứng), chưa có nguồn
+  cùng thời. Infonet 2022 ghi Nam đổi sang nâu. KC-879 (reviewed_verified) chỉ là mô tả du lịch.
+- Phục dựng cầu: khởi công 2001, khánh thành 2008 (Cục Di sản, WEB006) → hai mốc đều đúng. Phục hồi màu xong cuối 3/2014:
+  Bắc xanh, Nam vàng (VnExpress, Dân trí 27-3-2014; TT&VH 11-4-2014; Vietnam News 30-4-2014).
+- Nguồn mới đề xuất: Dân trí 27-3-2014, VnExpress 27-3-2014, TT&VH 11-4-2014, Nhân Dân 25-4-2022, Báo Vĩnh Long
+  10-11-2018, Infonet 23-4-2022 (đối chứng), The Press 7-7-1960 (bị chặn, cần mở tay); bổ sung URL/tác giả/ngày cho SRC004
+  (Dân trí 21-7-2024, Nhật Anh). Có bản nháp NOTE-06 mới (~170 từ). Chờ người dùng duyệt.
+
+### Nhập kho màu sơn cầu: thay NOTE-06 và thêm 5 bài báo (08/12 khuya, rag-chatbot)
+
+- Kho làm việc `museum-guide/data/imports/museum.db`; backup trước khi ghi:
+  `museum.db.kb-backups/before-paint-2026-12-08.sqlite3`. Không có backend ở cổng 8077/8078.
+- **NOTE-06** (NOTE01, CURATOR_NOTE): thay `content` bằng văn bản người dùng duyệt, tính lại `folded` bằng
+  `text_utils.fold` (UPDATE trực tiếp SQLite vì NOTE01 là ghi chú biên soạn, không do importer quản lý; CLI không có
+  lệnh sửa). Giữ chunk_id, tiêu đề, trạng thái, keywords, quan hệ. Đồng bộ cùng văn bản vào
+  `knowledge_base/chunks.json` và `scripts/curation_supplement.py`. `reindex`: upserted 1 (NOTE-06), Chroma 847 bản ghi,
+  dense ready.
+- **Nguồn mới** (WEB_ARTICLE, secondary, `zone_id=bridge`, trích nguyên văn, bản tải ở
+  `data/imports/paint-2026-12-08/raw/`, JSON nhập ở `.../json/`): WEB021 Dân trí 27/3/2014 (3 đoạn), WEB022 VnExpress
+  27/3/2014 (4 đoạn, toàn bộ là chú thích ảnh phóng sự), WEB023 TT&VH 11/4/2014 (2), WEB024 Nhân Dân 25/4/2022 (6, ghi
+  chú "Bài báo thuật lại lời kể nhân chứng Nguyễn Thị Hương"), WEB025 Báo Vĩnh Long 10/11/2018 (1). Tổng 16 đoạn.
+  Dòng nguồn WEB021–025 được tạo trước trong `sources` theo `sources.json` để importer dùng `existing_source_id`
+  (giống WEB009–020). Batch import `54474faa262a4eb8a3f232f711f60c09` (đã rollback hai lô nháp trước đó để không để lại
+  đoạn superseded).
+- **Trạng thái kiểm chứng: `pending_review`** cho cả 5 nguồn. Chưa chạy `kb review --status approved`: chờ người dùng
+  đối chiếu bảng đoạn trích rồi trả lời "duyệt". `indexed` trả mã 2 (chờ duyệt) đúng như thiết kế.
+- Đo: pytest backend 299 passed, 12 skipped. Gate Q200 (`eval-runs/2026-12-09-q200-gate-paint`) giữ nguyên mốc:
+  ctx vàng 163/185, từ khoá 168/185, reach_llm 184/185, refuse_blocked 9/15, Recall@5 0,914, MRR 0,736. Q200-008/025
+  không đổi (NOTE-06 vẫn trong ngữ cảnh). NOTE-06 mới (có mốc 2001/2008) thay NOTE-07 trong ngữ cảnh Q200-003/190, thêm
+  vào Q200-015; không câu nào đổi kết quả. Conversation gate (`2026-12-09-conversation-gate-paint`) 41/43, nối tiếp 21/23,
+  giống mốc.
+- Publish lại `data/published/museum-guide.db`: 64 nguồn, 1007 đoạn tổng, 847 đủ điều kiện; cập nhật README.md, CLAUDE.md.
+  Sau khi người dùng duyệt 5 nguồn: `review` → `reindex --apply` → `indexed` → gate lại → publish lại (eligible 863).
+
+### Duyệt WEB021, WEB022 (08/12 23:30, người duyệt qphuc9405)
+
+- `kb review --status approved` WEB021 (3 chunk), WEB022 (4 chunk; ghi chú: chú thích "10 thợ, ba tuần" là đợt sơn 2014),
+  `reindex --apply`, `indexed` OK. Sao lưu: `museum.db.kb-backups/before-review-web021-022-2026-12-08.sqlite3`.
+  WEB023–025 vẫn pending_review. Chưa publish lại (snapshot công khai vẫn 847 eligible).
+- Gate Q200 (`2026-12-09-q200-gate-web021-022`): ctx vàng 163→161 (Q200-008, 025 mất KC-879 và từ khoá "chia cắt"),
+  recall@5 0.914→0.897, MRR 0.736→0.716 do chunk WEB021/022 đứng trước gold ở các câu cầu (006, 007, 011, 021, 024) —
+  chunk mới liên quan nhưng chưa có trong gold. Conversation gate 41/43, 21/23 không đổi.
+- Groq (`2026-12-09-q200-llm-web021-022`): Q200-007, 021 đúng (Bắc xanh / Nam vàng, trích KC-879 + WEB021/022).
+  Q200-008 nêu được lý do phục dựng (điểm nhấn, ý nghĩa thống nhất) nhưng sai quan hệ thời gian "Trong giai đoạn sau 1960,
+  phía bờ Bắc đã sơn lại" (nguồn: kéo dài đến 1960), không nêu năm 2014, viết lỗi "Haiền Lương". Q200-025 kể lịch sử
+  nhưng không trả lời lý do sơn lại hiện nay. Nguyên nhân: ngữ cảnh câu "vì sao" chỉ còn 2 chunk WEB021/022; KC-879
+  không được giữ vì `keep_verified_cause` chỉ thêm khi ngữ cảnh chưa có đoạn đã duyệt.
+
+### Ngữ cảnh câu "vì sao" sau khi duyệt WEB021/022 — `RAG_CAUSE_CONTEXT=v2` (09/12 23:00–23:30, rag-chatbot)
+
+Nguyên nhân (trace ngoại tuyến): với Q200-008/025, 4 ứng viên đầu đều là WEB021/022 và KC-879 đứng hạng 7 (008) / 9 (025),
+ngoài top-6. Ba lỗi chồng nhau trong bước chọn ngữ cảnh câu `cause`:
+1. KC-6c82 (VnExpress) và KC-04af (Dân trí) là cùng một bản tin (55–59% bộ ba từ trùng) nhưng chiếm cả hai chỗ ngữ cảnh.
+2. `_CAUSAL_EVIDENCE` chạy trên chữ đã bỏ dấu nên "vĩ tuyến", "vị trí" bị đếm là "vì" (KC-c49f, KC-6657 được 1–2 điểm
+   "nguyên nhân" chỉ nhờ "vĩ tuyến"). Q200-183 trước đây đúng là nhờ may.
+3. `keep_verified_cause` chỉ thêm đoạn đã duyệt khi ngữ cảnh chưa có đoạn đã duyệt nào; WEB021/022 đã duyệt nên KC-879 bị loại.
+
+Sửa (`backend/app/services/rag_service.py`, sau cờ mới `RAG_CAUSE_CONTEXT`, `config.py`/`.env.example`; v1 = hành vi cũ):
+- `causal_cues()`: đếm "vì/bởi vì/cho nên/(là|có lẽ|có thể|chính|một phần|phần lớn) do" trên chữ có dấu, các cụm còn lại
+  như cũ; "do" đứng một mình (do Pháp xây) không tính.
+- `drop_redundant()`: bỏ đoạn có >= 50% bộ ba từ đã nằm trong đoạn xếp trên (bản tin trùng).
+- `keep_verified_causes()`: giữ tới 2 đoạn `reviewed_verified` có từ nối nguyên nhân, mỗi đoạn một nguồn, không trùng nội
+  dung, điểm truy hồi >= 0,75 điểm đoạn đầu (đoạn đúng đo được 0,78–0,94; đoạn lạc đề 0,61–0,68). Không bỏ đoạn đã chọn.
+- Câu `cause` lấy top-10 thay vì top-6 làm nhóm ứng viên (Recall@5 không đổi; MRR chỉ đổi vì vàng hạng 7–9 nay có rr > 0).
+- Không đổi kiểm chứng bằng chứng, prompt hay lời model. Mặc định `v2` sau khi đo (đặt `RAG_CAUSE_CONTEXT=v1` để quay lại).
+- Test `test_cause_context_v2_keeps_independent_verified_causes`. Pytest backend: 300 passed, 12 skipped.
+
+Gate ngoại tuyến (so `2026-12-09-q200-gate-web021-022` → `2026-12-09-q200-gate-cause-v2`):
+
+| Chỉ số | web021-022 | cause-v2 |
+|---|---|---|
+| ngữ cảnh có chunk vàng | 161/185 | 167/185 (vi 113→118, zh 25→26) |
+| đủ từ khoá trong ngữ cảnh | 166/185 | 172/185 |
+| câu tới LLM / chặn câu ngoài kho | 184/185, 9/15 | 184/185, 9/15 |
+| Recall@5 / MRR | 0,897 / 0,716 | 0,897 / 0,718 |
+
+Mới có ngữ cảnh đúng: Q200-008, 025, 051, 110, 117, 154; không câu nào mất. Conversation gate
+(`2026-12-09-conversation-gate-cause-v2`, so `-paint`): 41/43, nối tiếp 21/23 giữ nguyên; từ khoá ngữ cảnh 36→37/43 (C16-1).
+
+Groq (`2026-12-09-q200-llm-cause-v2`, `-r2`, `2026-12-09-rag-cause-v2`; v1 prompt, không fallback Ollama, DELAY=70; 7 lượt,
+một 429 theo phút ở Q200-008 được app tự thử lại sau 6 s, không 429 theo ngày):
+- Q200-007, 021: đúng (Bắc xanh / Nam vàng; trích KC-6c82, KC-04af, KC-879).
+- Q200-008: đúng phe (bà Hương sơn lại khi "phía đối phương" tạo hai màu, trích L020) và lý do hiện nay "phục dựng để tái hiện
+  ký ức thời kỳ chia cắt" (KC-879). Hết lỗi "sau 1960". Vẫn không nêu 2014: đoạn có năm (KC-3c6b) hạng 11, ngoài nhóm ứng viên.
+- Q200-025: lần 1 nêu đúng mục đích phục dựng ("旨在突出统一与领土完整的意义") nhưng ghép việc Bắc đổi đỏ→xanh thời chia cắt
+  vào "quyết định phục dựng" (lỗi quan hệ thời gian của model; KC-04af kể cả hai thời kỳ trong một đoạn). Lần 2 đúng ý chính
+  (phục dựng nhằm giáo dục ý nghĩa thống nhất, tái hiện ký ức, trích KC-04af + KC-879) nhưng viết lỏng "北岸决定" và
+  "1952年分割时期的涂装方案".
+- RAG-028 (zh): đúng chủ thể (miền Nam sơn trước, phía Bắc sơn lại để cầu một màu, trích L001/L004/L020); sai tên người kể
+  "胡氏老人" (đúng: Nguyễn Thị Hương).
+- RAG-047: đúng chủ thể nhưng đơn giản (trích KC-6c82: bờ Bắc sơn xanh, bờ Nam sơn vàng; 1954–1967 hai bên quản lý).
+
+"Haiền Lương" (Q200-008 lượt trước): không có lớp kiểm tên riêng/địa danh trong `validate_llm_output` (chỉ năm, số, tiền,
+hiệu lực, tiến độ, trích dẫn, ngôn ngữ, chủ thể). Trong 242 câu trả lời Groq đã lưu chỉ gặp 1 lần (lỗi sinh ngẫu nhiên);
+"Hiển Lương" 6 lần là do 120 đoạn OCR trong kho viết như vậy. Không thêm hậu xử lý; prompt đã yêu cầu giữ tên riêng thống nhất.
+
+Gate giảm Recall@5 sau khi duyệt WEB021/022 chỉ do Q200-008, 021, 025 (vàng KC-879 rơi khỏi top-5); 006, 007, 011, 020, 024 chỉ
+giảm MRR. Đề xuất gold (chờ người dùng duyệt, chưa sửa dataset):
+- Q200-007, Q200-021 (màu hai nửa cầu thời chia cắt): thêm `also_relevant_chunk_ids` KC-6c82 (WEB022) và KC-04af (WEB021)
+  — nêu Bắc xanh / Nam vàng; không thay KC-879 vì chỉ KC-879 có "vạch trắng".
+- Q200-008, Q200-025 (vì sao lan can bây giờ xanh-vàng): thêm KC-6c82, KC-04af (lý do phục dựng: tạo điểm nhấn, giáo dục ý
+  nghĩa thống nhất) và KC-3c6b (WEB021, mốc 2014, "nhằm nêu bật giá trị và ý nghĩa thống nhất") — đề xuất đưa vào
+  `expected_chunk_ids` cùng KC-879 vì trả lời thẳng "bây giờ"; nếu muốn giữ nguyên Recall thì để ở `also_relevant`.
+  Có thể thêm `answer_keywords` biến thể "thống nhất" / "điểm nhấn".
+- Q200-006 (cầu đầu tiên 1928, gỗ), Q200-011 (bố cục không gian), Q200-024 (tải trọng 18 tấn): KHÔNG thêm — KC-3c6b/04af/6c82/
+  bbb2 không chứa đáp án; đây là xếp hạng sai (khớp từ "lần đầu tiên", "khu di tích", "1952 … 178 m").
+
+Còn mở: Q200-008 thiếu mốc 2014; Q200-025 dễ trộn hai thời kỳ trong KC-04af; tên người kể trong câu zh (RAG-028);
+xếp hạng WEB021/022 quá cao ở câu không hỏi về màu sơn (006, 011, 024).

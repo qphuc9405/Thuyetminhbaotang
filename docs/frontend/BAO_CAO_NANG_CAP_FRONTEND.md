@@ -1,6 +1,6 @@
 # Báo cáo nâng cấp frontend: trợ lý ảo và thuyết minh thông minh đa ngôn ngữ
 
-Ngày 28/11/2026. Làm theo `docs/PROMPT_CLAUDE_CODE_FRONTEND.md`, nội dung lấy từ `docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md`.
+Ngày 28/11/2026. Làm theo `docs/prompt/PROMPT_CLAUDE_CODE_FRONTEND.md`, nội dung lấy từ `docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md`.
 Không thêm thư viện npm nào. Không sửa phần kiểm chứng RAG trong `rag_service.py`. Chưa commit.
 
 ## 1. Trạng thái từng mục
@@ -60,7 +60,7 @@ Test mới:
 | `cd museum-guide/backend && ../../.venv/bin/python -m pytest -q` | `170 passed, 1 warning` (các test `integration` vẫn skip) |
 | `grep -rn "SRC0\|dòng \|Chưa xác định" frontend/src --include=*.tsx` | Chỉ còn chú thích code, hằng số nhận dạng loại nguồn (không hiển thị) và từ thường trong nội dung ("dòng lịch sử", "năm dòng chữ", "dòng sông"). Không còn mã hiển thị cho khách |
 
-**Kiểm tra trực quan (4.4).** Máy không có Playwright, nên tôi dùng Chrome headless sẵn có qua DevTools Protocol, không cài thêm gì. Ảnh lưu trong `docs/screenshots-ui/`, kích thước 390×664 và 1440×900:
+**Kiểm tra trực quan (4.4).** Máy không có Playwright, nên tôi dùng Chrome headless sẵn có qua DevTools Protocol, không cài thêm gì. Ảnh lưu trong `docs/frontend/screenshots-ui/`, kích thước 390×664 và 1440×900:
 - trang chủ
 - popup địa điểm (en)
 - `#bridge` với chat đang mở (có câu trả lời thật từ Ollama)

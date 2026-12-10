@@ -73,7 +73,7 @@ Hai nguồn có mã sẵn được bổ sung đoạn truy xuất dưới chính 
 | [Quyết định 1949/QĐ-UBND phê duyệt tu bổ Bến đò Tùng Luật](https://www1.quangtri.gov.vn/documents/39955/0/Q%C4%90+s%E1%BB%91+1949.pdf/6b290f2b-b04e-90cd-fe61-53fb06f2be53?t=1761182635311) | Đã đối chiếu, có nội dung trong kho. `originals/qd-1949-ben-do-tung-luat.pdf` |
 | [Cổng cầu Hiền Lương bờ Bắc, ảnh của ChieuTimViet](https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_c%E1%BA%A7u_Hi%E1%BB%81n_L%C6%B0%C6%A1ng_b%E1%BB%9D_b%E1%BA%AFc_-_panoramio_(1).jpg) | Đã đối chiếu, có nội dung trong kho. `originals/cong-cau-2010.jpg` |
 
-Tệp [source_audit.json](museum-guide/knowledge_base/tai_lieu_5_khu_vuc/verified/source_audit.json) lưu URL, các lượt dẫn từ Markdown, thời điểm truy cập, SHA-256, đường dẫn hồ sơ local và các mục `needs_review`. Các đường dẫn bản tải trong bảng được tính từ `museum-guide/data/imports/five-areas/`. Các bản toàn văn HTML báo chí hoặc nghiên cứu thiếu căn cứ phát hành lại được dùng để đối chiếu. Kho giữ dữ kiện diễn giải, nguồn và mốc trang thực tế. Ảnh không rõ quyền tái sử dụng được giữ ngoài chỉ mục ảnh.
+Tệp [source_audit.json](../../../museum-guide/knowledge_base/tai_lieu_5_khu_vuc/verified/source_audit.json) lưu URL, các lượt dẫn từ Markdown, thời điểm truy cập, SHA-256, đường dẫn hồ sơ local và các mục `needs_review`. Các đường dẫn bản tải trong bảng được tính từ `museum-guide/data/imports/five-areas/`. Các bản toàn văn HTML báo chí hoặc nghiên cứu thiếu căn cứ phát hành lại được dùng để đối chiếu. Kho giữ dữ kiện diễn giải, nguồn và mốc trang thực tế. Ảnh không rõ quyền tái sử dụng được giữ ngoài chỉ mục ảnh.
 
 ### Trích xuất và chống trùng lặp
 

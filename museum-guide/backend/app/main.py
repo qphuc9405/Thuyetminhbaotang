@@ -9,8 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from pymongo.errors import PyMongoError
 
@@ -42,7 +41,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
             event_links = R.event_chunk_links(db)
             events = R.load_events(db)
         if not chunks:
-            raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem KNOWLEDGE_IMPORT_GUIDE.md.")
+            raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md.")
         app.state.settings = settings
         app.state.account_limits = accounts.AccountLimits()
         app.state.runtime_sessions = runtime_sessions(settings.runtime_db_path, source_engine)
@@ -134,19 +133,6 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
     else:
         app.include_router(tickets.router)
 
-    # Production: phục vụ frontend đã build (frontend/dist) cùng origin -> không cần CORS/proxy. Dev dùng `npm run dev`.
-    dist = Path(settings.images_root) / "frontend/dist"
-    if dist.is_dir():
-        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
-
-        @app.get("/{path:path}", include_in_schema=False)
-        async def spa(path: str):
-            if path.startswith("api/"):
-                return JSONResponse({"error": {"code": "not_found", "message": "Không tìm thấy."}}, status_code=404)
-            f = (dist / path).resolve()
-            if path and dist.resolve() in f.parents and f.is_file():
-                return FileResponse(f)
-            return FileResponse(dist / "index.html")
     return app
 
 

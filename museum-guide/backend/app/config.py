@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     rag_prompt_version: Literal["v1", "v2"] = "v1"
     # Agentic RAG hai pha: pha 1 model gọi tool cục bộ để gom bằng chứng, pha 2 là pipeline hiện có.
     rag_agent_mode: Literal["off", "auto", "always"] = "off"
+    # Ngữ cảnh câu "vì sao": v1 giữ cách chọn cũ (4 đoạn đầu, chỉ thêm đoạn đã duyệt khi chưa có);
+    # v2 lấy nhóm ứng viên sâu hơn, bỏ bản tin trùng lặp, không đếm "vĩ/vị" là "vì", và giữ tới hai đoạn
+    # reviewed_verified có từ nối nguyên nhân từ các nguồn khác nhau (Q200-008/025 sau khi duyệt WEB021/022).
+    rag_cause_context: Literal["v1", "v2"] = "v2"
     rag_agent_max_rounds: int = 3
     rag_agent_budget_s: float = 8.0
     rag_agent_max_passages: int = 8
@@ -106,7 +110,7 @@ class Settings(BaseSettings):
     rag_rerank_timeout_s: float = Field(default=15, gt=0, le=120)
     rag_final_top_k: int = Field(default=5, ge=1, le=20)
     # Cổng bằng chứng, nhánh không có khái niệm đặc thù: cho qua khi một đoạn top-3 có độ phủ >= dense_cov
-    # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem RAG_WORKLOG.md).
+    # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem docs/lo-trinh-nhat-ky/RAG_WORKLOG.md).
     # Bước 7: câu cause/historical_explanation/comparison ghi actor + quote cho mỗi statement, kiểm bằng code.
     rag_actor_check: bool = True
     rag_gate_dense_min: float = Field(default=0.85, ge=0, le=1)

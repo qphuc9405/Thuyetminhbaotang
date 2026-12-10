@@ -1,4 +1,4 @@
-CẬP NHẬT HIỆN TẠI: xem WORKSPACE_FIVE_MINUTE_REPORT.txt cho vé 5 phút và giao diện mới.
+CẬP NHẬT HIỆN TẠI: xem docs/bao-cao/ve-tai-khoan/WORKSPACE_FIVE_MINUTE_REPORT.txt cho vé 5 phút và giao diện mới.
 Nội dung dưới đây lưu thiết kế/lần kiểm tra trước đó.
 
 MONGODB VÀ CỔNG VÉ THAM QUAN — 30/11/2026

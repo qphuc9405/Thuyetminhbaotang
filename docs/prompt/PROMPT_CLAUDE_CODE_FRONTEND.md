@@ -1,6 +1,6 @@
 # Nhiệm vụ cho Claude Code: Nâng cấp frontend thành "trợ lý ảo và thuyết minh thông minh đa ngôn ngữ"
 
-> Cách dùng: đặt file này và `NOI_DUNG_TONG_QUAN_5_KHU_VUC.md` vào thư mục `docs/` của repo, rồi bảo Claude Code: **"Đọc docs/PROMPT_CLAUDE_CODE_FRONTEND.md và thực hiện toàn bộ."**
+> Cách dùng: đặt file này và `docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md` vào thư mục `docs/` của repo, rồi bảo Claude Code: **"Đọc docs/prompt/PROMPT_CLAUDE_CODE_FRONTEND.md và thực hiện toàn bộ."**
 
 ---
 
@@ -25,7 +25,7 @@ Repo này là ứng dụng thuyết minh offline cho Khu di tích Đôi bờ Hi�
 - **Không commit, không push, không pull** (theo `CLAUDE.md`). Người dùng tự commit. Làm việc trên nhánh hiện tại, không tạo nhánh mới trừ khi được yêu cầu.
 - **Không làm yếu kiểm chứng RAG** trong `museum-guide/backend/app/services/rag_service.py`. Phần hiển thị nguồn chỉ đổi cách *trình bày* ở frontend, không đổi dữ liệu hay nhãn mà backend kiểm tra.
 - Mọi chuỗi giao diện mới phải có đủ **vi / en / zh** trong `frontend/src/i18n.tsx` (dùng `tr()` / `useT()`). Không được hardcode tiếng Việt trong component, trừ `AdminPanel.tsx`.
-- Nội dung lịch sử chỉ lấy từ `docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md` hoặc kho tư liệu sẵn có. **Không tự bịa năm, số liệu hay tên người.** Khi dịch sang en/zh, giữ nguyên số liệu và tên riêng.
+- Nội dung lịch sử chỉ lấy từ `docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md` hoặc kho tư liệu sẵn có. **Không tự bịa năm, số liệu hay tên người.** Khi dịch sang en/zh, giữ nguyên số liệu và tên riêng.
 - Cột mới trong runtime DB (nếu có) phải `nullable`.
 - Mọi request thay đổi dữ liệu phải gửi header `X-Museum-Action: 1`. Ở frontend, dùng helper sẵn có.
 - Giữ khả năng tiếp cận: nút tối thiểu 44px, có `aria-label` 3 ngôn ngữ, focus trap trong dialog (dùng lại `VisitDialog` / `Modal` trong `common.tsx`), giữ hỗ trợ `prefers-reduced-motion`.
@@ -59,7 +59,7 @@ Repo này là ứng dụng thuyết minh offline cho Khu di tích Đôi bờ Hi�
 
 ### P0.2. Gợi ý câu hỏi theo ngữ cảnh, đủ 3 ngôn ngữ, có câu hỏi tiếp theo
 **File:** `suggestedQuestions.ts`, `ChatDock.tsx`, `App.tsx`, `Museum.tsx`.
-- Đổi kiểu dữ liệu thành `Record<ZoneId | 'home', Record<Lang, string[]>>`. Lấy nguyên văn mục `questions` (đã có đủ vi/en/zh) của từng khu vực trong `docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md`. Gộp hoặc thay `ZONE_TEXT[...].questions` trong `i18n.tsx` để không bị trùng lặp.
+- Đổi kiểu dữ liệu thành `Record<ZoneId | 'home', Record<Lang, string[]>>`. Lấy nguyên văn mục `questions` (đã có đủ vi/en/zh) của từng khu vực trong `docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md`. Gộp hoặc thay `ZONE_TEXT[...].questions` trong `i18n.tsx` để không bị trùng lặp.
 - Nhà trưng bày: thêm gợi ý theo `topic_id` bằng mục `questions_by_topic` trong cùng file (4 chủ đề × 3 câu × 3 ngôn ngữ), và tuân thủ `constraints` của mục đó.
 - Bỏ điều kiện `lang === 'vi'` ở trang chủ.
 - **Câu hỏi tiếp theo:** sau mỗi câu trả lời thành công (không lỗi, không `insufficient`), hiện 2 câu gợi ý tiếp theo, chọn từ danh sách của ngữ cảnh hiện tại và **loại những câu đã hỏi**.
@@ -80,7 +80,7 @@ Repo này là ứng dụng thuyết minh offline cho Khu di tích Đôi bờ Hi�
 
 ### P0.4. Nội dung tổng quan 5 khu vực
 **File:** `data.ts`, `i18n.tsx`, `App.tsx`.
-- Làm theo bảng "Ánh xạ sang code" ở đầu `docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md`. File đã có sẵn đủ vi/en/zh cho `short` và `description`, **không tự dịch lại**. `home.description` dùng để thay `homeIntroText`.
+- Làm theo bảng "Ánh xạ sang code" ở đầu `docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md`. File đã có sẵn đủ vi/en/zh cho `short` và `description`, **không tự dịch lại**. `home.description` dùng để thay `homeIntroText`.
 - Thêm `description: Record<Lang, string>` vào `ZONE_TEXT`, rồi sửa `App.tsx:261` để hiện `description` theo ngôn ngữ đang chọn, không còn chỉ hiện cho tiếng Việt. `highlights` là tuỳ chọn: hiện dạng danh sách gạch đầu dòng dưới `description` trong popup.
 - Đọc mục `constraints` của từng khu vực và kiểm tra để không chuỗi nào trong code vi phạm.
 - **Xoá mảng `exhibits`** trong `data.ts` (không nơi nào dùng và đang chứa ghi chú nội bộ). Xoá luôn kiểu `Exhibit` nếu không còn dùng.
@@ -133,13 +133,13 @@ Route sâu đã có sẵn: `#bridge`, `#flag`, `#monument`, `#union`, `#museum/t
 1. `cd frontend && npm run build`: không có lỗi TypeScript.
 2. `cd frontend && npx vitest run`: tất cả xanh.
 3. Nếu có sửa backend: `cd museum-guide/backend && ../../.venv/bin/python -m pytest -q`: tất cả xanh (các test `integration` vẫn skip như mặc định).
-4. Kiểm tra trực quan bằng Playwright (Chromium có sẵn, không cài lại). Chạy `./run.sh run-offline` hoặc chạy Vite và FastAPI riêng, sau đó chụp ảnh ở 390×664 và 1440×900 cho: trang chủ, popup một địa điểm (en), `#bridge` với chat đang mở, `#museum/topic-3`, dialog chọn ngôn ngữ, trang QR trong admin. Lưu ảnh vào `docs/screenshots-ui/` và tự xem lại từng ảnh, đối chiếu với các tiêu chí "Đạt khi" ở trên.
+4. Kiểm tra trực quan bằng Playwright (Chromium có sẵn, không cài lại). Chạy `./run.sh run-offline` hoặc chạy Vite và FastAPI riêng, sau đó chụp ảnh ở 390×664 và 1440×900 cho: trang chủ, popup một địa điểm (en), `#bridge` với chat đang mở, `#museum/topic-3`, dialog chọn ngôn ngữ, trang QR trong admin. Lưu ảnh vào `docs/frontend/screenshots-ui/` và tự xem lại từng ảnh, đối chiếu với các tiêu chí "Đạt khi" ở trên.
 5. `grep -rn "SRC0\|dòng \|Chưa xác định" frontend/src --include=*.tsx`: không còn chuỗi nào hiển thị cho khách (trong test và chế độ debug thì được).
 6. Kiểm tra `i18n.tsx`: mọi key mới đều có đủ 3 ngôn ngữ. Viết một test nhỏ duyệt mọi key trong `KEYS` (object `D`) và khẳng định không có giá trị rỗng, trừ `translationNote.vi` vốn rỗng có chủ đích.
 
 ## 5. Báo cáo khi xong
 
-Viết `docs/BAO_CAO_NANG_CAP_FRONTEND.md` (tiếng Việt, ngắn gọn) gồm:
+Viết `docs/frontend/BAO_CAO_NANG_CAP_FRONTEND.md` (tiếng Việt, ngắn gọn) gồm:
 - Bảng **mục → trạng thái (xong / một phần / bỏ qua kèm lý do) → file đã sửa**.
 - Các test đã sửa vì cố ý đổi hành vi, và lý do cho từng test.
 - Kết quả của 4 lệnh kiểm tra (dán dòng tổng kết cuối của mỗi lệnh).

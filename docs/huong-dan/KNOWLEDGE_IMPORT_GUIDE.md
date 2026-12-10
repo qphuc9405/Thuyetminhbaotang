@@ -58,7 +58,7 @@ Có thể đặt tệp metadata cạnh tài liệu. Ví dụ `mau.pdf.meta.json`
 
 Các trường là tùy chọn. Tiêu đề, tác giả được lấy từ thuộc tính PDF hoặc DOCX khi có. Nếu tài liệu thiếu tiêu đề, CLI dùng tên tệp hoặc tiêu đề Markdown. Ngôn ngữ được đoán từ nội dung nếu chưa khai báo. `key` là định danh do người quản lý chọn tại lần import đầu tiên, giúp cập nhật đúng nguồn sau khi đổi đường dẫn. Nếu bỏ qua `key`, CLI dùng đường dẫn tệp để nhận biết bản sửa. Bản sao cùng nội dung hoặc URL chính xác được phát hiện và bỏ qua. ID hiển thị dạng `IMP-…`. `url` được lưu để tra cứu xuất xứ và CLI không truy cập URL.
 
-Đặt tài liệu mới theo [mục lục tư liệu](museum-guide/research_sources/README.md). `check` và `import` đối chiếu tổ hợp ID với `museum-guide/knowledge_base/zones.json`. Chủ đề và hiện vật cần đi kèm `zone_id`. Hiện vật thuộc một trong bốn chủ đề Nhà trưng bày cần cả `topic_id`. Với hiện vật ở gian khánh tiết hoặc câu chuyện, sự kiện ở cấp khu vực, chỉ dùng `zone_id` và `item_id`. Ví dụ trên chỉ minh họa cấu trúc, dữ liệu thử không phù hợp để đưa vào kho phục vụ khách.
+Đặt tài liệu mới theo [mục lục tư liệu](../../museum-guide/research_sources/README.md). `check` và `import` đối chiếu tổ hợp ID với `museum-guide/knowledge_base/zones.json`. Chủ đề và hiện vật cần đi kèm `zone_id`. Hiện vật thuộc một trong bốn chủ đề Nhà trưng bày cần cả `topic_id`. Với hiện vật ở gian khánh tiết hoặc câu chuyện, sự kiện ở cấp khu vực, chỉ dùng `zone_id` và `item_id`. Ví dụ trên chỉ minh họa cấu trúc, dữ liệu thử không phù hợp để đưa vào kho phục vụ khách.
 
 Mẫu tệp JSON độc lập:
 

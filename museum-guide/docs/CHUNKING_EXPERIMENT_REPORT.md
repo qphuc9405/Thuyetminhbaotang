@@ -55,7 +55,7 @@ Cả hai ứng viên giữ đủ **77.742 đơn vị văn bản theo khoảng tr
 
 Một phép thử riêng lấy tiêu đề và ngày của 29 sự kiện làm truy vấn, chỉ chấm đúng khi top 5 có đoạn SRC001 vừa khớp trang in vừa chứa chuỗi đối chiếu. Hybrid **900/150 đạt 27/29**, recursive **25/29**, semantic **25/29**. Số câu có đoạn đúng ở hạng 1 lần lượt là **19, 17, 18**. Cả hai ứng viên mất hit của **EV21** (trụ cờ 38,6 m) và **EV29** (loa 500 W), dù văn bản còn trong kho. Đây là bài dò dựa trên sự kiện đã biên soạn, không phải tập giữ kín.
 
-Chất lượng nối bằng chứng phụ thuộc cả bộ dựng quan hệ, vốn ưu tiên khớp năm trên trang rồi lấy tối đa hai đoạn đầu. Hai ứng viên tìm được đoạn đúng cho **EV21** nhưng mất quan hệ tới đoạn đúng của **EV19**. **EV29** vẫn thiếu quan hệ đúng chuỗi ở cả ba cấu hình, dù chuỗi có trong ít nhất một đoạn trên trang. Năm vị trí thiếu đoạn làm căn cứ trong [kiểm toán dữ liệu](../../DATA_AUDIT_REPORT.md) vẫn thiếu, vì thử nghiệm chỉ chia lại dữ liệu hiện có. [Dựng quan hệ sự kiện](../scripts/build_knowledge_base.py#L166)
+Chất lượng nối bằng chứng phụ thuộc cả bộ dựng quan hệ, vốn ưu tiên khớp năm trên trang rồi lấy tối đa hai đoạn đầu. Hai ứng viên tìm được đoạn đúng cho **EV21** nhưng mất quan hệ tới đoạn đúng của **EV19**. **EV29** vẫn thiếu quan hệ đúng chuỗi ở cả ba cấu hình, dù chuỗi có trong ít nhất một đoạn trên trang. Năm vị trí thiếu đoạn làm căn cứ trong [kiểm toán dữ liệu](../../docs/bao-cao/du-lieu/DATA_AUDIT_REPORT.md) vẫn thiếu, vì thử nghiệm chỉ chia lại dữ liệu hiện có. [Dựng quan hệ sự kiện](../scripts/build_knowledge_base.py#L166)
 
 ### Metadata và khả năng tương thích
 

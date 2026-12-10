@@ -3,7 +3,7 @@ import type { Lang } from './i18n';
 
 type Qs = Record<Lang, string[]>;
 
-// Nguyên văn mục `questions` trong docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md – không tự dịch lại.
+// Nguyên văn mục `questions` trong docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md – không tự dịch lại.
 export const suggestedQuestions: Record<ZoneId | 'home', Qs> = {
   home: {
     vi: ['Khu di tích Vĩ tuyến 17 có gì nổi bật?', 'Vì sao sông Bến Hải trở thành giới tuyến?', 'Tôi nên bắt đầu tham quan từ đâu?'],

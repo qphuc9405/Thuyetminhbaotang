@@ -1,6 +1,6 @@
 /* Trang khu dạng "trợ lý ảo toàn màn hình": Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp.
    Mọi quy tắc có tiền tố .zone-immersive / .zi-* để không ảnh hưởng trang chủ và Nhà trưng bày.
-   Giá trị màu, kích thước lấy theo ui-mockup/mockup.html (2026-11-30). */
+   Giá trị màu, kích thước lấy theo tai_lieu_bo_sung/02_thiet_ke_va_bao_cao/ui-mockup/mockup.html (2026-11-30). */
 .zone-immersive {
   --zi-gold: #e9bf78; --zi-gold-soft: #e9bf7866; --zi-ink: #fff6df; --zi-panel: #0b2f3acc; --zi-panel-2: #0b2f3a99; --zi-line: #ffffff2e;
   position: fixed; inset: 0; height: 100dvh; overflow: hidden; isolation: isolate;

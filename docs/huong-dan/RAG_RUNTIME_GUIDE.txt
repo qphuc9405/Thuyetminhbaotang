@@ -1,9 +1,9 @@
-CẤU HÌNH CLOUD HIỆN TẠI: xem CLOUD_RUNTIME_REPORT.txt. Khởi động bằng
+CẤU HÌNH CLOUD HIỆN TẠI: xem docs/bao-cao/rag-chatbot/CLOUD_RUNTIME_REPORT.txt. Khởi động bằng
 ./run.sh run-online (hoặc ./run.sh để đọc .env). Các hướng dẫn model
 cục bộ bên dưới là lịch sử, không phải cấu hình đang chọn.
 
 CẬP NHẬT: RAG_GUIDE_MODE=true hiện để LLM viết câu trả lời chính; không
-ghép câu trích thay lời model. Xem LLM_FIRST_GUIDE_REPORT.txt.
+ghép câu trích thay lời model. Xem docs/bao-cao/rag-chatbot/LLM_FIRST_GUIDE_REPORT.txt.
 Các transcript trong rag-recovery là thử nghiệm của phiên bản trước.
 
 HƯỚNG DẪN CHẠY BẢN KHÔI PHỤC RAG — 30/11/2026
@@ -54,7 +54,7 @@ Chạy lệnh tại thư mục chứa file này (Thuyetminhbaotang).
 
    Dừng backend trước khi đổi kho hoặc xây lại Chroma.
    Dùng app.knowledge_import để nhập và quản lý trạng thái nguồn theo
-   KNOWLEDGE_IMPORT_GUIDE.md. Không sửa trực tiếp nội dung SQLite.
+   docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md. Không sửa trực tiếp nội dung SQLite.
    Sau khi đã duyệt hoặc thay nội dung, chạy:
 
    ./run.sh build-index
@@ -98,7 +98,7 @@ Chạy lệnh tại thư mục chứa file này (Thuyetminhbaotang).
 
 8. Đọc bằng chứng và những điểm chưa đạt
 
-   Xem RAG_RECOVERY_REPORT.txt và museum-guide/data/imports/rag-recovery/.
+   Xem docs/bao-cao/rag-chatbot/RAG_RECOVERY_REPORT.txt và museum-guide/data/imports/rag-recovery/.
    archive-validation.json: SHA-256, toàn vẹn SQLite, số lượng và ảnh thiếu.
    source-captures/manifest.json: link thành công, lỗi tải, hash và bản trích xuất.
    token-budget.json: kiểm tra giới hạn token cho toàn bộ 812 đoạn được nhúng.

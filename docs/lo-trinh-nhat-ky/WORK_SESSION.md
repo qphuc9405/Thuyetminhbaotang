@@ -11,6 +11,6 @@ Nhánh làm việc là `feature/offline-ai-rag`. Backend đang triển khai nằ
 
 ## Tiếp tục
 
-- Đọc `KNOWLEDGE_IMPORT_GUIDE.md` trước khi nạp tài liệu thật. Dùng bản SQLite làm việc dưới `museum-guide/data/imports/`, duyệt nguồn, đồng bộ chỉ mục rồi khởi động lại FastAPI.
+- Đọc `docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md` trước khi nạp tài liệu thật. Dùng bản SQLite làm việc dưới `museum-guide/data/imports/`, duyệt nguồn, đồng bộ chỉ mục rồi khởi động lại FastAPI.
 - Kho SQLite gốc và các JSON biên soạn trong repository vẫn là bản đã phát hành. Các phép thử import, OCR, rút nguồn và rollback được thực hiện trên bản sao. Model, Chroma, backup, `.env` và dữ liệu thử cục bộ được quản lý riêng theo hướng dẫn.
 - Nếu cần kiểm tra lại toàn bộ, chạy `./run.sh run-tests` từ thư mục gốc. Kết quả của mốc này là 137 bài kiểm thử backend, 15 bài kiểm thử frontend và build frontend đạt.

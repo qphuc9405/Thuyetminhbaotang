@@ -69,7 +69,7 @@ def main():
         for row in report["files"]:
             if row["action"] != "unchanged" or row["review_status"] == store.PENDING:
                 store.set_review(target, row["source_id"], store.APPROVED, "Đối chiếu bộ năm khu",
-                                 "Các mục đã so với tài liệu gốc hoặc hồ sơ đã duyệt. Xem FIVE_ZONES_RAG_REPORT.md.",
+                                 "Các mục đã so với tài liệu gốc hoặc hồ sơ đã duyệt. Xem docs/bao-cao/rag-chatbot/FIVE_ZONES_RAG_REPORT.md.",
                                  work / "backups")
         write(work / f"import-{zone}.json", report)
         print(zone, report["chunks_added"], flush=True)

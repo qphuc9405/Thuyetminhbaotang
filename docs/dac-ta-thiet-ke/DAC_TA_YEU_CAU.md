@@ -108,9 +108,9 @@ Tư liệu gốc → OCR/kiểm kê → script biên soạn → dựng SQLite + 
 
 - `./run.sh` tại thư mục dự án khởi chạy frontend cổng 5173 và backend museum-guide cổng 8077 theo mặc định; script còn chạy backend mẫu cổng 8000 nếu cổng trống.
 - `frontend/vite.config.ts` chuyển `/mg/*` tới museum-guide và bỏ tiền tố `/mg` trước khi chuyển tiếp. Các API ở mục 8 ghi theo đường dẫn phía backend.
-- `backend/` ngoài cùng là backend mẫu. Luồng tham quan/chat/thuyết minh hiện hành sử dụng museum-guide; không dùng lệnh import của backend mẫu để cập nhật kho museum-guide.
-- `museum-guide/frontend/` là frontend riêng của phiên bản trước, không được `run.sh` khởi chạy. Báo cáo/test của frontend này không tự động chứng minh giao diện chính hoạt động đúng.
-- Cơ chế backend phục vụ `museum-guide/frontend/dist` không phải cấu hình xuất bản đã được chứng minh cho frontend chính. Khi triển khai frontend chính cần cấu hình static hosting và proxy `/mg` riêng, hoặc tích hợp tương đương rồi kiểm thử.
+- (Đã xoá ngày 10/12/2026) `backend/` ngoài cùng là backend mẫu. Luồng tham quan/chat/thuyết minh hiện hành sử dụng museum-guide; không dùng lệnh import của backend mẫu để cập nhật kho museum-guide.
+- (Đã xoá ngày 10/12/2026) `museum-guide/frontend/` là frontend riêng của phiên bản trước, không được `run.sh` khởi chạy. Báo cáo/test của frontend này không tự động chứng minh giao diện chính hoạt động đúng.
+- (Đã thay ngày 10/12/2026) Cơ chế backend phục vụ `museum-guide/frontend/dist` đã bỏ; frontend chính xuất bản qua nginx trong Docker (`docs/huong-dan/DOCKER.md`). Khi triển khai frontend chính cần cấu hình static hosting và proxy `/mg` riêng, hoặc tích hợp tương đương rồi kiểm thử.
 
 ## 5. Yêu cầu chức năng và tiêu chí kiểm tra
 
@@ -377,18 +377,18 @@ Các tệp sau là căn cứ để cập nhật đặc tả khi sản phẩm tha
 
 | Nhóm yêu cầu | Tệp căn cứ |
 |---|---|
-| Phạm vi giao diện hiện hành | [App.tsx](frontend/src/App.tsx), [Museum.tsx](frontend/src/Museum.tsx), [Zones.tsx](frontend/src/Zones.tsx), [data.ts](frontend/src/data.ts) |
-| Bản đồ/điều hướng | [MapCamera.tsx](frontend/src/MapCamera.tsx), [useZoneNavigation.ts](frontend/src/useZoneNavigation.ts) |
-| Nội dung bốn chủ đề | [curation_topics.py](museum-guide/scripts/curation_topics.py), [zones.json](museum-guide/knowledge_base/zones.json) |
-| API và kiểu dữ liệu frontend | [mg.ts](frontend/src/mg.ts), [schemas](museum-guide/backend/app/schemas/__init__.py), [story API](museum-guide/backend/app/api/story.py), [chat API](museum-guide/backend/app/api/chat.py) |
-| AI và nguồn | [rag_service.py](museum-guide/backend/app/services/rag_service.py), [retrieval_service.py](museum-guide/backend/app/services/retrieval_service.py), [context_builder.py](museum-guide/backend/app/services/context_builder.py) |
-| Giọng đọc/nhân vật/ngôn ngữ | [audio.ts](frontend/src/audio.ts), [Narration.tsx](frontend/src/Narration.tsx), [Guide.tsx](frontend/src/Guide.tsx), [i18n.tsx](frontend/src/i18n.tsx), [narration_service.py](museum-guide/backend/app/services/narration_service.py) |
-| Dữ liệu nguồn và dựng kho | [knowledge_base](museum-guide/knowledge_base/), [build_knowledge_base.py](museum-guide/scripts/build_knowledge_base.py), [DATASET_DOCUMENTATION](museum-guide/docs/DATASET_DOCUMENTATION.md) |
-| Chạy và cấu hình | [run.sh](run.sh), [vite.config.ts](frontend/vite.config.ts), [config.py](museum-guide/backend/app/config.py), [requirements.txt](museum-guide/backend/requirements.txt), [package.json](frontend/package.json) |
-| Kiểm thử frontend hiện hành | [app.test.tsx](frontend/src/__tests__/app.test.tsx) |
-| Đánh giá đã lưu | [kết quả 60 câu](museum-guide/docs/retrieval_eval_results.json), [kết quả xét nguồn bổ sung](museum-guide/docs/retrieval_eval_results_source_aware.json), [kết quả 16 câu](museum-guide/docs/retrieval_eval_results_supplement.json) |
-| Quy trình đánh giá LLM | [run_llm_eval.py](museum-guide/scripts/run_llm_eval.py), [bộ 60 câu](museum-guide/tests/evaluation/rag_test_dataset.json) |
-| Lịch sử phát triển/giới hạn | [README](README.md), [museum-guide README](museum-guide/README.md), [PROJECT_STATUS](museum-guide/PROJECT_STATUS.md), [TEST_REPORT](museum-guide/docs/TEST_REPORT.md), [RAG_EVALUATION_REPORT](museum-guide/docs/RAG_EVALUATION_REPORT.md) |
+| Phạm vi giao diện hiện hành | [App.tsx](../../frontend/src/App.tsx), [Museum.tsx](../../frontend/src/Museum.tsx), [Zones.tsx](../../frontend/src/Zones.tsx), [data.ts](../../frontend/src/data.ts) |
+| Bản đồ/điều hướng | [MapCamera.tsx](../../frontend/src/MapCamera.tsx), [useZoneNavigation.ts](../../frontend/src/useZoneNavigation.ts) |
+| Nội dung bốn chủ đề | [curation_topics.py](../../museum-guide/scripts/curation_topics.py), [zones.json](../../museum-guide/knowledge_base/zones.json) |
+| API và kiểu dữ liệu frontend | [mg.ts](../../frontend/src/mg.ts), [schemas](../../museum-guide/backend/app/schemas/__init__.py), [story API](../../museum-guide/backend/app/api/story.py), [chat API](../../museum-guide/backend/app/api/chat.py) |
+| AI và nguồn | [rag_service.py](../../museum-guide/backend/app/services/rag_service.py), [retrieval_service.py](../../museum-guide/backend/app/services/retrieval_service.py), [context_builder.py](../../museum-guide/backend/app/services/context_builder.py) |
+| Giọng đọc/nhân vật/ngôn ngữ | [audio.ts](../../frontend/src/audio.ts), [Narration.tsx](../../frontend/src/Narration.tsx), [Guide.tsx](../../frontend/src/Guide.tsx), [i18n.tsx](../../frontend/src/i18n.tsx), [narration_service.py](../../museum-guide/backend/app/services/narration_service.py) |
+| Dữ liệu nguồn và dựng kho | [knowledge_base](../../museum-guide/knowledge_base/), [build_knowledge_base.py](../../museum-guide/scripts/build_knowledge_base.py), [DATASET_DOCUMENTATION](../../museum-guide/docs/DATASET_DOCUMENTATION.md) |
+| Chạy và cấu hình | [run.sh](../../run.sh), [vite.config.ts](../../frontend/vite.config.ts), [config.py](../../museum-guide/backend/app/config.py), [requirements.txt](../../museum-guide/backend/requirements.txt), [package.json](../../frontend/package.json) |
+| Kiểm thử frontend hiện hành | [app.test.tsx](../../frontend/src/__tests__/app.test.tsx) |
+| Đánh giá đã lưu | [kết quả 60 câu](../../museum-guide/docs/retrieval_eval_results.json), [kết quả xét nguồn bổ sung](../../museum-guide/docs/retrieval_eval_results_source_aware.json), [kết quả 16 câu](../../museum-guide/docs/retrieval_eval_results_supplement.json) |
+| Quy trình đánh giá LLM | [run_llm_eval.py](../../museum-guide/scripts/run_llm_eval.py), [bộ 60 câu](../../museum-guide/tests/evaluation/rag_test_dataset.json) |
+| Lịch sử phát triển/giới hạn | [README](../../README.md), [museum-guide README](../../museum-guide/README.md), [PROJECT_STATUS](../bao-cao/trien-khai/PROJECT_STATUS.md), [TEST_REPORT](../../museum-guide/docs/TEST_REPORT.md), [RAG_EVALUATION_REPORT](../../museum-guide/docs/RAG_EVALUATION_REPORT.md) |
 
 ### 12.1. Quy tắc cập nhật và xử lý tài liệu cũ
 
@@ -400,7 +400,7 @@ Các tệp sau là căn cứ để cập nhật đặc tả khi sản phẩm tha
 
 ## 13. Bổ sung vận hành sau khi lập bản 1.0 — 11/11/2026
 
-Sau lần rà soát ở mục 1, đã cài phụ thuộc, chạy ứng dụng và cài Ollama cục bộ `0.40.16` với `qwen2.5:3b`. Backend đã đổi sang host `http://127.0.0.1:11434`; một câu hỏi tiếng Việt qua frontend proxy đã trả HTTP 200, `mode=llm`, 8 phần tử nguồn và 3 ảnh trong 94,7 giây. Có cảnh báo `ungrounded_years:1954`. Xem [bằng chứng kiểm tra local](museum-guide/docs/OLLAMA_LOCAL_VERIFICATION.md).
+Sau lần rà soát ở mục 1, đã cài phụ thuộc, chạy ứng dụng và cài Ollama cục bộ `0.40.16` với `qwen2.5:3b`. Backend đã đổi sang host `http://127.0.0.1:11434`; một câu hỏi tiếng Việt qua frontend proxy đã trả HTTP 200, `mode=llm`, 8 phần tử nguồn và 3 ảnh trong 94,7 giây. Có cảnh báo `ungrounded_years:1954`. Xem [bằng chứng kiểm tra local](../../museum-guide/docs/OLLAMA_LOCAL_VERIFICATION.md).
 
 Điều này bổ sung bằng chứng tích hợp LLM thật cho cấu hình local, không xác nhận toàn bộ chất lượng LLM, các ngưỡng nghiệm thu hoặc cấu hình Ollama Cloud trước đây. ElevenLabs vẫn chưa được kiểm tra thật; các kết quả test/build và đánh giá đa ngôn ngữ trong các mục trước không tự động đổi thành đã đạt. Các phát biểu “chưa khởi chạy/chưa có phụ thuộc/chưa gọi LLM thật” ở phần rà soát ban đầu được hiểu theo thời điểm lập bản 1.0.
 

@@ -1,5 +1,5 @@
 TRẠNG THÁI HIỆN TẠI: đã chuyển sang Groq Free, model openai/gpt-oss-120b.
-Xem GROQ_RUNTIME_REPORT.txt. Nội dung dưới đây ghi lại lần thử Ollama Cloud trước đó.
+Xem docs/bao-cao/rag-chatbot/GROQ_RUNTIME_REPORT.txt. Nội dung dưới đây ghi lại lần thử Ollama Cloud trước đó.
 
 CHUYỂN SANG GPT-OSS:120B-CLOUD — 30/11/2026
 

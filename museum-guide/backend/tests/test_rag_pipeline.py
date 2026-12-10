@@ -527,3 +527,111 @@ def test_zone_label_is_only_added_to_questions_without_their_own_subject(client)
     own, short = traces[-2], traces[-1]
     assert own["retrieval_query"] == "国际委员会由哪几个国家的代表组成？"
     assert short["retrieval_query"] != "Nơi này được xây năm nào?"  # câu không chủ thể vẫn được ghép tên khu
+
+
+def test_cause_context_keeps_a_verified_causal_passage():
+    """Q200-008: hồi ký xưng "ta/địch" thắng khi xếp theo từ nối nguyên nhân; đoạn đã duyệt "tái hiện ký ức" vẫn phải ở lại."""
+    from app.services.rag_service import keep_verified_cause
+    memoir = {"chunk_id": "M1", "verification_status": "secondary_unverified", "content": "Ta sơn lại nhằm nói lên khát vọng."}
+    lead = {"chunk_id": "M0", "verification_status": "secondary_unverified", "content": "Bà Hương kể lại."}
+    neutral = {"chunk_id": "K1", "verification_status": "reviewed_verified",
+               "content": "Lan can xanh và vàng trên cầu phục dựng tái hiện ký ức về chia cắt."}
+    size = {"chunk_id": "K2", "verification_status": "reviewed_verified", "content": "Cầu dài 178 m."}
+    assert keep_verified_cause([lead, memoir], [memoir, size, neutral, lead]) == [lead, memoir, neutral]
+    assert keep_verified_cause([memoir, neutral], [memoir, neutral]) == [memoir, neutral]
+    assert keep_verified_cause([lead, memoir], [memoir, size, lead]) == [lead, memoir]  # không thêm đoạn chỉ có số đo
+
+
+def test_cause_context_v2_keeps_independent_verified_causes():
+    """Sau khi duyệt WEB021/022 (Q200-008/025): hai bài báo cùng một bản tin chiếm hết chỗ ngữ cảnh câu "vì sao" và
+    đoạn đã duyệt của nguồn khác ("tái hiện ký ức về chia cắt") bị đẩy ra, vì bản cũ chỉ thêm khi chưa có đoạn đã duyệt."""
+    from app.services.rag_service import causal_cues, drop_redundant, keep_verified_causes
+    shared = ("Nhằm tạo điểm nhấn cho khu di tích, đồng thời giáo dục ý nghĩa và giá trị của thống nhất, toàn vẹn non sông, "
+              "ý kiến phục dựng hai màu cầu được đa phần đồng ý. Việc phục dựng màu sắc đã tham vấn nhiều nhân chứng.")
+    paper_a = {"chunk_id": "A1", "source_id": "WEBA", "verification_status": "reviewed_verified",
+               "content": shared + " Cuộc chiến màu sơn kéo dài mãi đến 1960."}
+    paper_b = {"chunk_id": "B1", "source_id": "WEBB", "verification_status": "reviewed_verified",
+               "content": shared + " Từ 1954 đến 1967 cầu được chia thành hai."}
+    caption = {"chunk_id": "B2", "source_id": "WEBB", "verification_status": "reviewed_verified",
+               "content": "Cầu bắc qua sông Bến Hải nối liền hai bờ vĩ tuyến 17 đã được phục dựng hai màu sơn."}
+    same_paper = {"chunk_id": "A2", "source_id": "WEBA", "verification_status": "reviewed_verified",
+                  "content": "Năm 2014 Ban quản lý phục dựng màu sơn nhằm nêu bật ý nghĩa thống nhất."}
+    memoir = {"chunk_id": "M1", "source_id": "MEM", "verification_status": "secondary_unverified",
+              "content": "Ta sơn lại nhằm nói lên khát vọng."}
+    neutral = {"chunk_id": "K1", "source_id": "TOUR", "verification_status": "reviewed_verified",
+               "content": "Lan can xanh và vàng trên cầu phục dựng tái hiện ký ức về chia cắt."}
+    # Bản tin trùng lặp bị bỏ; đoạn khác nguồn vẫn giữ.
+    assert [c["chunk_id"] for c in drop_redundant([paper_a, paper_b, caption, neutral])] == ["A1", "B2", "K1"]
+    # "vĩ tuyến", "vị trí" không phải từ "vì".
+    assert causal_cues(caption["content"]) == 0 and causal_cues("Cầu giữ vị trí trung tâm.") == 0
+    assert causal_cues("Cầu bị đánh sập vì bom Mỹ.") == 1 and causal_cues(neutral["content"]) == 1
+    assert causal_cues("Có lẽ do bến nằm ở ngã ba sông cho nên gọi là Ba Bến.") == 2
+    assert causal_cues("Cầu do Pháp xây năm 1952.") == 0
+    # Đã có một đoạn đã duyệt nêu nguyên nhân: vẫn thêm đoạn đã duyệt của nguồn độc lập, bỏ qua đoạn cùng bài báo,
+    # đoạn chưa duyệt và bản tin trùng lặp.
+    pool = [paper_a, caption, paper_b, same_paper, memoir, neutral]
+    assert [c["chunk_id"] for c in keep_verified_causes([paper_a, caption], pool)] == ["A1", "B2", "K1"]
+    # Đủ hai nguồn đã duyệt có nêu nguyên nhân thì không thêm; không bao giờ bỏ đoạn đã chọn.
+    assert keep_verified_causes([paper_a, neutral], pool) == [paper_a, neutral]
+    assert [c["chunk_id"] for c in keep_verified_causes([memoir], pool)] == ["M1", "A1", "K1"]
+    # Đoạn đã duyệt nhưng điểm truy hồi thấp xa đoạn đầu (lạc đề) thì không thêm.
+    scores = {"A1": 0.16, "B2": 0.13, "K1": 0.13, "A2": 0.11}
+    assert [c["chunk_id"] for c in keep_verified_causes([paper_a, caption], pool, scores=scores)] == ["A1", "B2", "K1"]
+    scores["K1"] = 0.10
+    assert [c["chunk_id"] for c in keep_verified_causes([paper_a, caption], pool, scores=scores)] == ["A1", "B2"]
+
+
+def test_money_keeps_value_and_currency_across_languages():
+    """Q200-144: '3 tỷ đồng' bị dịch thành '3亿元人民币' (sai bậc và loại tiền) mà kiểm số cũ không bắt."""
+    ctx = _ctx("UBND tỉnh phê duyệt dự án tu bổ Bến đò B, tổng mức đầu tư nêu trong bài là 3 tỷ đồng.")
+    q = "B渡口修缮项目的总投资是多少？"
+    bad = _validate("B渡口修缮项目的总投资为3 亿元人民币。[S1]", ctx, q, "zh")
+    assert any(w.startswith("ungrounded_numbers:") for w in bad["warnings"])
+    for good, lang in [("B渡口修缮项目的总投资为30亿越南盾。[S1]", "zh"), ("The total investment is 3 billion VND [S1].", "en"),
+                       ("Tổng mức đầu tư là 3 tỷ đồng [S1].", "vi")]:
+        assert not any(w.startswith("ungrounded_numbers:") for w in _validate(good, ctx, q, lang)["warnings"]), good
+    assert _validate("Có 12 đồng chí và 2 triệu người [S1].", ctx)["warnings"] == []
+
+
+def test_effective_time_question_needs_a_passage_stating_effect():
+    """Q200-103: giờ ký 24 giờ ngày 20/7 bị trả lời là giờ có hiệu lực."""
+    signed = _ctx("Dòng cuối ghi: Làm tại Genève ngày 20 tháng 7 năm 1954, lúc 24 giờ.")
+    bad = _validate("停战协定于1954年7月20日24时生效。[S1]", signed, "停战协定从什么时候开始生效？", "zh")
+    assert "effect_not_in_cited_source" in bad["warnings"]
+    effect = _ctx("Trang này cũng ghi mốc hiệu lực 24 giờ ngày 22/7/1954, giờ Genève.")
+    ok = _validate("停战协定于1954年7月22日24时（日内瓦时间）生效。[S1]", effect, "停战协定从什么时候开始生效？", "zh")
+    assert "effect_not_in_cited_source" not in ok["warnings"]
+
+
+def test_progress_question_does_not_conclude_completion_without_source():
+    """Q200-137: nguồn chỉ có quyết định phê duyệt, câu trả lời không được tự kết luận 'chưa tu bổ xong'."""
+    ctx = _ctx("UBND tỉnh ban hành Quyết định 1949/QĐ-UBND ngày 9/10/2025 phê duyệt dự án tu bổ Bến đò B Tùng Luật.")
+    q = "Bến đò B đã được tu bổ xong chưa?"
+    bad = _validate("Bến đò B chưa được tu bổ xong; dự án mới được phê duyệt ngày 9/10/2025 [S1].", ctx, q)
+    assert "completion_status_not_in_cited_source" in bad["warnings"]
+    ok = _validate("Ngày 9/10/2025 tỉnh phê duyệt dự án tu bổ Bến đò B; nguồn chưa ghi việc đã hoàn thành [S1].", ctx, q)
+    assert "completion_status_not_in_cited_source" not in ok["warnings"]
+    done = _ctx("Dự án tu bổ Bến đò B đã hoàn thành và bàn giao năm 2026.")
+    assert "completion_status_not_in_cited_source" not in _validate(
+        "Bến đò B đã tu bổ xong năm 2026 [S1].", done, q)["warnings"]
+
+
+def test_hedged_source_sentence_is_not_completion_evidence():
+    ctx = _ctx("Quyết định 1949/QĐ-UBND ngày 9/10/2025 phê duyệt dự án tu bổ Bến đò B. "
+               "Thông báo phê duyệt không xác nhận dự án đã hoàn tất.")
+    bad = _validate("Bến đò B chưa được tu bổ xong [S1].", ctx, "Bến đò B đã được tu bổ xong chưa?")
+    assert "completion_status_not_in_cited_source" in bad["warnings"]
+
+
+def test_status_check_handles_narrow_no_break_spaces():
+    ctx = _ctx("Quyết định ngày 9/10/2025 phê duyệt dự án tu bổ Bến đò B. Thông báo không xác nhận dự án đã hoàn tất.")
+    bad = _validate("Bến đò B (Tùng Luật) chưa được tu bổ xong [S1].", ctx, "Bến đò B đã được tu bổ xong chưa?")
+    assert "completion_status_not_in_cited_source" in bad["warnings"]
+
+
+def test_vnd_note_gives_correct_forms_for_translated_answers():
+    from app.services.rag_service import vnd_translation_note
+    note = vnd_translation_note("Tổng mức đầu tư nêu trong bài là 3 tỷ đồng.", "zh")
+    assert "30亿越南盾" in note and "3,000,000,000 VND" in note
+    assert vnd_translation_note("Tổng mức đầu tư là 3 tỷ đồng.", "vi") is None
+    assert vnd_translation_note("Cầu dài 178 m.", "en") is None
