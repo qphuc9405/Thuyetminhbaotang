@@ -1,32 +1,195 @@
 {
-  "duration_seconds": 24,
-  "fps": 24,
+  "fps": 25,
   "resolution": [
     1280,
     720
   ],
-  "illustrations": [
-    "home-map-clean-toolbar.png",
-    "museum-room.webp",
-    "flag-3d.png",
-    "bridge-3d.png",
-    "union-reference.png",
-    "monument-3d.png"
+  "films": {
+    "vi": {
+      "duration_seconds": 119.5,
+      "narrated": false,
+      "file": "welcome-vi.mp4",
+      "scene_starts": [
+        0.0,
+        8.5,
+        18.5,
+        28.5,
+        38.5,
+        47.5,
+        55.5,
+        62.5,
+        71.5,
+        80.5,
+        91.5,
+        99.5,
+        108.5
+      ]
+    },
+    "en": {
+      "duration_seconds": 119.5,
+      "narrated": false,
+      "file": "welcome-en.mp4",
+      "scene_starts": [
+        0.0,
+        8.5,
+        18.5,
+        28.5,
+        38.5,
+        47.5,
+        55.5,
+        62.5,
+        71.5,
+        80.5,
+        91.5,
+        99.5,
+        108.5
+      ]
+    },
+    "zh": {
+      "duration_seconds": 119.5,
+      "narrated": false,
+      "file": "welcome-zh.mp4",
+      "scene_starts": [
+        0.0,
+        8.5,
+        18.5,
+        28.5,
+        38.5,
+        47.5,
+        55.5,
+        62.5,
+        71.5,
+        80.5,
+        91.5,
+        99.5,
+        108.5
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "kind": "title",
+      "image": "public:bridge-3d.png",
+      "say": {
+        "vi": "Có một dòng sông từng chia đôi đất nước. Đó là sông Bến Hải, nơi vĩ tuyến mười bảy đi qua.",
+        "en": "There is a river that once divided a country in two. The Ben Hai River, where the seventeenth parallel runs.",
+        "zh": "有一条河曾把国家一分为二。那就是边海河，十七度线从这里经过。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:museum/topic-1-geneva.webp",
+      "say": {
+        "vi": "Năm 1954, Hiệp định Genève lấy sông Bến Hải làm giới tuyến quân sự tạm thời. Hai bờ cách nhau chưa đầy một trăm mét, nhưng nhiều gia đình đã phải xa nhau hơn hai mươi năm.",
+        "en": "In 1954 the Geneva Agreement made the Ben Hai River a provisional military line. The banks were less than a hundred metres apart, yet many families were separated for over twenty years.",
+        "zh": "1954年，日内瓦协定以边海河为临时军事分界线。两岸相距不到一百米，许多家庭却分离了二十多年。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:bridge-3d.png",
+      "say": {
+        "vi": "Cầu Hiền Lương dài một trăm bảy mươi tám mét bị chia đôi ở chính giữa. Từ năm 1959, mỗi nửa cầu mang một màu sơn riêng.",
+        "en": "Hien Luong Bridge, one hundred and seventy-eight metres long, was split down the middle. From 1959, each half had its own colour.",
+        "zh": "全长一百七十八米的贤良桥从正中被一分为二。从1959年起，两半桥各有自己的颜色。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:flag-3d.png",
+      "say": {
+        "vi": "Bên bờ Bắc, cuộc chọi cờ kéo dài nhiều năm. Năm 1962, lá cờ rộng một trăm ba mươi tư mét vuông tung bay trên cột cao ba mươi tám mét sáu.",
+        "en": "On the north bank, a flag contest lasted for years. In 1962 a flag of one hundred and thirty-four square metres flew from a mast thirty-eight point six metres tall.",
+        "zh": "在北岸，斗旗持续多年。1962年，一面一百三十四平方米的国旗在三十八点六米高的旗杆上飘扬。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:monument-3d.png",
+      "say": {
+        "vi": "Bên bờ Nam, tượng đài Khát vọng thống nhất khắc họa người mẹ và con hướng về phía Bắc, chờ ngày đoàn tụ.",
+        "en": "On the south bank, the Reunification Monument shows a mother and child facing north, waiting for the day of reunion.",
+        "zh": "在南岸，渴望统一纪念碑塑造了面向北方、等待团圆的母亲和孩子。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:museum-room.webp",
+      "say": {
+        "vi": "Nhà trưng bày Vĩ tuyến mười bảy lưu giữ những câu chuyện ấy qua ảnh, tài liệu và hiện vật.",
+        "en": "The 17th Parallel Exhibition Hall keeps these stories alive through photographs, documents and artefacts.",
+        "zh": "十七度线展厅通过照片、文献和文物保存着这些故事。"
+      }
+    },
+    {
+      "kind": "card",
+      "image": "public:flag-3d.png",
+      "say": {
+        "vi": "Hôm nay, những ký ức ấy được kể lại theo một cách mới.",
+        "en": "Today, these memories are told in a new way.",
+        "zh": "今天，这些记忆以新的方式被讲述。"
+      }
+    },
+    {
+      "kind": "screen",
+      "image": "screen:map.jpg",
+      "say": {
+        "vi": "Bản đồ số đưa bạn qua năm điểm tham quan theo một lộ trình gợi ý.",
+        "en": "A digital map takes you through five stops along a suggested route.",
+        "zh": "数字地图沿推荐路线带您走过五个参观点。"
+      }
+    },
+    {
+      "kind": "screen",
+      "image": "screen:artifact.jpg",
+      "say": {
+        "vi": "Nhà trưng bày số chia bốn chủ đề, mỗi hiện vật đều có nguồn tư liệu rõ ràng.",
+        "en": "The digital exhibition follows four themes, and every artefact is linked to its source.",
+        "zh": "数字展厅分为四个主题，每件文物都有明确的资料来源。"
+      }
+    },
+    {
+      "kind": "screen",
+      "image": "screen:assistant.jpg",
+      "say": {
+        "vi": "Trợ lý ảo trả lời câu hỏi của bạn từ kho tư liệu lịch sử đã kiểm chứng, và luôn dẫn nguồn.",
+        "en": "The virtual guide answers your questions from verified historical sources, and always cites them.",
+        "zh": "虚拟导游根据经过核实的史料回答您的问题，并始终注明出处。"
+      }
+    },
+    {
+      "kind": "guide",
+      "image": "public:soldier-guide-speaking.png",
+      "say": {
+        "vi": "Mỗi bài thuyết minh đều có thể nghe bằng giọng nói, với tiếng Việt, tiếng Anh và tiếng Trung.",
+        "en": "Every narration can be heard aloud, in Vietnamese, English and Chinese.",
+        "zh": "每一段讲解都可以收听，提供越南语、英语和中文。"
+      }
+    },
+    {
+      "kind": "tickets",
+      "image": "screen:ticket.png",
+      "say": {
+        "vi": "Bạn có thể đặt vé, thanh toán demo và check-in nhanh bằng mã QR.",
+        "en": "You can book a ticket, make a demo payment and check in quickly with a QR code.",
+        "zh": "您可以预订门票、进行演示支付，并用二维码快速签到。"
+      }
+    },
+    {
+      "kind": "title",
+      "image": "public:home-map-clean-toolbar.png",
+      "say": {
+        "vi": "Vĩ tuyến mười bảy, nơi ký ức gặp hôm nay. Mời bạn bắt đầu hành trình.",
+        "en": "The seventeenth parallel, where memory meets today. Begin your journey.",
+        "zh": "十七度线，让记忆与今天相遇。请开始您的旅程。"
+      }
+    }
   ],
   "audio_models": {
     "vi": "vi_VN-vais1000-medium",
     "en": "en_US-lessac-medium",
     "zh": "zh_CN-huayan-medium"
   },
-  "narration_seconds": {
-    "vi": 11.888616780045352,
-    "en": 14.547301587301588,
-    "zh": 12.956734693877552
-  },
-  "transcripts": {
-    "vi": "Xin chào bạn! Chào mừng bạn đến với không gian di sản số Vĩ tuyến mười bảy, đôi bờ Hiền Lương, Bến Hải. Mời bạn ghé nhà trưng bày, khám phá từng khu vực và lắng nghe những câu chuyện từ tư liệu. Hãy chọn điểm đến trên bản đồ để bắt đầu hành trình.",
-    "en": "Welcome to the digital heritage experience of the seventeenth parallel, Hien Luong and Ben Hai. Begin at the exhibition hall, explore the different areas, and listen to stories grounded in the museum documents. Choose a destination on the map and start your own journey.",
-    "zh": "您好，欢迎来到十七度线贤良桥与边海河数字遗产空间。请先走进展厅，再探索各个区域，聆听文献中的故事。选择地图上的目的地，开始您的参观之旅。"
-  },
-  "description": "Edited introduction using existing digital illustrations; not archival film."
+  "music": "Original score synthesised by intro_film/music.py (no third-party audio).",
+  "description": "Edited introduction using project illustrations and app screenshots; not archival film."
 }
