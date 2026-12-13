@@ -265,7 +265,8 @@ class Scene:
         y += title.height
         self.rule = (W // 2, y - 4, 'center')
         self.add(body, (W - body.width) // 2, y + 12, 1.8 if not closing else 1.4)
-        self.tag(ILLUSTRATION_TAG[self.lang])
+        if not self.spec.get('no_tag'):
+            self.tag(ILLUSTRATION_TAG[self.lang])
 
     def setup_photo(self):
         self.src = load(self.spec['image'])

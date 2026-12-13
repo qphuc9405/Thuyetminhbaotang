@@ -1,14 +1,15 @@
 """Storyboard of the intro film: scenes, on-screen text and narration (vi / en / zh).
 
 Every historical figure here is taken from the zone texts in frontend/src/i18n.tsx,
-which are themselves drawn from the verified knowledge base.
+which are themselves drawn from the verified knowledge base, and checked against
+the source chunks (13/12/2026): SRC001 'Đôi bờ giới tuyến' pp. 9, 35, 183-189; SRC003; SRC004.
 """
 
 # kind: photo | title | card | screen | guide | tickets
 # image paths: 'public:<file>' is frontend/public, 'screen:<file>' is intro_film/screens.
 SCENES = [
     {
-        'kind': 'title', 'seconds': 8.5, 'image': 'public:bridge-3d.png', 'move': ((.5, .55, 1.18), (.5, .5, 1.04)),
+        'kind': 'title', 'seconds': 8.5, 'image': 'public:bridge-3d.png', 'move': ((.5, .55, 1.18), (.5, .5, 1.04)), 'no_tag': True,
         'eyebrow': {'vi': 'KHU DI TÍCH QUỐC GIA ĐẶC BIỆT', 'en': 'SPECIAL NATIONAL RELIC SITE', 'zh': '国家特别级遗址'},
         'title': {'vi': 'Vĩ tuyến 17', 'en': 'The 17th Parallel', 'zh': '十七度线'},
         'body': {'vi': 'Đôi bờ Hiền Lương – Bến Hải', 'en': 'The two banks of Hien Luong – Ben Hai', 'zh': '贤良桥—边海河两岸'},
@@ -21,15 +22,15 @@ SCENES = [
         'eyebrow': {'vi': '1954', 'en': '1954', 'zh': '1954'},
         'title': {'vi': 'Hiệp định Genève', 'en': 'The Geneva Agreement', 'zh': '日内瓦协定'},
         'body': {'vi': 'Sông Bến Hải trở thành giới tuyến quân sự tạm thời.', 'en': 'The Ben Hai River becomes the provisional military demarcation line.', 'zh': '边海河成为临时军事分界线。'},
-        'stats': [('< 100 m', {'vi': 'bề rộng dòng sông chia cắt', 'en': 'width of the dividing river', 'zh': '分隔两岸的河宽'}),
-                  ('20+', {'vi': 'năm nhiều gia đình xa cách', 'en': 'years families lived apart', 'zh': '许多家庭分离的年数'})],
-        'say': {'vi': 'Năm 1954, Hiệp định Genève lấy sông Bến Hải làm giới tuyến quân sự tạm thời. Hai bờ cách nhau chưa đầy một trăm mét, nhưng nhiều gia đình đã phải xa nhau hơn hai mươi năm.',
-                'en': 'In 1954 the Geneva Agreement made the Ben Hai River a provisional military line. The banks were less than a hundred metres apart, yet many families were separated for over twenty years.',
-                'zh': '1954年，日内瓦协定以边海河为临时军事分界线。两岸相距不到一百米，许多家庭却分离了二十多年。'},
+        'stats': [('≈ 100 m', {'vi': 'bề rộng sông tại cầu Hiền Lương', 'en': 'river width at Hien Luong Bridge', 'zh': '贤良桥处的河宽'}),
+                  ('21', {'vi': 'năm chờ ngày Nam Bắc sum họp', 'en': 'years until North and South reunited', 'zh': '年后南北才得以团聚'})],
+        'say': {'vi': 'Năm 1954, Hiệp định Genève lấy sông Bến Hải làm giới tuyến quân sự tạm thời. Hai bờ chỉ cách nhau khoảng một trăm mét, nhưng phải hai mươi mốt năm sau, Nam Bắc mới sum họp một nhà.',
+                'en': 'In 1954 the Geneva Agreement made the Ben Hai River a provisional military line. The banks were only about a hundred metres apart, yet it took twenty-one years for North and South to be reunited.',
+                'zh': '1954年，日内瓦协定以边海河为临时军事分界线。两岸仅相距约一百米，南北却要等到二十一年后才得以团聚。'},
     },
     {
         'kind': 'photo', 'seconds': 10, 'image': 'public:bridge-3d.png', 'move': ((.62, .58, 1.3), (.5, .6, 1.08)),
-        'eyebrow': {'vi': 'ĐIỂM DỪNG 01', 'en': 'STOP 01', 'zh': '第一站'},
+        'eyebrow': {'vi': 'GIỮA HAI BỜ', 'en': 'BETWEEN THE BANKS', 'zh': '两岸之间'},
         'title': {'vi': 'Cầu Hiền Lương', 'en': 'Hien Luong Bridge', 'zh': '贤良桥'},
         'body': {'vi': 'Cây cầu bị chia đôi ở chính giữa. Từ năm 1959, mỗi nửa cầu mang một màu sơn riêng.', 'en': 'Split down the middle. From 1959 each half carried its own colour.', 'zh': '桥从正中被一分为二。1959年起，两半桥各漆一种颜色。'},
         'stats': [('178 m', {'vi': '7 nhịp thép, mặt lát ván gỗ', 'en': '7 steel spans, wooden deck', 'zh': '7孔钢桁架，木板桥面'}),
@@ -40,7 +41,7 @@ SCENES = [
     },
     {
         'kind': 'photo', 'seconds': 10, 'image': 'public:flag-3d.png', 'move': ((.5, .62, 1.0), (.5, .4, 1.14)),
-        'eyebrow': {'vi': 'ĐIỂM DỪNG 02', 'en': 'STOP 02', 'zh': '第二站'},
+        'eyebrow': {'vi': 'BỜ BẮC', 'en': 'NORTH BANK', 'zh': '北岸'},
         'title': {'vi': 'Kỳ đài Hiền Lương', 'en': 'Hien Luong Flag Tower', 'zh': '贤良旗台'},
         'body': {'vi': 'Cuộc “chọi cờ” bền bỉ giữa hai bờ giới tuyến.', 'en': 'A long “flag contest” across the dividing line.', 'zh': '分界线两岸持久的“斗旗”。'},
         'stats': [('38,6 m', {'vi': 'cột cờ bờ Bắc năm 1962', 'en': 'north-bank mast, 1962', 'zh': '1962年北岸旗杆'}),
@@ -52,7 +53,7 @@ SCENES = [
     },
     {
         'kind': 'photo', 'seconds': 9, 'image': 'public:monument-3d.png', 'move': ((.45, .45, 1.22), (.5, .48, 1.04)),
-        'eyebrow': {'vi': 'ĐIỂM DỪNG 03', 'en': 'STOP 03', 'zh': '第三站'},
+        'eyebrow': {'vi': 'BỜ NAM', 'en': 'SOUTH BANK', 'zh': '南岸'},
         'title': {'vi': 'Khát vọng thống nhất', 'en': 'Aspiration for Reunification', 'zh': '渴望统一'},
         'body': {'vi': 'Người mẹ bờ Nam cùng con hướng về phía Bắc, chờ ngày đoàn tụ.', 'en': 'A southern mother and child face north, awaiting reunion.', 'zh': '南岸的母亲和孩子面向北方，盼望团圆。'},
         'say': {'vi': 'Bên bờ Nam, tượng đài Khát vọng thống nhất khắc họa người mẹ và con hướng về phía Bắc, chờ ngày đoàn tụ.',
@@ -61,7 +62,7 @@ SCENES = [
     },
     {
         'kind': 'photo', 'seconds': 8, 'image': 'public:museum-room.webp', 'move': ((.5, .5, 1.12), (.56, .5, 1.0)),
-        'eyebrow': {'vi': 'ĐIỂM DỪNG 04', 'en': 'STOP 04', 'zh': '第四站'},
+        'eyebrow': {'vi': 'BỜ BẮC', 'en': 'NORTH BANK', 'zh': '北岸'},
         'title': {'vi': 'Nhà trưng bày Vĩ tuyến 17', 'en': '17th Parallel Exhibition Hall', 'zh': '十七度线展厅'},
         'body': {'vi': 'Ảnh, tài liệu và hiện vật kể lại lịch sử đôi bờ.', 'en': 'Photographs, documents and artefacts tell the story of both banks.', 'zh': '照片、文献与文物讲述两岸的历史。'},
         'say': {'vi': 'Nhà trưng bày Vĩ tuyến mười bảy lưu giữ những câu chuyện ấy qua ảnh, tài liệu và hiện vật.',
