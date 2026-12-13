@@ -202,7 +202,7 @@ MongoDB lưu tài khoản, phiên, đơn vé, ví lượt, hành trình và nh�
 
 ## Intro và tiến độ tham quan
 
-Màn chào gọi tên khách, có lộ trình gợi ý và video giới thiệu 24 giây với giọng đọc/phụ đề Việt, Anh, Trung. Có nút bỏ qua và xem lại trong menu tài khoản. Intro vẫn tính trong thời gian vé.
+Màn chào gọi tên khách, có lộ trình gợi ý và video giới thiệu khoảng 2 phút (13 cảnh: lịch sử đôi bờ và các tính năng của ứng dụng, nhạc nền tự tổng hợp, phụ đề Việt, Anh, Trung; thêm giọng đọc Piper khi có model). Có nút bỏ qua và xem lại trong menu tài khoản. Intro vẫn tính trong thời gian vé.
 
 Mỗi lần vào/tải lại trang bảo tàng tạo hành trình riêng **0/5** gắn tài khoản trong MongoDB. Chuyển khu hoặc quay về bản đồ giữ tiến độ trong hành trình; mở một khu nhiều lần chỉ tính một lần. Xem lại intro hoặc tự dùng vé tiếp không reset tiến độ. Không dùng bộ đếm localStorage chung giữa người dùng.
 
