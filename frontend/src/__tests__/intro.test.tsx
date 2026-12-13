@@ -21,9 +21,9 @@ it('plays the local subtitled video muted and enters when the film ends', () => 
   const enter = vi.fn(); const view = render(<MuseumIntro access={access} onEnter={enter} />);
   fireEvent.click(screen.getByRole('button', { name: 'Xem video giới thiệu' }));
   const video = document.querySelector('video')!;
-  expect(video.getAttribute('src')).toBe('/intro/welcome-vi.mp4');
+  expect(video.getAttribute('src')).toBe('/intro/welcome-vi.mp4?v=20261213');
   expect(video.muted).toBe(true); expect(video.controls).toBe(true);
-  expect(video.querySelector('track')?.getAttribute('src')).toBe('/intro/welcome-vi.vtt');
+  expect(video.querySelector('track')?.getAttribute('src')).toBe('/intro/welcome-vi.vtt?v=20261213');
   fireEvent.ended(video); expect(enter).toHaveBeenCalledTimes(1);
   view.unmount(); expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
 });
@@ -32,7 +32,7 @@ it('uses matching English audio and captions when the visitor switches language'
   render(<MuseumIntro access={access} onEnter={() => undefined} />);
   fireEvent.click(screen.getByRole('button', { name: 'EN' }));
   fireEvent.click(screen.getByRole('button', { name: 'Watch the introduction' }));
-  expect(document.querySelector('video')?.getAttribute('src')).toBe('/intro/welcome-en.mp4');
+  expect(document.querySelector('video')?.getAttribute('src')).toBe('/intro/welcome-en.mp4?v=20261213');
   expect(document.querySelector('track')?.getAttribute('srclang')).toBe('en');
 });
 

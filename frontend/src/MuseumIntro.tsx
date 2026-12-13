@@ -7,6 +7,8 @@ import VisitMeter from './VisitMeter';
 import type { Access } from './workspace';
 import './museum-intro.css';
 
+// Đổi khi dựng lại video để trình duyệt không dùng bản cũ trong bộ nhớ đệm.
+const INTRO_VERSION = '20261213';
 const words = {
   vi: { hello: 'Xin chào', welcome: 'Chào mừng đến với', title: 'Vĩ tuyến 17', subtitle: 'Nơi ký ức gặp hôm nay.', body: 'Mời bạn bước vào không gian di sản số đôi bờ Hiền Lương – Bến Hải. Mỗi điểm dừng là một câu chuyện; mỗi tư liệu là một lời nhắc nhớ.', video: 'Xem video giới thiệu', enter: 'Bắt đầu hành trình', skip: 'Bỏ qua intro', label: 'LỘ TRÌNH GỢI Ý', note: 'Phim giới thiệu 2 phút · Hình minh họa, giao diện ứng dụng và nhạc nền gốc', sound: 'Video bắt đầu không tiếng, có phụ đề lời dẫn. Bạn có thể bật tiếng trong trình phát.', fail: 'Chưa phát được video. Bạn vẫn có thể bắt đầu tham quan.', back: 'Vé của tôi', ready: 'Hành trình mới · Tiến độ bắt đầu từ 0/5' },
   en: { hello: 'Hello', welcome: 'Welcome to the', title: '17th Parallel', subtitle: 'Where memory meets today.', body: 'Step into the digital heritage of Hien Luong and Ben Hai. Every stop has a story; every document carries a memory.', video: 'Watch the introduction', enter: 'Begin your journey', skip: 'Skip introduction', label: 'SUGGESTED JOURNEY', note: '2-minute film · Project illustrations, app screens and an original score', sound: 'The film starts muted, with captions. You can enable sound in the player.', fail: 'The film is unavailable. You can still begin your visit.', back: 'My tickets', ready: 'A new journey · Progress begins at 0/5' },
@@ -36,7 +38,7 @@ export default function MuseumIntro({ access, onEnter, replay = false }: { acces
         <nav className="intro-route" aria-label={copy.label}><p>{copy.label}</p><ol>{tourOrder.map((id, i) => <li key={id}><span>{String(i + 1).padStart(2, '0')}</span><img src={zones.find(z => z.id === id)?.image} alt="" /><strong>{ZONE_TEXT[id].title[lang]}</strong></li>)}</ol></nav>
       </div>
     </section> : <section className="intro-cinema"><div className="intro-cinema-heading"><span><Film size={18} />{copy.video}</span><small>{copy.note}</small></div>
-      <div className="intro-screen"><video key={lang} ref={video} src={`/intro/welcome-${lang}.mp4`} poster="/museum-room.webp" autoPlay muted controls playsInline preload="auto" onEnded={enter} onError={() => setFailed(true)} aria-label={copy.video}><track default kind="captions" src={`/intro/welcome-${lang}.vtt`} srcLang={lang} label={LANGS.find(l => l.id === lang)?.label} /></video></div>
+      <div className="intro-screen"><video key={lang} ref={video} src={`/intro/welcome-${lang}.mp4?v=${INTRO_VERSION}`} poster="/museum-room.webp" autoPlay muted controls playsInline preload="auto" onEnded={enter} onError={() => setFailed(true)} aria-label={copy.video}><track default kind="captions" src={`/intro/welcome-${lang}.vtt?v=${INTRO_VERSION}`} srcLang={lang} label={LANGS.find(l => l.id === lang)?.label} /></video></div>
       <div className="intro-cinema-footer"><p>{failed ? copy.fail : copy.sound}</p><button className="intro-primary" onClick={enter}>{copy.enter}<ArrowRight size={18} /></button></div>
     </section>}
     <footer className="intro-footer"><span>{copy.note}</span><div className="intro-visit-meter"><VisitMeter access={access} /></div><a href="/tickets">{copy.back} ↗</a></footer>
