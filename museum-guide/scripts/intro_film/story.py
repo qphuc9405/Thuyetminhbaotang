@@ -9,7 +9,7 @@ the source chunks (13/12/2026): SRC001 'Đôi bờ giới tuyến' pp. 9, 35, 18
 # image paths: 'public:<file>' is frontend/public, 'screen:<file>' is intro_film/screens.
 SCENES = [
     {
-        'kind': 'title', 'seconds': 8.5, 'image': 'public:bridge-3d.png', 'move': ((.5, .55, 1.18), (.5, .5, 1.04)), 'no_tag': True,
+        'kind': 'title', 'seconds': 8.5, 'image': 'public:bridge-3d.png', 'move': ((.5, .55, 1.18), (.5, .5, 1.04)),
         'eyebrow': {'vi': 'KHU DI TÍCH QUỐC GIA ĐẶC BIỆT', 'en': 'SPECIAL NATIONAL RELIC SITE', 'zh': '国家特别级遗址'},
         'title': {'vi': 'Vĩ tuyến 17', 'en': 'The 17th Parallel', 'zh': '十七度线'},
         'body': {'vi': 'Đôi bờ Hiền Lương – Bến Hải', 'en': 'The two banks of Hien Luong – Ben Hai', 'zh': '贤良桥—边海河两岸'},
@@ -130,5 +130,4 @@ SCENES = [
     },
 ]
 
-ILLUSTRATION_TAG = {'vi': 'Hình minh họa số', 'en': 'Digital illustration', 'zh': '数字插图'}
 INTERFACE_TAG = {'vi': 'Giao diện ứng dụng', 'en': 'App interface', 'zh': '应用界面'}

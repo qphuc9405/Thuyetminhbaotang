@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'intro_film'))
 from music import SR, compose  # noqa: E402
-from story import ILLUSTRATION_TAG, INTERFACE_TAG, SCENES  # noqa: E402
+from story import INTERFACE_TAG, SCENES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / 'frontend/public'
@@ -265,8 +265,6 @@ class Scene:
         y += title.height
         self.rule = (W // 2, y - 4, 'center')
         self.add(body, (W - body.width) // 2, y + 12, 1.8 if not closing else 1.4)
-        if not self.spec.get('no_tag'):
-            self.tag(ILLUSTRATION_TAG[self.lang])
 
     def setup_photo(self):
         self.src = load(self.spec['image'])
@@ -279,7 +277,6 @@ class Scene:
         self.rule = (self.rule[0], self.rule[1] + shift)
         if self.spec.get('stats'):
             self.stats_row(72, end + shift + 22)
-        self.tag(ILLUSTRATION_TAG[self.lang])
 
     def setup_card(self):
         self.src = backdrop(self.spec['image'], blur=26, dark=.72)
