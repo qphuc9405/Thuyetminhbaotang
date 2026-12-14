@@ -21,6 +21,24 @@ ACTOR_PROMPT = (
 )
 
 
+_MD_HEADING = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]+", re.M)
+_MD_BULLET = re.compile(r"^[ \t]*(?:[*•‣◦+-]|\d{1,2}[.)])[ \t]+", re.M)
+_MD_BOLD = re.compile(r"\*\*([^\n]+?)\*\*|__([^_\n]+?)__")
+_MD_ITALIC = re.compile(r"(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])")
+_MD_DANGLING = re.compile(r"[ \t]*(?:\*+|#+|_{2,})[ \t]*$")
+
+
+def plain_prose(text: str, drafting: bool = False) -> str:
+    """Bỏ cú pháp Markdown (gạch đầu dòng, **đậm**, # tiêu đề) khỏi lời model viết.
+
+    Khung chat hiển thị văn bản thô và câu trả lời còn được đọc to, nên "* **Nội dung ban đầu:**" phải thành
+    "Nội dung ban đầu:". Chữ, số và nhãn [S#] giữ nguyên. `drafting` bỏ thêm ký tự Markdown còn dở ở cuối bản nháp.
+    """
+    text = _MD_BULLET.sub("", _MD_HEADING.sub("", text))
+    text = _MD_ITALIC.sub(r"\1", _MD_BOLD.sub(lambda m: m.group(1) or m.group(2), text)).replace("**", "")
+    return _MD_DANGLING.sub("", text) if drafting else text
+
+
 def evidence_catalog(source_map):
     return {f"{label}.{i}": {"source": label, "quote": sentence}
             for label, chunk in source_map.items()
@@ -204,7 +222,7 @@ def render_guide_response(value, source_map):
                          for label in re.findall(r"S\d+", group)]
         if any(label not in source_map for label in inline_labels):
             return None
-        text = re.sub(r"[ \t]*" + citation_pattern, "", text)
+        text = plain_prose(re.sub(r"[ \t]*" + citation_pattern, "", text))
         labels = list(dict.fromkeys(catalog[key]["source"] for key in evidence))
         sentences.append(text.strip() + " " + "".join(f"[{label}]" for label in dict.fromkeys(labels)))
         used.extend(labels)
@@ -309,7 +327,7 @@ def partial_answer_text(raw: str) -> str:
         i += 1
     parts = []
     for text in texts:
-        text = _OPEN_LABEL.sub("", _FULL_LABEL.sub("", text)).strip()
+        text = plain_prose(_OPEN_LABEL.sub("", _FULL_LABEL.sub("", text)), drafting=True).strip()
         if text:
             parts.append(text)
     return "\n\n".join(parts)
