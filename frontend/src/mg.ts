@@ -155,12 +155,12 @@ export function chatSourceLabel(source: ChatSource, lang: Lang, index = 1): stri
   return `${sup(index)} ${[name, page].filter(Boolean).join(' – ')}`;
 }
 
-/** Nhãn trích dẫn trong thân câu trả lời: "[S2][S3]" → "²˒³" theo thứ tự danh sách nguồn; nhãn không có trong danh sách thì bỏ.
+/** Nhãn trích dẫn trong thân câu trả lời: "[S3][S2]" → "²˒³" theo thứ tự danh sách nguồn (số tăng dần); nhãn không có trong danh sách thì bỏ.
  *  Chỉ đổi cách hiển thị; dữ liệu gốc (và giọng đọc, vốn tự bỏ [S…]) giữ nguyên. */
 export function inlineCites(text: string, labels: string[]): string {
   return text.replace(/(?:\s*\[S\d+\])+/g, group => {
     const nums = [...group.matchAll(/\[(S\d+)\]/g)].map(m => labels.indexOf(m[1]) + 1).filter(n => n > 0);
-    return nums.length ? [...new Set(nums)].map(sup).join('˒') : '';
+    return nums.length ? [...new Set(nums)].sort((x, y) => x - y).map(sup).join('˒') : '';
   });
 }
 

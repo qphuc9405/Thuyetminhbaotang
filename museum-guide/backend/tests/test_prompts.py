@@ -59,3 +59,14 @@ def test_witness_pronoun_rule_is_in_v2_prompt():
     text = build_system_prompt("vi", 120)
     assert WITNESS_PRONOUNS in text and "{witness_pronouns}" not in text
 
+
+
+def test_prompts_forbid_markdown_and_keep_successive_structures_apart():
+    from app.services import rag_service
+    from app.services.prompts import PLAIN_PROSE, STRUCTURE_HISTORY
+    v2 = build_system_prompt("vi", 120)
+    assert PLAIN_PROSE in v2 and STRUCTURE_HISTORY in v2
+    assert "{plain_prose}" in rag_service.SYSTEM_PROMPT and "{structure_history}" in rag_service.SYSTEM_PROMPT
+    assert "{plain_prose}" in rag_service.LOCAL_SYSTEM_PROMPT
+    assert "**bold**" not in rag_service.SYSTEM_PROMPT.replace(PLAIN_PROSE, "")
+    assert "hiện nay" in STRUCTURE_HISTORY and "first built" in STRUCTURE_HISTORY

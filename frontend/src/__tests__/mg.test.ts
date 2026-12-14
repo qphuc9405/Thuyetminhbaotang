@@ -62,5 +62,6 @@ describe('inlineCites', () => {
     expect(inlineCites('Cầu dài 178 m. [S2][S3]', ['S2', 'S3'])).toBe('Cầu dài 178 m.¹˒²');
     expect(inlineCites('Năm 1952 [S1]. Sau đó [S9] bị sập [S1].', ['S1'])).toBe('Năm 1952¹. Sau đó bị sập¹.');
     expect(inlineCites('Không có nhãn.', [])).toBe('Không có nhãn.');
+    expect(inlineCites('Năm 1952. [S3][S2]', ['S2', 'S3'])).toBe('Năm 1952.¹˒²');
   });
 });

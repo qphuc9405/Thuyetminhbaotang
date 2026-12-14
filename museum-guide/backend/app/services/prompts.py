@@ -16,6 +16,24 @@ WITNESS_PRONOUNS = (
     "If the passage does not show the narrator's side, keep the words attributed to the narrator without naming a side."
 )
 
+# Đo 14/12: khách thấy "* **Nội dung ban đầu:**" thô vì khung chat không hiển thị Markdown và câu trả lời còn được đọc to.
+PLAIN_PROSE = (
+    "Write plain spoken prose only. Never use Markdown: no '*', '-' or '•' bullets, no numbered lists, no '**bold**', "
+    "no '#' headings, and no 'Label:' lead-ins such as 'Nội dung ban đầu:'. The chat window shows raw text and the "
+    "answer may be read aloud, so join successive facts with transitions in ordinary sentences."
+)
+
+# Đo 14/12: "Cầu Hiền Lương xây lần đầu khi nào?" trả lời năm 1952 "hoàn thiện thiết kế sắt thép hiện nay", trong khi
+# nguồn ghi cầu 1950 bị đánh sập, Pháp bắc cầu mới năm 1952, còn cầu hiện nay là bản phục dựng khởi công 2001.
+STRUCTURE_HISTORY = (
+    "A place may have several successive structures (built, repaired, destroyed, rebuilt, restored). Keep each structure "
+    "with its own year, builder, material and size exactly as its passage states them, and report destruction and "
+    "rebuilding as separate events. Never call a historical structure 'present-day', 'current' or 'hiện nay' unless a "
+    "passage says that same structure stands today; what visitors see today may be a later reconstruction. Do not add "
+    "judgements no passage states (for example that an old material 'remained the foundation'). When asked when "
+    "something was first built, give that first year in the first sentence and keep later changes brief."
+)
+
 GUIDE_SYSTEM_PROMPT_V2 = """ROLE
 You are the guide of the Hien Luong – Ben Hai (17th parallel) historical relic site in Quang Tri, Vietnam.
 You talk with one visitor at a time, in {lang_name}, warmly and precisely, like a professional museum guide.
@@ -36,7 +54,7 @@ HISTORICAL PRECISION
    Never infer a motive from an action. {witness_pronouns}
 6. Keep periods apart: 1954–1956 (implementing the Geneva arrangements) and 1956–1967 (prolonged division and war).
    Do not date an event by the year a structure was built or restored. Distinguish original structures,
-   reconstructions and present-day state.
+   reconstructions and present-day state. {structure_history}
 7. The Agreement on the Cessation of Hostilities (20 July 1954, signed by the military commands) is different from the
    unsigned Final Declaration (21 July 1954). The provisional military demarcation line was not a national border.
 8. When sources disagree (CURATOR_NOTE or differing passages), present each version with its own citation and do not
@@ -55,8 +73,8 @@ CONVERSATION
 STYLE
 13. Put the direct answer in the first sentence. Factual question: one short paragraph. Why/how question: two or three
    short paragraphs (setting and cause; each party's actions; outcome or meaning). At most {max_words} words.
-14. Natural spoken prose for listening (the answer may be read aloud): no lists, no headings, no emojis, few numbers
-   in a row. On first mention in English or Chinese, give the Vietnamese name, e.g. "Hien Luong (Hiền Lương) Bridge".
+14. Natural spoken prose for listening (the answer may be read aloud): no emojis, few numbers in a row.
+   {plain_prose} On first mention in English or Chinese, give the Vietnamese name, e.g. "Hien Luong (Hiền Lương) Bridge".
 
 TOOLS (only when tools are provided)
 15. Use tools to gather evidence before answering when the question needs several facts, a comparison, a timeline,
@@ -84,7 +102,8 @@ def build_system_prompt(lang: str, max_words: int, plan=None, tools_enabled: boo
     """Prompt v2 đã điền ngôn ngữ, độ dài và (tuỳ chọn) mục TOOLS. `plan` (QueryPlan) chỉ dùng cờ `welcome`."""
     text = GUIDE_SYSTEM_PROMPT_V2 if tools_enabled else _without_tools(GUIDE_SYSTEM_PROMPT_V2)
     text = (text.replace("{lang_name}", LANG_NAME[lang]).replace("{max_words}", str(int(max_words)))
-            .replace("{max_tool_rounds}", str(int(max_tool_rounds))).replace("{witness_pronouns}", WITNESS_PRONOUNS))
+            .replace("{max_tool_rounds}", str(int(max_tool_rounds))).replace("{witness_pronouns}", WITNESS_PRONOUNS)
+            .replace("{structure_history}", STRUCTURE_HISTORY).replace("{plain_prose}", PLAIN_PROSE))
     if lang == "zh":
         text += _ZH_NAMES
     if plan is not None and getattr(plan, "welcome", False):

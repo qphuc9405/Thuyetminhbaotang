@@ -285,3 +285,20 @@ def test_quote_with_one_inserted_word_still_matches_but_paraphrase_does_not():
     assert check_actor_quote(near, src) == []
     loose = {**near, "quote": "Pháp thua to trên chiến trường và chính trường rối loạn kéo dài nhiều năm liền"}
     assert check_actor_quote(loose, src)[0][0].startswith("quote_not_in_evidence")
+
+
+def test_plain_prose_strips_markdown_the_chat_cannot_render():
+    from app.services.guide_response import plain_prose
+    raw = "Cầu xây năm 1928.\n\n* **Nội dung ban đầu:** cầu gỗ rộng 2 m.\n\n### Về sau\n- Năm *1950*, cầu bê tông 162 m."
+    assert plain_prose(raw) == ("Cầu xây năm 1928.\n\nNội dung ban đầu: cầu gỗ rộng 2 m.\n\n"
+                                "Về sau\nNăm 1950, cầu bê tông 162 m.")
+    assert plain_prose("Năm 1952, cầu dài 178 m.") == "Năm 1952, cầu dài 178 m."
+    assert plain_prose("Năm 1950 *", drafting=True) == "Năm 1950"
+
+
+def test_render_guide_response_removes_markdown_but_keeps_citations():
+    from app.services.guide_response import render_guide_response
+    source_map = {"S1": {"chunk_id": "c1", "content": "Năm 1928 cầu gỗ được dựng."}}
+    out = json.loads(render_guide_response(
+        {"statements": [{"text": "* **Năm 1928:** cầu gỗ được dựng.", "evidence": ["S1"]}]}, source_map))
+    assert out["answer"] == "Năm 1928: cầu gỗ được dựng. [S1]"
