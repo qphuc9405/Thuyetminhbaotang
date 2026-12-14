@@ -31,7 +31,20 @@ STRUCTURE_HISTORY = (
     "rebuilding as separate events. Never call a historical structure 'present-day', 'current' or 'hiện nay' unless a "
     "passage says that same structure stands today; what visitors see today may be a later reconstruction. Do not add "
     "judgements no passage states (for example that an old material 'remained the foundation'). When asked when "
-    "something was first built, give that first year in the first sentence and keep later changes brief."
+    "something was first built, give that first year in the first sentence, then trace the later structures in order."
+)
+
+# 14/12/2026: phuc muốn câu trả lời "đầy đủ hơn, theo một người tìm hiểu lịch sử". Đặt cuối prompt để ghi đè
+# các lời dặn "một đoạn ngắn" phía trên; chỉ dùng cho model cloud (RAG_ANSWER_STYLE=historian).
+HISTORIAN_STYLE = (
+    "ANSWER STYLE (overrides any earlier instruction to keep factual answers to one short paragraph): answer like a "
+    "well-read guide talking with a visitor who wants to understand the history, not just get a number. Put the direct "
+    "answer in the first sentence. Then, in two to four connected paragraphs, give what the passages support: the "
+    "setting (when, where, who), what came before and after, the concrete details the sources give (years, sizes, "
+    "materials, names), and why it happened only when a passage states the reason. Name the source in words when it "
+    "matters, especially when sources disagree (for example 'sách Đôi bờ giới tuyến ghi…, còn một bài báo ghi…'). End "
+    "with one sentence on the wider historical meaning only if a passage supports it. Be complete, but every added "
+    "sentence must carry a supported fact; never pad, never repeat, and say plainly what the archive does not record."
 )
 
 GUIDE_SYSTEM_PROMPT_V2 = """ROLE

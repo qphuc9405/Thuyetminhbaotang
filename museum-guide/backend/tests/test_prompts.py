@@ -70,3 +70,33 @@ def test_prompts_forbid_markdown_and_keep_successive_structures_apart():
     assert "{plain_prose}" in rag_service.LOCAL_SYSTEM_PROMPT
     assert "**bold**" not in rag_service.SYSTEM_PROMPT.replace(PLAIN_PROSE, "")
     assert "hiện nay" in STRUCTURE_HISTORY and "first built" in STRUCTURE_HISTORY
+
+
+def test_historian_style_widens_cloud_answers_only(settings):
+    from app.services.prompts import HISTORIAN_STYLE
+    from app.services.rag_service import RagService
+    assert "overrides any earlier instruction" in HISTORIAN_STYLE and "sources disagree" in HISTORIAN_STYLE
+    assert "trace the later structures in order" in build_system_prompt("vi", 120)
+    cloud = settings.model_copy(update={"rag_guide_mode": True, "llm_provider": "groq", "rag_answer_style": "historian"})
+    service = RagService.__new__(RagService)
+    service.s = cloud
+    assert service._historian(fast=False) and not service._historian(fast=True)
+    service.s = cloud.model_copy(update={"rag_answer_style": "concise"})
+    assert not service._historian(fast=False)
+
+
+def test_historian_style_reaches_the_cloud_model_prompt(settings):
+    from app.services.prompts import HISTORIAN_STYLE, PLAIN_PROSE
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"message": {"content": json.dumps({"statements": [], "used_images": []})}})
+
+    s = settings.model_copy(update={"rag_guide_mode": True, "ollama_model": "gpt-oss:120b-cloud"})
+    app = create_app(s, llm=LLMService(s, transport=httpx.MockTransport(handler)))
+    with TestClient(app) as client:
+        client.post("/api/chat", json={"message": "Cầu Hiền Lương được xây lần đầu khi nào?", "language": "vi"})
+    assert seen, "câu hỏi phải tới được model"
+    system = seen[-1]["messages"][0]["content"]
+    assert HISTORIAN_STYLE in system and PLAIN_PROSE in system

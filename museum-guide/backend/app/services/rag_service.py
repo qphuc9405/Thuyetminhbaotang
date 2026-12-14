@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 from ..config import Settings
 from ..core.exceptions import AppError
 from .agent_tools import STATUS_TEXT, TOOL_SPECS, AgentTools, EvidenceRegistry
-from .prompts import PLAIN_PROSE, STRUCTURE_HISTORY, WITNESS_PRONOUNS, build_system_prompt
+from .prompts import HISTORIAN_STYLE, PLAIN_PROSE, STRUCTURE_HISTORY, WITNESS_PRONOUNS, build_system_prompt
 from ..core.security import looks_like_injection
 from ..schemas import VisitContext
 from .answer_profiles import audience, classify, intent, local_profile
@@ -870,6 +870,10 @@ class RagService:
                            words=(100, 190) if explanatory else (25, 110))
             if answer_plan["kind"] == "cause":
                 prof = replace(prof, words=(90, 150))
+            if self._historian(fast):
+                # Văn phong người tìm hiểu lịch sử: đủ chỗ cho bối cảnh, diễn biến trước sau và đối chiếu nguồn.
+                prof = replace(prof, words=(prof.words[0] + 80, prof.words[1] + 140) if prof.kind in {"story", "period"}
+                               else (180, 320) if explanatory else (90, 230))
         k = max(self.s.retrieval_top_k, prof.top_k)
         cause_v2 = self.s.rag_guide_mode and self.s.rag_cause_context == "v2" and answer_plan["kind"] == "cause"
         if cause_v2:
@@ -1149,6 +1153,8 @@ class RagService:
             sp += "\nTRUSTED ANSWER REQUIREMENTS FOR THIS TURN:\n" + "\n".join(answer_plan["requirements"])
             if actor_check:
                 sp += "\n" + ACTOR_PROMPT
+            if self._historian(fast):
+                sp += "\n" + HISTORIAN_STYLE
         messages = [{"role": "system", "content": sp}]
         if not fast or followup:
             messages.extend(history_for_model(history))
@@ -1184,8 +1190,9 @@ class RagService:
             schema = answer_schema(ctx)
             if self.s.rag_guide_mode and ctx.source_map:
                 schema = guide_schema(evidence_sources, ctx.image_map if plan.image_question else {},
-                                      6 if prof.kind == "story" else 4 if prof.kind == "period" else
-                                      3 if answer_plan["kind"] == "cause" else 2, actor_fields=actor_check)
+                                      6 if prof.kind == "story" else 4 if prof.kind == "period" or self._historian(fast) else
+                                      3 if answer_plan["kind"] == "cause" else 2,
+                                      actor_fields=actor_check)
             stream = {} if on_draft is None else {"on_progress": lambda raw: on_draft(partial_answer_text(raw))}
             effort, max_tokens = self._reasoning_for(question_intent, answer_plan, prof)
             if actor_check and effort is not None:
@@ -1544,6 +1551,10 @@ class RagService:
     _FACT_INTENTS = {"lookup", "time", "architecture", "followup"}
     _EXPLAIN_KINDS = {"cause", "historical_explanation", "comparison", "meaning"}
 
+    def _historian(self, fast: bool) -> bool:
+        """Văn phong đầy đủ kiểu người tìm hiểu lịch sử: chỉ cho model cloud ở guide mode."""
+        return self.s.rag_guide_mode and not fast and self.s.rag_answer_style == "historian"
+
     def _reasoning_for(self, question_intent: str, answer_plan: dict, prof) -> tuple[str | None, int]:
         """Mức suy luận và trần token theo loại câu (chỉ Groq). Câu giải thích được ưu tiên trước câu dữ kiện."""
         if self.s.llm_provider != "groq":
@@ -1551,7 +1562,8 @@ class RagService:
         if answer_plan.get("kind") in self._EXPLAIN_KINDS or question_intent in self._EXPLAIN_KINDS:
             return self.s.groq_reasoning_explain, prof.max_tokens
         if question_intent in self._FACT_INTENTS:
-            return self.s.groq_reasoning_fact, min(prof.max_tokens, self.s.groq_fact_max_tokens)
+            cap = self.s.groq_fact_max_tokens if self.s.rag_answer_style == "concise" else max(self.s.groq_fact_max_tokens, 1500)
+            return self.s.groq_reasoning_fact, min(prof.max_tokens, cap)
         return self.s.groq_reasoning_effort, prof.max_tokens
 
     def _agent_applies(self, answer_plan: dict, prof, plan) -> bool:
