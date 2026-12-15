@@ -34,7 +34,7 @@ VIDEO ĐÃ TẠO
 frontend/public/intro/welcome-vi.mp4
 frontend/public/intro/welcome-en.mp4
 frontend/public/intro/welcome-zh.mp4
-Mỗi video 24 giây, H.264 1280x720/24fps, âm thanh AAC, khoảng 1,6–1,7 MB.
+Mỗi video khoảng 2 phút (13 cảnh), H.264 1280x720/25fps, âm thanh AAC (nhạc nền tự tổng hợp, thêm giọng Piper khi có model), khoảng 10 MB; dựng lại bằng museum-guide/scripts/build_welcome_video.py.
 Có phụ đề VTT và lời chào theo đúng ngôn ngữ; giọng đọc bằng 3 model Piper
 đã có trên máy. Video mở không tiếng theo chính sách trình duyệt, khách
 có thể bật tiếng trong trình phát. Kết thúc video tự mở bản đồ; luôn bỏ qua được.
