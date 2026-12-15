@@ -39,7 +39,7 @@ Các báo cáo là bản ghi tại thời điểm viết. Số liệu cũ trong 
 | RAG và chatbot (`rag-chatbot/`) | [GROQ_RUNTIME_REPORT.txt](bao-cao/rag-chatbot/GROQ_RUNTIME_REPORT.txt) (cấu hình Groq đang dùng, hạn mức Free), [LLM_FIRST_GUIDE_REPORT.txt](bao-cao/rag-chatbot/LLM_FIRST_GUIDE_REPORT.txt), [CLOUD_RUNTIME_REPORT.txt](bao-cao/rag-chatbot/CLOUD_RUNTIME_REPORT.txt), [RAG_RECOVERY_REPORT.txt](bao-cao/rag-chatbot/RAG_RECOVERY_REPORT.txt), [FIVE_ZONES_RAG_REPORT.md](bao-cao/rag-chatbot/FIVE_ZONES_RAG_REPORT.md), [BRIDGE_RAG_TEST_REPORT.md](bao-cao/rag-chatbot/BRIDGE_RAG_TEST_REPORT.md) |
 | Dữ liệu (`du-lieu/`) | [DATA_AUDIT_REPORT.md](bao-cao/du-lieu/DATA_AUDIT_REPORT.md), [EXHIBIT_VERIFICATION_REPORT.md](bao-cao/du-lieu/EXHIBIT_VERIFICATION_REPORT.md), [BAO_CAO_BO_SUNG_KNOWLEDGE_BASE.md](bao-cao/du-lieu/BAO_CAO_BO_SUNG_KNOWLEDGE_BASE.md) |
 | Vé và tài khoản (`ve-tai-khoan/`) | [WORKSPACE_FIVE_MINUTE_REPORT.txt](bao-cao/ve-tai-khoan/WORKSPACE_FIVE_MINUTE_REPORT.txt) (luồng vé 5 phút hiện hành), [MUSEUM_INTRO_AND_JOURNEYS_REPORT.txt](bao-cao/ve-tai-khoan/MUSEUM_INTRO_AND_JOURNEYS_REPORT.txt), [TICKET_DEMO_FLOW_REPORT.txt](bao-cao/ve-tai-khoan/TICKET_DEMO_FLOW_REPORT.txt), [TICKET_INTEGRATION_REPORT.md](bao-cao/ve-tai-khoan/TICKET_INTEGRATION_REPORT.md) |
-| Triển khai (`trien-khai/`) | [GITHUB_BEGINNER_INSTALL_REPORT.txt](bao-cao/trien-khai/GITHUB_BEGINNER_INSTALL_REPORT.txt), [PROJECT_COMPLETION_REPORT.md](bao-cao/trien-khai/PROJECT_COMPLETION_REPORT.md) |
+| Triển khai (`trien-khai/`) | [GITHUB_BEGINNER_INSTALL_REPORT.txt](bao-cao/trien-khai/GITHUB_BEGINNER_INSTALL_REPORT.txt), [GIONG_DOC_THEO_NHAN_VAT_REPORT.txt](bao-cao/trien-khai/GIONG_DOC_THEO_NHAN_VAT_REPORT.txt) (giọng nam/nữ theo nhân vật, Edge TTS), [PROJECT_COMPLETION_REPORT.md](bao-cao/trien-khai/PROJECT_COMPLETION_REPORT.md) |
 
 ## Prompt (`prompt/`)
 
@@ -54,3 +54,4 @@ Các báo cáo là bản ghi tại thời điểm viết. Số liệu cũ trong 
 |---|---|
 | [NOI_DUNG_TONG_QUAN_5_KHU_VUC.md](frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md) | Nội dung chuẩn năm khu. `frontend/src/i18n.tsx` và `suggestedQuestions.ts` chép nguyên văn từ file này |
 | [BAO_CAO_NANG_CAP_FRONTEND.md](frontend/BAO_CAO_NANG_CAP_FRONTEND.md) | Báo cáo nâng cấp frontend, ảnh trước/sau trong `frontend/screenshots-ui/` |
+| [BAO_CAO_I18N_TAI_KHOAN_VE.md](frontend/BAO_CAO_I18N_TAI_KHOAN_VE.md) | Đa ngôn ngữ vi/en/zh cho trang đăng nhập, vé, hồ sơ, thanh toán demo và quản trị (10/12/2026) |

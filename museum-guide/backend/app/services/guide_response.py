@@ -12,7 +12,7 @@ ACTOR_PROMPT = (
     "or purpose the statement reports. 'actor' is who performs that action or holds that purpose, copied as the passage "
     "writes it (a name, or the narrator's own pronoun such as 'chúng ta'), and it must be the actor the quoted sentence "
     "itself gives that action or purpose to, never an actor from a neighbouring sentence. actor and quote are checked "
-    "against the passages and are not shown to the visitor. Inside 'quote', write any double quotation mark of the passage "
+    "against the passages and are not shown to the visitor. This holds for the opening and closing statements too: pick the quote that carries the statement's main claim and the actor of that quote. Inside 'quote', write any double quotation mark of the passage "
     "as a single quote (') so the JSON stays valid. In first-person testimony, 'ta'/'chúng ta'/'we'/'我们' is the narrator's "
     "side and 'địch'/'họ'/'they'/'敌人' is the other side; when the same passage names the other side (for example "
     "'chính quyền miền Nam'), the narrator is NOT that side. In the statement text never give the narrator's actions to "

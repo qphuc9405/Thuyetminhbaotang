@@ -120,9 +120,9 @@
 .zone-immersive .chat-suggest button:hover:not(:disabled) { border-color: var(--zi-gold); background: #164854d9; }
 
 /* Ô hỏi rộng ở đáy cột */
-.zone-immersive .chat-form2 { flex: none; align-items: flex-end; gap: 12px; min-height: 84px; padding: 14px 14px 14px 22px; border-radius: 18px;
+.zone-immersive .chat-form2 { flex: none; align-items: center; gap: 12px; min-height: 84px; padding: 14px 14px 14px 22px; border-radius: 18px;
   background: #0b2f3ae6; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--zi-gold-soft); box-shadow: 0 10px 30px #0008; }
-.zone-immersive .chat-form2 input { align-self: flex-start; padding: 4px 0 0; font-size: 16.5px; color: var(--zi-ink); }
+.zone-immersive .chat-form2 input { align-self: center; padding: 8px 0; font-size: 16.5px; color: var(--zi-ink); }
 .zone-immersive .chat-form2 input::placeholder { color: #a9c2be; }
 .zone-immersive .chat-form2 .chat-mic { order: 2; width: 46px; height: 46px; background: #ffffff14; border: 1px solid var(--zi-line); color: var(--zi-ink); }
 .zone-immersive .chat-form2 .chat-send { order: 3; width: 46px; height: 46px; background: var(--zi-gold); color: #1d1405; }
@@ -198,7 +198,7 @@
   .zone-immersive:not([data-talking]) .chat-suggest button:nth-of-type(n + 4) { display: none; }
   .zone-immersive .chat-suggest button { font-size: 13.5px; padding: 8px 12px; text-align: left; }
   .zone-immersive .chat-form2 { min-height: 60px; padding: 8px 8px 8px 16px; align-items: center; }
-  .zone-immersive .chat-form2 input { align-self: center; padding: 0; font-size: 15px; }
+  .zone-immersive .chat-form2 input { align-self: center; padding: 8px 0; font-size: 15px; }
   .zone-immersive .chat-form2 :is(.chat-mic, .chat-send) { width: 42px; height: 42px; }
   .zi-panel .zi-panel-grid { grid-template-columns: 1fr; }
   .zi-panel .zi-list { position: static; }

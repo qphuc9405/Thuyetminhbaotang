@@ -7,6 +7,7 @@ import { type Entry } from './visitPortalApi';
 import { stopAll } from './audio';
 import { cleanPeriod, cleanProvision, imgTitle, isDebug, mergeCites, mgGet, mgUrl, type Anecdote, type Citation, type MgImage } from './mg';
 import { pick, useLang, useT, ZONE_TEXT } from './i18n';
+import { anecdoteText } from './narrationTexts';
 import { nextZoneId, tourOrder, zones, type ZoneId } from './data';
 
 export function Breadcrumb({ items, onHome }: { items: string[]; onHome: () => void }) {
@@ -198,7 +199,7 @@ export function StoriesModal({ onClose, voice, onMap }: { onClose: () => void; v
           {!!cur.images?.length && <PhotoGrid images={cur.images} className="small" />}
           <Sources cites={cur.citations} />
           {lang !== 'vi' && <p className="tr-note">{t('translationNote')}</p>}
-          <NarrationBar id={`story-${cur.id}`} text={`${pick(cur.title, lang)}. ${(pick(cur.body, lang) ?? []).join(' ')}`} voiceId={voice} />
+          <NarrationBar id={`story-${cur.id}`} text={anecdoteText(cur, lang)} voiceId={voice} />
         </article>
       )}
     </Modal>

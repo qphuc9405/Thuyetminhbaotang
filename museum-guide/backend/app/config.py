@@ -68,7 +68,35 @@ class Settings(BaseSettings):
     elevenlabs_voice_vi: str = "JBFqnCBsd6RMkjVDRZzb"
     elevenlabs_voice_en: str = "JBFqnCBsd6RMkjVDRZzb"
     elevenlabs_voice_zh: str = "JBFqnCBsd6RMkjVDRZzb"
-    tts_provider: Literal["piper", "kokoro", "elevenlabs"] = "piper"
+    tts_provider: Literal["piper", "kokoro", "elevenlabs", "edge", "azure"] = "piper"
+    # Edge TTS (giọng neural Microsoft, cần mạng, không cần khoá). Lỗi mạng → tự đọc bằng Piper.
+    # Azure AI Speech (REST chính thức, cần khoá + vùng) dùng CÙNG tên giọng EDGE_VOICE_* và EDGE_RATE bên dưới.
+    edge_voice_vi_male: str = "vi-VN-NamMinhNeural"
+    edge_voice_vi_female: str = "vi-VN-HoaiMyNeural"
+    edge_voice_en_male: str = "en-US-GuyNeural"
+    edge_voice_en_female: str = "en-US-JennyNeural"
+    edge_voice_zh_male: str = "zh-CN-YunxiNeural"
+    edge_voice_zh_female: str = "zh-CN-XiaoxiaoNeural"
+    edge_rate: str = "+0%"
+    # Đo 14/12: khoảng một nửa kết nối Edge bị đóng 1006 trước khi có âm thanh, nên thử lại nhiều hơn.
+    edge_retries: int = Field(default=4, ge=1, le=6)
+    # Chờ tối đa giữa hai gói âm thanh. Đo 14/12: gói đầu có lúc về sau 7-11 s, nên 8 s làm Edge bị coi là hỏng
+    # và rơi sang Piper (chỉ có giọng nữ) dù nhân vật là nam.
+    edge_attempt_timeout_s: float = Field(default=20.0, gt=0, le=60)
+    # Edge tạo âm thanh chậm hơn đọc: bài dài được chia đoạn và gọi song song rồi nối MP3.
+    edge_chunk_chars: int = Field(default=300, ge=80, le=3000)
+    edge_concurrency: int = Field(default=4, ge=1, le=8)
+    # Sau khi Edge lỗi: đọc thẳng bằng Piper trong khoảng này để khách không phải chờ lại.
+    edge_cooldown_s: float = Field(default=120.0, ge=0)
+    # Azure AI Speech: khoá và vùng (vd. southeastasia) chỉ đặt trong .env, không ghi vào code/log.
+    azure_speech_key: SecretStr = Field(default=SecretStr(""))
+    azure_speech_region: str = ""
+    azure_output_format: str = "audio-24khz-48kbitrate-mono-mp3"
+    # Một lần gọi REST tối đa 10 phút âm thanh; chia đoạn vừa phải để gọi song song và thử lại từng đoạn.
+    azure_chunk_chars: int = Field(default=1500, ge=80, le=5000)
+    # Gói F0 giới hạn số yêu cầu mỗi phút, nên mặc định chỉ 2 đoạn song song.
+    azure_concurrency: int = Field(default=2, ge=1, le=8)
+    azure_retries: int = Field(default=3, ge=1, le=6)
     tts_voice_dir: Path = ROOT / "data/models/piper"
     tts_voice_vi: str = "vi_VN-vais1000-medium"
     tts_voice_en: str = "en_US-lessac-medium"

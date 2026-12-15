@@ -6,6 +6,7 @@ import type { Access } from './workspace';
 import VisitMeter, { useVisitClock, useVisitWarning } from './VisitMeter';
 import './account-menu.css';
 import { useT } from './i18n';
+import { useAT } from './accountI18n';
 
 const signOut = () => void portal('/account/logout', 'POST').then(() => go('/login', true));
 
@@ -16,11 +17,12 @@ export type AccountVariant = 'floating' | 'toolbar' | 'map';
  *  `map`: cùng viên thuốc như 4 khu, đặt trong hàng nút của bản đồ 5 khu; vòng quanh avatar là thời gian còn lại. */
 export default function MuseumAccount({ access, onReplayIntro, variant = 'floating' }: { access: Access; onReplayIntro?: () => void; variant?: AccountVariant }) {
   const [open, setOpen] = useState(false);
+  const t = useT(); const at = useAT();
   if (variant === 'toolbar') return <ToolbarAccount access={access} onReplayIntro={onReplayIntro} />;
   if (variant === 'map') return <ToolbarAccount access={access} onReplayIntro={onReplayIntro} clock />;
-  return <aside className="museum-account"><button className="account-trigger" aria-expanded={open} onClick={() => setOpen(v => !v)}><UserRound size={19} /><span>{access.account?.display_name || access.account?.email}<small>{access.active ? 'Lượt tham quan đang chạy' : 'Tài khoản cá nhân'}</small></span></button>
+  return <aside className="museum-account"><button className="account-trigger" aria-expanded={open} onClick={() => setOpen(v => !v)}><UserRound size={19} /><span>{access.account?.display_name || access.account?.email}<small>{at(access.active ? 'accRunning' : 'accPersonal')}</small></span></button>
     {!open && access.active && <div className="compact-meter"><VisitMeter access={access} /></div>}
-    {open && <section className="account-popover"><button className="icon-button close" aria-label="Đóng tài khoản" onClick={() => setOpen(false)}><X /></button><h3>Tài khoản của bạn</h3><p>{access.account?.email}</p><VisitMeter access={access} /><nav>{onReplayIntro && <button className="text-button" onClick={onReplayIntro}>Xem lại lời chào & video →</button>}<a href="/profile">Thông tin cá nhân →</a><a href="/tickets">Vé & lượt còn lại →</a>{access.account?.role === 'admin' && <a href="/admin">Bảng quản trị →</a>}</nav><button className="secondary" onClick={signOut}>Đăng xuất</button></section>}
+    {open && <section className="account-popover"><button className="icon-button close" aria-label={at('accClose')} onClick={() => setOpen(false)}><X /></button><h3>{at('accYours')}</h3><p>{access.account?.email}</p><VisitMeter access={access} /><nav>{onReplayIntro && <button className="text-button" onClick={onReplayIntro}>{t('accountReplay')} →</button>}<a href="/profile">{t('accountProfile')} →</a><a href="/tickets">{t('accountTickets')} →</a>{access.account?.role === 'admin' && <a href="/admin">{t('accountAdmin')} →</a>}</nav><button className="secondary" onClick={signOut}>{t('logout')}</button></section>}
   </aside>;
 }
 

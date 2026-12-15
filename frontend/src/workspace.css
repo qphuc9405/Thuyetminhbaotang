@@ -34,3 +34,20 @@
 @media(prefers-reduced-motion:reduce) { .workspace-shell *,.auth-scene * { animation:none !important;transition:none !important; } }
 
 .compact-meter { margin-top:6px; max-width:290px; margin-left:auto; }.compact-meter .visit-meter { padding:8px 12px; box-shadow:0 4px 20px #0002; }.compact-meter .meter-title>strong { font-size:20px; }.compact-meter .meter-title>span { font-size:10px; }.compact-meter .visit-meter small { font-size:8px; }.compact-meter progress { margin:6px 0; height:5px; }.renew-overlay { position:fixed;inset:0;z-index:500;background:#f6f5ef;display:grid;place-items:center;color:#36543c;font:20px Georgia,serif; }
+
+/* Bộ chọn ngôn ngữ VI · EN · 中 trên khung tài khoản/vé (dùng chung khoá tm-lang với bảo tàng). */
+.ws-lang { display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#617368;flex-shrink:0; }
+.ws-lang>svg { width:15px;height:15px;margin-right:4px;opacity:.8; }
+.ws-lang button { min-width:30px;height:28px;padding:0 7px;border:0;border-radius:999px;background:transparent;color:#617368;font:700 12px Inter,sans-serif;letter-spacing:.04em;cursor:pointer; }
+.ws-lang button:hover { color:#174936; }
+.ws-lang button[aria-pressed="true"] { background:#174936;color:#fffef9; }
+.ws-lang button:focus-visible { outline:2px solid #b68c45;outline-offset:2px; }
+@media(max-width:760px) {
+  /* Hàng 1: thương hiệu + tài khoản; hàng 2: điều hướng + bộ chọn ngôn ngữ. */
+  .header-account { order:2; }
+  .workspace-header>nav { order:3;width:auto;flex:1 1 calc(100% - 120px);min-width:calc(100% - 120px);gap:12px; }
+  .workspace-header>nav a { white-space:nowrap; }
+  .ws-lang { order:4;height:34px;padding:0 3px; }.ws-lang>svg { display:none; }
+  .ws-lang button { min-width:28px;height:26px;padding:0 6px;font-size:11.5px; }
+}
+@media(max-width:400px) { .workspace-header>nav { font-size:11.5px; }.workspace-header>nav a svg { width:16px;height:16px; }.ws-lang button { min-width:26px;padding:0 5px; } }

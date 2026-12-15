@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { BookOpen, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Ticket, Volume2, X } from 'lucide-react';
 import { zones, type Zone, type ZoneId } from './data';
 import { narrators } from './guides';
+import { homeIntroText } from './narrationTexts';
 import MuseumTopics from './Museum';
 import { MapCamera } from './MapCamera';
 import { useZoneNavigation } from './useZoneNavigation';
@@ -16,9 +17,11 @@ import { Modal, PhotosModal, StoriesModal } from './common';
 import VisitToolbar from './VisitToolbar';
 import VisitDialog from './VisitDialog';
 import { portalLabels } from './VisitPortal';
+import { saveStoredLang } from './accountI18n';
 import { go } from './navigation';
 import { portal } from './visitPortalApi';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
+import { plainAnswer } from './answerFormat';
 import { chatSourceLabel, cleanExcerpt, isDebug, mgChatStream, type VisitContext } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
@@ -42,7 +45,8 @@ export const guessLang = (nav = typeof navigator !== 'undefined' ? navigator.lan
   const l = (nav || '').toLowerCase();
   return l.startsWith('vi') ? 'vi' : l.startsWith('zh') ? 'zh' : 'en';
 };
-const saveLang = (l: Lang) => { try { localStorage.setItem('tm-lang', l); } catch { /* ignore */ } };
+/** Lưu `tm-lang` và báo cho khung tài khoản/vé (SiteEntry) cùng tab. */
+const saveLang = (l: Lang) => saveStoredLang(l);
 
 /** Lần đầu vào app: chọn ngôn ngữ (3 nút lớn), ngôn ngữ đoán từ trình duyệt được chọn sẵn. */
 function LanguageDialog({ current, onPick }: { current: Lang; onPick: (l: Lang) => void }) {
@@ -72,7 +76,7 @@ function HomeNarrationButton({ lang }: { lang: Lang }) {
 
   const activate = () => {
     if (lang !== 'vi') {
-      toggle(key, tr(lang, 'homeIntroText'), lang, narrators.home.voice);
+      toggle(key, homeIntroText(lang), lang, narrators.home.voice);
       return;
     }
     const current = getAudio();
@@ -111,6 +115,8 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   const [threadKey, setThreadKey] = useState(SITE_THREAD);
   const threadKeyRef = useRef(threadKey);
   const talks = threads[threadKey] ?? NO_TALKS;
+  // Câu trả lời chat được đọc bằng giọng của nhân vật đang dẫn khu (chú bộ đội: giọng nam), không phải giọng mặc định.
+  const chatVoice = (narrators[threadKey as ZoneId] ?? narrators.home).voice;
   /** Cập nhật đúng luồng `key` (yêu cầu đang chạy vẫn ghi vào khu nơi câu hỏi được đặt). */
   const updateThread = useCallback((key: string, fn: (cur: Talk[]) => Talk[]) => setThreads(all => {
     const cur = all[key] ?? NO_TALKS;
@@ -154,7 +160,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     const zone = active.id;
     if (!onZoneVisited) { setVisited(cur => cur.includes(zone) ? cur : [...cur, zone]); return; }
     void onZoneVisited(zone).then(saved => setVisited(cur => [...new Set([...cur, ...saved])]), () => {
-      setNotice('Không lưu được tiến độ tham quan. Hãy kiểm tra kết nối và thử lại.');
+      setNotice(tr(langRef.current, 'progressSaveFail'));
     });
   }, [active?.id, onZoneVisited]);
 
@@ -430,8 +436,8 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
     const last = talks[k];
     if (!autoRead || talks.length <= readUpTo.current || last.streaming) return; // chỉ đọc câu chính thức
     readUpTo.current = talks.length;
-    if (last.role === 'assistant' && !last.error) toggle(`chat:${k}`, last.text, last.language ?? lang);
-  }, [talks, threadKey, autoRead, lang]);
+    if (last.role === 'assistant' && !last.error) toggle(`chat:${k}`, plainAnswer(last.text), last.language ?? lang, chatVoice);
+  }, [talks, threadKey, autoRead, lang, chatVoice]);
 
   useEffect(() => {
     if (!active) assistant.register({ placeholder: tr(lang, 'askPlaceholder'), suggestions: suggestedQuestions.home[lang] });
@@ -448,7 +454,7 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
   // (không có nút nổi / ngăn kéo). Bản đồ 5 khu giữ nút trợ lý nổi và ngăn kéo.
   const immersiveZone = !!active;
   const dockProps = { talks, busy: chatBusy, status: chatStatus, query, setQuery, onSend: (q?: string) => void send(q), onMic: SpeechCtor ? () => speechInput() : undefined,
-    listening, micNote, autoRead, onAutoRead: toggleAutoRead, onFeedback: giveFeedback, onClear: resetChat, scope: chatScope(chatCfg.context),
+    listening, micNote, autoRead, onAutoRead: toggleAutoRead, onFeedback: giveFeedback, onClear: resetChat, voice: chatVoice, scope: chatScope(chatCfg.context),
     chip: placeName(chatCfg, lang) || undefined, historyPlace: threadKey in ZONE_TEXT ? ZONE_TEXT[threadKey as ZoneId].title[lang] : t('wholeSite'), suggestions: chatCfg.suggestions, placeholder: chatCfg.placeholder || t('askPlaceholder') };
   const chatDrawer = chatOpen && !immersiveZone && (
     <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closeChat} className="chat-drawer">

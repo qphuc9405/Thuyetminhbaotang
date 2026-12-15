@@ -151,3 +151,7 @@ Các nguồn Prompt 2 vẫn `pending_review`, nên kho truy xuất không đổi
    - Điểm giữ 18/30 nhưng trích dẫn giảm từ 0,798 xuống 0,760. BR-20 tệ hơn: model chép đúng câu có thật nhưng là câu về nhịp cầu, rồi trả lời "7" thay vì "450 tấm ván và 444 tấm ván". Câu trích hợp lệ không bảo đảm câu trả lời đúng.
    - Trên 8 câu en/zh: RAG-025 (zh, "5 km", vốn đúng) bị từ chối nhầm, vì model 3B không chép nguyên văn được câu tiếng Việt khi trả lời tiếng Trung. RAG-026 chuyển từ từ chối sang trả lời "1962".
    - Hoàn tác toàn bộ: code, mock trong `conftest.py` và test. Nhánh trích xuất (29/30 câu Cầu) vốn đã trả nguyên văn câu tư liệu kèm `[S#]`. Có thể thử lại với model 7B.
+
+## 13/12/2026 - Quy tac dinh dang 3 phan, nguon cuoi, nguon lech nhau (guide mode)
+- Them `GUIDE_FORMAT_RULES`/`GUIDE_WORDS`/`GUIDE_MAX_STATEMENTS` vao `services/prompts.py`, dung chung cho prompt v2, Groq, Ollama; schema toi da 6 statement. Khong sua kiem tra bang chung.
+- pytest 308 passed, 12 skipped. Thu 4 cau khu cau tren Groq: 2/4 dung cau truc, 1 lan cau "vi sao" bi tu choi boi kiem actor/quote. Frontend chua ve markdown. Chi tiet: docs/bao-cao/rag-chatbot/GUIDE_FORMAT_3_PHAN_NGUON_BAO_CAO.txt

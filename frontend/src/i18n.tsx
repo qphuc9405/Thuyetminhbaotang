@@ -153,7 +153,6 @@ const D = {
   relatedItems: { vi: 'Mục tham quan liên quan', en: 'Related exhibit entries', zh: '相关参观条目' },
   topicsNav: { vi: 'Hành trình tham quan', en: 'Visit journey', zh: '参观路线' },
   roomHint: { vi: 'Chạm vào một chủ đề hoặc hiện vật để bắt đầu', en: 'Tap a topic or an exhibit to begin', zh: '点击一个主题或展品开始参观' },
-  roomGreeting: { vi: 'Chào mừng bạn đến Nhà trưng bày Vĩ tuyến 17! Phòng được chia thành bốn chủ đề theo dòng lịch sử, từ Hiệp định Genève năm 1954 đến ngày giải phóng Quảng Trị năm 1972. Hãy chạm vào một chủ đề để bắt đầu nhé.', en: 'Welcome to the 17th Parallel Exhibition Hall! The room is divided into four topics in historical order, from the 1954 Geneva Agreement to the liberation of Quang Tri in 1972. Tap a topic to begin.', zh: '欢迎来到十七度线展厅！展厅按历史顺序分为四个主题，从1954年日内瓦协定到1972年广治解放。请点击一个主题开始参观。' },
   backRoom: { vi: 'Về phòng trưng bày', en: 'Back to the hall', zh: '返回展厅' },
   itemsOfTopic: { vi: 'Hiện vật trong chủ đề', en: 'Exhibits in this topic', zh: '本主题展品' },
   needsSource: { vi: 'Cần bổ sung nguồn', en: 'Source needed', zh: '需补充来源' },
@@ -193,6 +192,7 @@ const D = {
   meterAutoNext: { vi: 'Lượt tiếp theo sẽ tự động được sử dụng.', en: 'Your next visit will start automatically.', zh: '下一次参观将自动开始。' },
   meterBackToTickets: { vi: 'Bạn sẽ trở về trang vé khi hết giờ.', en: 'You will return to the tickets page when time is up.', zh: '时间结束后将返回门票页面。' },
   meterIdle: { vi: 'Chưa bắt đầu lượt tham quan', en: 'No visit started yet', zh: '尚未开始参观' },
+  progressSaveFail: { vi: 'Không lưu được tiến độ tham quan. Hãy kiểm tra kết nối và thử lại.', en: 'Could not save your visit progress. Please check your connection and try again.', zh: '无法保存参观进度。请检查网络连接后重试。' },
   meterAdmin: { vi: 'Quyền quản trị · không giới hạn lượt', en: 'Admin access · unlimited visits', zh: '管理员权限 · 不限次数' },
   // Nhà trưng bày dạng trợ lý ảo toàn màn hình
   galleryHall: { vi: 'Gian trưng bày', en: 'Exhibition hall', zh: '展厅' },
@@ -214,6 +214,8 @@ const D = {
   hallPhotosNote: { vi: 'Ảnh ở gian khánh tiết và ảnh đại diện của bốn chủ đề.', en: 'Photos from the reception hall and the cover photo of each of the four themes.', zh: '礼宾厅照片及四个主题的代表照片。' },
 } as const;
 
+/** Bảng dịch phần bảo tàng (xuất cho test kiểm tra đủ vi/en/zh). */
+export const DICT = D;
 export type Key = keyof typeof D;
 export const KEYS = Object.keys(D) as Key[];
 

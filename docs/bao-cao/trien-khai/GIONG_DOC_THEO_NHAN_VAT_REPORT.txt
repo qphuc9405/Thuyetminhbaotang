@@ -1,0 +1,140 @@
+GIỌNG ĐỌC THEO NHÂN VẬT THUYẾT MINH — 12/12/2026
+
+1. Lỗi phát hiện
+- Frontend (frontend/src/guides.ts) đã gán giới tính đúng cho từng nhân vật:
+  chú bộ đội (trang chủ, Cầu Hiền Lương) và bác ở Tượng đài = nam;
+  nữ chiến sĩ (Kỳ đài, Nhà trưng bày) và hướng dẫn viên áo dài (Nhà Liên hợp) = nữ.
+- Nhưng frontend gửi voice_id ElevenLabs, còn backend chạy Piper lại bỏ qua voice_id
+  và dùng một giọng cố định cho mỗi ngôn ngữ. Cả ba giọng Piper đang cài đều là giọng nữ
+  (đo cao độ: vais1000 ≈ 245 Hz, lessac ≈ 184 Hz, huayan là giọng nữ),
+  nên chú bộ đội và bác ở Tượng đài đều đọc bằng giọng nữ.
+
+2. Vì sao không dùng giọng nam của Piper
+- Tiếng Việt: Piper không có giọng nam dùng được.
+  + vi_VN-25hours_single-low: giọng nữ (≈ 235 Hz).
+  + vi_VN-vivos-x_low: có người nói nam (≈ 107–130 Hz), nhưng mô hình thiếu âm vị
+    dấu thanh ("Missing phoneme 2/4/5/6/7"), nên đọc mất dấu.
+  + Cả hai mô hình trên đều báo thiếu âm vị; chỉ vais1000 đọc đủ.
+- Tiếng Anh: en_US-joe-medium là giọng nam (≈ 96 Hz), dùng được.
+- Tiếng Trung: zh_CN-chaowen-medium cần thêm gói [zh] (transformers, g2pW)
+  và khoảng 150 MB mô hình g2pW.
+
+3. Giải pháp đã làm (TTS_PROVIDER=edge)
+- Frontend gửi voice_id "male" hoặc "female". Backend vẫn hiểu hai voice_id ElevenLabs cũ.
+- Edge TTS dùng giọng neural Microsoft, cần mạng, không cần khoá:
+    vi: nam vi-VN-NamMinhNeural, nữ vi-VN-HoaiMyNeural
+    en: nam en-US-GuyNeural,     nữ en-US-JennyNeural
+    zh: nam zh-CN-YunxiNeural,   nữ zh-CN-XiaoxiaoNeural
+  Có thể đổi giọng bằng biến EDGE_VOICE_<LANG>_<MALE|FEMALE> trong .env.
+- Edge trả MP3 cho cả bài, dùng cache như ElevenLabs (cache theo giọng và văn bản).
+- Khi Edge lỗi, hoặc khi OFFLINE_MODE=true, hệ thống tự đọc bằng Piper.
+  Piper chỉ có giọng nữ, nên trong trường hợp này mọi nhân vật lại đọc giọng nữ.
+- Sau khi Edge lỗi, backend đọc thẳng bằng Piper trong EDGE_COOLDOWN_S (120 s)
+  để khách không phải chờ lại.
+- ElevenLabs cũng nhận "male"/"female" (George/Sarah).
+
+4. Đo thực tế (mạng phát triển, 12/12/2026)
+- Lúc bình thường: mỗi câu ngắn mất 0,6–1,2 s, cả sáu giọng đều tạo được.
+- Edge giới hạn theo IP. Sau khoảng 100 lần gọi thử liên tiếp:
+  + gói âm thanh đầu mất 7–20 s, hoặc kết nối bị đóng sau khoảng 11 s (mã 1006);
+  + tốc độ tạo chỉ khoảng 2 lần thời gian đọc thật (1.200 ký tự mất khoảng 37 s);
+  + gọi song song 13 đoạn thì 11 đoạn lỗi, nên backend không gọi song song.
+  Lúc bị giới hạn, lần lỗi đầu mất khoảng 17 s rồi mới chuyển sang Piper;
+  các lần sau trong 120 s chuyển ngay.
+- Có thể chỉnh EDGE_RETRIES, EDGE_ATTEMPT_TIMEOUT_S, EDGE_CHUNK_CHARS và EDGE_CONCURRENCY (xem mục 4b).
+
+4b. Sửa lỗi "khu Cầu Hiền Lương vẫn nghe giọng nữ" (14/12/2026)
+- Nguyên nhân 1 (frontend): câu trả lời chatbot (nút Nghe trong ChatDock, chế độ tự đọc trong App.tsx)
+  không gửi voice_id, nên backend chọn giọng nữ. Nay gửi giọng của nhân vật dẫn khu đang hỏi
+  (trang chủ dùng chú bộ đội).
+- Nguyên nhân 2 (backend): bảng narrations chỉ có bản Piper (giọng nữ), không có bản Edge nào.
+  Đo lại Edge: gói đầu về sau 7–15 s; 2/4 kết nối song song bị đóng 1006 trước khi có âm thanh;
+  một đoạn 310 ký tự mất khoảng 30 s. Với hạn chờ 8 s và 2 lần thử, Edge bị coi là hỏng,
+  backend rơi sang Piper và tạm nghỉ Edge 120 s.
+- Đã sửa:
+  + EDGE_ATTEMPT_TIMEOUT_S mặc định 20 s; EDGE_RETRIES mặc định 4.
+  + Bài dài chia đoạn EDGE_CHUNK_CHARS (300 ký tự), gọi song song tối đa EDGE_CONCURRENCY (4)
+    rồi nối MP3 đúng thứ tự (gọi tuần tự mất khoảng 30 s một đoạn, quá chậm).
+  + Đo thật: bài 936 ký tự, giọng nam vi-VN-NamMinhNeural, tạo được sau khoảng 50 s.
+- Còn hạn chế: lần đầu nghe một bài dài vẫn phải chờ lâu khi Edge chậm; lần sau lấy từ cache.
+  Edge vẫn lỗi hẳn thì backend vẫn dùng Piper (giọng nữ).
+- Test: tests/test_tts.py thêm test chia đoạn, gọi song song và nối đúng thứ tự;
+  frontend thêm test nút Nghe gửi voice_id "male".
+
+5. Kiểm thử
+- tests/test_tts.py có 4 test mới: chọn giọng theo giới tính, OFFLINE dùng Piper,
+  Edge lỗi thì dùng Piper, thử lại và tạm nghỉ.
+- Bộ test backend: 303 pass; 1 test vé lỗi khi chạy cả bộ nhưng pass khi chạy riêng,
+  không liên quan đến TTS.
+- Frontend: vitest 118/118 pass; npm run build pass.
+
+6. Còn lại
+- Cần cài edge-tts vào môi trường: pip install -r museum-guide/backend/requirements.txt.
+  requirements-tested-macos.txt chưa ghim phiên bản edge-tts.
+- Video giới thiệu (scripts/build_welcome_video.py) vẫn dùng giọng Piper như cũ.
+- Lệnh precompute-audio chỉ chạy với Piper/Kokoro, và văn bản của nó lấy từ zones.json,
+  khác văn bản frontend gửi lên, nên không tạo sẵn được giọng theo nhân vật.
+
+7. Azure AI Speech và tạo trước thuyết minh (15/12/2026)
+
+7a. Vì sao thêm Azure
+- Edge TTS là dịch vụ không chính thức: bị giới hạn theo IP, hay đóng kết nối 1006 (mục 4, 4b).
+  Khi triển khai lên máy chủ thật (không chạy localhost), nên dùng Azure AI Speech:
+  API REST chính thức của Microsoft, cùng bộ giọng neural với Edge (vi-VN-NamMinhNeural...).
+- Gói miễn phí F0 có hạn mức ký tự mỗi tháng và giới hạn số yêu cầu mỗi phút;
+  xem bảng giá hiện hành trên trang Azure trước khi chọn gói.
+
+7b. Cài đặt
+- Azure Portal → tạo tài nguyên "Speech" (Speech service) → mục "Keys and Endpoint" lấy Key 1 và Region.
+- Điền vào museum-guide/backend/.env (Git bỏ qua tệp này, không ghi khoá vào code hay tài liệu):
+    TTS_PROVIDER=azure
+    AZURE_SPEECH_KEY=<Key 1>
+    AZURE_SPEECH_REGION=southeastasia      (viết thường, đúng vùng của tài nguyên)
+  Tuỳ chọn: AZURE_OUTPUT_FORMAT (mặc định audio-24khz-48kbitrate-mono-mp3, bắt buộc là MP3),
+  AZURE_CHUNK_CHARS (1500), AZURE_CONCURRENCY (2), AZURE_RETRIES (3).
+- Tên giọng dùng chung biến EDGE_VOICE_<VI|EN|ZH>_<MALE|FEMALE>, tốc độ dùng EDGE_RATE (dạng +0%, -10%).
+- Khởi động lại backend; /api/health trả tts.provider = "azure", tts.model = "azure-speech",
+  tts.configured = true khi đã có khoá và vùng hợp lệ.
+
+7c. Cách hoạt động
+- Backend gọi POST https://<region>.tts.speech.microsoft.com/cognitiveservices/v1 với SSML
+  (giọng theo nhân vật, văn bản được thoát XML), header Ocp-Apim-Subscription-Key, User-Agent chung "museum-guide".
+- Bài dài chia đoạn AZURE_CHUNK_CHARS, gọi song song tối đa AZURE_CONCURRENCY, nối MP3 đúng thứ tự.
+- 429/5xx/lỗi mạng: thử lại tối đa AZURE_RETRIES lần, tôn trọng Retry-After nếu ≤ 10 s.
+  401/403 (khoá sai, sai vùng): không thử lại, mã lỗi tts_auth_error. 429 hết lượt thử: tts_quota_exceeded.
+- Mọi lỗi trên đều tự chuyển sang Piper cục bộ (chỉ giọng nữ). Thiếu khoá/vùng: lỗi cấu hình
+  tts_voice_unavailable (503), frontend dùng giọng trình duyệt.
+- OFFLINE_MODE=true: không gọi Azure, đọc bằng Piper.
+- Cache tách theo nhà cung cấp (audio_id gồm provider, giọng, định dạng, tốc độ), bản Edge và Azure không lẫn nhau.
+
+7d. Tạo trước thuyết minh cố định (./run.sh precompute-audio)
+- Lệnh cũ gọi /api/narration/generate (nay cần đăng nhập), lấy văn bản từ zones.json khác văn bản frontend gửi,
+  không gửi voice_id và chỉ nhận Piper/Kokoro, nên không dùng được. Đã viết lại:
+  1. Tạo app trong tiến trình (SQLite tạm, không mở MongoDB, không đụng Chroma, tắt kiểm tra vé)
+     và lấy /api/zones/{bridge,flag,museum,monument,union} và /api/anecdotes vào một tệp JSON tạm.
+  2. Chạy frontend/scripts/narrationManifest.ts bằng vite-node để dựng đúng văn bản và giọng
+     (male/female theo nhân vật) mà frontend sẽ gửi.
+  3. Gọi NarrationService trực tiếp, ghi vào cùng runtime DB (RUNTIME_DB_PATH) và thư mục cache
+     (AUDIO_CACHE_DIR) với backend, nên khi khách bấm Nghe, backend lấy ngay từ cache.
+- Cách dùng (từ gốc repo):
+    ./run.sh precompute-audio                          # cả vi, en, zh
+    ./run.sh precompute-audio --languages vi           # chỉ tiếng Việt
+    ./run.sh precompute-audio --manifest /duong/dan/manifest.json   # bỏ qua bước 1–2
+    ./run.sh precompute-audio --concurrency 1          # số bài tạo cùng lúc (mặc định 2)
+  Đường dẫn --manifest tương đối được tính từ museum-guide/backend; nên dùng đường dẫn tuyệt đối.
+- Không cần backend đang chạy; cần frontend/node_modules (./run.sh setup-online) và TTS_CACHE_ENABLED=true.
+  Nhận mọi nhà cung cấp: edge, azure, elevenlabs, piper, kokoro.
+- Kết quả in theo ngôn ngữ: tạo / lấy cache / chuyển sang giọng dự phòng / lỗi.
+  Bài nào bị rơi sang Piper được tính là chưa đạt (vì không đúng giọng nhân vật) và lệnh trả mã 1;
+  chạy lại sau để thay bằng giọng đúng (bản Piper không chặn bản Edge/Azure vì khác cache).
+- Đo thử 15/12/2026: bước 1–2 với dữ liệu thật dựng được 176 bài (vi 58, en 59, zh 59; 65 bài giọng nam).
+  Chưa chạy bước 3 với Edge/Azure thật (Edge đang bị giới hạn theo IP; chưa có khoá Azure).
+
+7e. Kiểm thử
+- tests/test_tts.py thêm 8 test Azure (MockTransport): SSML/header/giọng theo giới tính, thoát XML,
+  thiếu khoá/vùng sai, offline dùng Piper, thử lại 429 rồi thành công, 401/429/sai định dạng/mạng lỗi,
+  rơi sang Piper, chia đoạn song song và nối đúng thứ tự, /api/health.
+- tests/test_precompute_audio.py (10 test, không cần Node): tạo từ manifest rồi backend lấy cache,
+  đếm bài rơi sang Piper là lỗi, kiểm tra manifest, lệnh CLI, bước dump dữ liệu không mở MongoDB.
+- Bộ test backend: 329 pass, 12 skip.
+- Chưa kiểm chứng với Azure thật vì chưa có khoá; hành vi mã lỗi theo tài liệu REST của Microsoft.

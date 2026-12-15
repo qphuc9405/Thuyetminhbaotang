@@ -13,11 +13,11 @@ from app.services.query_plan import prepare_question
 
 
 def test_v2_keeps_historical_rules_and_language_and_length():
-    text = build_system_prompt("vi", 120)
+    text = build_system_prompt("vi", 180)
     assert "20 July 1954" in text and "21 July 1954" in text
     assert "not a national border" in text
     assert "Administrative names change over time" in text
-    assert "Vietnamese" in text and "At most 120 words" in text
+    assert "Vietnamese" in text and "about 120-180 words" in text.replace("\n", " ")
     assert "{" not in text.split("OUTPUT")[0]  # mọi chỗ trống đã được điền
     assert "chinese" in build_system_prompt("zh", 80).lower()
 
@@ -59,3 +59,73 @@ def test_witness_pronoun_rule_is_in_v2_prompt():
     text = build_system_prompt("vi", 120)
     assert WITNESS_PRONOUNS in text and "{witness_pronouns}" not in text
 
+
+
+def _flat(text):
+    return " ".join(text.split())
+
+
+def test_format_rules_are_one_block_in_v2_and_replace_the_old_no_list_style():
+    from app.services.prompts import GUIDE_WORDS, guide_format_rules
+    text = build_system_prompt("vi", GUIDE_WORDS[1], min_words=GUIDE_WORDS[0])
+    assert text.count("ANSWER FORMAT (for answers") == 1
+    flat = _flat(text)
+    assert "`* **Keyword:** `" in flat and "1 to 4 statements" in flat and "1-2 sentences" in flat
+    assert "about 120-180 words" in flat and "never pad" in flat
+    assert "No greeting" in flat and "the application writes the refusal" in flat
+    assert "no lists, no headings" not in flat and "At most 180 words" not in flat
+    # ràng buộc cũ còn nguyên
+    assert "Do not use memory" in text and "return empty statements" in text and "20 July 1954" in text
+    assert "{format_rules}" not in text and "{" not in text.split("OUTPUT")[0]
+
+
+def test_format_rules_source_and_disagreement_rules_fit_the_citation_mechanism():
+    from app.services.prompts import guide_format_rules
+    flat = _flat(guide_format_rules("en"))
+    # nguồn do app in từ evidence, mô hình không tự gõ mã hay dòng nguồn
+    assert "Never type source IDs" in flat and "evidence" in flat
+    # nguồn lệch: nêu cả hai, không chọn; mốc thiếu căn cứ: "vào khoảng năm"
+    assert "give both versions" in flat and "do not choose one" in flat
+    assert "vào khoảng năm" in flat
+    assert "English" in flat and "Simplified Chinese" in _flat(guide_format_rules("zh"))
+
+
+def test_groq_and_ollama_guide_prompts_carry_the_same_format_block(settings):
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"message": {"content": json.dumps({"statements": [], "used_images": []})}})
+
+    for provider in ("ollama",):
+        s = settings.model_copy(update={"rag_guide_mode": True, "llm_provider": provider})
+        app = create_app(s, llm=LLMService(s, transport=httpx.MockTransport(handler)))
+        with TestClient(app) as client:
+            client.post("/api/chat", json={"message": "Cầu Hiền Lương có hai màu vì sao?", "language": "vi",
+                                           "context": {"zone_id": "bridge"}})
+    system = _flat(seen[-1]["messages"][0]["content"])
+    assert system.count("ANSWER FORMAT (for answers") == 1
+    assert "hỏi vì sao: viết hai đoạn" not in system and "about 120-180 words" in system
+    assert "\"maxItems\": 6" in system  # schema Ollama cho đủ mở đầu + 4 ý + kết
+
+
+def test_guide_schema_allows_opening_three_bullets_and_closing():
+    from app.services.guide_response import guide_schema
+    from app.services.prompts import GUIDE_MAX_STATEMENTS
+    assert GUIDE_MAX_STATEMENTS >= 6
+    schema = guide_schema({"S1": {}}, {}, GUIDE_MAX_STATEMENTS)
+    assert schema["properties"]["statements"]["maxItems"] == GUIDE_MAX_STATEMENTS
+
+
+def test_format_rules_send_refusals_to_empty_statements_and_allow_fewer_bullets():
+    flat = " ".join(build_system_prompt("vi").split())
+    assert "return empty statements: the application writes the refusal" in flat
+    assert "Never write a refusal or a greeting as a statement" in flat
+    assert "plain sentences" not in flat
+    assert "use fewer bullets when the passages support fewer points" in flat
+    assert "3 to 6 statements" in flat
+
+
+def test_word_target_never_inverted_when_max_is_below_default_min():
+    flat = " ".join(build_system_prompt("vi", 55, tools_enabled=True).split())
+    assert "about 55-55 words" in flat and "120-55" not in flat

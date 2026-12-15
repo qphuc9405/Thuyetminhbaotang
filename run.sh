@@ -5,7 +5,7 @@
 #   ./run.sh run-online                 dùng model cloud đã cấu hình
 #   ./run.sh run-offline                chỉ dùng model cục bộ
 #   ./run.sh build-index                cập nhật Chroma khi backend đã dừng
-#   ./run.sh precompute-audio            tạo trước audio qua backend đang chạy
+#   ./run.sh precompute-audio [--languages vi en zh] [--manifest FILE]  tạo trước thuyết minh (không cần backend chạy, cần frontend/node_modules)
 #   ./run.sh check                       kiểm tra tài nguyên cục bộ
 #   ./run.sh run-tests                   kiểm thử backend và frontend
 #   ./run.sh --setup                     chỉ cài thư viện

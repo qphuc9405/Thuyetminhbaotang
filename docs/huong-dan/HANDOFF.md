@@ -41,7 +41,7 @@ Mở `http://127.0.0.1:5173`. Vite chuyển `/mg/*` tới FastAPI. Tạo Admin b
 (cd frontend && npm run build)
 ```
 
-Dùng `./run.sh build-index` khi backend đã dừng nếu cần dựng lại Chroma. Dùng `./run.sh precompute-audio` khi backend đang chạy nếu cần chuẩn bị trước audio. Xem yêu cầu Python, Node, Ollama, vị trí model và cách đổi cổng trong [README](../../README.md).
+Dùng `./run.sh build-index` khi backend đã dừng nếu cần dựng lại Chroma. Dùng `./run.sh precompute-audio` để tạo trước audio thuyết minh cố định (không cần backend chạy; cần `frontend/node_modules`; xem `docs/bao-cao/trien-khai/GIONG_DOC_THEO_NHAN_VAT_REPORT.txt` mục 7). Xem yêu cầu Python, Node, Ollama, vị trí model và cách đổi cổng trong [README](../../README.md).
 
 ## 4. Dữ liệu và Git cần bàn giao
 

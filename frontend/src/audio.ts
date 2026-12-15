@@ -3,6 +3,7 @@
 // stopAll() được gọi ở MỌI lối thoát khu vực (về bản đồ, đổi khu, Back của trình duyệt, đóng tab).
 import { MG } from './mg';
 import { LANGS, type Lang } from './i18n';
+import { cleanForNarration } from './narrationTexts';
 
 export type Engine = 'local' | 'eleven' | 'browser' | 'file';
 export type AudioStatus = 'idle' | 'loading' | 'playing' | 'paused';
@@ -129,7 +130,7 @@ function speakBrowser(my: number, key: string, text: string, lang: Lang) {
 export async function speak(key: string, text: string, lang: Lang, voiceId?: string) {
   stopAll();
   const my = token;
-  const clean = text.replace(/\[(?:S|I)\d+\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 7900);
+  const clean = cleanForNarration(text);
   if (!clean) return;
   set({ key, status: 'loading', pos: 0, dur: clean.length / cps(lang), engine: null, fallback: false });
   const ck = `${lang}|${voiceId ?? ''}|${clean}`;

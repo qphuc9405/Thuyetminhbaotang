@@ -7,6 +7,7 @@ import { useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
 import { remainingQuestions } from './suggestedQuestions';
 import { toggle } from './audio';
+import { AnswerText, plainAnswer } from './answerFormat';
 
 /** `system`: dòng phân cách khi khách chuyển khu vực / hiện vật (text = tên nơi mới). */
 export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; sources?: { key: string; text: string }[]; images?: ChatImage[]; error?: boolean;
@@ -29,7 +30,9 @@ const typedDone = new Set<string>();
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 /** Hiện dần `text` (~35 ms một tiếng; còn nhiều chữ thì hiện nhiều tiếng một lần) kèm con trỏ khi đang viết. */
-export function TypedText({ text, animate, streaming = false, onGrow }: { text: string; animate: boolean; streaming?: boolean; onGrow?: () => void }) {
+export function TypedText({ text, animate, streaming = false, onGrow, render }: { text: string; animate: boolean; streaming?: boolean; onGrow?: () => void;
+  /** Dựng phần chữ đã hiện (vd. AnswerText); con trỏ được truyền vào làm `tail`. Không truyền thì hiện chữ thường. */
+  render?: (shown: string, tail: ReactNode) => ReactNode }) {
   const instant = !animate || reducedMotion() || typedDone.has(text);
   const tokens = useMemo(() => text.match(/\s*\S+|\s+$/g) ?? [], [text]);
   const [shown, setShown] = useState(() => (instant ? Number.MAX_SAFE_INTEGER : 0));
@@ -46,7 +49,9 @@ export function TypedText({ text, animate, streaming = false, onGrow }: { text: 
   const finished = visible >= total;
   useEffect(() => { if (animate && finished && !streaming) typedDone.add(text); }, [animate, finished, streaming, text]);
   useLayoutEffect(() => { onGrow?.(); }, [visible, text, onGrow]);
-  return <>{instant ? text : tokens.slice(0, visible).join('')}{(streaming || !finished) && <span className="chat-caret" aria-hidden="true" />}</>;
+  const shownText = instant ? text : tokens.slice(0, visible).join('');
+  const caret = (streaming || !finished) ? <span className="chat-caret" aria-hidden="true" /> : null;
+  return <>{render ? render(shownText, caret) : <>{shownText}{caret}</>}</>;
 }
 
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
@@ -66,12 +71,14 @@ function RetryButton({ at, disabled, label, waiting, onRetry }: { at?: number; d
 }
 
 export default function ChatDock({ talks, busy, status = '', query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, autoRead = false, onAutoRead, onFeedback,
-  scope, chip, historyPlace, suggestions = [], placeholder, className = '', variant = 'drawer', intro }: {
+  scope, chip, historyPlace, suggestions = [], placeholder, className = '', variant = 'drawer', intro, voice }: {
   talks: Talk[]; busy: boolean; /** Trạng thái pha tìm tư liệu, hiện thay chữ "đang tìm" khi có. */ status?: string; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
   /** Không truyền khi trình duyệt không có SpeechRecognition → ẩn nút micro. */
   onMic?: () => void; listening?: boolean; micNote?: boolean; autoRead?: boolean; onAutoRead?: () => void;
   onFeedback?: (index: number, vote: 'up' | 'down') => void;
   scope: string; chip?: string; suggestions?: string[]; placeholder: string; className?: string;
+  /** Giới tính giọng của nhân vật dẫn khu (`male`/`female`), gửi kèm khi bấm nghe câu trả lời. */
+  voice?: string;
   /** Tên khu sở hữu luồng hội thoại đang hiện (mỗi khu một lịch sử riêng). */
   historyPlace?: string;
   /** `immersive`: cột chat ngay trong trang khu (trợ lý ảo toàn màn hình): một vùng cuộn chung, ô hỏi ở đáy. */
@@ -172,10 +179,13 @@ export default function ChatDock({ talks, busy, status = '', query, setQuery, on
               const listeningLabel = t(loading || playing ? 'pause' : 'listenAnswer');
               return (
                 <div className={`chat-msg ${talk.role} ${talk.error ? 'error' : ''}`} key={k}>
-                  <p>{talk.role === 'assistant'
-                    ? <TypedText text={debug ? talk.text : inlineCites(talk.text, (talk.sources ?? []).map(s => s.key))}
-                        animate={!!talk.typing} streaming={!!talk.streaming} onGrow={follow} />
-                    : talk.text}</p>
+                  {talk.role === 'assistant'
+                    ? <div className="chat-answer">
+                      <TypedText text={debug ? talk.text : inlineCites(talk.text, (talk.sources ?? []).map(s => s.key))}
+                        animate={!!talk.typing} streaming={!!talk.streaming} onGrow={follow}
+                        render={(shown, tail) => <AnswerText text={shown} tail={tail} />} />
+                    </div>
+                    : <p>{talk.text}</p>}
                   {talk.streaming && <small className="chat-drafting" role="status">{t('drafting')}</small>}
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
                   {talk.retry && <RetryButton at={talk.retryAt} disabled={busy} label={t('tryAgain')}
@@ -206,7 +216,7 @@ export default function ChatDock({ talks, busy, status = '', query, setQuery, on
                     ))}</small>)}
                   {talk.role === 'assistant' && !talk.error && !talk.streaming && (
                     <div className="chat-listen">
-                      <button type="button" aria-label={listeningLabel} onClick={() => toggle(key, talk.text, talk.language ?? lang)}>
+                      <button type="button" aria-label={listeningLabel} onClick={() => toggle(key, plainAnswer(talk.text), talk.language ?? lang, voice)}>
                         {loading ? <Loader2 size={15} className="spin" /> : playing ? <Pause size={15} /> : <Play size={15} />}
                         {listeningLabel}
                       </button>

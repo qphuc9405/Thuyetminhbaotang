@@ -12,6 +12,7 @@ import { suggestedQuestions } from './suggestedQuestions';
 import ChatDock, { type ChatDockProps } from './ChatDock';
 import Lightbox from './Lightbox';
 import { zones } from './data';
+import { eventParas, eventTitle, placeParas, placeText, placeTitle, storyParas, storyTitle, titledText, zoneIntroText } from './narrationTexts';
 import './immersive.css';
 
 /** Phần App cung cấp cho trang khu dạng "trợ lý ảo toàn màn hình": hàng nút góc phải và các props của khung chat. */
@@ -164,11 +165,11 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
   const reader = useRef<HTMLElement>(null);
   const imgById = useMemo(() => new Map((data?.images ?? []).map(i => [i.image_id, i])), [data]);
   const stories: Item[] = useMemo(() => (data?.stories ?? []).map(a => ({
-    key: a.id, kicker: a.period, title: pick(a.title, lang) ?? a.title.vi, paras: pick(a.body, lang) ?? a.body.vi, cites: a.citations,
+    key: a.id, kicker: a.period, title: storyTitle(a, lang), paras: storyParas(a, lang), cites: a.citations,
     image: a.image_ids.map(id => imgById.get(id)).find(Boolean) ?? data?.images[0], translated: lang !== 'vi',
   })), [data, imgById, lang]);
   const events: Item[] = useMemo(() => (data?.events ?? []).map(e => ({
-    key: e.event_id, kicker: e.date_label, title: pick(e.title_i18n, lang) ?? e.title, paras: [pick(e.summary_i18n, lang) ?? e.summary],
+    key: e.event_id, kicker: e.date_label, title: eventTitle(e, lang), paras: eventParas(e, lang),
     cites: [{ source_id: e.source_id, source_title: e.source_title, source_type: e.source_id === 'SRC001' ? 'BOOK' : 'OTHER', printed_page: e.printed_page, provision: null, verified_anchor: true }],
     translated: lang !== 'vi',
   })), [data, lang]);
@@ -177,7 +178,8 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
   const intro = t(p.zoneId === 'bridge' ? 'bridgeIntro' : 'flagIntro');
   useAssistant({ placeholder: tr(lang, 'askAbout', { x: title }), context: { zone_id: p.zoneId, item_id: cur?.key }, label: cur?.title,
     suggestions: suggestedQuestions[p.zoneId][lang] });
-  const narration = useZoneNarration(`${p.zoneId}-${cur?.key ?? ''}`, cur ? `${cur.title}. ${cur.paras.join(' ')}` : '', narrator.voice);
+  // Khung tổng quan và lúc vào khu: bài giới thiệu của khu (zoneIntros.ts). Câu chuyện được chọn tự phát trong bảng chi tiết.
+  const narration = useZoneNarration(`intro-${p.zoneId}`, zoneIntroText(p.zoneId, lang), narrator.voice);
   const choose = (key: string) => { setSel(key); reader.current?.scrollIntoView?.({ block: 'start' }); };
   const rail: RailItem[] = [
     { id: 'stories', label: t('tabStories'), icon: <BookOpen aria-hidden="true" />, onClick: () => setPanel('stories') },
@@ -203,7 +205,7 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag'; backgroun
               <Sources cites={cur.cites} />
               <EditorialNotice zone={p.zoneId} />
               {cur.translated && <p className="tr-note">{t('translationNote')}</p>}
-              <NarrationBar id={`${p.zoneId}-${cur.key}`} text={`${cur.title}. ${cur.paras.join(' ')}`} voiceId={narrator.voice} autoPlay={false} />
+              <NarrationBar id={`${p.zoneId}-${cur.key}`} text={titledText(cur.title, cur.paras)} voiceId={narrator.voice} autoPlay={!!sel} />
             </article>}
             {panel === 'stories'
               ? <nav className="zi-list" aria-label={t('tabStories')}>{stories.map((s, i) => (
@@ -231,11 +233,12 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   // Biển tên và ô hỏi dùng tên khu thống nhất với bản đồ (ZONE_TEXT); panel lịch sử giữ tiêu đề của kho tư liệu.
   const title = ZONE_TEXT[p.zoneId].title[lang];
-  const docTitle = data ? pick(data.title_i18n, lang) ?? data.title : title;
+  const docTitle = data ? placeTitle(data, lang) : title;
   const subtitle = data ? pick(data.subtitle_i18n, lang) ?? data.subtitle : '';
-  const paras = data ? pick(data.paragraphs_i18n, lang) ?? data.paragraphs : [];
+  const paras = data ? placeParas(data, lang) : [];
+  const placeNarration = data ? placeText(data, lang) : '';
   useAssistant({ placeholder: tr(lang, 'askAbout', { x: title }), context: { zone_id: p.zoneId }, suggestions: suggestedQuestions[p.zoneId][lang] });
-  const narration = useZoneNarration(`place-${p.zoneId}`, data ? `${docTitle}. ${paras.join(' ')}` : '', narrator.voice);
+  const narration = useZoneNarration(`intro-${p.zoneId}`, zoneIntroText(p.zoneId, lang), narrator.voice);
   // Ảnh nền mặc định của khu (data.ts); Nhà Liên hợp mới có ảnh 500px nên làm mờ nhẹ.
   const background = zones.find(z => z.id === p.zoneId)!.image;
   const rail: RailItem[] = [
@@ -259,7 +262,7 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
             <Sources cites={data.citations} />
             <EditorialNotice zone={p.zoneId} />
             <p className="place-note"><ExternalLink size={13} aria-hidden="true" /> {t('placeNote')}{lang !== 'vi' ? ` ${t('translationNote')}` : ''}</p>
-            <NarrationBar id={`place-${p.zoneId}`} text={`${docTitle}. ${paras.join(' ')}`} voiceId={narrator.voice} autoPlay={false} />
+            <NarrationBar id={`place-${p.zoneId}`} text={placeNarration} voiceId={narrator.voice} autoPlay={false} />
           </article>
         )}
       </Modal>}

@@ -6,11 +6,12 @@ import Lightbox from './Lightbox';
 import type { ZoneId } from './data';
 import { getAudio, speak, stopAll } from './audio';
 import { narrators } from './guides';
-import { pick, tr, useLang, useT, ZONE_TEXT, type Lang } from './i18n';
-import { imgTitle, mergeCites, mgUrl, type L3, type MgImage, type MuseumZone, type Topic, type TopicItem, type TopicsHall } from './mg';
+import { tr, useLang, useT, ZONE_TEXT } from './i18n';
+import { imgTitle, mergeCites, mgUrl, type MgImage, type MuseumZone, type Topic, type TopicItem, type TopicsHall } from './mg';
 import { useAssistant } from './Assistant';
 import { questionsByTopic, suggestedQuestions } from './suggestedQuestions';
 import { ImmersiveShell, Overview, Paras, nextRail, useZoneNarration, type ImmersiveProps, type RailItem } from './Zones';
+import { hallIntroParas, l3, roomGreetingText, roomIntroText, topicItemParas, topicItemText, topicOverviewText } from './narrationTexts';
 import './museum-immersive.css';
 
 export type MuseumProps = {
@@ -37,7 +38,7 @@ const parseRoute = (): Route => {
   return { topic: a.startsWith('topic-') ? a : null, item: b || null, intro: false };
 };
 const routeHash = (r: Route) => (r.intro ? '#museum/gioi-thieu' : r.topic ? `#museum/${r.topic}${r.item ? `/${r.item}` : ''}` : '#museum');
-const L = (m: L3 | null | undefined, lang: Lang) => (m ? pick(m, lang) ?? m.vi : '');
+const L = l3;
 
 export default function MuseumTopics(props: MuseumProps) {
   const { data, error, retry } = useLoad<MuseumZone>('/api/zones/museum');
@@ -87,16 +88,19 @@ function HallView({ onBack, onNext, immersive, hall, error, retry, intro, pendin
     label: intro ? t('introTitle') : undefined, suggestions: suggestedQuestions.museum[lang] });
 
   // Bài thuyết minh của gian chính (lời chào của người hướng dẫn): tự phát một lần mỗi phiên, sau đó chỉ phát khi bấm.
-  const greeting = t('roomGreeting');
+  const greeting = roomGreetingText(lang);
   const narration = useZoneNarration('room-greeting', greeting, narrator.voice, false);
   const allowAutoPlay = useContext(AutoPlayContext);
   useEffect(() => {
     if (pending) return;
+    // Chỉ đánh dấu "đã chào" khi thật sự phát: trước đây cờ được ghi cả khi đang tắt tiếng/chặn tự phát,
+    // nên khách không bao giờ nghe bài giới thiệu nữa trong phiên đó.
+    if (!allowAutoPlay || intro || getAudio().muted) return;
     const k = `tm-room-greeted-${lang}`;
-    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { return; }
-    if (allowAutoPlay && !intro && !getAudio().muted) void speak(`room-greeting|${lang}`, greeting, lang, narrator.voice);
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { /* không có sessionStorage: vẫn phát */ }
+    void speak(`room-greeting|${lang}`, greeting, lang, narrator.voice);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, pending]);
+  }, [lang, pending, allowAutoPlay]);
 
   const hallPhotos = useMemo(() => {
     if (!hall) return [];
@@ -109,7 +113,7 @@ function HallView({ onBack, onNext, immersive, hall, error, retry, intro, pendin
     { id: 'photos', label: t('railPhotos'), icon: <ImageIcon aria-hidden="true" />, onClick: () => setPhotos(true) },
     ...nextRail('museum', lang, onBack, onNext),
   ];
-  const introParas = hall ? pick(hall.intro.paragraphs, lang) ?? [] : [];
+  const introParas = hall ? hallIntroParas(hall, lang) : [];
   const closeIntro = () => { stopAll(); onIntro(false); };
 
   const overview = (
@@ -145,7 +149,7 @@ function HallView({ onBack, onNext, immersive, hall, error, retry, intro, pendin
             <PhotoGrid images={hall.intro.images} className="small" />
             <Sources cites={hall.intro.citations} />
             {lang !== 'vi' && <p className="tr-note">{t('translationNote')}</p>}
-            <NarrationBar id="room-intro" text={`${t('introTitle')}. ${introParas.join(' ')}`} voiceId={narrator.voice} autoPlay={false} />
+            <NarrationBar id="room-intro" text={roomIntroText(hall, lang)} voiceId={narrator.voice} autoPlay={false} />
           </article>
         </Modal>
       )}
@@ -170,14 +174,14 @@ function TopicView({ immersive, hall, topic, itemId, onItem, onTopic, onHall }: 
   const idx = items.indexOf(cur);
   const label = (x: TopicItem) => L(x.label, lang);
   const short = L(topic.short, lang);
-  const paras = pick(cur.paragraphs, lang) ?? [];
+  const paras = topicItemParas(cur, lang);
   const overview = topic.overview;
   const [overviewOpen, setOverviewOpen] = useState(false);
   useAssistant({ placeholder: tr(lang, 'askAbout', { x: label(cur) }), context: { zone_id: 'museum', topic_id: topic.id, item_id: cur.id }, label: label(cur),
     suggestions: questionsByTopic[topic.id]?.[lang] ?? suggestedQuestions.museum[lang] });
   // Câu chuyện hiện vật: tự phát khi chọn hiện vật (như thanh thuyết minh trước đây); câu chuyện chủ đề chỉ phát khi bấm.
-  const story = useZoneNarration(`topic-${cur.id}`, `${label(cur)}. ${paras.join(' ')}`, narrator.voice);
-  const topicStory = useZoneNarration(`overview-${topic.id}`, overview ? L(overview.narration, lang) : '', narrator.voice, false);
+  const story = useZoneNarration(`topic-${cur.id}`, topicItemText(cur, lang), narrator.voice);
+  const topicStory = useZoneNarration(`overview-${topic.id}`, topicOverviewText(topic, lang), narrator.voice, false);
 
   // Hỏi đáp: đặt câu hỏi thì lịch sử mở thành lớp phủ trên thẻ câu chuyện; "Quay lại hiện vật" (hoặc Esc) thu lại.
   const { talks, busy } = immersive.chat;
@@ -293,7 +297,7 @@ function TopicView({ immersive, hall, topic, itemId, onItem, onTopic, onHall }: 
         <Modal title={t('topicOverview')} icon={<BookOpen size={22} aria-hidden="true" />} onClose={closeOverview} className="zi-panel mi-panel">
           <div className="mi-overview-content">
             <div className="exhibit-text"><p>{L(overview.intro, lang)}</p></div>
-            <NarrationBar id={`overview-${topic.id}`} text={L(overview.narration, lang)} voiceId={narrator.voice} autoPlay={false} compact />
+            <NarrationBar id={`overview-${topic.id}`} text={topicOverviewText(topic, lang)} voiceId={narrator.voice} autoPlay={false} compact />
             <h3 className="panel-h2">{L(overview.story_title, lang)}</h3>
             <div className="exhibit-text"><p>{L(overview.story, lang)}</p></div>
             <PhotoGrid images={overview.images} className="small" />
