@@ -1,0 +1,42 @@
+{
+  "cards": 66,
+  "passages": 198,
+  "text_sources": 35,
+  "photos": 52,
+  "diagrams": 3,
+  "timeline": 20,
+  "exhibit_cards": 24,
+  "zones": {
+    "bridge": 17,
+    "flag": 8,
+    "museum": 27,
+    "monument": 5,
+    "union": 9
+  },
+  "compatible_routes": [
+    "#museum/topic-1/hiep-dinh",
+    "#museum/topic-1/ban-do",
+    "#museum/topic-1/luc-luong",
+    "#museum/topic-1/tong-tuyen-cu",
+    "#museum/topic-1/thong-hanh",
+    "#museum/topic-2/dia-dao",
+    "#museum/topic-2/tu-lieu-la-co",
+    "#museum/topic-2/don-cua-tung",
+    "#museum/topic-2/choi-loa",
+    "#museum/topic-2/ky-uc-tet-doc-lap",
+    "#museum/topic-3/nua-bo-nam",
+    "#museum/topic-3/qua-gioi-tuyen",
+    "#museum/topic-3/nam-bac",
+    "#museum/topic-3/thu-tu",
+    "#museum/topic-3/ky-uc-nguoi-gac-cau",
+    "#museum/topic-3/buu-thiep-san-khau",
+    "#museum/topic-3/ngoi-sao",
+    "#museum/topic-4/quang-tri-1972",
+    "#museum/topic-4/sum-hop",
+    "#museum/topic-4/xep-hang",
+    "#museum/topic-4/tai-thiet",
+    "#museum/topic-4/nho-dong-song",
+    "#museum/topic-4/doc-mieu",
+    "#museum/topic-4/thanh-co"
+  ]
+}

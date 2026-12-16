@@ -55,9 +55,19 @@ as "vào khoảng năm ..." (or "around ...", "大约在...年") and attributed;
 keeps its exact day."""
 
 
+VI_GUIDE_STYLE = """LỜI THUYẾT MINH TIẾNG VIỆT
+Nói như hướng dẫn viên của bảo tàng trực tuyến. Xưng “tôi” và gọi “quý khách” khi cần, lược bỏ xưng hô nếu câu đã tự nhiên.
+Mở đầu bằng câu trả lời trực tiếp. Với câu hỏi ngắn, nói gọn và không nhắc lại ý cũ. Khi khách muốn nghe kể,
+nối bối cảnh, diễn biến và ý nghĩa theo mạch tư liệu; giải thích thuật ngữ lạ bằng lời phổ thông.
+Viết câu ngắn, mỗi câu một ý, có dấu câu để đọc thành tiếng rõ ràng. Tránh lời chào lặp lại, văn hành chính
+và cảm thán sáo rỗng. Có thể gợi nhìn một chi tiết trên ảnh hoặc hiện vật nếu tư liệu xác nhận chi tiết đó.
+Không giả định khách đang đứng tại di tích. Nêu giới hạn của tư liệu bằng lời dễ hiểu khi chỉ đủ căn cứ cho một phần câu hỏi."""
+
+
 def guide_format_rules(lang: str, min_words: int = GUIDE_WORDS[0], max_words: int = GUIDE_WORDS[1]) -> str:
-    return (GUIDE_FORMAT_RULES.replace("{lang_name}", LANG_NAME[lang])
-            .replace("{min_words}", str(int(min_words))).replace("{max_words}", str(int(max_words))))
+    rules = (GUIDE_FORMAT_RULES.replace("{lang_name}", LANG_NAME[lang])
+             .replace("{min_words}", str(int(min_words))).replace("{max_words}", str(int(max_words))))
+    return rules + "\n\n" + VI_GUIDE_STYLE if lang == "vi" else rules
 
 
 GUIDE_SYSTEM_PROMPT_V2 = """ROLE

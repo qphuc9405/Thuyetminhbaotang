@@ -1,0 +1,188 @@
+{
+  "home": {
+    "vi": "Mời quý khách đến với đôi bờ Hiền Lương – Bến Hải. Hành trình số đi qua năm điểm: cầu Hiền Lương, kỳ đài, nhà trưng bày, tượng đài và Nhà Liên hợp. Hãy bắt đầu ở nhà trưng bày để đọc bản đồ cùng các văn kiện Genève, hoặc chọn một địa điểm để nghe câu chuyện tại đó.",
+    "en": "Welcome to Hien Luong–Ben Hai. The digital route follows five sites: the bridge, flag tower, exhibition, monument and Joint Commission House. Start at the exhibition for maps and the Geneva documents, or open any location to hear its story.",
+    "zh": "欢迎参观贤良—边海两岸。线上路线包含桥梁、旗台、展馆、纪念碑和联合委员会会所。您可以先看展馆的地图和日内瓦文件，也可进入任一地点收听讲解。"
+  },
+  "zones": {
+    "bridge": {
+      "title": {
+        "vi": "Cầu Hiền Lương",
+        "en": "Hien Luong Bridge",
+        "zh": "贤良桥"
+      },
+      "short": {
+        "vi": "Cây cầu hai màu sơn",
+        "en": "The two-colour bridge",
+        "zh": "双色桥"
+      },
+      "description": {
+        "vi": "Sau năm 1954, hai nửa cầu Hiền Lương thuộc hai phía của giới tuyến quân sự tạm thời. Cục Du lịch mô tả màu xanh ở nửa bắc và màu vàng ở nửa nam. Hai màu giúp nhận ra phần cầu do mỗi bên quản lý, đồng thời trở thành dấu hiệu dễ thấy của thời chia cắt. Hồ sơ Cục Di sản ghi chiếc cầu sắt do Pháp xây năm 1952 là mẫu thiết kế cho công trình phục dựng. Khi hỏi cầu hiện nay có phải cầu gốc hay không, cần tách chiếc cầu lịch sử khỏi công trình tái dựng dựa trên thiết kế đó. Tháng 3 năm 2014, Báo Điện tử Chính phủ đưa tin công trình di tích được sơn lại hai màu. Hạng mục này thuộc quá trình bảo tồn chiếc cầu phục dựng. Khi xem ảnh, cần phân biệt mốc sơn lại với thời điểm bắt đầu có các màu khác nhau trong giai đoạn giới tuyến.",
+        "en": "After 1954, the two halves lay on opposite sides of the temporary military line. The national tourism authority describes the northern half as blue and the southern half as yellow. The heritage file identifies the 1952 French-built iron bridge as the design model for the later reconstruction. A March 2014 government news report documents repainting the reconstructed bridge in two colours. That conservation date is separate from the historic painting episode.",
+        "zh": "1954年后，桥的两半分属临时军事分界线两侧。越南国家旅游部门记载，北半段为蓝色，南半段为黄色。 文物档案将1952年法国建造的铁桥列为后来复建的设计依据。 政府新闻于2014年3月报道了复建桥的双色涂装。这是保护工程的时间，并非历史上首次出现双色的时间。"
+      },
+      "highlights": {
+        "vi": [
+          "Cây cầu hai màu sơn",
+          "Cây cầu sắt làm mẫu phục dựng",
+          "Khôi phục màu sơn năm 2014"
+        ],
+        "en": [
+          "The two-colour bridge",
+          "The 1952 bridge as a reconstruction model",
+          "Restoring the colours in 2014"
+        ],
+        "zh": [
+          "双色桥",
+          "作为复建依据的1952年铁桥",
+          "2014年恢复桥梁颜色"
+        ]
+      }
+    },
+    "flag": {
+      "title": {
+        "vi": "Kỳ đài Hiền Lương",
+        "en": "Hien Luong Flag Tower",
+        "zh": "贤良旗台"
+      },
+      "short": {
+        "vi": "Kỳ đài ở đầu cầu bờ Bắc",
+        "en": "The flag tower on the north bank",
+        "zh": "北岸桥头旗台"
+      },
+      "description": {
+        "vi": "Hồ sơ di tích mô tả kỳ đài gồm khối bệ và cột. Tại đầu cầu bờ Bắc, công trình tạo đầu mút phía bắc của trục cảnh quan nối qua cầu đến tượng đài phía đối diện. Theo Báo Quân đội nhân dân, năm 1962 phía Bắc dựng cột cao 38,6 mét và kéo lên lá cờ rộng 134 mét vuông. Đây là số liệu gắn với một đời cột trong lịch sử. Báo Nhân Dân nhắc đến Nguyễn Đức Lãng qua công việc may cờ và bà Nguyễn Thị Diệm qua ký ức vá cờ ở giới tuyến. Hai tên gắn với hai công việc khác nhau. Tư liệu ảnh về một hiện vật tưởng niệm không tự nó chứng minh ngày thực hiện công việc được kể.",
+        "en": "The heritage file describes a raised base and flagpole at the north bank end of the bridge. According to the People's Army Newspaper, the 1962 mast was 38.6 m tall and displayed a 134 m² flag. Nhân Dân associates Nguyễn Đức Lãng with flag making and Nguyễn Thị Diệm with mending flags.",
+        "zh": "遗迹档案记载，北岸桥头旗台由台基和旗杆组成。 据《人民军队报》，1962年旗杆高38.6米，旗帜面积为134平方米。 《人民报》记载阮德朗参与制旗，阮氏艳的故事则与补旗相关。"
+      },
+      "highlights": {
+        "vi": [
+          "Kỳ đài ở đầu cầu bờ Bắc",
+          "Cột cờ năm 1962",
+          "Người may cờ, người vá cờ"
+        ],
+        "en": [
+          "The flag tower on the north bank",
+          "The 1962 flagpole",
+          "The people who sewed and mended the flags"
+        ],
+        "zh": [
+          "北岸桥头旗台",
+          "1962年的旗杆",
+          "缝制与修补旗帜的人"
+        ]
+      }
+    },
+    "museum": {
+      "title": {
+        "vi": "Nhà trưng bày Vĩ tuyến 17",
+        "en": "17th Parallel Exhibition",
+        "zh": "十七度线展馆"
+      },
+      "short": {
+        "vi": "Gian khánh tiết và bốn chủ đề",
+        "en": "Reception hall and four themes",
+        "zh": "礼宾厅与四个主题"
+      },
+      "description": {
+        "vi": "Cục Di sản mô tả gian khánh tiết có tượng Chủ tịch Hồ Chí Minh và phù điêu. Phần trưng bày nối bốn chủ đề: Genève và giới tuyến, Vĩnh Linh, cư dân phía nam vĩ tuyến, rồi giai đoạn sau mốc Quảng Trị năm 1972. Khi dùng các mô tả hành chính và vị trí công trình trong hồ sơ giới thiệu, cần đối chiếu phiên bản và thời điểm lập hồ sơ. Những tài liệu như hồ sơ xếp hạng, quy hoạch cập nhật và thông báo thi công trả lời các câu hỏi khác nhau.",
+        "en": "The file describes a reception hall and four themes covering Geneva, Vinh Linh, the southern bank and the years after 1972. Designation, planning and work notices answer different questions and should be read with their dates.",
+        "zh": "档案描述礼宾厅及四个主题：日内瓦与分界线、永灵、南岸以及1972年后的广治地区。 认定、规划与施工通知的作用不同，解读时应结合文件日期。"
+      },
+      "highlights": {
+        "vi": [
+          "Gian khánh tiết và bốn chủ đề",
+          "Đọc hồ sơ theo thời điểm"
+        ],
+        "en": [
+          "Reception hall and four themes",
+          "Reading records in time"
+        ],
+        "zh": [
+          "礼宾厅与四个主题",
+          "按时代阅读档案"
+        ]
+      }
+    },
+    "monument": {
+      "title": {
+        "vi": "Tượng đài Khát vọng thống nhất",
+        "en": "Aspiration for Reunification Monument",
+        "zh": "渴望统一纪念碑"
+      },
+      "short": {
+        "vi": "Khát vọng thống nhất",
+        "en": "Aspiration for reunification",
+        "zh": "统一愿望"
+      },
+      "description": {
+        "vi": "Cụm tượng đài ở bờ Nam là một điểm tưởng niệm của trục di tích. Theo hồ sơ Cục Di sản, hình tượng người mẹ và người con được chọn để biểu đạt niềm tin vào ngày thống nhất. Đây là tác phẩm tưởng niệm được xây dựng về sau. TTXVN mô tả hai hình tượng chính được tạo từ đá xanh Thanh Hóa, người mẹ cao 7,70 mét và người con cao 5,50 mét. Các số đo nói về hình tượng chính, không phải chiều cao toàn bộ tổ hợp. Hồ sơ di tích phân biệt cụm tượng ở phía trên với phần bệ có mảng phù điêu ghép từ các khối đá. Khi đọc ảnh, nên xác định góc chụp trước khi mô tả chi tiết lớp hình tượng.",
+        "en": "The south-bank monument uses the figures of a mother and child to express a hope for reunification. TTXVN reports Thanh Hoa blue stone and figure heights of 7.70 m and 5.50 m. The heritage file distinguishes the figures above from assembled relief panels on the base.",
+        "zh": "南岸纪念碑以母亲与孩子的形象表达对统一的愿望。 越通社记载，雕像用清化青石制成，主要人物高度分别为7.70米和5.50米。 遗迹档案将上部人物雕像与台基的石块浮雕区分开来。"
+      },
+      "highlights": {
+        "vi": [
+          "Khát vọng thống nhất",
+          "Đá xanh và kích thước tượng",
+          "Bệ đài và phù điêu",
+          "Không gian tưởng niệm bờ Nam",
+          "Đọc trục kỳ đài – cầu – tượng đài"
+        ],
+        "en": [
+          "Aspiration for reunification",
+          "Blue stone and figure dimensions",
+          "Base and relief panels",
+          "The south-bank memorial precinct",
+          "Flag tower, bridge and monument"
+        ],
+        "zh": [
+          "统一愿望",
+          "青石与雕像尺寸",
+          "台基和浮雕",
+          "南岸纪念空间",
+          "旗台、桥与纪念碑轴线"
+        ]
+      }
+    },
+    "union": {
+      "title": {
+        "vi": "Nhà Liên hợp",
+        "en": "Joint Commission House",
+        "zh": "联合委员会会所"
+      },
+      "short": {
+        "vi": "Nhà Liên hợp và phòng giao ban",
+        "en": "Joint Commission House and meeting room",
+        "zh": "联合委员会会所与会议室"
+      },
+      "description": {
+        "vi": "TTXVN mô tả công trình phục dựng gắn với phòng họp giao ban. Diễn giải trưng bày bên trong tái hiện hoạt động giữa hai phía, với sự giám sát của Tổ Quốc tế 76. Đây là mô tả về nội dung tái hiện. Các điều 30 đến 34 phân biệt cơ chế đại diện hai bên để xử lý việc cần phối hợp với cơ chế quốc tế kiểm soát và giám sát. Trong bài thuyết minh, gọi rõ tên từng cơ chế và tránh dùng hai tên thay cho nhau. Điều 34 quy định Ủy ban Quốc tế có đại diện Canada, Ấn Độ và Ba Lan. Đại diện Ấn Độ giữ vai trò chủ tịch. Đây là cơ cấu cấp ủy ban; tên một tổ giám sát ở địa phương cần được đọc trong ngữ cảnh riêng.",
+        "en": "TTXVN describes a reconstructed meeting-room display showing joint meetings under international observation. Articles 30–34 distinguish a bilateral joint body from an international supervisory body. Article 34 lists Canada, India and Poland and assigns the presidency to India’s representative.",
+        "zh": "越通社描述了复建的会所及其展陈，内容重现双方在国际监督下的例会。 协定第30至34条区分双方联合机构和国际监督机构。 第34条规定国际委员会由加拿大、印度和波兰组成，印度代表任主席。"
+      },
+      "highlights": {
+        "vi": [
+          "Nhà Liên hợp và phòng giao ban",
+          "Ban Liên hợp và Ủy ban Quốc tế",
+          "Thành phần Ủy ban Quốc tế",
+          "Tổ Quốc tế 76 trong diễn giải địa phương",
+          "Nhà Liên hợp trong quy hoạch bảo tồn"
+        ],
+        "en": [
+          "Joint Commission House and meeting room",
+          "Joint and International Commissions",
+          "Membership of the International Commission",
+          "International Team 76 in local interpretation",
+          "The house in the conservation plan"
+        ],
+        "zh": [
+          "联合委员会会所与会议室",
+          "联合委员会与国际委员会",
+          "国际委员会成员",
+          "地方展陈中的第76国际小组",
+          "保护规划中的会所"
+        ]
+      }
+    }
+  }
+}

@@ -49,6 +49,7 @@ const D = {
   roomArtifacts: { vi: 'Hiện vật nổi bật', en: 'Featured exhibits', zh: '精选展品' },
   askLabel: { vi: 'Câu hỏi tra cứu tư liệu', en: 'Question about the archive', zh: '资料查询问题' },
   chatInsufficient: { vi: 'Chưa đủ tư liệu để trả lời', en: 'Insufficient evidence', zh: '资料不足' },
+  chatUnverified: { vi: 'LLM-only · Chưa đối chiếu tư liệu', en: 'LLM-only · Not verified against the archive', zh: '仅用模型 · 未与馆藏资料核对' },
   chatExcerpts: { vi: 'Đoạn tư liệu liên quan', en: 'Relevant archive excerpts', zh: '相关资料节选' },
   listenAnswer: { vi: 'Nghe câu trả lời', en: 'Listen to answer', zh: '收听回答' },
   voiceUnavailable: { vi: 'Chưa có giọng đọc cho ngôn ngữ này.', en: 'Voice is unavailable for this language.', zh: '此语言的语音暂不可用。' },

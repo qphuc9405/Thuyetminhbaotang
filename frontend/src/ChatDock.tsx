@@ -172,6 +172,7 @@ export default function ChatDock({ talks, busy, status = '', query, setQuery, on
             onScroll={immersive ? undefined : onHistScroll}>
             {talks.map((talk, k) => {
               if (talk.role === 'system') return <p className="chat-sep" key={k}>{t('switchedTo', { x: talk.text })}</p>;
+              if (talk.role === 'assistant' && !talk.error && (talk.insufficient || !talk.text.trim())) return null;
               const key = `chat:${k}`;
               const mine = audio.key === key;
               const loading = mine && audio.status === 'loading';
@@ -187,7 +188,7 @@ export default function ChatDock({ talks, busy, status = '', query, setQuery, on
                     </div>
                     : <p>{talk.text}</p>}
                   {talk.streaming && <small className="chat-drafting" role="status">{t('drafting')}</small>}
-                  {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
+                  {talk.mode === 'llm_only' && <small className="chat-src">{t('chatUnverified')}</small>}
                   {talk.retry && <RetryButton at={talk.retryAt} disabled={busy} label={t('tryAgain')}
                     waiting={s => t('tryAgainIn', { s })} onRetry={() => send(talk.retry)} />}
                   {!!talk.excerpts?.length && <details className="chat-excerpts" open={!!talk.retry}>

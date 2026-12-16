@@ -1,0 +1,242 @@
+[
+  {
+    "id": "doi-son-cau",
+    "period": "1956",
+    "title": {
+      "vi": "Hồi ức của người đi sơn cầu",
+      "en": "A bridge painter’s recollection",
+      "zh": "漆桥亲历者的回忆"
+    },
+    "teaser": {
+      "vi": "Hồi ức của người đi sơn cầu",
+      "en": "A bridge painter’s recollection",
+      "zh": "漆桥亲历者的回忆"
+    },
+    "body": {
+      "vi": [
+        "Trong bài phỏng vấn của Nhân Dân, bà Nguyễn Thị Hương kể rằng bà được điều đến khu vực giới tuyến để sơn cầu. Trong lời kể của bà, việc sơn cùng một màu thể hiện mong muốn coi cây cầu là một nhịp nối chung. Đây là hồi ức nhân chứng và cần được ghi rõ xuất xứ khi thuật lại."
+      ],
+      "en": [
+        "Nguyễn Thị Hương told Nhân Dân that she was assigned to paint the bridge. In her recollection, a single colour expressed a hope for unity."
+      ],
+      "zh": [
+        "阮氏香在《人民报》采访中回忆，她曾被调往分界线地区参与漆桥。统一颜色表达了对团聚的愿望。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ND22",
+        "source_title": "Vĩ tuyến 17 có… Hiền Lương",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://special.nhandan.vn/vi_tuyen_17_co_hien_luong/index.html",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [],
+    "notes": [],
+    "topic_id": "bridge"
+  },
+  {
+    "id": "buu-thiep",
+    "period": "1954–1967",
+    "title": {
+      "vi": "Bưu thiếp qua cầu",
+      "en": "Postcards across the bridge",
+      "zh": "跨桥明信片"
+    },
+    "teaser": {
+      "vi": "Bưu thiếp qua cầu",
+      "en": "Postcards across the bridge",
+      "zh": "跨桥明信片"
+    },
+    "body": {
+      "vi": [
+        "Tuổi Trẻ kể về ông Nguyễn Xuân Liên, người từng làm nhiệm vụ ở cầu và xuất hiện trong phim tư liệu khi chuyển bưu thiếp. Câu chuyện cho thấy việc trao đổi thư tín là một phần của đời sống giới tuyến, bên cạnh quy định quân sự về qua lại."
+      ],
+      "en": [
+        "Tuổi Trẻ recounts the role of Nguyễn Xuân Liên in passing postcards across the bridge."
+      ],
+      "zh": [
+        "《青年报》讲述阮春联参与跨桥转递明信片的往事。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-TTO14",
+        "source_title": "Người lính gác cầu",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://tuoitre.vn/nguoi-linh-gac-cau-624622.htm",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [],
+    "notes": [],
+    "topic_id": "bridge"
+  },
+  {
+    "id": "me-diem",
+    "period": "1962",
+    "title": {
+      "vi": "Người may cờ, người vá cờ",
+      "en": "The people who sewed and mended the flags",
+      "zh": "缝制与修补旗帜的人"
+    },
+    "teaser": {
+      "vi": "Người may cờ, người vá cờ",
+      "en": "The people who sewed and mended the flags",
+      "zh": "缝制与修补旗帜的人"
+    },
+    "body": {
+      "vi": [
+        "Báo Nhân Dân nhắc đến Nguyễn Đức Lãng qua công việc may cờ và bà Nguyễn Thị Diệm qua ký ức vá cờ ở giới tuyến. Hai tên gắn với hai công việc khác nhau. Tư liệu ảnh về một hiện vật tưởng niệm không tự nó chứng minh ngày thực hiện công việc được kể."
+      ],
+      "en": [
+        "Nhân Dân associates Nguyễn Đức Lãng with flag making and Nguyễn Thị Diệm with mending flags."
+      ],
+      "zh": [
+        "《人民报》记载阮德朗参与制旗，阮氏艳的故事则与补旗相关。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ND14",
+        "source_title": "Bến Hải, ký ức dòng sông giới tuyến",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://nhandan.vn/ben-hai-ky-uc-dong-song-gioi-tuyen-post194200.html",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [
+      "WM-11089332"
+    ],
+    "notes": [],
+    "topic_id": "flag"
+  },
+  {
+    "id": "vinh-moc",
+    "period": "1965",
+    "title": {
+      "vi": "Làng hầm Vịnh Mốc",
+      "en": "Vinh Moc tunnel village",
+      "zh": "永莫地道村"
+    },
+    "teaser": {
+      "vi": "Làng hầm Vịnh Mốc",
+      "en": "Vinh Moc tunnel village",
+      "zh": "永莫地道村"
+    },
+    "body": {
+      "vi": [
+        "Địa đạo Vịnh Mốc ở phía bắc Bến Hải là một không gian trú ẩn gắn với đời sống dân cư. Kho dữ liệu Văn hóa số mô tả cấu trúc nhiều tầng và việc đào trong giai đoạn chiến tranh. Đây là điểm mở rộng để tìm hiểu Vĩnh Linh, không phải một công trình nằm trong gian trưng bày Hiền Lương."
+      ],
+      "en": [
+        "Vinh Moc, north of the Ben Hai River, was a multi-level shelter associated with civilian life during the war."
+      ],
+      "zh": [
+        "边海河北面的永莫地道是战时与居民生活密切相关的多层庇护空间。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-VMC",
+        "source_title": "Địa đạo Vịnh Mốc",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://cdt.gov.vn/data/dia-dao-vinh-moc",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [
+      "WM-85668333",
+      "WM-85668336",
+      "WM-85668335"
+    ],
+    "notes": [],
+    "topic_id": "topic-2"
+  },
+  {
+    "id": "phu-dieu",
+    "period": "2005",
+    "title": {
+      "vi": "Bệ đài và phù điêu",
+      "en": "Base and relief panels",
+      "zh": "台基和浮雕"
+    },
+    "teaser": {
+      "vi": "Bệ đài và phù điêu",
+      "en": "Base and relief panels",
+      "zh": "台基和浮雕"
+    },
+    "body": {
+      "vi": [
+        "Hồ sơ di tích phân biệt cụm tượng ở phía trên với phần bệ có mảng phù điêu ghép từ các khối đá. Khi đọc ảnh, nên xác định góc chụp trước khi mô tả chi tiết lớp hình tượng."
+      ],
+      "en": [
+        "The heritage file distinguishes the figures above from assembled relief panels on the base."
+      ],
+      "zh": [
+        "遗迹档案将上部人物雕像与台基的石块浮雕区分开来。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-DSVH",
+        "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [],
+    "notes": [],
+    "topic_id": "monument"
+  },
+  {
+    "id": "to-quoc-te-76",
+    "period": "1954",
+    "title": {
+      "vi": "Tổ Quốc tế 76 trong diễn giải địa phương",
+      "en": "International Team 76 in local interpretation",
+      "zh": "地方展陈中的第76国际小组"
+    },
+    "teaser": {
+      "vi": "Tổ Quốc tế 76 trong diễn giải địa phương",
+      "en": "International Team 76 in local interpretation",
+      "zh": "地方展陈中的第76国际小组"
+    },
+    "body": {
+      "vi": [
+        "Bài giới thiệu của TTXVN dùng tên Tổ Quốc tế 76 khi chú thích diễn giải phòng họp giao ban. Tên gọi này mô tả một cơ chế giám sát gắn với bối cảnh địa phương, không phải tên khác của Ban Liên hợp hai bên."
+      ],
+      "en": [
+        "TTXVN names International Team 76 in describing the local meeting-room display."
+      ],
+      "zh": [
+        "越通社在解释当地会议室展陈时提到第76国际小组；它与双方联合机构有所区别。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-TTX",
+        "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+        "source_type": "REFERENCE_WORK",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://nvsk.vnanet.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-1-32968.vna",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [],
+    "notes": [],
+    "topic_id": "union"
+  }
+]

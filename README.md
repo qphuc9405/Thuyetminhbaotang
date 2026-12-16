@@ -1,5 +1,18 @@
 # Thuyết minh bảo tàng Vĩ tuyến 17
 
+## Chạy bảo tàng với Qwen cục bộ
+
+Bản cập nhật dùng Qwen3 qua Ollama, Chroma/E5 để tìm tư liệu và Piper để đọc
+thuyết minh. Kho Vĩ tuyến 17 gồm 198 đoạn Việt, Anh, Trung và 55 ảnh, sơ đồ.
+
+Sau khi cài phụ thuộc và chạy Ollama:
+
+    ollama pull qwen3:4b-instruct-2507-q4_K_M
+    bash kho_bao_tang_vi_tuyen_17/chay_kho_moi.sh
+
+Xem [hướng dẫn chạy và kiểm thử](CAP_NHAT_BAO_TANG.md).
+
+
 Ứng dụng tham quan số di tích Đôi bờ Hiền Lương – Bến Hải: bản đồ 5 khu, phòng trưng bày, hướng dẫn viên hỏi đáp có nguồn, thuyết minh Việt/Anh/Trung, tài khoản visitor/admin, mua bán vé tham quan, đăng nhập.
 
 ## Chạy trên máy hiện tại

@@ -59,7 +59,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
                                    visits=app.state.visits, events=events, event_links=event_links)
         log.info("Sẵn sàng: %d chunk, %d ảnh, retrieval=%s", len(chunks), len(imgs), app.state.index.backend)
         warm = None
-        if settings.chat_prewarm and settings.chat_cache_ttl_s:
+        if settings.chat_mode == "rag" and settings.chat_prewarm and settings.chat_cache_ttl_s:
             from .services.prewarm import prewarm
             warm = asyncio.create_task(prewarm(app, Path(settings.images_root) / "knowledge_base/prewarm_questions.json"))
         app.state.prewarm_task = warm

@@ -1,0 +1,346 @@
+{
+  "hall": {
+    "background": "/museum-hall.webp",
+    "width": 1672,
+    "height": 736,
+    "items": [
+      {
+        "id": "cau",
+        "x": 57.4,
+        "y": 66.0,
+        "zoom": 1.9,
+        "side": "r"
+      },
+      {
+        "id": "ngoi-sao",
+        "x": 35.3,
+        "y": 64.5,
+        "zoom": 2.2,
+        "side": "r"
+      },
+      {
+        "id": "loa",
+        "x": 78.6,
+        "y": 34.0,
+        "zoom": 2.2,
+        "side": "r"
+      },
+      {
+        "id": "sum-hop",
+        "x": 95.0,
+        "y": 50.0,
+        "zoom": 2.1,
+        "side": "l"
+      },
+      {
+        "id": "lien-lac",
+        "x": 67.0,
+        "y": 80.0,
+        "zoom": 2.3,
+        "side": "r"
+      },
+      {
+        "id": "ban-do",
+        "x": 50.8,
+        "y": 36.0,
+        "zoom": 1.9,
+        "side": "r"
+      },
+      {
+        "id": "thu-tay",
+        "x": 87.3,
+        "y": 63.0,
+        "zoom": 2.4,
+        "side": "l"
+      },
+      {
+        "id": "may-phat-thanh",
+        "x": 77.5,
+        "y": 55.0,
+        "zoom": 2.4,
+        "side": "r"
+      },
+      {
+        "id": "me-va-co",
+        "x": 68.2,
+        "y": 42.0,
+        "zoom": 2.0,
+        "side": "r"
+      },
+      {
+        "id": "truyen-don",
+        "x": 31.1,
+        "y": 80.0,
+        "zoom": 2.2,
+        "side": "r"
+      },
+      {
+        "id": "huan-chuong",
+        "x": 16.6,
+        "y": 78.0,
+        "zoom": 2.2,
+        "side": "r"
+      },
+      {
+        "id": "cong-an",
+        "x": 20.0,
+        "y": 63.0,
+        "zoom": 2.1,
+        "side": "r"
+      },
+      {
+        "id": "hanh-ly",
+        "x": 84.0,
+        "y": 71.0,
+        "zoom": 2.3,
+        "side": "l"
+      },
+      {
+        "id": "cot-moc",
+        "x": 94.0,
+        "y": 79.0,
+        "zoom": 2.2,
+        "side": "l"
+      },
+      {
+        "id": "khanh-tiet",
+        "x": 25.1,
+        "y": 51.6,
+        "zoom": 1.9,
+        "side": "r"
+      }
+    ]
+  },
+  "topics": {
+    "background": "/museum-room.webp",
+    "width": 1672,
+    "height": 725,
+    "intro": {
+      "id": "khanh-tiet",
+      "room": [
+        52.5,
+        36.0
+      ],
+      "focus": [
+        52.5,
+        40.0,
+        1.8
+      ]
+    },
+    "topics": [
+      {
+        "id": "topic-1",
+        "room": [
+          12.5,
+          29.0
+        ],
+        "focus": [
+          14.0,
+          45.0,
+          2.0
+        ],
+        "scene": {
+          "src": "/museum/topic-1-geneva.webp",
+          "width": 1672,
+          "height": 941
+        },
+        "items": [
+          {
+            "id": "hiep-dinh",
+            "room": [
+              4.5,
+              46.0
+            ],
+            "scene": [
+              28.7,
+              66.0
+            ]
+          },
+          {
+            "id": "ban-do",
+            "room": [
+              13.0,
+              44.0
+            ],
+            "scene": [
+              60.7,
+              40.0
+            ]
+          },
+          {
+            "id": "thong-hanh",
+            "room": [
+              21.0,
+              45.0
+            ],
+            "scene": [
+              55.9,
+              68.0
+            ]
+          },
+          {
+            "id": "luc-luong",
+            "room": null,
+            "scene": null
+          }
+        ]
+      },
+      {
+        "id": "topic-2",
+        "room": [
+          34.5,
+          27.5
+        ],
+        "focus": [
+          37.0,
+          50.0,
+          1.55
+        ],
+        "scene": null,
+        "items": [
+          {
+            "id": "dia-dao",
+            "room": [
+              40.5,
+              58.0
+            ],
+            "scene": null
+          },
+          {
+            "id": "bom-dan",
+            "room": [
+              35.0,
+              62.0
+            ],
+            "scene": null
+          },
+          {
+            "id": "choi-loa",
+            "room": [
+              86.7,
+              73.1
+            ],
+            "scene": null
+          },
+          {
+            "id": "choi-son",
+            "room": null,
+            "scene": null
+          }
+        ]
+      },
+      {
+        "id": "topic-3",
+        "room": [
+          69.0,
+          27.5
+        ],
+        "focus": [
+          68.0,
+          52.0,
+          1.55
+        ],
+        "scene": null,
+        "items": [
+          {
+            "id": "thu-tu",
+            "room": [
+              62.0,
+              73.0
+            ],
+            "scene": null
+          },
+          {
+            "id": "choi-co",
+            "room": [
+              21.0,
+              85.0
+            ],
+            "scene": null
+          },
+          {
+            "id": "me-va-co",
+            "room": [
+              30.7,
+              81.4
+            ],
+            "scene": null
+          },
+          {
+            "id": "ngoi-sao",
+            "room": [
+              50.8,
+              80.7
+            ],
+            "scene": null
+          },
+          {
+            "id": "do-du-kich",
+            "room": [
+              67.6,
+              53.8
+            ],
+            "scene": null
+          },
+          {
+            "id": "nam-bac",
+            "room": [
+              70.6,
+              41.4
+            ],
+            "scene": null
+          }
+        ]
+      },
+      {
+        "id": "topic-4",
+        "room": [
+          88.5,
+          37.0
+        ],
+        "focus": [
+          86.0,
+          50.0,
+          1.55
+        ],
+        "scene": null,
+        "items": [
+          {
+            "id": "hoang-thi-cham",
+            "room": [
+              84.0,
+              45.0
+            ],
+            "scene": null
+          },
+          {
+            "id": "doc-mieu",
+            "room": null,
+            "scene": null
+          },
+          {
+            "id": "tai-thiet",
+            "room": [
+              91.5,
+              69.0
+            ],
+            "scene": null
+          },
+          {
+            "id": "sum-hop",
+            "room": [
+              94.0,
+              48.0
+            ],
+            "scene": null
+          },
+          {
+            "id": "nhat-ky",
+            "room": null,
+            "scene": null
+          }
+        ]
+      }
+    ]
+  }
+}
