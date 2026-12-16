@@ -21,7 +21,7 @@ class VisitWallet:
         self.db.visit_wallets.create_index('active.expires_at')
 
     def settings(self):
-        from ..api.tickets import TICKET_TYPES
+        from .ticket_service import TICKET_TYPES
         value = self.db.settings.find_one({'_id': 'demo'}) or {}
         return {'duration_seconds': value.get('duration_seconds', 300), 'prices': value.get('prices', TICKET_TYPES)}
 
