@@ -32,21 +32,26 @@ def _prepare(req: ChatRequest, st, db: Session, archive: Session):
         # Phạm vi hiện vật vẫn dùng đầy đủ cho truy xuất qua `scope`.
         context_key = f"zone:{scope.ids.zone_id}" if scope else "invalid-context"
         session_id = sha256(f"{session_id}|{context_key}".encode()).hexdigest()
+    chat_mode = st.settings.chat_mode
+    if chat_mode != "rag":
+        session_id = sha256(f"{chat_mode}|{session_id}".encode()).hexdigest()
     history = R.recent_messages(db, session_id, HISTORY_MESSAGES) if scope or req.context is None else []
     db.rollback()
-    if req.context is None and len(history) < HISTORY_MESSAGES and st.settings.runtime_db_path is not None:
+    if (chat_mode == "rag" and req.context is None and len(history) < HISTORY_MESSAGES
+            and st.settings.runtime_db_path is not None):
         history = R.recent_messages(archive, session_id, HISTORY_MESSAGES - len(history)) + history
         archive.rollback()
     return scope, session_id, history
 
 
 def _record(db: Session, req: ChatRequest, session_id: str, scope, payload: dict) -> None:
-    """Lưu câu hỏi và câu trả lời CHÍNH THỨC (đã kiểm nguồn) vào lịch sử hội thoại."""
+    """Lưu câu hỏi và câu trả lời cuối cùng vào phiên hội thoại của chế độ đang chạy."""
     if scope or req.context is None:
         # Nhãn nơi hỏi giúp model biết câu trước hỏi ở hiện vật nào; lời từ chối được đánh dấu để
         # RAG bỏ khỏi lịch sử gửi model (câu hỏi của khách vẫn giữ để hiểu chủ thể câu nối tiếp).
         R.save_message(db, session_id, "user", req.message, payload["language"],
-                       {"place": scope.label[:120], "ctx": scope.ids.model_dump(exclude_none=True)} if scope else None)
+                       {"place": scope.label[:120], "ctx": scope.ids.model_dump(exclude_none=True)}
+                       if scope and payload["mode"] != "llm_only" else None)
         R.save_message(db, session_id, "assistant", payload["answer"], payload["language"],
                        {"insufficient": True} if payload.get("insufficient_evidence") else None)
         db.commit()
@@ -65,7 +70,9 @@ def _server_timing(trace: dict, start: float) -> dict | None:
         timing["agent"] = agent.get("ms", 0)
         timing["agent_rounds"] = agent.get("rounds", 0)
     # Tổng token (pha viết + sửa + pha tool) để đo chi phí; chỉ số, không có nội dung.
-    tokens = sum((u or {}).get("total_tokens") or 0 for u in (trace.get("llm_usage"), agent.get("usage")))
+    usages = (trace.get("llm_usage"), agent.get("usage"))
+    tokens = sum(u.get("total_tokens") or (u.get("prompt_tokens", 0) + u.get("completion_tokens", 0))
+                 for u in usages if u)
     if tokens:
         timing["tokens"] = tokens
     return timing

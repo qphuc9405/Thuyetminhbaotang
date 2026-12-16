@@ -1,0 +1,138 @@
+{
+  "bridge": [
+    {
+      "source_id": "V17-DL18",
+      "source_title": "Về thăm cụm di tích Đôi bờ cầu Hiền Lương – sông Bến Hải",
+      "source_type": "MUSEUM_DESCRIPTION",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://vietnamtourism.vn/index.php/news/items/21239",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-DSVH",
+      "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+      "source_type": "MUSEUM_DESCRIPTION",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-PAINT",
+      "source_title": "Phục hồi màu sơn nguyên bản cầu Hiền Lương",
+      "source_type": "SECONDARY_ARTICLE",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://baochinhphu.vn/phuc-hoi-mau-son-nguyen-ban-cau-hien-luong-102161515.htm",
+      "verified_anchor": true
+    }
+  ],
+  "flag": [
+    {
+      "source_id": "V17-DSVH",
+      "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+      "source_type": "MUSEUM_DESCRIPTION",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-QDN",
+      "source_title": "Đôi bờ Hiền Lương chuyện xưa còn nhớ",
+      "source_type": "SECONDARY_ARTICLE",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://www.qdnd.vn/ho-so-su-kien/dai-tuong-vo-nguyen-giap/doi-bo-hien-luong-chuyen-xua-con-nho-260570",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-ND14",
+      "source_title": "Bến Hải, ký ức dòng sông giới tuyến",
+      "source_type": "SECONDARY_ARTICLE",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://nhandan.vn/ben-hai-ky-uc-dong-song-gioi-tuyen-post194200.html",
+      "verified_anchor": true
+    }
+  ],
+  "museum": [
+    {
+      "source_id": "V17-DSVH",
+      "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+      "source_type": "MUSEUM_DESCRIPTION",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-TTX",
+      "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+      "source_type": "REFERENCE_WORK",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://nvsk.vnanet.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-1-32968.vna",
+      "verified_anchor": true
+    }
+  ],
+  "monument": [
+    {
+      "source_id": "V17-DSVH",
+      "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+      "source_type": "MUSEUM_DESCRIPTION",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-TTX",
+      "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+      "source_type": "REFERENCE_WORK",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://nvsk.vnanet.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-1-32968.vna",
+      "verified_anchor": true
+    }
+  ],
+  "union": [
+    {
+      "source_id": "V17-TTX",
+      "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+      "source_type": "REFERENCE_WORK",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://nvsk.vnanet.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-1-32968.vna",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-G54",
+      "source_title": "Agreement on the Cessation of Hostilities in Vietnam",
+      "source_type": "HISTORICAL_DOCUMENT",
+      "printed_page": null,
+      "provision": "Điều 30–34",
+      "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1035",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-G54",
+      "source_title": "Agreement on the Cessation of Hostilities in Vietnam",
+      "source_type": "HISTORICAL_DOCUMENT",
+      "printed_page": null,
+      "provision": "Điều 34",
+      "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1035",
+      "verified_anchor": true
+    },
+    {
+      "source_id": "V17-QD25",
+      "source_title": "Quy hoạch bảo tồn Đôi bờ Hiền Lương – Bến Hải, Quyết định 756/QĐ-TTg",
+      "source_type": "HISTORICAL_DOCUMENT",
+      "printed_page": null,
+      "provision": null,
+      "url": "https://vanban.chinhphu.vn/?classid=0&docid=213363&pageid=27160",
+      "verified_anchor": true
+    }
+  ]
+}

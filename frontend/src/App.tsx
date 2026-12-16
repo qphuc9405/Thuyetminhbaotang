@@ -354,13 +354,17 @@ export default function App({ initialVisited = [], onZoneVisited, account }: {
           retry: clean, retryAt: Date.now() + RATE_LIMIT_WAIT_MS, error: true }]);
         return;
       }
+      if (result.insufficient_evidence || !result.answer.trim()) {
+        setTalks(cur => cur.filter(talk => !talk.streaming));
+        return;
+      }
       // P2.2: LLM bận → câu thân thiện + nút "Thử lại" thay cho thông báo kỹ thuật của backend (dữ liệu nguồn giữ nguyên)
       const fallback = result.mode === 'extractive_fallback';
       setTalks(cur => [...cur.filter(x => !x.streaming), {
-        role: 'assistant', text: fallback ? tr(lang, 'assistantBusy') : result.answer, language: lang, insufficient: result.insufficient_evidence,
+        role: 'assistant', text: fallback ? tr(lang, 'assistantBusy') : result.answer, language: lang,
         typing: drafted || undefined,
         retry: fallback ? clean : undefined, mode: result.mode, session, context,
-        followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
+        followUps: fallback ? undefined : nextQuestions(cur, 2),
         sources: result.sources.map((source, i) => ({ key: source.label, text: chatSourceLabel(source, lang, i + 1) })),
         images: result.images,
         excerpts: result.mode === 'extractive_fallback'

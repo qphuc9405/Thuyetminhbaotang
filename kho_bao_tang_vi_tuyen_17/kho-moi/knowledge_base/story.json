@@ -1,0 +1,174 @@
+[
+  {
+    "id": "hiep-dinh",
+    "period": "1954-07-20",
+    "title": {
+      "vi": "Hiệp định đình chỉ chiến sự",
+      "en": "Agreement on the Cessation of Hostilities",
+      "zh": "停止敌对行动协定"
+    },
+    "teaser": {
+      "vi": "Hiệp định đình chỉ chiến sự",
+      "en": "Agreement on the Cessation of Hostilities",
+      "zh": "停止敌对行动协定"
+    },
+    "body": {
+      "vi": [
+        "Bản hiệp định tại Genève đề ngày 20 tháng 7 năm 1954, đặt cơ chế đình chỉ chiến sự và tập kết lực lượng ở Việt Nam. Văn kiện có các điều về giới tuyến, khu phi quân sự và cơ chế giám sát. Cần phân biệt với Tuyên bố cuối cùng ngày 21 tháng 7."
+      ],
+      "en": [
+        "The 20 July 1954 agreement established arrangements for the ceasefire, regrouping and supervision in Vietnam."
+      ],
+      "zh": [
+        "1954年7月20日的协定规定了越南停火、部队集结和监督安排，与次日闭幕宣言不同。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-G54",
+        "source_title": "Agreement on the Cessation of Hostilities in Vietnam",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1035",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [
+      "WM-54726227",
+      "WM-15864087"
+    ],
+    "notes": [],
+    "topic_id": "topic-1",
+    "image_id": "WM-15864087"
+  },
+  {
+    "id": "cau-hai-mau",
+    "period": "1954–1967",
+    "title": {
+      "vi": "Cây cầu hai màu sơn",
+      "en": "The two-colour bridge",
+      "zh": "双色桥"
+    },
+    "teaser": {
+      "vi": "Cây cầu hai màu sơn",
+      "en": "The two-colour bridge",
+      "zh": "双色桥"
+    },
+    "body": {
+      "vi": [
+        "Sau năm 1954, hai nửa cầu Hiền Lương thuộc hai phía của giới tuyến quân sự tạm thời. Cục Du lịch mô tả màu xanh ở nửa bắc và màu vàng ở nửa nam. Hai màu giúp nhận ra phần cầu do mỗi bên quản lý, đồng thời trở thành dấu hiệu dễ thấy của thời chia cắt."
+      ],
+      "en": [
+        "After 1954, the two halves lay on opposite sides of the temporary military line. The national tourism authority describes the northern half as blue and the southern half as yellow."
+      ],
+      "zh": [
+        "1954年后，桥的两半分属临时军事分界线两侧。越南国家旅游部门记载，北半段为蓝色，南半段为黄色。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-DL18",
+        "source_title": "Về thăm cụm di tích Đôi bờ cầu Hiền Lương – sông Bến Hải",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://vietnamtourism.vn/index.php/news/items/21239",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [
+      "WM-140574796",
+      "WM-87652854",
+      "WM-11127474"
+    ],
+    "notes": [],
+    "topic_id": "bridge",
+    "image_id": "WM-140574796"
+  },
+  {
+    "id": "me-diem",
+    "period": "1962",
+    "title": {
+      "vi": "Người may cờ, người vá cờ",
+      "en": "The people who sewed and mended the flags",
+      "zh": "缝制与修补旗帜的人"
+    },
+    "teaser": {
+      "vi": "Người may cờ, người vá cờ",
+      "en": "The people who sewed and mended the flags",
+      "zh": "缝制与修补旗帜的人"
+    },
+    "body": {
+      "vi": [
+        "Báo Nhân Dân nhắc đến Nguyễn Đức Lãng qua công việc may cờ và bà Nguyễn Thị Diệm qua ký ức vá cờ ở giới tuyến. Hai tên gắn với hai công việc khác nhau. Tư liệu ảnh về một hiện vật tưởng niệm không tự nó chứng minh ngày thực hiện công việc được kể."
+      ],
+      "en": [
+        "Nhân Dân associates Nguyễn Đức Lãng with flag making and Nguyễn Thị Diệm with mending flags."
+      ],
+      "zh": [
+        "《人民报》记载阮德朗参与制旗，阮氏艳的故事则与补旗相关。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ND14",
+        "source_title": "Bến Hải, ký ức dòng sông giới tuyến",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://nhandan.vn/ben-hai-ky-uc-dong-song-gioi-tuyen-post194200.html",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [
+      "WM-11089332"
+    ],
+    "notes": [],
+    "topic_id": "flag",
+    "image_id": "WM-11089332"
+  },
+  {
+    "id": "khat-vong",
+    "period": "2005",
+    "title": {
+      "vi": "Khát vọng thống nhất",
+      "en": "Aspiration for reunification",
+      "zh": "统一愿望"
+    },
+    "teaser": {
+      "vi": "Khát vọng thống nhất",
+      "en": "Aspiration for reunification",
+      "zh": "统一愿望"
+    },
+    "body": {
+      "vi": [
+        "Cụm tượng đài ở bờ Nam là một điểm tưởng niệm của trục di tích. Theo hồ sơ Cục Di sản, hình tượng người mẹ và người con được chọn để biểu đạt niềm tin vào ngày thống nhất. Đây là tác phẩm tưởng niệm được xây dựng về sau."
+      ],
+      "en": [
+        "The south-bank monument uses the figures of a mother and child to express a hope for reunification."
+      ],
+      "zh": [
+        "南岸纪念碑以母亲与孩子的形象表达对统一的愿望。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-DSVH",
+        "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "verified_anchor": true
+      }
+    ],
+    "image_ids": [
+      "WM-11127487",
+      "WM-93539379"
+    ],
+    "notes": [],
+    "topic_id": "monument",
+    "image_id": "WM-11127487"
+  }
+]

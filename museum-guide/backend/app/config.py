@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     llm_max_retries: int = 0
     llm_context_tokens: int = Field(default=8192, ge=4096, le=32768)
     local_fast_mode: bool = True
+    chat_mode: Literal["rag", "llm_only", "rag_reference"] = "rag"
     rag_guide_mode: bool = True
     rag_query_rewrite: bool = False
     # v1: prompt hiện hành (giữ để A/B); v2: services/prompts.py, dùng chung cho Groq và Ollama ở guide mode.

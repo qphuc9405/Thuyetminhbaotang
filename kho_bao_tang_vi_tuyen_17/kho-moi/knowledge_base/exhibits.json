@@ -1,0 +1,1069 @@
+[
+  {
+    "id": "hiep-dinh",
+    "label": {
+      "vi": "Hiệp định đình chỉ chiến sự",
+      "en": "Agreement on the Cessation of Hostilities",
+      "zh": "停止敌对行动协定"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bản hiệp định tại Genève đề ngày 20 tháng 7 năm 1954, đặt cơ chế đình chỉ chiến sự và tập kết lực lượng ở Việt Nam. Văn kiện có các điều về giới tuyến, khu phi quân sự và cơ chế giám sát. Cần phân biệt với Tuyên bố cuối cùng ngày 21 tháng 7."
+      ],
+      "en": [
+        "The 20 July 1954 agreement established arrangements for the ceasefire, regrouping and supervision in Vietnam."
+      ],
+      "zh": [
+        "1954年7月20日的协定规定了越南停火、部队集结和监督安排，与次日闭幕宣言不同。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-G54",
+        "source_title": "Agreement on the Cessation of Hostilities in Vietnam",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1035",
+        "verified_anchor": true
+      }
+    ],
+    "images": [
+      {
+        "image_id": "WM-54726227",
+        "title": "Accord de Genève 1954 Viêt Nam.jpg",
+        "kind": "contemporary_photo",
+        "time_period": "2017-01-03 15:54:09",
+        "caption": "Accord sur la cessation des hostilités au Viêt Nam. Genève, 20 juillet 1954. · Marc Baronnet · CC BY-SA 4.0",
+        "image_url": "/api/images/WM-54726227/file",
+        "thumb_url": "/api/images/WM-54726227/file?size=thumb",
+        "medium_url": "/api/images/WM-54726227/file?size=medium"
+      },
+      {
+        "image_id": "WM-15864087",
+        "title": "1stIndochinaWar003.jpg",
+        "kind": "archive_photo",
+        "time_period": "1954-07-21",
+        "caption": "Geneva Conference, 21 July 1954. Last plenary session on Indochina in the Palais des Nations. Second left Vyacheslav Molotov, 2 unidentified Russians, Anthony Eden, Sir Harold Caccie and W.D. Allen. In the foreground North Vietnamese delegation. · Unknown author Unknown author · Public domain",
+        "image_url": "/api/images/WM-15864087/file",
+        "thumb_url": "/api/images/WM-15864087/file?size=thumb",
+        "medium_url": "/api/images/WM-15864087/file?size=medium"
+      }
+    ],
+    "room": [
+      4.5,
+      46.0
+    ],
+    "scene": [
+      28.7,
+      66.0
+    ],
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-1"
+  },
+  {
+    "id": "ban-do",
+    "label": {
+      "vi": "Giới tuyến và khu phi quân sự",
+      "en": "The line and the demilitarized zone",
+      "zh": "分界线与非军事区"
+    },
+    "paragraphs": {
+      "vi": [
+        "Điều 1 quy định một giới tuyến quân sự tạm thời và vùng đệm phi quân sự không rộng quá 5 km về mỗi phía. Hai con số khoảng cách nói về giới hạn thiết kế của vùng đệm. Chúng không phải chiều rộng của sông Bến Hải."
+      ],
+      "en": [
+        "Article 1 sets a temporary line and a demilitarized buffer no more than 5 km to either side."
+      ],
+      "zh": [
+        "第1条设立临时分界线，并规定每侧非军事缓冲区不超过5公里。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-G54",
+        "source_title": "Agreement on the Cessation of Hostilities in Vietnam",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": "Điều 1",
+        "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1035",
+        "verified_anchor": true
+      }
+    ],
+    "images": [
+      {
+        "image_id": "WM-75649057",
+        "title": "Division of Vietnam Geneve Accord.png",
+        "kind": "historical_map",
+        "time_period": "1954-07-20",
+        "caption": "Bản đồ được hồ sơ Commons giới thiệu là phụ lục về giới tuyến của Hiệp định đình chỉ chiến sự. Không dùng tìm đường hiện nay. · United Nations · Public domain",
+        "image_url": "/api/images/WM-75649057/file",
+        "thumb_url": "/api/images/WM-75649057/file?size=thumb",
+        "medium_url": "/api/images/WM-75649057/file?size=medium"
+      },
+      {
+        "image_id": "WM-24711687",
+        "title": "Indochina,1954.jpg",
+        "kind": "historical_map",
+        "time_period": "2013-02-17 15:03:42",
+        "caption": "This is a picture in page 123 of The Pentagon Papers Gravel Edition Volume 1, Chapter 3, \"The Geneva Conference, May-July, 1954\" (Boston: Beacon Press, 1971) · The Pentagon Papers Gravel Edition Volume 1, Chapter 3, \"The Geneva Conference, May-July, 1954\", page 123 (Boston: Beacon Press, 1971) · Public domain",
+        "image_url": "/api/images/WM-24711687/file",
+        "thumb_url": "/api/images/WM-24711687/file?size=thumb",
+        "medium_url": "/api/images/WM-24711687/file?size=medium"
+      }
+    ],
+    "room": [
+      13.0,
+      44.0
+    ],
+    "scene": [
+      60.7,
+      40.0
+    ],
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-1"
+  },
+  {
+    "id": "luc-luong",
+    "label": {
+      "vi": "Tuyên bố cuối cùng ngày 21 tháng 7",
+      "en": "Final Declaration of 21 July",
+      "zh": "7月21日闭幕宣言"
+    },
+    "paragraphs": {
+      "vi": [
+        "Hồ sơ Liên Hợp Quốc lưu Tuyên bố cuối cùng đề ngày 21 tháng 7 năm 1954. Tuyên bố diễn giải giới tuyến mang tính tạm thời, không phải ranh giới chính trị hay lãnh thổ; văn kiện này cần được đọc riêng với hiệp định đình chỉ chiến sự."
+      ],
+      "en": [
+        "The UN archive dates the Final Declaration to 21 July 1954. It distinguishes the temporary line from a political or territorial boundary."
+      ],
+      "zh": [
+        "联合国档案将闭幕宣言日期记为1954年7月21日，强调临时分界线不是政治或领土边界。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-FD54",
+        "source_title": "Final Declaration of the Geneva Conference",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": "Đoạn 6",
+        "url": "https://peacemaker.un.org/en/node/9753",
+        "verified_anchor": true
+      }
+    ],
+    "images": [
+      {
+        "image_id": "WM-7523599",
+        "title": "1954 Geneva Conference.jpg",
+        "kind": "archive_photo",
+        "time_period": "1954",
+        "caption": "The Geneva Conference on Indochina · US Army Photograph · Public domain",
+        "image_url": "/api/images/WM-7523599/file",
+        "thumb_url": "/api/images/WM-7523599/file?size=thumb",
+        "medium_url": "/api/images/WM-7523599/file?size=medium"
+      },
+      {
+        "image_id": "WM-60721739",
+        "title": "Phái đoàn Việt Nam tại Hội nghị Genève (1954).jpg",
+        "kind": "archive_photo",
+        "time_period": "1954-05-08",
+        "caption": "Phái đoàn Việt Nam Dân chủ Cộng hòa tại Hội nghị Genève (1954). Từ trái qua: đồng chí Trần Công Tường, Hoàng Văn Hoan, Tạ Quang Bửu, Phạm Văn Đồng, Phan Anh. · Unknown · Public domain",
+        "image_url": "/api/images/WM-60721739/file",
+        "thumb_url": "/api/images/WM-60721739/file?size=thumb",
+        "medium_url": "/api/images/WM-60721739/file?size=medium"
+      }
+    ],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-1"
+  },
+  {
+    "id": "tong-tuyen-cu",
+    "label": {
+      "vi": "Mốc tổng tuyển cử dự kiến",
+      "en": "The proposed election timetable",
+      "zh": "拟定的普选日期"
+    },
+    "paragraphs": {
+      "vi": [
+        "Đoạn 7 của Tuyên bố cuối cùng dự kiến tổ chức tổng tuyển cử tháng 7 năm 1956 dưới giám sát quốc tế. Khi thuyết minh cần nói rõ đây là mốc được nêu trong văn kiện, không phải ghi chép rằng cuộc bầu cử đó đã diễn ra."
+      ],
+      "en": [
+        "Paragraph 7 envisaged elections in July 1956 with international supervision. This was a proposed timetable."
+      ],
+      "zh": [
+        "闭幕宣言第7段提出在国际监督下于1956年7月举行普选，这是文献中的计划。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-FRUS38",
+        "source_title": "Final Declaration of the Geneva Conference – FRUS hồ sơ 1038",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": "Đoạn 7",
+        "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1038",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-1"
+  },
+  {
+    "id": "thong-hanh",
+    "label": {
+      "vi": "Thời hạn tập kết 300 ngày",
+      "en": "The 300-day regrouping period",
+      "zh": "300天集结期限"
+    },
+    "paragraphs": {
+      "vi": [
+        "Điều 2 quy định thời hạn các lực lượng di chuyển về khu tập kết tối đa 300 ngày, tính từ thời điểm hiệp định có hiệu lực. Mốc này nói về tập kết lực lượng, không phải thời hạn chung của mọi điều khoản."
+      ],
+      "en": [
+        "Article 2 puts a 300-day limit on military regrouping measured from entry into force."
+      ],
+      "zh": [
+        "第2条规定，部队调往各自集结区的期限自协定生效起不超过300天。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-UN54",
+        "source_title": "Geneva Agreements – bản văn số hóa",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": "Điều 2",
+        "url": "https://peacemaker.un.org/sites/default/files/document/files/2024/05/kh-la-vn540720genevaagreements.pdf",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": [
+      21.0,
+      45.0
+    ],
+    "scene": [
+      55.9,
+      68.0
+    ],
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-1"
+  },
+  {
+    "id": "dia-dao",
+    "label": {
+      "vi": "Làng hầm Vịnh Mốc",
+      "en": "Vinh Moc tunnel village",
+      "zh": "永莫地道村"
+    },
+    "paragraphs": {
+      "vi": [
+        "Địa đạo Vịnh Mốc ở phía bắc Bến Hải là một không gian trú ẩn gắn với đời sống dân cư. Kho dữ liệu Văn hóa số mô tả cấu trúc nhiều tầng và việc đào trong giai đoạn chiến tranh. Đây là điểm mở rộng để tìm hiểu Vĩnh Linh, không phải một công trình nằm trong gian trưng bày Hiền Lương."
+      ],
+      "en": [
+        "Vinh Moc, north of the Ben Hai River, was a multi-level shelter associated with civilian life during the war."
+      ],
+      "zh": [
+        "边海河北面的永莫地道是战时与居民生活密切相关的多层庇护空间。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-VMC",
+        "source_title": "Địa đạo Vịnh Mốc",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://cdt.gov.vn/data/dia-dao-vinh-moc",
+        "verified_anchor": true
+      }
+    ],
+    "images": [
+      {
+        "image_id": "WM-85668333",
+        "title": "Vinh Moc tunnels, Vietnam, Entry points on the hills.jpg",
+        "kind": "contemporary_photo",
+        "time_period": "2008-03-07 10:11:07",
+        "caption": "Vinh Moc (Vĩnh Mốc) is a tunnel complex in Quảng Trị province of Vietnam used during the Vietnam War. They sheltered people on the border of North Vietnam and South Vietnam. The US Army released over 9000 tons of bombs in the area but to little or no avail. · Vyacheslav Argenberg · CC BY 4.0",
+        "image_url": "/api/images/WM-85668333/file",
+        "thumb_url": "/api/images/WM-85668333/file?size=thumb",
+        "medium_url": "/api/images/WM-85668333/file?size=medium"
+      },
+      {
+        "image_id": "WM-85668336",
+        "title": "Vinh Moc tunnels, Vietnam, South China Sea exit.jpg",
+        "kind": "contemporary_photo",
+        "time_period": "2008-03-07 10:46:33",
+        "caption": "Vinh Moc (Vĩnh Mốc) is a tunnel complex in Quảng Trị province of Vietnam used during the Vietnam War. They sheltered people on the border of North Vietnam and South Vietnam. The US Army released over 9000 tons of bombs in the area but to little or no avail. · Vyacheslav Argenberg · CC BY 4.0",
+        "image_url": "/api/images/WM-85668336/file",
+        "thumb_url": "/api/images/WM-85668336/file?size=thumb",
+        "medium_url": "/api/images/WM-85668336/file?size=medium"
+      },
+      {
+        "image_id": "WM-85668335",
+        "title": "Vinh Moc tunnels, Vietnam, Converted oil lamps.jpg",
+        "kind": "contemporary_photo",
+        "time_period": "2008-03-07 10:40:09",
+        "caption": "Vinh Moc (Vĩnh Mốc) is a tunnel complex in Quảng Trị province of Vietnam used during the Vietnam War. They sheltered people on the border of North Vietnam and South Vietnam. The US Army released over 9000 tons of bombs in the area but to little or no avail. · Vyacheslav Argenberg · CC BY 4.0",
+        "image_url": "/api/images/WM-85668335/file",
+        "thumb_url": "/api/images/WM-85668335/file?size=thumb",
+        "medium_url": "/api/images/WM-85668335/file?size=medium"
+      }
+    ],
+    "room": [
+      40.5,
+      58.0
+    ],
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-2"
+  },
+  {
+    "id": "tu-lieu-la-co",
+    "label": {
+      "vi": "Lá cờ qua câu chuyện lao động",
+      "en": "Flags and the labour behind them",
+      "zh": "旗帜背后的劳动"
+    },
+    "paragraphs": {
+      "vi": [
+        "Các ký ức do Báo Quân đội nhân dân ghi lại mô tả công việc may, vá và duy trì lá cờ ở giới tuyến. Qua các công việc cụ thể, chủ đề này hướng sự chú ý vào người tham gia bảo quản biểu tượng của cộng đồng."
+      ],
+      "en": [
+        "People’s Army Newspaper accounts describe sewing and repairing the flags as sustained work at the demarcation line."
+      ],
+      "zh": [
+        "《人民军队报》记录了分界线地区持续进行的制旗及补旗工作。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-QDN",
+        "source_title": "Đôi bờ Hiền Lương chuyện xưa còn nhớ",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://www.qdnd.vn/ho-so-su-kien/dai-tuong-vo-nguyen-giap/doi-bo-hien-luong-chuyen-xua-con-nho-260570",
+        "verified_anchor": true
+      }
+    ],
+    "images": [
+      {
+        "image_id": "WM-11089332",
+        "title": "Người mẹ vá cờ Hiền Lương.JPG",
+        "kind": "contemporary_photo",
+        "time_period": "30 July 2010 (original upload date)",
+        "caption": "Hình tượng trưng bày về người mẹ vá cờ. Không phải ảnh chụp một lần vá cờ trong chiến tranh. · LÊ TẤN LỘC at Vietnamese Wikipedia · CC BY-SA 3.0",
+        "image_url": "/api/images/WM-11089332/file",
+        "thumb_url": "/api/images/WM-11089332/file?size=thumb",
+        "medium_url": "/api/images/WM-11089332/file?size=medium"
+      }
+    ],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-2"
+  },
+  {
+    "id": "don-cua-tung",
+    "label": {
+      "vi": "Tư liệu Đồn Công an Cửa Tùng",
+      "en": "Documentation at Cua Tung post",
+      "zh": "松门公安站资料"
+    },
+    "paragraphs": {
+      "vi": [
+        "Hồ sơ xếp hạng tách Đồn Công an Cửa Tùng khỏi Đồn Hiền Lương. Hồ sơ ghi có một phần công trình dùng làm nơi giới thiệu tư liệu và hiện vật về các lực lượng hoạt động ở khu vực Cửa Tùng và bờ Bắc."
+      ],
+      "en": [
+        "The heritage file distinguishes the Cua Tung post from the one at Hien Luong and notes a display of local records."
+      ],
+      "zh": [
+        "遗迹档案将松门公安站与贤良公安站区分开，并提到当地的陈列资料。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-DSVH",
+        "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-2"
+  },
+  {
+    "id": "choi-loa",
+    "label": {
+      "vi": "Ký ức về tiếng loa",
+      "en": "Remembering the broadcasts",
+      "zh": "广播记忆"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bài Nhân Dân ghi lại cuộc cạnh tranh truyền thanh qua sông. Nhìn từ góc độ trưng bày, máy phát và loa cho biết thông tin, bài hát và tiếng nói từng được chuyển tải qua khoảng cách địa lý như thế nào."
+      ],
+      "en": [
+        "The broadcasting accounts help explain how sound and messages travelled across the line."
+      ],
+      "zh": [
+        "关于广播的记录帮助观众理解声音与信息如何跨越分界线。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ND22",
+        "source_title": "Vĩ tuyến 17 có… Hiền Lương",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://special.nhandan.vn/vi_tuyen_17_co_hien_luong/index.html",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": [
+      86.7,
+      73.1
+    ],
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-2"
+  },
+  {
+    "id": "ky-uc-tet-doc-lap",
+    "label": {
+      "vi": "Tết Độc lập trong ký ức giới tuyến",
+      "en": "Independence Day in local memory",
+      "zh": "分界线记忆中的独立节"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bài Nhân Dân tìm hiểu ký ức ngày Quốc khánh của những người làm việc ở giới tuyến. Góc kể này cho thấy có thể đọc lịch sử địa phương qua nghi lễ và sinh hoạt cộng đồng, bên cạnh các mốc trong văn bản quốc tế."
+      ],
+      "en": [
+        "Nhân Dân recounts Independence Day memories of people who served at the demarcation line."
+      ],
+      "zh": [
+        "《人民报》记录曾在分界线工作的人们对独立节的回忆。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ND22B",
+        "source_title": "Hai ngày Tết Độc lập đặc biệt bên đôi bờ Hiền Lương",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://nhandan.vn/hai-ngay-tet-doc-lap-dac-biet-ben-doi-bo-hien-luong-post713058.html",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-2"
+  },
+  {
+    "id": "nua-bo-nam",
+    "label": {
+      "vi": "Đồn và trạm ở bờ Nam",
+      "en": "Posts on the southern bank",
+      "zh": "南岸的哨站"
+    },
+    "paragraphs": {
+      "vi": [
+        "Hồ sơ di tích ghi rằng một số đồn, trạm và giàn loa bờ Nam bị tháo bỏ sau chiến tranh. Điều này giúp phân biệt dấu vết của hệ thống trước đây với các công trình tưởng niệm được xây dựng về sau."
+      ],
+      "en": [
+        "The heritage file notes that several southern-bank installations were removed after the war."
+      ],
+      "zh": [
+        "遗迹档案记载，战后南岸部分哨站及扩音设施被拆除。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-DSVH",
+        "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://dsvh.gov.vn/di-tich-lich-su-doi-bo-hien-luong-ben-hai-2974",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-3"
+  },
+  {
+    "id": "qua-gioi-tuyen",
+    "label": {
+      "vi": "Việc qua lại qua giới tuyến",
+      "en": "Crossing the demarcation line",
+      "zh": "跨越分界线"
+    },
+    "paragraphs": {
+      "vi": [
+        "Điều 6 của Hiệp định đình chỉ chiến sự yêu cầu người qua giới tuyến quân sự tạm thời phải được Ban Liên hợp cho phép riêng. Đây là quy định của văn kiện đối với việc qua lại, giúp giải thích sự ngăn cách dù khoảng cách địa lý có thể rất ngắn."
+      ],
+      "en": [
+        "Article 6 required specific permission from the Joint Commission to cross the temporary line."
+      ],
+      "zh": [
+        "协定第6条规定，跨越临时军事分界线须获联合委员会专门许可。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-G54",
+        "source_title": "Agreement on the Cessation of Hostilities in Vietnam",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": "Điều 6",
+        "url": "https://history.state.gov/historicaldocuments/frus1952-54v16/d1035",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-3"
+  },
+  {
+    "id": "nam-bac",
+    "label": {
+      "vi": "Dòng sông trong lời kể",
+      "en": "The river in recollection",
+      "zh": "回忆中的河流"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bài Nhân Dân về ký ức Bến Hải tiếp cận giới tuyến qua lời kể của người từng gắn với cây cầu và sự đối diện của hai bờ. Lời kể cung cấp góc nhìn cá nhân; văn kiện và hiện vật cung cấp những loại chứng cứ khác nhau."
+      ],
+      "en": [
+        "The Nhân Dân feature presents the boundary through personal recollections linked to the bridge."
+      ],
+      "zh": [
+        "《人民报》专题以与桥相关的个人回忆呈现当地分界线的经历。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ND14",
+        "source_title": "Bến Hải, ký ức dòng sông giới tuyến",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://nhandan.vn/ben-hai-ky-uc-dong-song-gioi-tuyen-post194200.html",
+        "verified_anchor": true
+      }
+    ],
+    "images": [
+      {
+        "image_id": "WM-175539559",
+        "title": "The angel of peace in the Geneva banquet.jpg",
+        "kind": "historical_illustration",
+        "time_period": "1955-08-20",
+        "caption": "Biếm họa năm 1955 về việc chia cắt Việt Nam; phản ánh quan điểm của ấn phẩm, không phải tài liệu ảnh hiện trường. · Bích Kích Pháo · Public domain",
+        "image_url": "/api/images/WM-175539559/file",
+        "thumb_url": "/api/images/WM-175539559/file?size=thumb",
+        "medium_url": "/api/images/WM-175539559/file?size=medium"
+      }
+    ],
+    "room": [
+      70.6,
+      41.4
+    ],
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-3"
+  },
+  {
+    "id": "thu-tu",
+    "label": {
+      "vi": "Tư liệu về việc giao nhận bưu thiếp",
+      "en": "Records of postcard exchanges",
+      "zh": "明信片交接记录"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bản số hóa lịch sử địa phương ghi nhận việc chuyển thư từ và bưu thiếp có lúc gián đoạn, đồng thời kể về nỗ lực nối lại giao nhận giữa Công an Hiền Lương và Cảnh sát Xuân Hòa. Mô tả này là ghi chép lịch sử địa phương."
+      ],
+      "en": [
+        "The digitized local history records interruptions and efforts to restore postcard exchanges between the two posts."
+      ],
+      "zh": [
+        "地方史数字版记录了明信片交换中断和双方哨站恢复交接的努力。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-VLINH",
+        "source_title": "Lịch sử Đảng bộ huyện Vĩnh Linh, tập I (1930–1975)",
+        "source_type": "BOOK",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://tinhuyquangtri.vn/Article/Download.aspx?articleid=81469&fileid=2444&mid=2879&pageid=484&siteid=1#page=107",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": [
+      62.0,
+      73.0
+    ],
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-3"
+  },
+  {
+    "id": "ky-uc-nguoi-gac-cau",
+    "label": {
+      "vi": "Lời kể của người gác cầu",
+      "en": "A guard’s recollections",
+      "zh": "守桥人的回忆"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bút ký trên Tạp chí Cửa Việt thuật lại ký ức của ông Nguyễn Xuân Lực về giao tiếp giữa những người từng làm việc ở hai đầu cầu. Các đối thoại và ấn tượng trong bài thuộc lời kể, nên được giới thiệu như hồi ức cá nhân."
+      ],
+      "en": [
+        "A Cửa Việt feature records Nguyễn Xuân Lực’s recollections of contacts between people stationed at either end of the bridge."
+      ],
+      "zh": [
+        "《越门》杂志记载阮春力关于两端守桥人员交流的个人回忆。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-CV",
+        "source_title": "Hai người lính bên cầu Hiền Lương",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://tapchicuaviet.vn/but-ky/hai-nguoi-linh-ben-cau-hien-luong-10999.html",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-3"
+  },
+  {
+    "id": "buu-thiep-san-khau",
+    "label": {
+      "vi": "Từ bưu thiếp tới sân khấu",
+      "en": "From postcards to the stage",
+      "zh": "从明信片到舞台"
+    },
+    "paragraphs": {
+      "vi": [
+        "Chương trình Vĩ tuyến 17 – Khát vọng hòa bình năm 2024 dùng hình ảnh bưu thiếp trong một câu chuyện sân khấu về hai bờ. Tình tiết của tác phẩm là phần tái hiện nghệ thuật, cần phân biệt với văn bản và hồi ức được lưu trong kho."
+      ],
+      "en": [
+        "A 2024 programme reinterpreted postcards through a stage story. Its scenes are artistic, distinct from archival records."
+      ],
+      "zh": [
+        "2024年的演出用舞台故事重新呈现两岸明信片，剧情属于艺术再现。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ART24",
+        "source_title": "Chương trình nghệ thuật Vĩ tuyến 17 – Khát vọng hòa bình",
+        "source_type": "REFERENCE_WORK",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://svhttdl.quangtri.gov.vn/vi/chi-tiet/-/view-article/1/1647938231538/1724037047119",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-3"
+  },
+  {
+    "id": "ngoi-sao",
+    "label": {
+      "vi": "Ngôi sao bằng đồng trong hồ sơ kỳ đài",
+      "en": "Bronze star documented for the flagpole",
+      "zh": "旗杆档案中的铜星"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bảo tàng Lịch sử Quốc gia ghi nhận một ngôi sao bằng đồng gắn trên đỉnh một đời cột ở bờ Bắc, đường kính 1,2 mét. Đây là mô tả trong hồ sơ lịch sử. Muốn đồng nhất với một hiện vật trưng bày cụ thể cần thêm hồ sơ kiểm kê của hiện vật đó."
+      ],
+      "en": [
+        "The National Museum of History describes a 1.2 m bronze star mounted on one north-bank flagpole. Identifying a particular surviving object requires an accession record."
+      ],
+      "zh": [
+        "越南国家历史博物馆记载一代北岸旗杆顶端安装了直径1.2米的铜星。具体存世展品需核对登记档案。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-BTLS",
+        "source_title": "Di tích lịch sử cầu Hiền Lương và những câu chuyện lịch sử không thể nào quên, phần 1",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://baotanglichsu.vn/VI/Articles/3096/17990/di-tich-lich-su-cau-hien-luong-va-nhung-cau-chuyen-lich-su-khong-the-nao-quen-phan-1.html",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": [
+      50.8,
+      80.7
+    ],
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-3"
+  },
+  {
+    "id": "quang-tri-1972",
+    "label": {
+      "vi": "Mốc giải phóng Quảng Trị",
+      "en": "Quang Tri’s 1972 commemoration date",
+      "zh": "广治1972年纪念节点"
+    },
+    "paragraphs": {
+      "vi": [
+        "Báo Quảng Trị năm 2022 ghi mốc kỷ niệm giải phóng tỉnh là ngày 1 tháng 5 năm 1972. Đây là mốc cấp địa phương được dùng để tổ chức phần kể về Quảng Trị sau năm 1972."
+      ],
+      "en": [
+        "The provincial newspaper gives 1 May 1972 as Quang Tri’s commemoration date."
+      ],
+      "zh": [
+        "广治省报以1972年5月1日作为当地解放纪念日。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-QT22",
+        "source_title": "Lễ thượng cờ Thống nhất non sông năm 2022",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://baoquangtri.vn/thoi-su/202204/chu-tich-nuoc-nguyen-xuan-phuc-du-le-thuong-co-thong-nhat-non-song-2199881/",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-4"
+  },
+  {
+    "id": "sum-hop",
+    "label": {
+      "vi": "Ngày thống nhất trong ký ức di tích",
+      "en": "Reunification in the site’s memory",
+      "zh": "遗迹中的统一记忆"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bài Báo Quảng Trị về lễ thượng cờ nhắc ngày 30 tháng 4 năm 1975 bằng ngôn ngữ kỷ niệm thống nhất đất nước. Hãy tách mốc này khỏi mốc giải phóng Quảng Trị năm 1972, vốn thuộc câu chuyện địa phương."
+      ],
+      "en": [
+        "The flag-raising report commemorates 30 April 1975 and separately records Quang Tri’s local 1972 anniversary."
+      ],
+      "zh": [
+        "升旗仪式报道纪念1975年4月30日，也另列广治1972年的地方纪念日。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-QT22",
+        "source_title": "Lễ thượng cờ Thống nhất non sông năm 2022",
+        "source_type": "SECONDARY_ARTICLE",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://baoquangtri.vn/thoi-su/202204/chu-tich-nuoc-nguyen-xuan-phuc-du-le-thuong-co-thong-nhat-non-song-2199881/",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": [
+      94.0,
+      48.0
+    ],
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-4"
+  },
+  {
+    "id": "xep-hang",
+    "label": {
+      "vi": "Xếp hạng di tích quốc gia đặc biệt",
+      "en": "Special national relic designation",
+      "zh": "国家特别遗迹认定"
+    },
+    "paragraphs": {
+      "vi": [
+        "Ngày 9 tháng 12 năm 2013, Quyết định 2383/QĐ-TTg xếp hạng di tích quốc gia đặc biệt, trong đó có Đôi bờ Hiền Lương – Bến Hải. Đây là mốc công nhận giá trị di sản, thuộc giai đoạn sau chiến tranh."
+      ],
+      "en": [
+        "Decision 2383 of 9 December 2013 lists the Hien Luong–Ben Hai site among special national relics."
+      ],
+      "zh": [
+        "2013年12月9日第2383号决定将贤良—边海两岸列为国家特别遗迹。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-QD13",
+        "source_title": "Quyết định 2383/QĐ-TTg về xếp hạng di tích quốc gia đặc biệt",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://vanban.chinhphu.vn/default.aspx?docid=171227&pageid=27160",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-4"
+  },
+  {
+    "id": "tai-thiet",
+    "label": {
+      "vi": "Đề án bảo tàng ký ức chiến tranh",
+      "en": "War memory museum proposal",
+      "zh": "战争记忆博物馆方案"
+    },
+    "paragraphs": {
+      "vi": [
+        "Công báo năm 2026 mô tả đề án một bảo tàng về ký ức chiến tranh và khát vọng hòa bình gắn với quần thể di tích. Đây là hồ sơ đề án. Nội dung của bảo tàng được đề xuất phải tách với nhà trưng bày Vĩ tuyến 17 hiện hữu."
+      ],
+      "en": [
+        "The 2026 gazette describes a proposed museum devoted to war memory and peace. It is distinct from the existing display house."
+      ],
+      "zh": [
+        "2026年公报介绍了与遗迹相连的战争记忆与和平博物馆方案，应与现有展馆区分。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-CB26",
+        "source_title": "Công báo Quảng Trị số 36 – đề án bảo tàng ký ức chiến tranh",
+        "source_type": "HISTORICAL_DOCUMENT",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://congbao.quangtri.gov.vn/api/files/1897/view",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": [
+      91.5,
+      69.0
+    ],
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-4"
+  },
+  {
+    "id": "nho-dong-song",
+    "label": {
+      "vi": "Di sản trong hoạt động tưởng niệm",
+      "en": "Heritage in a commemorative programme",
+      "zh": "纪念活动中的遗产"
+    },
+    "paragraphs": {
+      "vi": [
+        "Sở Văn hóa, Thể thao và Du lịch Quảng Trị ghi nhận chương trình nghệ thuật tổ chức ở di tích tháng 8 năm 2024, gắn với dịp kỷ niệm 70 năm Hội nghị Genève. Đây là một ví dụ về cách lịch sử tới với công chúng sau chiến tranh."
+      ],
+      "en": [
+        "The provincial cultural department recorded a programme in August 2024 marking 70 years since the Geneva Conference."
+      ],
+      "zh": [
+        "广治文体旅游部门记录了2024年8月在遗迹举办的日内瓦会议70周年纪念演出。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-ART24",
+        "source_title": "Chương trình nghệ thuật Vĩ tuyến 17 – Khát vọng hòa bình",
+        "source_type": "REFERENCE_WORK",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://svhttdl.quangtri.gov.vn/vi/chi-tiet/-/view-article/1/1647938231538/1724037047119",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-4"
+  },
+  {
+    "id": "doc-mieu",
+    "label": {
+      "vi": "Dốc Miếu trong mạng lưới di tích Quảng Trị",
+      "en": "Doc Mieu in the Quang Tri heritage network",
+      "zh": "广治遗迹网络中的笃庙"
+    },
+    "paragraphs": {
+      "vi": [
+        "Bảo tàng Lịch sử Quốc gia giới thiệu một dự án phục hồi Dốc Miếu và các dấu tích còn ghi nhận tại địa điểm. Mục này là liên hệ sang một địa điểm khác ở Quảng Trị; không coi mọi hiện vật của Dốc Miếu là hiện vật của nhà trưng bày Vĩ tuyến 17."
+      ],
+      "en": [
+        "The National Museum of History documents a conservation project at Doc Mieu, a separate site in Quang Tri."
+      ],
+      "zh": [
+        "越南国家历史博物馆介绍了笃庙保护工程。笃庙是广治省另一处遗迹。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-DOCM",
+        "source_title": "Dự án phục hồi, tôn tạo căn cứ Dốc Miếu",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://baotanglichsu.vn/VI/Articles/3091/4043/du-an-phuc-hoi-ton-tao-can-cu-doc-mieu.html",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-4"
+  },
+  {
+    "id": "thanh-co",
+    "label": {
+      "vi": "Thành cổ và ký ức qua thư từ",
+      "en": "The citadel and preserved letters",
+      "zh": "古城与书信记忆"
+    },
+    "paragraphs": {
+      "vi": [
+        "Cổng Du lịch Quảng Trị mô tả thư từ, đồ dùng và di vật được bảo quản tại Bảo tàng Thành cổ. Nhóm tài liệu này mở ra góc tìm hiểu khác về năm 1972, qua dấu tích và đời sống của con người. Bảo tàng Thành cổ và Nhà trưng bày Vĩ tuyến 17 là hai điểm riêng."
+      ],
+      "en": [
+        "The provincial tourism portal notes letters and personal belongings kept at the Quang Tri Citadel museum, a separate place of remembrance."
+      ],
+      "zh": [
+        "广治旅游门户介绍古城博物馆保存的书信与个人物品。古城博物馆与十七度线展馆是不同地点。"
+      ]
+    },
+    "citations": [
+      {
+        "source_id": "V17-TCQT",
+        "source_title": "Thành cổ Quảng Trị – Khát vọng hòa bình",
+        "source_type": "MUSEUM_DESCRIPTION",
+        "printed_page": null,
+        "provision": null,
+        "url": "https://dulich.quangtri.gov.vn/vi/detailcultural/?id=culture_395&t=thanh-co-quang-tri-khat-vong-hoa-binh",
+        "verified_anchor": true
+      }
+    ],
+    "images": [],
+    "room": null,
+    "scene": null,
+    "needs_source": false,
+    "needs_note": null,
+    "links": [],
+    "documented": true,
+    "group": "topic-4"
+  }
+]

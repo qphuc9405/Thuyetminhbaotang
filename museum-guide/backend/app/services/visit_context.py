@@ -25,6 +25,7 @@ class VisitScope:
     search_label: str
     chunk_ids: frozenset[str]
     anchor_ids: frozenset[str]
+    story_summary: str = ""
 
 
 def _label(node: dict, default="") -> dict:
@@ -92,7 +93,9 @@ class ContextManager:
     def __init__(self, path: Path, chunks: list[dict], image_links: dict[str, list[tuple[str, str]]],
                  event_links: dict[str, set[str]] | None = None):
         self.scopes: dict[tuple, tuple[dict, frozenset[str], frozenset[str]]] = {}
+        self.story_text: dict[tuple[str, str], dict] = {}
         event_links = event_links or {}
+        self.catalogue_zones: dict = {}
         try:
             zones = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -100,6 +103,7 @@ class ContextManager:
             return
         if not isinstance(zones, dict):
             return
+        self.catalogue_zones = zones
         refs_path = path.with_name("visit_evidence.json")
         extra_refs = json.loads(refs_path.read_text(encoding="utf-8")) if refs_path.is_file() else {}
 
@@ -129,6 +133,9 @@ class ContextManager:
             stories = zone.get("stories", [])
             events = zone.get("events", [])
             add(zone_id, None, None, zone, [zone, *stories, *events])
+            for story in stories:
+                if story.get("id"):
+                    self.story_text[(zone_id, story["id"])] = story
             for node in [*stories, *events]:
                 add(zone_id, None, node.get("id") or node["event_id"], node, [node])
             if zone_id == "museum" and zone.get("topics"):
@@ -159,7 +166,13 @@ class ContextManager:
             return None
         labels, chunks, anchors = match
         label = labels.get(language) or labels.get("vi") or ""
-        return VisitScope(ids, label, labels.get("vi") or label, chunks, anchors)
+        story = self.story_text.get((ids.zone_id, ids.item_id or ""), {})
+        body = story.get("body") or {}
+        summary = (body.get(language) or body.get("vi") or []) if isinstance(body, dict) else []
+        if isinstance(summary, list):
+            summary = " ".join(line for line in summary if isinstance(line, str))
+        return VisitScope(ids, label, labels.get("vi") or label, chunks, anchors,
+                          summary if isinstance(summary, str) else "")
 
 
 _ZONE_NAMES = {key: re.compile(pattern) for key, pattern in {

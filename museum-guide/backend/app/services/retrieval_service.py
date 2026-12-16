@@ -34,6 +34,11 @@ role history historical important importance significance happen happened tell e
 play played events event story during period time year years was were has have had can could would should please give show list name summarize summarise define compare hay cho toi ban xin vui long january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday""".split())
 
 log = logging.getLogger(__name__)
+_CJK_TERMS = re.compile(r"[\u3400-\u9fff]+")
+_CJK_EQUIVALENTS = (
+    ("最早", "首次", "第一次", "早期", "早期桥梁", "初建"),
+    ("建造", "修建", "架桥", "组织架桥", "架设"),
+)
 
 
 def create_retrieval(settings: Settings, chunks: list[dict]) -> RetrievalIndex:
@@ -193,7 +198,8 @@ class RetrievalIndex:
                restrict_ids: frozenset[str] | None = None, focus: str | None = None) -> tuple[list[Hit], dict]:
         qp = self.process_query(query)
         toks = qp["tokens"]
-        if not toks and self.dense is None:
+        cjk_terms = _CJK_TERMS.findall(query) if qp["language"] == "zh" else []
+        if not (toks or cjk_terms) and self.dense is None:
             return [], qp
         mask = self._filter_mask(flt)
         if not is_image_question(query):
@@ -205,7 +211,12 @@ class RetrievalIndex:
         bm_orig = self.bm25.scores(qp["orig_tokens"]) if qp["orig_tokens"] else np.zeros(len(self.chunks), dtype=np.float32)
         bm_exp = self.bm25.scores(qp["exp_tokens"]) if qp["exp_tokens"] else np.zeros(len(self.chunks), dtype=np.float32)
         bm = self.bm25.scores(toks)
-        qv = self.tfidf.transform([qp["expanded"]])
+        # BM25 uses Latin tokens. The character index must see the original CJK
+        # text even when glossary expansion only adds Vietnamese and English.
+        cjk_aliases = [term for group in _CJK_EQUIVALENTS if cjk_terms and any(item in query for item in group)
+                       for term in group if term not in query]
+        char_query = " ".join([qp["expanded"], *cjk_terms, *cjk_aliases])
+        qv = self.tfidf.transform([char_query])
         cs = (self.mat @ qv.T).toarray().ravel()
         # thành phần "cụm từ": số bigram/trigram liền kề của câu hỏi xuất hiện trong chunk (tên riêng nhiều âm tiết, cụm thuật ngữ)
         ot = qp["orig_tokens"]

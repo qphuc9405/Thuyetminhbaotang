@@ -1,0 +1,442 @@
+[
+  {
+    "event_id": "E-cau-dau-tien",
+    "date_iso": "1928",
+    "date_label": "1928",
+    "title": "Những lần bắc cầu trước 1952",
+    "title_i18n": {
+      "vi": "Những lần bắc cầu trước 1952",
+      "en": "Early bridges before 1952",
+      "zh": "1952年前的早期桥梁"
+    },
+    "summary": "Nhân Dân ghi nhận một lần bắc cầu năm 1928 do địa phương tổ chức, trước nhiều lần làm lại. Vì thế, câu hỏi về cầu đầu tiên và câu hỏi về cầu sắt sau này cần được tách riêng theo loại công trình và niên đại.",
+    "summary_i18n": {
+      "vi": "Nhân Dân ghi nhận một lần bắc cầu năm 1928 do địa phương tổ chức, trước nhiều lần làm lại. Vì thế, câu hỏi về cầu đầu tiên và câu hỏi về cầu sắt sau này cần được tách riêng theo loại công trình và niên đại.",
+      "en": "Nhân Dân records a locally organised bridge project in 1928, before later rebuilding phases.",
+      "zh": "《人民报》记载当地于1928年组织架桥，之后还经历多次重建。"
+    },
+    "source_id": "V17-ND22",
+    "source_title": "Vĩ tuyến 17 có… Hiền Lương",
+    "period": "pre-1954",
+    "printed_page": null,
+    "card_id": "cau-dau-tien"
+  },
+  {
+    "event_id": "E-cau-sat-1952",
+    "date_iso": "1952",
+    "date_label": "1952",
+    "title": "Cây cầu sắt làm mẫu phục dựng",
+    "title_i18n": {
+      "vi": "Cây cầu sắt làm mẫu phục dựng",
+      "en": "The 1952 bridge as a reconstruction model",
+      "zh": "作为复建依据的1952年铁桥"
+    },
+    "summary": "Hồ sơ Cục Di sản ghi chiếc cầu sắt do Pháp xây năm 1952 là mẫu thiết kế cho công trình phục dựng. Khi hỏi cầu hiện nay có phải cầu gốc hay không, cần tách chiếc cầu lịch sử khỏi công trình tái dựng dựa trên thiết kế đó.",
+    "summary_i18n": {
+      "vi": "Hồ sơ Cục Di sản ghi chiếc cầu sắt do Pháp xây năm 1952 là mẫu thiết kế cho công trình phục dựng. Khi hỏi cầu hiện nay có phải cầu gốc hay không, cần tách chiếc cầu lịch sử khỏi công trình tái dựng dựa trên thiết kế đó.",
+      "en": "The heritage file identifies the 1952 French-built iron bridge as the design model for the later reconstruction.",
+      "zh": "文物档案将1952年法国建造的铁桥列为后来复建的设计依据。"
+    },
+    "source_id": "V17-DSVH",
+    "source_title": "Di tích lịch sử Đôi bờ Hiền Lương – Bến Hải",
+    "period": "pre-1954",
+    "printed_page": null,
+    "card_id": "cau-sat-1952"
+  },
+  {
+    "event_id": "E-hiep-dinh",
+    "date_iso": "1954-07-20",
+    "date_label": "1954-07-20",
+    "title": "Hiệp định đình chỉ chiến sự",
+    "title_i18n": {
+      "vi": "Hiệp định đình chỉ chiến sự",
+      "en": "Agreement on the Cessation of Hostilities",
+      "zh": "停止敌对行动协定"
+    },
+    "summary": "Bản hiệp định tại Genève đề ngày 20 tháng 7 năm 1954, đặt cơ chế đình chỉ chiến sự và tập kết lực lượng ở Việt Nam. Văn kiện có các điều về giới tuyến, khu phi quân sự và cơ chế giám sát. Cần phân biệt với Tuyên bố cuối cùng ngày 21 tháng 7.",
+    "summary_i18n": {
+      "vi": "Bản hiệp định tại Genève đề ngày 20 tháng 7 năm 1954, đặt cơ chế đình chỉ chiến sự và tập kết lực lượng ở Việt Nam. Văn kiện có các điều về giới tuyến, khu phi quân sự và cơ chế giám sát. Cần phân biệt với Tuyên bố cuối cùng ngày 21 tháng 7.",
+      "en": "The 20 July 1954 agreement established arrangements for the ceasefire, regrouping and supervision in Vietnam.",
+      "zh": "1954年7月20日的协定规定了越南停火、部队集结和监督安排，与次日闭幕宣言不同。"
+    },
+    "source_id": "V17-G54",
+    "source_title": "Agreement on the Cessation of Hostilities in Vietnam",
+    "period": "1954-1956",
+    "printed_page": null,
+    "card_id": "hiep-dinh"
+  },
+  {
+    "event_id": "E-tuyen-bo",
+    "date_iso": "1954-07-21",
+    "date_label": "1954-07-21",
+    "title": "Tuyên bố cuối cùng ngày 21 tháng 7",
+    "title_i18n": {
+      "vi": "Tuyên bố cuối cùng ngày 21 tháng 7",
+      "en": "Final Declaration of 21 July",
+      "zh": "7月21日闭幕宣言"
+    },
+    "summary": "Hồ sơ Liên Hợp Quốc lưu Tuyên bố cuối cùng đề ngày 21 tháng 7 năm 1954. Tuyên bố diễn giải giới tuyến mang tính tạm thời, không phải ranh giới chính trị hay lãnh thổ; văn kiện này cần được đọc riêng với hiệp định đình chỉ chiến sự.",
+    "summary_i18n": {
+      "vi": "Hồ sơ Liên Hợp Quốc lưu Tuyên bố cuối cùng đề ngày 21 tháng 7 năm 1954. Tuyên bố diễn giải giới tuyến mang tính tạm thời, không phải ranh giới chính trị hay lãnh thổ; văn kiện này cần được đọc riêng với hiệp định đình chỉ chiến sự.",
+      "en": "The UN archive dates the Final Declaration to 21 July 1954. It distinguishes the temporary line from a political or territorial boundary.",
+      "zh": "联合国档案将闭幕宣言日期记为1954年7月21日，强调临时分界线不是政治或领土边界。"
+    },
+    "source_id": "V17-FD54",
+    "source_title": "Final Declaration of the Geneva Conference",
+    "period": "1954-1956",
+    "printed_page": null,
+    "card_id": "tuyen-bo"
+  },
+  {
+    "event_id": "E-doi-son-cau",
+    "date_iso": "1956",
+    "date_label": "1956",
+    "title": "Hồi ức của người đi sơn cầu",
+    "title_i18n": {
+      "vi": "Hồi ức của người đi sơn cầu",
+      "en": "A bridge painter’s recollection",
+      "zh": "漆桥亲历者的回忆"
+    },
+    "summary": "Trong bài phỏng vấn của Nhân Dân, bà Nguyễn Thị Hương kể rằng bà được điều đến khu vực giới tuyến để sơn cầu. Trong lời kể của bà, việc sơn cùng một màu thể hiện mong muốn coi cây cầu là một nhịp nối chung. Đây là hồi ức nhân chứng và cần được ghi rõ xuất xứ khi thuật lại.",
+    "summary_i18n": {
+      "vi": "Trong bài phỏng vấn của Nhân Dân, bà Nguyễn Thị Hương kể rằng bà được điều đến khu vực giới tuyến để sơn cầu. Trong lời kể của bà, việc sơn cùng một màu thể hiện mong muốn coi cây cầu là một nhịp nối chung. Đây là hồi ức nhân chứng và cần được ghi rõ xuất xứ khi thuật lại.",
+      "en": "Nguyễn Thị Hương told Nhân Dân that she was assigned to paint the bridge. In her recollection, a single colour expressed a hope for unity.",
+      "zh": "阮氏香在《人民报》采访中回忆，她曾被调往分界线地区参与漆桥。统一颜色表达了对团聚的愿望。"
+    },
+    "source_id": "V17-ND22",
+    "source_title": "Vĩ tuyến 17 có… Hiền Lương",
+    "period": "1954-1956",
+    "printed_page": null,
+    "card_id": "doi-son-cau"
+  },
+  {
+    "event_id": "E-tong-tuyen-cu",
+    "date_iso": "1956-07",
+    "date_label": "1956-07",
+    "title": "Mốc tổng tuyển cử dự kiến",
+    "title_i18n": {
+      "vi": "Mốc tổng tuyển cử dự kiến",
+      "en": "The proposed election timetable",
+      "zh": "拟定的普选日期"
+    },
+    "summary": "Đoạn 7 của Tuyên bố cuối cùng dự kiến tổ chức tổng tuyển cử tháng 7 năm 1956 dưới giám sát quốc tế. Khi thuyết minh cần nói rõ đây là mốc được nêu trong văn kiện, không phải ghi chép rằng cuộc bầu cử đó đã diễn ra.",
+    "summary_i18n": {
+      "vi": "Đoạn 7 của Tuyên bố cuối cùng dự kiến tổ chức tổng tuyển cử tháng 7 năm 1956 dưới giám sát quốc tế. Khi thuyết minh cần nói rõ đây là mốc được nêu trong văn kiện, không phải ghi chép rằng cuộc bầu cử đó đã diễn ra.",
+      "en": "Paragraph 7 envisaged elections in July 1956 with international supervision. This was a proposed timetable.",
+      "zh": "闭幕宣言第7段提出在国际监督下于1956年7月举行普选，这是文献中的计划。"
+    },
+    "source_id": "V17-FRUS38",
+    "source_title": "Final Declaration of the Geneva Conference – FRUS hồ sơ 1038",
+    "period": "1954-1956",
+    "printed_page": null,
+    "card_id": "tong-tuyen-cu"
+  },
+  {
+    "event_id": "E-tru-co-1962",
+    "date_iso": "1962",
+    "date_label": "1962",
+    "title": "Cột cờ năm 1962",
+    "title_i18n": {
+      "vi": "Cột cờ năm 1962",
+      "en": "The 1962 flagpole",
+      "zh": "1962年的旗杆"
+    },
+    "summary": "Theo Báo Quân đội nhân dân, năm 1962 phía Bắc dựng cột cao 38,6 mét và kéo lên lá cờ rộng 134 mét vuông. Đây là số liệu gắn với một đời cột trong lịch sử.",
+    "summary_i18n": {
+      "vi": "Theo Báo Quân đội nhân dân, năm 1962 phía Bắc dựng cột cao 38,6 mét và kéo lên lá cờ rộng 134 mét vuông. Đây là số liệu gắn với một đời cột trong lịch sử.",
+      "en": "According to the People's Army Newspaper, the 1962 mast was 38.6 m tall and displayed a 134 m² flag.",
+      "zh": "据《人民军队报》，1962年旗杆高38.6米，旗帜面积为134平方米。"
+    },
+    "source_id": "V17-QDN",
+    "source_title": "Đôi bờ Hiền Lương chuyện xưa còn nhớ",
+    "period": "1956-1967",
+    "printed_page": null,
+    "card_id": "tru-co-1962"
+  },
+  {
+    "event_id": "E-vinh-moc",
+    "date_iso": "1965",
+    "date_label": "1965",
+    "title": "Làng hầm Vịnh Mốc",
+    "title_i18n": {
+      "vi": "Làng hầm Vịnh Mốc",
+      "en": "Vinh Moc tunnel village",
+      "zh": "永莫地道村"
+    },
+    "summary": "Địa đạo Vịnh Mốc ở phía bắc Bến Hải là một không gian trú ẩn gắn với đời sống dân cư. Kho dữ liệu Văn hóa số mô tả cấu trúc nhiều tầng và việc đào trong giai đoạn chiến tranh. Đây là điểm mở rộng để tìm hiểu Vĩnh Linh, không phải một công trình nằm trong gian trưng bày Hiền Lương.",
+    "summary_i18n": {
+      "vi": "Địa đạo Vịnh Mốc ở phía bắc Bến Hải là một không gian trú ẩn gắn với đời sống dân cư. Kho dữ liệu Văn hóa số mô tả cấu trúc nhiều tầng và việc đào trong giai đoạn chiến tranh. Đây là điểm mở rộng để tìm hiểu Vĩnh Linh, không phải một công trình nằm trong gian trưng bày Hiền Lương.",
+      "en": "Vinh Moc, north of the Ben Hai River, was a multi-level shelter associated with civilian life during the war.",
+      "zh": "边海河北面的永莫地道是战时与居民生活密切相关的多层庇护空间。"
+    },
+    "source_id": "V17-VMC",
+    "source_title": "Địa đạo Vịnh Mốc",
+    "period": "1956-1967",
+    "printed_page": null,
+    "card_id": "vinh-moc"
+  },
+  {
+    "event_id": "E-quang-tri-1972",
+    "date_iso": "1972-05-01",
+    "date_label": "1972-05-01",
+    "title": "Mốc giải phóng Quảng Trị",
+    "title_i18n": {
+      "vi": "Mốc giải phóng Quảng Trị",
+      "en": "Quang Tri’s 1972 commemoration date",
+      "zh": "广治1972年纪念节点"
+    },
+    "summary": "Báo Quảng Trị năm 2022 ghi mốc kỷ niệm giải phóng tỉnh là ngày 1 tháng 5 năm 1972. Đây là mốc cấp địa phương được dùng để tổ chức phần kể về Quảng Trị sau năm 1972.",
+    "summary_i18n": {
+      "vi": "Báo Quảng Trị năm 2022 ghi mốc kỷ niệm giải phóng tỉnh là ngày 1 tháng 5 năm 1972. Đây là mốc cấp địa phương được dùng để tổ chức phần kể về Quảng Trị sau năm 1972.",
+      "en": "The provincial newspaper gives 1 May 1972 as Quang Tri’s commemoration date.",
+      "zh": "广治省报以1972年5月1日作为当地解放纪念日。"
+    },
+    "source_id": "V17-QT22",
+    "source_title": "Lễ thượng cờ Thống nhất non sông năm 2022",
+    "period": "1968-1975",
+    "printed_page": null,
+    "card_id": "quang-tri-1972"
+  },
+  {
+    "event_id": "E-nhieu-the-he-cau",
+    "date_iso": "1974",
+    "date_label": "1974",
+    "title": "Các thế hệ cầu Hiền Lương",
+    "title_i18n": {
+      "vi": "Các thế hệ cầu Hiền Lương",
+      "en": "Successive bridges at Hien Luong",
+      "zh": "贤良桥的不同代际"
+    },
+    "summary": "Bài chuyên đề của Nhân Dân phân biệt cầu lịch sử, cầu bê tông xây năm 1974 và cầu giao thông xây từ năm 1996 ở phía tây cầu cũ. Tên gọi Hiền Lương trong các bài viết đôi khi chỉ những công trình khác nhau.",
+    "summary_i18n": {
+      "vi": "Bài chuyên đề của Nhân Dân phân biệt cầu lịch sử, cầu bê tông xây năm 1974 và cầu giao thông xây từ năm 1996 ở phía tây cầu cũ. Tên gọi Hiền Lương trong các bài viết đôi khi chỉ những công trình khác nhau.",
+      "en": "Nhân Dân distinguishes the historic bridge, the 1974 concrete bridge and a later road bridge begun in 1996.",
+      "zh": "《人民报》区分历史桥、1974年的混凝土桥和1996年开工的后续公路桥。"
+    },
+    "source_id": "V17-ND22",
+    "source_title": "Vĩ tuyến 17 có… Hiền Lương",
+    "period": "1968-1975",
+    "printed_page": null,
+    "card_id": "nhieu-the-he-cau"
+  },
+  {
+    "event_id": "E-thong-nhat",
+    "date_iso": "1975-04-30",
+    "date_label": "1975-04-30",
+    "title": "Ngày thống nhất trong ký ức di tích",
+    "title_i18n": {
+      "vi": "Ngày thống nhất trong ký ức di tích",
+      "en": "Reunification in the site’s memory",
+      "zh": "遗迹中的统一记忆"
+    },
+    "summary": "Bài Báo Quảng Trị về lễ thượng cờ nhắc ngày 30 tháng 4 năm 1975 bằng ngôn ngữ kỷ niệm thống nhất đất nước. Hãy tách mốc này khỏi mốc giải phóng Quảng Trị năm 1972, vốn thuộc câu chuyện địa phương.",
+    "summary_i18n": {
+      "vi": "Bài Báo Quảng Trị về lễ thượng cờ nhắc ngày 30 tháng 4 năm 1975 bằng ngôn ngữ kỷ niệm thống nhất đất nước. Hãy tách mốc này khỏi mốc giải phóng Quảng Trị năm 1972, vốn thuộc câu chuyện địa phương.",
+      "en": "The flag-raising report commemorates 30 April 1975 and separately records Quang Tri’s local 1972 anniversary.",
+      "zh": "升旗仪式报道纪念1975年4月30日，也另列广治1972年的地方纪念日。"
+    },
+    "source_id": "V17-QT22",
+    "source_title": "Lễ thượng cờ Thống nhất non sông năm 2022",
+    "period": "1968-1975",
+    "printed_page": null,
+    "card_id": "thong-nhat"
+  },
+  {
+    "event_id": "E-cau-phuc-dung",
+    "date_iso": "2008",
+    "date_label": "2008",
+    "title": "Kích thước cầu phục dựng",
+    "title_i18n": {
+      "vi": "Kích thước cầu phục dựng",
+      "en": "Dimensions of the reconstructed bridge",
+      "zh": "复建桥尺寸"
+    },
+    "summary": "Cục Du lịch ghi cầu phục dựng dựa trên thiết kế năm 1952 dài 183,65 mét, rộng 5,50 mét, phần dùng đi lại rộng 3,20 mét. Các số đo này trong bài thuộc công trình phục dựng, không dùng thay cho số đo cầu gốc.",
+    "summary_i18n": {
+      "vi": "Cục Du lịch ghi cầu phục dựng dựa trên thiết kế năm 1952 dài 183,65 mét, rộng 5,50 mét, phần dùng đi lại rộng 3,20 mét. Các số đo này trong bài thuộc công trình phục dựng, không dùng thay cho số đo cầu gốc.",
+      "en": "The tourism authority lists the reconstructed bridge as 183.65 m long and 5.50 m wide, with a 3.20 m passage.",
+      "zh": "旅游部门记载复建桥长183.65米、宽5.50米，通行部分宽3.20米。"
+    },
+    "source_id": "V17-DL18",
+    "source_title": "Về thăm cụm di tích Đôi bờ cầu Hiền Lương – sông Bến Hải",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "cau-phuc-dung"
+  },
+  {
+    "event_id": "E-xep-hang",
+    "date_iso": "2013-12-09",
+    "date_label": "2013-12-09",
+    "title": "Xếp hạng di tích quốc gia đặc biệt",
+    "title_i18n": {
+      "vi": "Xếp hạng di tích quốc gia đặc biệt",
+      "en": "Special national relic designation",
+      "zh": "国家特别遗迹认定"
+    },
+    "summary": "Ngày 9 tháng 12 năm 2013, Quyết định 2383/QĐ-TTg xếp hạng di tích quốc gia đặc biệt, trong đó có Đôi bờ Hiền Lương – Bến Hải. Đây là mốc công nhận giá trị di sản, thuộc giai đoạn sau chiến tranh.",
+    "summary_i18n": {
+      "vi": "Ngày 9 tháng 12 năm 2013, Quyết định 2383/QĐ-TTg xếp hạng di tích quốc gia đặc biệt, trong đó có Đôi bờ Hiền Lương – Bến Hải. Đây là mốc công nhận giá trị di sản, thuộc giai đoạn sau chiến tranh.",
+      "en": "Decision 2383 of 9 December 2013 lists the Hien Luong–Ben Hai site among special national relics.",
+      "zh": "2013年12月9日第2383号决定将贤良—边海两岸列为国家特别遗迹。"
+    },
+    "source_id": "V17-QD13",
+    "source_title": "Quyết định 2383/QĐ-TTg về xếp hạng di tích quốc gia đặc biệt",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "xep-hang"
+  },
+  {
+    "event_id": "E-phuc-hoi-mau",
+    "date_iso": "2014-03",
+    "date_label": "2014-03",
+    "title": "Khôi phục màu sơn năm 2014",
+    "title_i18n": {
+      "vi": "Khôi phục màu sơn năm 2014",
+      "en": "Restoring the colours in 2014",
+      "zh": "2014年恢复桥梁颜色"
+    },
+    "summary": "Tháng 3 năm 2014, Báo Điện tử Chính phủ đưa tin công trình di tích được sơn lại hai màu. Hạng mục này thuộc quá trình bảo tồn chiếc cầu phục dựng. Khi xem ảnh, cần phân biệt mốc sơn lại với thời điểm bắt đầu có các màu khác nhau trong giai đoạn giới tuyến.",
+    "summary_i18n": {
+      "vi": "Tháng 3 năm 2014, Báo Điện tử Chính phủ đưa tin công trình di tích được sơn lại hai màu. Hạng mục này thuộc quá trình bảo tồn chiếc cầu phục dựng. Khi xem ảnh, cần phân biệt mốc sơn lại với thời điểm bắt đầu có các màu khác nhau trong giai đoạn giới tuyến.",
+      "en": "A March 2014 government news report documents repainting the reconstructed bridge in two colours. That conservation date is separate from the historic painting episode.",
+      "zh": "政府新闻于2014年3月报道了复建桥的双色涂装。这是保护工程的时间，并非历史上首次出现双色的时间。"
+    },
+    "source_id": "V17-PAINT",
+    "source_title": "Phục hồi màu sơn nguyên bản cầu Hiền Lương",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "phuc-hoi-mau"
+  },
+  {
+    "event_id": "E-le-thuong-co",
+    "date_iso": "2022-04-30",
+    "date_label": "2022-04-30",
+    "title": "Lễ thượng cờ Thống nhất non sông",
+    "title_i18n": {
+      "vi": "Lễ thượng cờ Thống nhất non sông",
+      "en": "Reunification flag-raising ceremony",
+      "zh": "统一升旗仪式"
+    },
+    "summary": "Báo Quảng Trị ghi nhận lễ thượng cờ diễn ra tại di tích sáng 30 tháng 4 năm 2022. Bài báo đặt nghi lễ trong dịp kỷ niệm ngày thống nhất và 50 năm mốc giải phóng Quảng Trị. Ngày ghi nhận lễ này không dùng để suy ra lịch của năm khác.",
+    "summary_i18n": {
+      "vi": "Báo Quảng Trị ghi nhận lễ thượng cờ diễn ra tại di tích sáng 30 tháng 4 năm 2022. Bài báo đặt nghi lễ trong dịp kỷ niệm ngày thống nhất và 50 năm mốc giải phóng Quảng Trị. Ngày ghi nhận lễ này không dùng để suy ra lịch của năm khác.",
+      "en": "Báo Quảng Trị recorded a flag-raising ceremony on 30 April 2022, marking reunification and the provincial anniversary.",
+      "zh": "《广治报》记载，2022年4月30日遗迹举办升旗仪式，纪念统一与省内历史节点。"
+    },
+    "source_id": "V17-QT22",
+    "source_title": "Lễ thượng cờ Thống nhất non sông năm 2022",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "le-thuong-co"
+  },
+  {
+    "event_id": "E-nho-dong-song",
+    "date_iso": "2024-08-16",
+    "date_label": "2024-08-16",
+    "title": "Di sản trong hoạt động tưởng niệm",
+    "title_i18n": {
+      "vi": "Di sản trong hoạt động tưởng niệm",
+      "en": "Heritage in a commemorative programme",
+      "zh": "纪念活动中的遗产"
+    },
+    "summary": "Sở Văn hóa, Thể thao và Du lịch Quảng Trị ghi nhận chương trình nghệ thuật tổ chức ở di tích tháng 8 năm 2024, gắn với dịp kỷ niệm 70 năm Hội nghị Genève. Đây là một ví dụ về cách lịch sử tới với công chúng sau chiến tranh.",
+    "summary_i18n": {
+      "vi": "Sở Văn hóa, Thể thao và Du lịch Quảng Trị ghi nhận chương trình nghệ thuật tổ chức ở di tích tháng 8 năm 2024, gắn với dịp kỷ niệm 70 năm Hội nghị Genève. Đây là một ví dụ về cách lịch sử tới với công chúng sau chiến tranh.",
+      "en": "The provincial cultural department recorded a programme in August 2024 marking 70 years since the Geneva Conference.",
+      "zh": "广治文体旅游部门记录了2024年8月在遗迹举办的日内瓦会议70周年纪念演出。"
+    },
+    "source_id": "V17-ART24",
+    "source_title": "Chương trình nghệ thuật Vĩ tuyến 17 – Khát vọng hòa bình",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "nho-dong-song"
+  },
+  {
+    "event_id": "E-bao-quan-nha",
+    "date_iso": "2025-04-14",
+    "date_label": "2025-04-14",
+    "title": "Nhà Liên hợp trong quy hoạch bảo tồn",
+    "title_i18n": {
+      "vi": "Nhà Liên hợp trong quy hoạch bảo tồn",
+      "en": "The house in the conservation plan",
+      "zh": "保护规划中的会所"
+    },
+    "summary": "Quyết định 756 phê duyệt quy hoạch bảo quản, tu bổ và phục hồi toàn khu. Khi dùng quy hoạch để thuyết minh Nhà Liên hợp, cần phân biệt phương án dự kiến với thông tin công trình thực tế đã hoàn thành vào một thời điểm nào đó.",
+    "summary_i18n": {
+      "vi": "Quyết định 756 phê duyệt quy hoạch bảo quản, tu bổ và phục hồi toàn khu. Khi dùng quy hoạch để thuyết minh Nhà Liên hợp, cần phân biệt phương án dự kiến với thông tin công trình thực tế đã hoàn thành vào một thời điểm nào đó.",
+      "en": "Decision 756 approves a site-wide conservation plan. A plan and a completion record carry different evidentiary weight.",
+      "zh": "第756号决定批准全遗迹区保护规划。规划方案与实际竣工记录需区分。"
+    },
+    "source_id": "V17-QD25",
+    "source_title": "Quy hoạch bảo tồn Đôi bờ Hiền Lương – Bến Hải, Quyết định 756/QĐ-TTg",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "bao-quan-nha"
+  },
+  {
+    "event_id": "E-tuan-tu-bo",
+    "date_iso": "2025-09",
+    "date_label": "2025-09",
+    "title": "Ghi dấu cấu kiện khi tu bổ",
+    "title_i18n": {
+      "vi": "Ghi dấu cấu kiện khi tu bổ",
+      "en": "Recording components during conservation",
+      "zh": "修缮中的构件记录"
+    },
+    "summary": "Báo Tuổi Trẻ ghi nhận tháng 9 năm 2025 cầu Hiền Lương được hạ giải theo dự án tu bổ. Bài viết mô tả việc đánh số các kết cấu trước khi tháo để nhận biết vị trí và phục vụ lắp lại. Mốc thi công cần được phân biệt với mốc khánh thành các lần trước.",
+    "summary_i18n": {
+      "vi": "Báo Tuổi Trẻ ghi nhận tháng 9 năm 2025 cầu Hiền Lương được hạ giải theo dự án tu bổ. Bài viết mô tả việc đánh số các kết cấu trước khi tháo để nhận biết vị trí và phục vụ lắp lại. Mốc thi công cần được phân biệt với mốc khánh thành các lần trước.",
+      "en": "Tuổi Trẻ reported structural components were marked before dismantling during the 2025 works.",
+      "zh": "《青年报》报道，2025年修缮中先对构件编号，然后拆解。"
+    },
+    "source_id": "V17-TTO25",
+    "source_title": "Hạ giải cầu Hiền Lương để tu bổ",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "tuan-tu-bo"
+  },
+  {
+    "event_id": "E-cong-trinh-2026",
+    "date_iso": "2026-02-12",
+    "date_label": "2026-02-12",
+    "title": "Mốc ghi nhận hoàn thành tu bổ",
+    "title_i18n": {
+      "vi": "Mốc ghi nhận hoàn thành tu bổ",
+      "en": "Reporting the completion of conservation",
+      "zh": "修缮完工报道"
+    },
+    "summary": "Ngày 12 tháng 2 năm 2026, Tuổi Trẻ đăng bài ghi nhận di tích cầu Hiền Lương đã hoàn thành tu bổ và mở lại đón khách dịp Tết. Đây là ghi nhận theo ngày đăng, không phải thông tin giờ mở cửa hoặc giá vé hiện hành.",
+    "summary_i18n": {
+      "vi": "Ngày 12 tháng 2 năm 2026, Tuổi Trẻ đăng bài ghi nhận di tích cầu Hiền Lương đã hoàn thành tu bổ và mở lại đón khách dịp Tết. Đây là ghi nhận theo ngày đăng, không phải thông tin giờ mở cửa hoặc giá vé hiện hành.",
+      "en": "On 12 February 2026, Tuổi Trẻ reported that conservation had finished and the site reopened for the holiday period.",
+      "zh": "《青年报》2026年2月12日报道修缮已完成，遗迹于春节期间恢复接待。"
+    },
+    "source_id": "V17-TTO26",
+    "source_title": "Cầu Hiền Lương hoàn thành tu bổ",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "cong-trinh-2026"
+  },
+  {
+    "event_id": "E-bao-tang-moi",
+    "date_iso": "2026-03-30",
+    "date_label": "2026-03-30",
+    "title": "Đề án bảo tàng ký ức chiến tranh",
+    "title_i18n": {
+      "vi": "Đề án bảo tàng ký ức chiến tranh",
+      "en": "War memory museum proposal",
+      "zh": "战争记忆博物馆方案"
+    },
+    "summary": "Công báo năm 2026 mô tả đề án một bảo tàng về ký ức chiến tranh và khát vọng hòa bình gắn với quần thể di tích. Đây là hồ sơ đề án. Nội dung của bảo tàng được đề xuất phải tách với nhà trưng bày Vĩ tuyến 17 hiện hữu.",
+    "summary_i18n": {
+      "vi": "Công báo năm 2026 mô tả đề án một bảo tàng về ký ức chiến tranh và khát vọng hòa bình gắn với quần thể di tích. Đây là hồ sơ đề án. Nội dung của bảo tàng được đề xuất phải tách với nhà trưng bày Vĩ tuyến 17 hiện hữu.",
+      "en": "The 2026 gazette describes a proposed museum devoted to war memory and peace. It is distinct from the existing display house.",
+      "zh": "2026年公报介绍了与遗迹相连的战争记忆与和平博物馆方案，应与现有展馆区分。"
+    },
+    "source_id": "V17-CB26",
+    "source_title": "Công báo Quảng Trị số 36 – đề án bảo tàng ký ức chiến tranh",
+    "period": "post-1975",
+    "printed_page": null,
+    "card_id": "bao-tang-moi"
+  }
+]

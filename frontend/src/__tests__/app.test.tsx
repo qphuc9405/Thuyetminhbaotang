@@ -199,6 +199,41 @@ it('stream: bản nháp hiện dần chưa có nút nghe; gói done thay bằng 
   expect(request.mock.calls.some(([url]) => String(url).endsWith('/api/chat'))).toBe(false);
 });
 
+it.each([
+  { answer: 'Kho tư liệu chưa đủ căn cứ.', insufficient_evidence: true },
+  { answer: '  ', insufficient_evidence: false },
+])('ẩn lượt trả lời khi không có nội dung hợp lệ ($insufficient_evidence)', async (unanswered) => {
+  const request = mockFetch();
+  const base = request.getMockImplementation()!;
+  let push!: (event: string, data: unknown) => void;
+  let close!: () => void;
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({ start(controller) {
+    push = (event, data) => controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+    close = () => controller.close();
+  } });
+  request.mockImplementation((input, init) => String(input).endsWith('/api/chat/stream')
+    ? Promise.resolve(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }))
+    : base(input, init));
+
+  render(<App />);
+  const chat = await openChat();
+  const textbox = within(chat).getByRole('textbox');
+  fireEvent.change(textbox, { target: { value: 'Có thông tin nào về hiện vật này?' } });
+  fireEvent.submit(textbox.closest('form')!);
+  await act(async () => { push('delta', { text: 'Bản nháp đang chờ kiểm tra.' }); });
+  expect(await within(chat).findByText('Bản nháp đang chờ kiểm tra.')).toBeTruthy();
+
+  await act(async () => {
+    push('done', { ...CHAT, ...unanswered, sources: [], images: [] });
+    close();
+  });
+  expect(within(chat).getByText('Có thông tin nào về hiện vật này?')).toBeTruthy();
+  expect(within(chat).queryByText('Bản nháp đang chờ kiểm tra.')).toBeNull();
+  expect(within(chat).queryByText('Kho tư liệu chưa đủ căn cứ.')).toBeNull();
+  expect(within(chat).queryByRole('button', { name: 'Nghe câu trả lời' })).toBeNull();
+});
+
 it('hết hạn mức model: thông báo thân thiện, đếm ngược rồi mới cho thử lại', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {
