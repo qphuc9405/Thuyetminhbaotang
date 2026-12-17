@@ -21,6 +21,36 @@ WITNESS_PRONOUNS = (
 GUIDE_WORDS = (120, 180)
 # Mở đầu + 2-4 ý + kết = tối đa 6 statement.
 GUIDE_MAX_STATEMENTS = 6
+# Văn phong "người tìm hiểu lịch sử" (14/12/2026, phuc yêu cầu, RAG_ANSWER_STYLE=historian): đủ chỗ cho bối cảnh,
+# diễn biến trước sau và đối chiếu nguồn. Câu dữ kiện / câu giải thích (vì sao, so sánh, ý nghĩa, sự kiện).
+HISTORIAN_WORDS = (120, 230)
+HISTORIAN_EXPLAIN_WORDS = (180, 320)
+
+# Đo 14/12: "Cầu Hiền Lương xây lần đầu khi nào?" trả lời năm 1952 "hoàn thiện thiết kế sắt thép hiện nay", trong khi
+# nguồn ghi cầu 1950 bị đánh sập, Pháp bắc cầu mới năm 1952, còn cầu hiện nay là bản phục dựng khởi công 2001.
+STRUCTURE_HISTORY = (
+    "A place may have several successive structures (built, repaired, destroyed, rebuilt, restored). Keep each structure "
+    "with its own year, builder, material and size exactly as its passage states them, and report destruction and "
+    "rebuilding as separate events. Never call a historical structure 'present-day', 'current' or 'hiện nay' unless a "
+    "passage says that same structure stands today; what visitors see today may be a later reconstruction. Do not add "
+    "judgements no passage states (for example that an old material 'remained the foundation'). When asked when "
+    "something was first built, give that first year in the first sentence, then trace the later structures in order."
+)
+
+# 14/12/2026: phuc muốn câu trả lời "đầy đủ hơn, theo một người tìm hiểu lịch sử". Đặt cuối prompt để ghi đè lời dặn
+# trả lời ngắn phía trên; giữ nguyên khung ANSWER FORMAT (mở đầu, các ý, kết) và quy tắc văn xuôi thuần.
+# Chỉ dùng cho model cloud (RAG_ANSWER_STYLE=historian); model cục bộ chế độ nhanh vẫn trả lời gọn.
+HISTORIAN_STYLE = (
+    "ANSWER STYLE (overrides any earlier instruction to keep answers short): answer like a well-read guide talking with "
+    "a visitor who wants to understand the history, not just get a number. Keep the ANSWER FORMAT blocks. The opening "
+    "puts the direct answer in its first sentence. The body points, up to four connected paragraphs, give what the "
+    "passages support: the setting (when, where, who), what came before and after, the concrete details the sources "
+    "give (years, sizes, materials, names), and why it happened only when a passage states the reason. Name the source "
+    "in words when it matters, especially when sources disagree (for example 'sách Đôi bờ giới tuyến ghi…, còn một "
+    "bài báo ghi…'). The closing gives the wider historical meaning only if a passage supports it. Be complete, but "
+    "every added sentence must carry a supported fact; never pad, never repeat, and say plainly what the archive does "
+    "not record."
+)
 
 # Quy tắc định dạng + nêu nguồn + nguồn lệch nhau. MỘT khối duy nhất, dùng chung cho prompt v2, prompt Groq và Ollama.
 # Nguồn: app tự in danh sách nguồn dưới câu trả lời từ `evidence` của từng statement (UI hiện "Nguồn: ...").
@@ -42,6 +72,7 @@ PLAIN TEXT IN ONE LANGUAGE: the chat window and the voice read each statement ex
 prose only: no Markdown (no *, **, #, - or numbered list markers), no headings and no labels before a paragraph.
 Write every word in {lang_name}, including transitions and key phrases; never mix in English words or Chinese,
 Japanese or Korean characters (only proper names and source titles keep their own spelling).
+SUCCESSIVE STRUCTURES: {structure_history}
 STYLE: formal, inspiring yet clear and coherent, easy to read on a phone. No greeting or filler opening such as
 "Hello, here is...". Aim for about {min_words}-{max_words} words in total. This is a target, not a quota: if the
 passages support less, write less; never pad and never add unsupported facts to reach the length.
@@ -60,7 +91,7 @@ keeps its exact day."""
 
 
 def guide_format_rules(lang: str, min_words: int = GUIDE_WORDS[0], max_words: int = GUIDE_WORDS[1]) -> str:
-    return (GUIDE_FORMAT_RULES.replace("{lang_name}", LANG_NAME[lang])
+    return (GUIDE_FORMAT_RULES.replace("{lang_name}", LANG_NAME[lang]).replace("{structure_history}", STRUCTURE_HISTORY)
             .replace("{min_words}", str(int(min_words))).replace("{max_words}", str(int(max_words))))
 
 
@@ -84,7 +115,7 @@ HISTORICAL PRECISION
    Never infer a motive from an action. {witness_pronouns}
 6. Keep periods apart: 1954–1956 (implementing the Geneva arrangements) and 1956–1967 (prolonged division and war).
    Do not date an event by the year a structure was built or restored. Distinguish original structures,
-   reconstructions and present-day state.
+   reconstructions and present-day state (see SUCCESSIVE STRUCTURES in ANSWER FORMAT).
 7. The Agreement on the Cessation of Hostilities (20 July 1954, signed by the military commands) is different from the
    unsigned Final Declaration (21 July 1954). The provisional military demarcation line was not a national border.
 8. When sources disagree (CURATOR_NOTE or differing passages) on a date, figure or detail, present each version with

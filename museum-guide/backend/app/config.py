@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     rag_query_rewrite: bool = False
     # v1: prompt hiện hành (giữ để A/B); v2: services/prompts.py, dùng chung cho Groq và Ollama ở guide mode.
     rag_prompt_version: Literal["v1", "v2"] = "v1"
+    # Văn phong câu trả lời (model cloud, guide mode). historian: đầy đủ như người tìm hiểu lịch sử (14/12/2026,
+    # phuc yêu cầu): trả lời thẳng rồi dựng bối cảnh, diễn biến trước sau, nêu tên nguồn khi các nguồn khác nhau.
+    # concise: giữ cách trả lời gọn 120-180 từ để so sánh A/B. Model cục bộ chế độ nhanh luôn trả lời gọn.
+    rag_answer_style: Literal["historian", "concise"] = "historian"
     # Agentic RAG hai pha: pha 1 model gọi tool cục bộ để gom bằng chứng, pha 2 là pipeline hiện có.
     rag_agent_mode: Literal["off", "auto", "always"] = "off"
     # Ngữ cảnh câu "vì sao": v1 giữ cách chọn cũ (4 đoạn đầu, chỉ thêm đoạn đã duyệt khi chưa có);

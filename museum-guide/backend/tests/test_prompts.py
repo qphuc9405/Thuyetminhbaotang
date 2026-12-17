@@ -98,7 +98,8 @@ def test_groq_and_ollama_guide_prompts_carry_the_same_format_block(settings):
         return httpx.Response(200, json={"message": {"content": json.dumps({"statements": [], "used_images": []})}})
 
     for provider in ("ollama",):
-        s = settings.model_copy(update={"rag_guide_mode": True, "llm_provider": provider})
+        # Độ dài 120-180 là của văn phong gọn; văn phong historian có test riêng bên dưới.
+        s = settings.model_copy(update={"rag_guide_mode": True, "llm_provider": provider, "rag_answer_style": "concise"})
         app = create_app(s, llm=LLMService(s, transport=httpx.MockTransport(handler)))
         with TestClient(app) as client:
             client.post("/api/chat", json={"message": "Cầu Hiền Lương có hai màu vì sao?", "language": "vi",
@@ -129,3 +130,58 @@ def test_format_rules_send_refusals_to_empty_statements_and_allow_fewer_points()
 def test_word_target_never_inverted_when_max_is_below_default_min():
     flat = " ".join(build_system_prompt("vi", 55, tools_enabled=True).split())
     assert "about 55-55 words" in flat and "120-55" not in flat
+
+
+def test_every_guide_prompt_keeps_successive_structures_apart():
+    from app.services import rag_service
+    from app.services.prompts import STRUCTURE_HISTORY, guide_format_rules
+    assert "hiện nay" in STRUCTURE_HISTORY and "first built" in STRUCTURE_HISTORY
+    assert STRUCTURE_HISTORY in guide_format_rules("vi")
+    assert STRUCTURE_HISTORY in build_system_prompt("vi", 180)
+    assert "{structure_history}" in rag_service.SYSTEM_PROMPT and "{structure_history}" in rag_service.LOCAL_SYSTEM_PROMPT
+
+
+def test_historian_style_is_for_cloud_models_only(settings):
+    from app.services.prompts import HISTORIAN_STYLE
+    from app.services.rag_service import RagService
+    assert "overrides any earlier instruction" in HISTORIAN_STYLE and "sources disagree" in HISTORIAN_STYLE
+    assert "Keep the ANSWER FORMAT blocks" in HISTORIAN_STYLE and "[S" not in HISTORIAN_STYLE
+    cloud = settings.model_copy(update={"rag_guide_mode": True, "llm_provider": "groq", "rag_answer_style": "historian"})
+    service = RagService.__new__(RagService)
+    service.s = cloud
+    assert service._historian(fast=False) and not service._historian(fast=True)
+    service.s = cloud.model_copy(update={"rag_answer_style": "concise"})
+    assert not service._historian(fast=False)
+    service.s = cloud.model_copy(update={"rag_guide_mode": False})
+    assert not service._historian(fast=False)
+
+
+def _system_prompt_for(settings, question, **update):
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"message": {"content": json.dumps({"statements": [], "used_images": []})}})
+
+    s = settings.model_copy(update={"rag_guide_mode": True, "ollama_model": "gpt-oss:120b-cloud", **update})
+    app = create_app(s, llm=LLMService(s, transport=httpx.MockTransport(handler)))
+    with TestClient(app) as client:
+        client.post("/api/chat", json={"message": question, "language": "vi"})
+    assert seen, "câu hỏi phải tới được model"
+    return _flat(seen[-1]["messages"][0]["content"])
+
+
+def test_historian_style_reaches_the_cloud_model_prompt_with_wider_length(settings):
+    from app.services.prompts import HISTORIAN_STYLE, STRUCTURE_HISTORY
+    system = _system_prompt_for(settings, "Cầu Hiền Lương được xây lần đầu khi nào?")
+    assert HISTORIAN_STYLE in system and STRUCTURE_HISTORY in system
+    assert "about 120-230 words" in system and "about 120-180 words" not in system
+    # Đặt sau yêu cầu từng lượt để ghi đè lời dặn trả lời ngắn phía trên.
+    assert system.index(HISTORIAN_STYLE) > system.index("TRUSTED ANSWER REQUIREMENTS FOR THIS TURN")
+    assert "PLAIN TEXT IN ONE LANGUAGE" in system  # quy tắc văn xuôi thuần của PR 7 vẫn giữ
+
+
+def test_concise_style_keeps_the_old_length_without_historian_block(settings):
+    from app.services.prompts import HISTORIAN_STYLE
+    system = _system_prompt_for(settings, "Cầu Hiền Lương được xây lần đầu khi nào?", rag_answer_style="concise")
+    assert HISTORIAN_STYLE not in system and "about 120-180 words" in system

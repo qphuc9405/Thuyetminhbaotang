@@ -89,6 +89,9 @@ def test_reasoning_effort_follows_question_type(settings):
         rag = client.app.state.rag
         from types import SimpleNamespace
         prof = SimpleNamespace(max_tokens=1600)
+        # Văn phong historian (mặc định) cần chỗ cho câu trả lời dài hơn; concise giữ trần cũ.
+        assert rag._reasoning_for("time", {"kind": "event"}, prof) == ("low", 1500)
+        rag.s = rag.s.model_copy(update={"rag_answer_style": "concise"})
         assert rag._reasoning_for("time", {"kind": "event"}, prof) == ("low", 900)
         assert rag._reasoning_for("lookup", {"kind": "cause"}, prof) == ("medium", 1600)
         assert rag._reasoning_for("comparison", {"kind": "other"}, prof) == ("medium", 1600)
