@@ -21,6 +21,76 @@ ACTOR_PROMPT = (
 )
 
 
+# Chữ Hán/Kana/Hangul lọt vào câu trả lời tiếng Việt hoặc tiếng Anh (vd "thực行"): model đa ngữ đôi khi trộn chữ.
+_FOREIGN_SCRIPT = re.compile(r"[\u2e80-\u2fdf\u3040-\u30ff\u3100-\u312f\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]+")
+# Đầu dòng kiểu markdown: "* ", "- ", "• ", "1. ", "### ".
+_LINE_MARKER = re.compile(r"^[ \t]*(?:#{1,6}[ \t]+|[*+\-\u2022\u25cf][ \t]+|\d{1,2}[.)][ \t]+)")
+# Nhãn in đậm ở đầu khối: "**Background:**", "**Bối cảnh**:", "__Purpose:__".
+_BOLD_LABEL = re.compile(r"^(\*\*|__)[ \t]*([^*_\n:]{1,40}?)[ \t]*(?::[ \t]*\1|\1[ \t]*:)[ \t]*")
+# Nhãn trơn ngay sau dấu đầu dòng: "* Background: ...".
+_PLAIN_LABEL = re.compile(r"^([A-Za-z][A-Za-z'/&\- ]{0,38}?)[ \t]*:[ \t]+")
+_ASCII_LABEL = re.compile(r"[A-Za-z][A-Za-z'/&\- ]{0,39}")
+_EMPHASIS = re.compile(r"(\*\*|__)(.+?)\1|(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])")
+
+
+def plain_answer_text(text: str, lang: str | None = None) -> tuple[str, list[str]]:
+    """Đưa một khối trả lời về văn xuôi thuần, đúng ngôn ngữ. Trả (văn bản, cảnh báo).
+
+    Khung chat và TTS hiển thị/đọc nguyên văn, nên không để lại markdown: bỏ dấu đầu dòng, tiêu đề, ** và *.
+    Với câu trả lời không phải tiếng Anh, nhãn tiếng Anh ở đầu khối ("**Background:**") bị bỏ hẳn; nhãn đúng
+    ngôn ngữ được giữ ở dạng chữ thường ("Bối cảnh: ..."). Với vi/en, chữ Hán/Kana/Hangul bị bỏ và báo
+    `foreign_script:` để vòng sửa yêu cầu model viết lại. Không đổi nội dung nào khác.
+    """
+    warnings: list[str] = []
+    labels: list[str] = []
+    out = []
+    for line in (text or "").split("\n"):
+        had_marker = bool(_LINE_MARKER.match(line))
+        line = _LINE_MARKER.sub("", line)
+        m = _BOLD_LABEL.match(line)
+        if m:
+            label, rest = m.group(2).strip(), line[m.end():]
+            if lang != "en" and _ASCII_LABEL.fullmatch(label):
+                labels.append(label)
+                line = rest[:1].upper() + rest[1:]
+            else:
+                line = f"{label}: {rest}"
+        elif had_marker and lang != "en":
+            m = _PLAIN_LABEL.match(line)
+            if m and len(m.group(1).split()) <= 4:
+                labels.append(m.group(1).strip())
+                line = line[m.end():m.end() + 1].upper() + line[m.end() + 1:]
+        if had_marker or m:
+            warnings.append("markdown_removed")
+        cleaned = _EMPHASIS.sub(lambda e: e.group(2) or e.group(3), line)
+        if cleaned != line:
+            warnings.append("markdown_removed")
+        out.append(cleaned)
+    text = "\n".join(out)
+    if lang in ("vi", "en"):
+        found = _FOREIGN_SCRIPT.findall(text)
+        if found:
+            warnings.append("foreign_script:" + "".join(dict.fromkeys(found)))
+            text = _FOREIGN_SCRIPT.sub("", text)
+            text = re.sub(r"[ \t]{2,}", " ", text)
+            text = re.sub(r"[ \t]+([,.;:!?])", r"\1", text)
+    if labels:
+        warnings.append("english_label_removed:" + ",".join(dict.fromkeys(labels)))
+    return text.strip(), list(dict.fromkeys(warnings))
+
+
+def clean_guide_statements(value, lang: str | None = None) -> list[str]:
+    """Làm sạch `text` của mọi statement tại chỗ (xem plain_answer_text). Trả các cảnh báo gộp."""
+    warnings: list[str] = []
+    if not isinstance(value, dict) or not isinstance(value.get("statements"), list):
+        return warnings
+    for statement in value["statements"]:
+        if isinstance(statement, dict) and isinstance(statement.get("text"), str):
+            statement["text"], found = plain_answer_text(statement["text"], lang)
+            warnings.extend(w for w in found if w not in warnings)
+    return warnings
+
+
 def evidence_catalog(source_map):
     return {f"{label}.{i}": {"source": label, "quote": sentence}
             for label, chunk in source_map.items()
@@ -275,7 +345,7 @@ def _scan_string(raw, i):
     return "".join(out), n, False
 
 
-def partial_answer_text(raw: str) -> str:
+def partial_answer_text(raw: str, lang: str | None = None) -> str:
     """Phần văn xuôi đọc được từ JSON model đang sinh (có thể bị cắt giữa chừng).
 
     Chỉ lấy giá trị của khoá `text` (statements, guide mode) hoặc `answer` (chế độ cũ); không lấy mã
@@ -310,6 +380,7 @@ def partial_answer_text(raw: str) -> str:
     parts = []
     for text in texts:
         text = _OPEN_LABEL.sub("", _FULL_LABEL.sub("", text)).strip()
+        text = plain_answer_text(text, lang)[0]
         if text:
             parts.append(text)
     return "\n\n".join(parts)
