@@ -1121,7 +1121,7 @@ class RagService:
                 "Nếu có clause_relations, đó là chú giải ngữ pháp từ nguyên văn: mục đích thuộc chủ thể mệnh đề chính; "
                 "ý đồ không phải kết quả đã xảy ra; câu tương phản không phải nguyên nhân của câu trước. "
                 "Ảnh: phân biệt thứ nhìn thấy với chú thích, không đoán danh tính và ngày chụp. "
-                "Trả JSON: statements là các khối của ANSWER FORMAT bên dưới (mở đầu, các gạch đầu dòng, kết), mỗi khối có "
+                "Trả JSON: statements là các khối của ANSWER FORMAT bên dưới (mở đầu, các ý, kết), mỗi khối có "
                 "text là lời bạn tự viết trước, evidence là mã ĐOẠN tư liệu S1, S2... hỗ trợ toàn bộ ý trong khối đó. "
                 "Không chèn mã nguồn trong text. Trả lời đầy đủ TỪNG VẾ của câu hỏi theo ANSWER FORMAT bên dưới. "
                 "Câu hỏi vì sao: mở đầu đặt bối cảnh và nêu nguyên nhân; các ý thân bài giải thích hành động "
