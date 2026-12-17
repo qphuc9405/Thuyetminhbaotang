@@ -167,6 +167,17 @@
 
 /* Panels and controls remain in normal document flow at each breakpoint. */
 .zone-guide-row { grid-column: 1 / -1; }
+/* Chú bộ đội đứng ngay cạnh khung ảnh (màn hình rộng):
+   - khu câu chuyện (Cầu, Kỳ đài): cột phải, ngay dưới bảng "Tư liệu tham quan", cạnh khung ảnh và bài viết;
+   - khu ảnh lớn (Nhà Liên hợp, Tượng đài): cột trái, sát dưới khung ảnh. */
+@media (min-width: 901px) {
+  .story-zone > .story-reader { grid-row: span 2; }
+  .story-zone > .zone-guide-row { grid-column: 2; flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+  .story-zone > .zone-guide-row > .soldier-guide { flex: none; width: min(100%, 520px); align-self: center; margin: 0; }
+  .story-zone > .zone-guide-row > .guide-bubble { max-width: none; }
+  .place-zone > .exhibit-panel { grid-row: span 2; }
+  .place-zone > .zone-guide-row { grid-column: 1; }
+}
 .story-photo-chip { justify-self: start; align-self: start; }
 .story-photo-chip img { width: 46px; height: 34px; border-radius: 6px; object-fit: cover; }
 @media (max-width: 900px) {

@@ -6,6 +6,7 @@ import './zones.css';
 import './hall.css';
 import './camera.css';
 import './guide.css';
+import './museum-topics.css';
 import './toolbar.css';
 import './curated-galleries.css';
 

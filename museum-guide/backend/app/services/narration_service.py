@@ -1,7 +1,6 @@
 """Chia đoạn thuyết minh, ghép PCM và lưu âm thanh theo cấu hình giọng."""
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import io
 import json
@@ -18,19 +17,9 @@ from ..core.exceptions import AppError, NotFound, TTSUnavailable
 from ..core.security import safe_join
 from ..database import models as M
 from .text_utils import split_sentences
-from .tts_service import TTSProvider, is_mp3
+from .tts_service import TTSProvider
 
 _CLEAN = re.compile(r"\[(?:S|I)\d+\]")
-# Dịch vụ cloud trả MP3 cho từng đoạn: chia đoạn, gọi song song có giới hạn rồi nối frame MP3.
-CLOUD_MP3 = {"edge", "azure"}
-
-
-def strip_id3(audio: bytes) -> bytes:
-    """Bỏ thẻ ID3v2 ở đầu đoạn MP3 thứ hai trở đi để luồng nối chỉ còn frame âm thanh."""
-    if len(audio) >= 10 and audio.startswith(b"ID3"):
-        size = (audio[6] & 127) << 21 | (audio[7] & 127) << 14 | (audio[8] & 127) << 7 | (audio[9] & 127)
-        return audio[10 + size + (10 if audio[5] & 16 else 0):]
-    return audio
 
 
 def clean_for_speech(text: str) -> str:
@@ -93,21 +82,10 @@ class NarrationService:
             err.status_code = 422
             raise err
         voice = self.tts.resolve_voice(language, voice_id)
-        if voice.provider in CLOUD_MP3:
-            try:
-                return await self._generate(db, text, language, voice)
-            except TTSUnavailable:
-                # Edge/Azure cần mạng; khi lỗi vẫn phát được bằng giọng Piper cục bộ.
-                voice = self.tts.resolve_voice(language, voice_id, provider="piper")
-        return await self._generate(db, text, language, voice)
-
-    async def _generate(self, db: Session, text: str, language: str, voice) -> dict:
-        cloud = voice.provider in CLOUD_MP3
-        chunk_chars = {"edge": self.s.edge_chunk_chars, "azure": self.s.azure_chunk_chars}.get(voice.provider, self.s.tts_chunk_chars)
-        segs = split_for_tts(text, chunk_chars)
+        segs = split_for_tts(text, self.s.tts_chunk_chars)
         raw_pcm = voice.provider == "elevenlabs" and len(segs) > 1
-        ext = "mp3" if voice.provider in {"elevenlabs", *CLOUD_MP3} and not raw_pcm else "wav"
-        config = json.dumps([voice.provider, voice.model, voice.revision, ext, chunk_chars])
+        ext = "mp3" if voice.provider == "elevenlabs" and not raw_pcm else "wav"
+        config = json.dumps([voice.provider, voice.model, voice.revision, ext, self.s.tts_chunk_chars])
         aid = audio_id_for(config, voice.voice_id, language, text)
         row = db.get(M.Narration, aid)
         path = safe_join(self.s.audio_cache_dir, f"{aid}.{ext}")
@@ -115,20 +93,9 @@ class NarrationService:
             return {**self._info(row, cached=True), "provider": voice.provider}
         # Đóng transaction đọc trước khi chờ I/O để request khác vẫn ghi được.
         db.rollback()
-        if cloud:
-            # Gọi song song có giới hạn; MP3 cùng định dạng nên nối frame thẳng được (bỏ ID3 ở đoạn sau).
-            gate = asyncio.Semaphore(self.s.azure_concurrency if voice.provider == "azure" else self.s.edge_concurrency)
-
-            async def one(seg: str) -> bytes:
-                async with gate:
-                    return await self.tts.synthesize(seg, language, voice=voice)
-            parts = list(await asyncio.gather(*(one(seg) for seg in segs)))
-        else:
-            parts = [await self.tts.synthesize(seg, language, voice=voice, pcm=raw_pcm) for seg in segs]
-        if cloud:
-            parts = parts[:1] + [strip_id3(part) for part in parts[1:]]
-        audio = join_wav(parts, raw_pcm) if ext == "wav" else b"".join(parts) if cloud else parts[0]
-        if ext == "mp3" and not is_mp3(audio):
+        parts = [await self.tts.synthesize(seg, language, voice=voice, pcm=raw_pcm) for seg in segs]
+        audio = join_wav(parts, raw_pcm) if ext == "wav" else parts[0]
+        if ext == "mp3" and not (audio.startswith(b"ID3") or len(audio) > 2 and audio[0] == 255 and audio[1] & 224 == 224):
             raise TTSUnavailable("Âm thanh trả về sai định dạng.", code="tts_invalid_audio")
         # Chỉ công bố tệp đã ghi xong, kể cả khi hai yêu cầu cùng tạo một audio_id.
         with NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as pending:

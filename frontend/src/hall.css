@@ -41,8 +41,8 @@ button:is(:hover, :focus-visible) > :is(.photo-cap, .chat-img-cap) svg { color: 
 .chat-form2 { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 6px; border-radius: 999px; border: 1.5px solid #c9a35a; background: linear-gradient(180deg, #0a2f3a, #061e26);
   box-shadow: inset 0 0 0 3px #04161d, 0 6px 18px #000a; transition: border-color .2s, box-shadow .2s; }
 .chat-form2:focus-within { border-color: #ffd98a; box-shadow: inset 0 0 0 3px #04161d, 0 0 0 4px #e3c27e33; }
-.chat-form2 input { flex: 1; min-width: 0; align-self: center; border: none; outline: none; box-shadow: none; background: transparent; color: #fff4dc; font-size: 16px; line-height: 1.3; padding: 8px 6px; }
-.chat-form2 input:is(:focus, :focus-visible) { border: none; outline: none; box-shadow: none; background: transparent; }
+.chat-form2 input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff4dc; font-size: 16px; padding: 0 6px; }
+.chat-form2 input:focus-visible { outline: 2px solid #f4cf83; outline-offset: 1px; border-radius: 5px; }
 .chat-form2 input::placeholder { color: #c9bfa6; }
 .chat-mic, .chat-send { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: 0; transition: background .18s ease, color .18s ease; }
 .chat-mic { background: #0d3f4c; color: #ffe6ad; }
@@ -57,25 +57,14 @@ button:is(:hover, :focus-visible) > :is(.photo-cap, .chat-img-cap) svg { color: 
 .chat-panel { border: 1px solid #e3c27e88; border-radius: 14px; background: #072a35; overflow: hidden; }
 .chat-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 14px; font-size: 13px; color: #f0d79e; border-bottom: 1px solid #e3c27e33; }
 .chat-panel-head small { color: #b8c7c5; }
-.chat-panel-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-history2 { max-height: min(46vh, 460px); overflow-y: auto; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: #e3c27e66 transparent; }
 .chat-msg { max-width: 92%; padding: 10px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; animation: msg-in .35s ease both; }
 @keyframes msg-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 .chat-msg p { margin: 0; white-space: pre-wrap; }
-.chat-answer > * + * { margin-top: .6em; }
-.chat-answer ul { margin: 0; padding-left: 1.25em; }
-.chat-answer li { white-space: pre-wrap; padding-left: .15em; }
-.chat-answer li + li { margin-top: .45em; }
-.chat-answer li::marker { color: #e3c27e; }
-.chat-answer strong { font-weight: 700; }
 .chat-msg.user { align-self: flex-end; background: linear-gradient(180deg, #e3c27e, #c99d4b); color: #1c1608; border-bottom-right-radius: 4px; }
 .chat-msg.assistant { align-self: flex-start; background: #0c3843; border: 1px solid #79d7d844; color: #f3eedf; border-bottom-left-radius: 4px; }
 .chat-msg.error { border-color: #e98d7a88; background: #3a1d1a; }
 .chat-msg.typing { display: flex; align-items: center; gap: 8px; color: #cfe3e3; font-size: 13px; }
-.chat-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: text-bottom; background: #79d7d8; animation: chat-caret 1s steps(1) infinite; }
-@keyframes chat-caret { 50% { opacity: 0; } }
-.chat-drafting { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #cfe3e3; font-size: 12px; opacity: .85; }
-@media (prefers-reduced-motion: reduce) { .chat-caret { animation: none; } }
 .typing-dots { display: inline-flex; gap: 4px; } .typing-dots i { width: 6px; height: 6px; border-radius: 50%; background: #79d7d8; animation: dot 1s infinite; } .typing-dots i:nth-child(2) { animation-delay: .15s } .typing-dots i:nth-child(3) { animation-delay: .3s }
 .chat-src { display: block; margin-top: 7px; font-size: 11.5px; color: #b3c3c1; line-height: 1.4; }
 .chat-listen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }

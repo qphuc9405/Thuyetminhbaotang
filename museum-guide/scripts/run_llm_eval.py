@@ -33,15 +33,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 from app.services.text_utils import detect_language, fold  # noqa: E402
 
-_SPACES = re.compile(r"[\u00a0\u2000-\u200b\u202f\u205f\u3000]")
-_DASHES = re.compile(r"[\u2010-\u2015\u2212]")
-
-
-def kw_fold(text: str) -> str:
-    """fold() và coi dấu cách hẹp/không ngắt (U+202F…) là dấu cách, gạch nối Unicode (U+2011…) là '-', rồi bỏ khoảng trắng."""
-    # Bỏ hẳn khoảng trắng để '89 m' khớp '89m', '24 / 24' khớp '24/24'.
-    return re.sub(r"\s+", "", _DASHES.sub("-", _SPACES.sub(" ", fold(text))))
-
 
 def page_ok(s: dict, it: dict) -> bool:
     if s["chunk_id"] in it["expected_chunk_ids"]:
@@ -58,8 +49,6 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", nargs="+", help="ID câu hỏi, giữ thứ tự trong bộ đánh giá")
     ap.add_argument("--out", type=Path)
-    ap.add_argument("--allow-cloud", action="store_true", help="Cho phép đo backend dùng LLM cloud (Groq) thay vì Ollama offline")
-    ap.add_argument("--delay-seconds", type=float, default=0.0, help="Nghỉ giữa hai câu để tránh hạn mức Groq (429)")
     a = ap.parse_args()
     if urlparse(a.base).hostname not in {"localhost", "127.0.0.1", "::1"}:
         ap.error("Chỉ đánh giá qua backend loopback.")
@@ -75,11 +64,9 @@ def main() -> None:
         (out / "traces.jsonl").open("w", encoding="utf-8") if out else nullcontext()
     ) as f:
         h = client.get("/api/health", timeout=10).raise_for_status().json()
-        if not h["llm"]["configured"] or not (h.get("offline_mode") or a.allow_cloud):
+        if not h["llm"]["configured"] or not h.get("offline_mode"):
             sys.exit("Backend cần bật chế độ offline và cấu hình Ollama cục bộ để đánh giá.")
-        for n, it in enumerate(items):
-            if n and a.delay_seconds > 0:
-                time.sleep(a.delay_seconds)
+        for it in items:
             t0 = time.perf_counter()
             response = client.post("/api/chat", json={"message": it["question"], "language": it["language"],
                                                       "session_id": f"eval-{uuid4().hex}"}).raise_for_status()
@@ -94,7 +81,7 @@ def main() -> None:
             cited = [s for s in rec["sources"] if s.get("cited")]
             rec["cit_acc"] = (sum(page_ok(s, it) for s in cited) / len(cited)) if (cited and it["answerable"]) else None
             mi = it.get("must_include") or []
-            rec["kw"] = (sum(1 for k in mi if kw_fold(k) in kw_fold(ans)) / len(mi)) if mi else None
+            rec["kw"] = (sum(1 for k in mi if fold(k) in fold(ans)) / len(mi)) if mi else None
             rec["abst_ok"] = (bool(rec["insufficient"]) == (not it["answerable"]))
             rec["lang_ok"] = detect_language(ans) == it["language"] if ans else False
             rows.append(rec)

@@ -1,0 +1,80 @@
+INTRO BẢO TÀNG VÀ TIẾN ĐỘ RIÊNG THEO NGƯỜI DÙNG — 30/11/2026
+
+ĐÃ THAM QUAN
+Không còn đọc hoặc ghi tm-visited dùng chung trong localStorage.
+Mỗi lần mở/tải lại trang bảo tàng tạo journey_id riêng, gắn với account_id,
+bắt đầu visited=[] và hiện 0/5. Quay lại trang qua bộ nhớ bfcache cũng tạo
+hành trình mới. Về bản đồ hoặc đổi khu trong cùng trang giữ tiến độ hiện tại.
+Mở một khu nhiều lần chỉ tính một lần. Các phản hồi đến khác thứ tự được
+hợp nhất theo tập, không làm số đã tham quan tụt xuống hoặc đếm trùng.
+Tự dùng vé tiếp theo trong khi vẫn tham quan không reset hành trình.
+Xem lại intro trong menu tài khoản không xóa tiến độ hiện tại.
+Nếu mở từ QR của một khu, sau intro sẽ đi đến đúng khu đó và tính là đã mở.
+
+MONGODB VÀ PHÂN QUYỀN
+Collection journeys: _id, account_id, created_at, visited[].
+Index (account_id, created_at). Validator chỉ nhận 5 zone_id hợp lệ, mảng
+không trùng và tối đa 5 phần tử. Mỗi truy vấn đều kèm account_id từ phiên.
+POST /api/account/journeys: tạo hành trình mới khi có quyền tham quan.
+GET /api/account/journeys/{id}: đọc hành trình của chính tài khoản.
+POST /api/account/journeys/{id}/visited: addToSet zone_id, có kiểm tra lượt.
+Đọc/ghi hành trình người khác trả 404. Hết lượt không ghi thêm được.
+Hành trình mới không bắt đầu lại, gia hạn hay trừ thêm lượt vé 5 phút.
+
+MÀN CHÀO
+Chào theo tên hiển thị hoặc tên email của tài khoản đang đăng nhập.
+Nhân vật hướng dẫn viên và các ảnh khu vực lấy từ tài nguyên đã có.
+Chọn ngôn ngữ Việt/Anh/Trung ngay trên màn chào; áp dụng cho web sau đó.
+Có Xem video giới thiệu, Bắt đầu hành trình, Bỏ qua intro.
+Menu tài khoản có Xem lại lời chào & video.
+Intro tính trong thời gian dùng web hiện tại; đồng hồ vẫn hiện trên màn chào.
+Không tạm dừng hoặc đặt lại hạn vé khi xem, đổi ngôn ngữ hay phát lại.
+
+VIDEO ĐÃ TẠO
+frontend/public/intro/welcome-vi.mp4
+frontend/public/intro/welcome-en.mp4
+frontend/public/intro/welcome-zh.mp4
+Mỗi video 24 giây, H.264 1280x720/24fps, âm thanh AAC, khoảng 1,6–1,7 MB.
+Có phụ đề VTT và lời chào theo đúng ngôn ngữ; giọng đọc bằng 3 model Piper
+đã có trên máy. Video mở không tiếng theo chính sách trình duyệt, khách
+có thể bật tiếng trong trình phát. Kết thúc video tự mở bản đồ; luôn bỏ qua được.
+Ảnh: bản đồ tổng quan, nhà trưng bày, kỳ đài, cầu, nhà Liên hợp, tượng đài.
+Đã bỏ các thanh giao diện cũ khỏi cảnh bản đồ trong video bằng crop khi dựng.
+Đây là clip giới thiệu biên tập từ hình minh họa dự án, không phải phim tư liệu.
+Không tạo hoặc thay thế ảnh tư liệu lịch sử trong kho RAG.
+Có xử lý khi video không phát được; khách vẫn vào bảo tàng được.
+
+GIAO DIỆN CÁC KHU
+Cầu Hiền Lương, kỳ đài, tượng đài và nhà Liên hợp chuyển thành không gian
+trưng bày: tường ấm, sắc gỗ/đồng, khung ảnh có bảng chú thích, bảng thuyết minh
+xanh trầm và tủ tài liệu. Không dùng ảnh tư liệu làm nền chìm khiến khó đọc.
+Ảnh/nguồn/chú thích, phóng to, giọng đọc, trợ lý, mốc thời gian và lộ trình
+điểm tiếp theo được giữ. Nhà trưng bày 4 chủ đề hiện có là mốc phong cách.
+Có bố cục điện thoại và giảm chuyển động theo thiết lập accessibility.
+Không phát sinh ảnh nền AI mới; tái dùng ảnh sẵn có và dựng không gian bằng CSS.
+
+KIỂM TRA
+223 kiểm thử backend đạt, gồm kiểm thử MongoDB thật cho 2 tài khoản,
+truy cập chéo bị chặn, mở mới về 0/5, ghi đồng thời không trùng và vé không reset.
+79 kiểm thử frontend đạt, gồm bỏ dữ liệu cũ dùng chung, reset theo lần mở,
+chào đúng tên, video/phụ đề đúng ngôn ngữ, bỏ qua, hết video và lỗi phát video.
+Build TypeScript/Vite đạt; git diff --check đạt.
+18 kiểm tra qua web thật đạt: 2 người có số riêng, đếm trùng, hành trình mới,
+quyền đọc/ghi, hạn vé không đổi, dữ liệu 5 khu và video/phụ đề 3 ngôn ngữ.
+Video MP4 trả 206 byte-range và đúng content type; đã kiểm metadata và xem
+các khung hình đầu/giữa/cuối để kiểm tra nội dung video sau dựng.
+Công cụ browser vẫn báo access host unavailable: chưa duyệt trực quan toàn bộ
+bố cục web trên trình duyệt thật. Không coi kiểm thử DOM là kiểm tra pixel.
+
+TÁI TẠO VIDEO
+Từ gốc dự án, cần imageio-ffmpeg (chỉ là phụ thuộc dựng video) và các model
+Piper đã có; chạy .venv/bin/python museum-guide/scripts/build_welcome_video.py.
+manifest.json trong frontend/public/intro ghi nguyên văn lời chào, nguồn ảnh
+và các model giọng đọc để đối chiếu.
+
+BẰNG CHỨNG
+museum-guide/data/imports/workspace-qa/intro-journeys/live-results.json
+museum-guide/data/imports/workspace-qa/intro-frames/
+Log intro-*.log trong museum-guide/data/imports/workspace-qa/intro-journeys/logs/.
+Các tài khoản QA, phiên, đơn vé, wallet và journey vừa tạo đã được dọn đúng ID.
+Không xóa tài khoản, vé hoặc dữ liệu của người dùng thật.

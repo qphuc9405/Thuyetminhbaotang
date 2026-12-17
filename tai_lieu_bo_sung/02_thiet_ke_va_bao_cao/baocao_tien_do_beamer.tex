@@ -1,0 +1,548 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Liberation Sans}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{tabularx,booktabs,array,colortbl}
+\usepackage{graphicx}
+
+% ---------------- giao diện tối giản (theo mẫu báo cáo nhóm bạn)
+\definecolor{tieude}{HTML}{1F5A8C}
+\definecolor{xam}{HTML}{6B6B6B}
+\definecolor{nhat}{HTML}{E8EEF5}
+\definecolor{dam}{HTML}{1F4E79}
+\definecolor{lam}{HTML}{2E6DA4}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=tieude}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vspace*{4mm}\hspace*{1mm}\insertframetitle\par\vspace{2mm}%
+  {\color{black!18}\rule{\textwidth}{0.6pt}}}
+\setbeamertemplate{footline}{%
+  \hspace*{6mm}{\color{xam}\scriptsize Báo cáo tiến độ\ifx\phan\empty\else{} - \phan\fi}\hfill
+  {\color{xam}\scriptsize\insertframenumber/\inserttotalframenumber}\hspace*{6mm}\vspace*{4mm}}
+\setbeamertemplate{itemize item}{\color{xam}\textendash}
+\setbeamertemplate{itemize subitem}{\color{xam}\textendash}
+\setbeamercolor{itemize item}{fg=xam}
+\setlength{\leftmargini}{1.2em}
+\newcommand{\phan}{}
+\newcommand{\setphan}[1]{\renewcommand{\phan}{#1}}
+\newcommand{\muc}[1]{{\color{tieude}\bfseries #1}\par\smallskip}
+\newcommand{\ghichu}[1]{{\color{xam}\footnotesize #1}}
+\renewcommand{\arraystretch}{1.25}
+
+\begin{document}
+\footnotesize
+
+% ================================================================ 1. Trang bìa
+{\setbeamertemplate{footline}{}
+\begin{frame}
+\vspace*{2mm}
+{\color{tieude}\bfseries\small BÁO CÁO TIẾN ĐỘ}\par\vspace{5mm}
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+{\fontsize{22}{27}\selectfont\bfseries Phần mềm trợ lý ảo\\và thuyết minh thông minh\\đa ngôn ngữ tại bảo tàng\par}
+\vspace{6mm}
+\begin{tabular}{@{}p{24mm}l@{}}
+\color{xam}Thành viên & Phùng Đức Dũng\\ & Nguyễn Quang Phúc\\
+\color{xam}GVHD & TS. Đào Duy Tuấn\\
+\color{xam}Môn học & Công nghệ phần mềm\\
+\end{tabular}
+\vspace{7mm}
+
+{\color{xam}\scriptsize Trường Đại học Bách khoa - Đại học Đà Nẵng\\Khoa Điện tử và Trí tuệ nhân tạo\\Tháng 11/2026}
+\end{column}
+\begin{column}{0.34\textwidth}
+\vspace{4mm}\centering\includegraphics[height=5.4cm]{img/guide.png}
+\end{column}
+\end{columns}
+\end{frame}}
+
+% ================================================================ 2. Phân công nhiệm vụ
+\begin{frame}{Phân công nhiệm vụ}
+\vspace{4mm}
+\centering
+\newcommand{\the}[4]{%
+\begin{tikzpicture}
+\node[draw=black!25,rounded corners=1pt,inner sep=4mm,text width=6.1cm,align=left,minimum height=4.1cm,anchor=north] {%
+{\bfseries\normalsize #1}\par{\color{xam}\scriptsize #2}\par\vspace{1mm}{\color{black!15}\rule{\linewidth}{0.4pt}}\par\vspace{1mm}
+#3\par\vspace{2mm}{\color{xam}\scriptsize #4}};
+\end{tikzpicture}}
+\the{Nguyễn Quang Phúc}{Giao diện, trải nghiệm người dùng}{%
+\begin{itemize}\setlength\itemsep{1pt}
+\item Phân tích yêu cầu, thiết kế UI/UX
+\item Xây dựng giao diện web (React, TypeScript)
+\item Bản đồ tương tác, không gian Nhà trưng bày
+\item Kiểm thử giao diện, tối ưu hiển thị trên điện thoại
+\end{itemize}}{Epic: E01 (và giao diện của E03, E04)}\hspace{4mm}%
+\the{Phùng Đức Dũng}{Máy chủ, dữ liệu, trí tuệ nhân tạo}{%
+\begin{itemize}\setlength\itemsep{1pt}
+\item Thiết kế máy chủ, cơ sở dữ liệu SQLite
+\item Xây dựng kho tri thức lịch sử có nguồn
+\item Trợ lý AI hỏi đáp (RAG, Ollama Cloud)
+\item Thuyết minh giọng đọc AI, kiểm thử API
+\end{itemize}}{Epic: E02, E03, E04}
+
+\vspace{5mm}
+\ghichu{E05 -- E07 (tài khoản, đặt vé, quản trị) sẽ phân công ở giai đoạn mở rộng}
+\end{frame}
+
+% ================================================================ 3. Nội dung
+\begin{frame}{Nội dung}
+\vspace{6mm}
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{\hspace{2mm}}>{\color{tieude}}p{8mm}>{\bfseries}p{28mm}l}
+1 & Tổng quan & Bài toán, mục tiêu, đối tượng, User Story\\
+2 & Thiết kế & Kiến trúc, cơ chế trợ lý AI, sơ đồ UML\\
+3 & Kết quả & Kết quả đạt được, giao diện, kho tri thức\\
+4 & Tiến độ & Tiến độ theo Epic, khó khăn\\
+5 & Kế hoạch & Công việc tiếp theo\\
+\end{tabular}
+\end{frame}
+
+% ================================================================ 4. Bài toán và mục tiêu
+\setphan{Tổng quan}
+\begin{frame}{Bài toán và mục tiêu}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\muc{Bài toán}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Tư liệu lịch sử nằm rải rác ở sách, ảnh, văn kiện, bài báo
+\item Khách khó tìm đủ thông tin theo từng khu vực, hiện vật
+\item Bảng giới thiệu chỉ đọc được, không hỏi lại được
+\item Khách nước ngoài thiếu nội dung tiếng Anh, tiếng Trung
+\end{itemize}
+\medskip
+\muc{Mục tiêu}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Bản đồ tương tác, Nhà trưng bày số theo 4 chủ đề
+\item Thuyết minh tự động bằng tiếng Việt, Anh, Trung
+\item Trợ lý AI trả lời câu hỏi, luôn kèm nguồn tư liệu
+\item Mở rộng: tài khoản, đặt vé, vé điện tử, trang quản trị
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\vspace{1mm}
+{\small Thuyết minh truyền thống}\par\vspace{1mm}
+\colorbox{nhat}{\parbox{0.95\linewidth}{\scriptsize Bảng chữ tiếng Việt cạnh hiện vật\\Muốn hỏi thêm phải chờ hướng dẫn viên}}
+\par\vspace{4mm}
+{\small Trợ lý thuyết minh}\par\vspace{1mm}
+\colorbox{lam}{\parbox{0.95\linewidth}{\color{white}\scriptsize Khách hỏi: “Qua giới tuyến cần giấy tờ gì?”}}\par\vspace{1mm}
+\colorbox{nhat}{\parbox{0.95\linewidth}{\scriptsize Trả lời: Cần giấy thông hành, có 3 loại: vĩnh viễn (người 17 -- 60 tuổi trong khu phi quân sự), tạm thời, và đặc biệt để vượt tuyến.\\[1mm]{\color{xam}Nguồn: \textit{Đôi bờ giới tuyến}, tr.48}}}
+\par\vspace{2mm}
+\centering\ghichu{Ví dụ minh hoạ, câu trả lời lấy từ kho tư liệu}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 5. Đối tượng, phạm vi, yêu cầu
+\begin{frame}{Đối tượng, phạm vi và yêu cầu}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\muc{Đối tượng sử dụng}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{24mm}X@{}}
+\toprule
+Khách tham quan & Khám phá bảo tàng, nghe thuyết minh, hỏi đáp AI, đặt vé\\
+Người quản lý & Quản lý nội dung, tư liệu, vé và vận hành hệ thống\\
+\bottomrule
+\end{tabularx}
+\medskip
+\muc{Phạm vi}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Khu di tích Vĩ tuyến 17 -- Hiền Lương -- Bến Hải: 5 khu vực tham quan, Nhà trưng bày 4 chủ đề
+\item Dự kiến mở rộng: đăng nhập, phân quyền, đặt vé, vé QR
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\muc{Yêu cầu chức năng}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Tham quan số: bản đồ, khu vực, hiện vật, tư liệu
+\item Trợ lý AI hỏi đáp theo ngữ cảnh, có nguồn
+\item Thuyết minh 3 ngôn ngữ, điều khiển âm thanh
+\item Tài khoản, đặt vé, quản trị nội dung (mở rộng)
+\end{itemize}
+\medskip
+\muc{Yêu cầu phi chức năng}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Phản hồi nhanh, chạy được trên máy tính và điện thoại
+\item Có phương án dự phòng khi AI hoặc giọng đọc lỗi
+\item Nội dung lịch sử và câu trả lời có nguồn rõ ràng
+\item Dễ thêm ngôn ngữ, hiện vật, chức năng mới
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 6. User Story
+\begin{frame}{User Story}
+\vspace{1mm}
+\centering
+\begin{tikzpicture}[
+  hd/.style={fill=nhat,draw=nhat,minimum height=5mm,font=\scriptsize},
+  ep/.style={fill=nhat,draw=black!15,text width=17mm,align=center,minimum height=13mm,font=\scriptsize},
+  us/.style={draw=black!15,text width=50mm,align=center,minimum height=13mm,font=\scriptsize},
+  tk/.style={draw=black!15,text width=33mm,align=left,minimum height=13mm,font=\tiny,inner sep=1.5mm}]
+\node[fill=dam,text=white,text width=15mm,align=center,minimum height=47mm,font=\scriptsize] (pb) at (0,0) {Product\\Backlog};
+\node[hd,text width=17mm,align=center] (h1) at (2.15,2.15) {Epic};
+\node[hd,text width=50mm,align=center] (h2) at (6.2,2.15) {User Story};
+\node[hd,text width=33mm,align=center] (h3) at (10.6,2.15) {Tasks};
+\node[ep] at (2.15,1.25) {E01\\Tham quan\\bảo tàng số};
+\node[us] at (6.2,1.25) {Với vai trò là {\color{lam}Khách tham quan}, tôi muốn chọn khu vực trên bản đồ và xem hiện vật trong Nhà trưng bày để khám phá di tích};
+\node[tk] at (10.6,1.25) {T01 Bản đồ tương tác\\T02 Phòng trưng bày 4 chủ đề\\T03 Trang chi tiết hiện vật\\T04 Hiệu ứng chuyển cảnh};
+\node[ep] at (2.15,-0.2) {E03\\Trợ lý AI\\hỏi đáp};
+\node[us] at (6.2,-0.2) {Với vai trò là {\color{lam}Khách tham quan}, tôi muốn đặt câu hỏi cho trợ lý AI để hiểu thêm lịch sử và nhận câu trả lời có nguồn};
+\node[tk] at (10.6,-0.2) {T01 Tìm kiếm trong kho tư liệu\\T02 Kiểm tra đủ bằng chứng\\T03 Gọi mô hình AI\\T04 Hiển thị nguồn và ảnh};
+\node[ep] at (2.15,-1.65) {E07\\Quản trị\\nội dung};
+\node[us] at (6.2,-1.65) {Với vai trò là {\color{lam}Người quản lý}, tôi muốn cập nhật nội dung, hiện vật và tư liệu để thông tin luôn được bổ sung};
+\node[tk] at (10.6,-1.65) {T01 Đăng nhập quản trị\\T02 Thêm, sửa, xoá hiện vật\\T03 Cập nhật tư liệu, nguồn\\T04 Dựng lại kho tri thức};
+\end{tikzpicture}
+
+\vspace{3mm}
+\ghichu{7 Epic, 15 User Story; ví dụ cho 2 vai trò: khách tham quan và người quản lý}
+\end{frame}
+
+% ================================================================ 7. Sơ đồ tổng quan
+\setphan{Thiết kế}
+\begin{frame}{Sơ đồ tổng quan hệ thống}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\centering\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{img/arch.png}
+\end{column}
+\begin{column}{0.37\textwidth}
+\vspace{6mm}
+\begin{itemize}\setlength\itemsep{3pt}
+\item Khách tham quan và người quản lý dùng chung giao diện web
+\item Giao diện gọi máy chủ để lấy nội dung, hỏi AI, tạo giọng đọc
+\item Máy chủ đọc kho tư liệu trong SQLite và JSON
+\item Câu hỏi đi qua bước truy xuất tư liệu rồi mới tới mô hình AI
+\item Giọng đọc tạo bằng ElevenLabs, lưu lại để dùng lần sau
+\item Tư liệu mới đi qua quy trình OCR, biên soạn rồi mới vào kho
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 8. Kiến trúc phần mềm
+\begin{frame}{Kiến trúc phần mềm}
+\vspace{3mm}
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=lam!60,text width=22mm,align=center,minimum height=9mm,font=\scriptsize},
+  s/.style={draw=lam!60,text width=22mm,align=center,minimum height=9mm,font=\scriptsize},
+  lb/.style={font=\scriptsize,text=lam},
+  ar/.style={-{Stealth[length=2mm]},draw=black!60}]
+\node[draw=lam!60,text width=15mm,align=center,minimum height=22mm,font=\scriptsize] (u) at (0,0) {{\color{lam}Người dùng}\\[2mm]2 vai trò};
+\node[draw=lam!60,text width=17mm,align=center,minimum height=22mm,font=\scriptsize] (fe) at (2.6,0) {{\color{lam}Giao diện web}\\[2mm]React\\TypeScript};
+\node[s] (a1) at (5.6,0.95) {Nội dung trưng bày};
+\node[s] (a2) at (8.2,0.95) {Kho tri thức (truy xuất)};
+\node[s] (a3) at (5.6,-0.05) {Trợ lý AI (RAG)};
+\node[s] (a4) at (8.2,-0.05) {Kiểm tra trích dẫn};
+\node[s] (a5) at (5.6,-1.05) {Thuyết minh};
+\node[s] (a6) at (8.2,-1.05) {Lưu bản ghi âm};
+\node[draw=lam!60,fit=(a1)(a6),inner sep=2.5mm,label={[lb]above:Máy chủ (FastAPI)}] (be) {};
+\node[b] (d1) at (11.6,0.95) {Cơ sở dữ liệu\\SQLite + JSON};
+\node[b] (d2) at (11.6,-0.05) {LLM: Ollama Cloud};
+\node[b] (d3) at (11.6,-1.05) {Giọng đọc: ElevenLabs};
+\draw[ar,<->] (u) -- (fe);
+\draw[ar,<->] (fe) -- (be.west|-fe);
+\draw[ar,<->] (be.east|-d1) -- (d1);
+\draw[ar,<->] (be.east|-d2) -- (d2);
+\draw[ar,<->] (be.east|-d3) -- (d3);
+\end{tikzpicture}
+
+\vspace{5mm}
+\begin{itemize}\setlength\itemsep{2pt}
+\item Giao diện gửi yêu cầu qua REST: lấy nội dung khu vực, gửi câu hỏi, yêu cầu giọng đọc
+\item Nội dung 4 chủ đề được biên soạn kèm trích dẫn, lưu sẵn ở dạng JSON để tải nhanh
+\item Lịch sử trò chuyện và bản ghi âm thuyết minh lưu trong SQLite
+\end{itemize}
+\end{frame}
+
+% ================================================================ 9. Cơ chế trợ lý AI
+\begin{frame}{Trợ lý AI trả lời có nguồn}
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+\vspace{3mm}
+\begin{tikzpicture}[
+  t/.style={fill=dam,text=white,text width=21mm,align=center,minimum height=11mm,font=\scriptsize},
+  d/.style={draw=lam!60,text width=45mm,align=left,minimum height=11mm,font=\scriptsize,inner sep=2mm},
+  ar/.style={-{Stealth[length=2mm]},draw=black!50}]
+\node[t] (t1) at (0,1.9) {Bước 1\\Tìm tư liệu};
+\node[d,right=4mm of t1] {Tìm đoạn liên quan bằng BM25 + TF-IDF\\{\color{xam}trong 683 đoạn văn bản}};
+\node[t] (t2) at (0,0.2) {Bước 2\\Kiểm tra bằng chứng};
+\node[d,right=4mm of t2] {Đủ tư liệu mới cho trả lời,\\không đủ thì báo “chưa đủ tư liệu”};
+\node[t] (t3) at (0,-1.5) {Bước 3\\AI soạn và kiểm tra};
+\node[d,right=4mm of t3] {AI chỉ dùng đoạn đã đánh số nguồn;\\bỏ nguồn, ảnh không có trong ngữ cảnh};
+\draw[ar] (t1) -- node[left,font=\tiny,text=xam]{đoạn tư liệu} (t2);
+\draw[ar] (t2) -- node[left,font=\tiny,text=xam]{ngữ cảnh} (t3);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.35\textwidth}
+\muc{Nguyên tắc}
+\begin{itemize}\setlength\itemsep{2pt}
+\item Không trả lời ngoài kho tư liệu
+\item Mỗi ý trả lời gắn số nguồn, trang sách
+\item AI lỗi hoặc quá thời gian thì trả lời bằng đoạn trích tư liệu
+\item Câu hỏi nối tiếp được ghép với câu trước
+\item Ảnh minh hoạ chỉ lấy từ ảnh tư liệu liên quan
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 10. Use Case
+\begin{frame}{Biểu đồ Use Case}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\centering\includegraphics[width=\linewidth,height=6.2cm,keepaspectratio]{img/usecase.png}
+\end{column}
+\begin{column}{0.37\textwidth}
+\vspace{8mm}
+\muc{Khách tham quan}
+Xem bản đồ, xem hiện vật, hỏi đáp AI, nghe thuyết minh đa ngôn ngữ, đặt vé
+\medskip
+
+\muc{Người quản lý}
+Đăng nhập quản trị, quản lý nội dung, tư liệu, vé, người dùng; xem thống kê
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 11. Biểu đồ lớp
+\begin{frame}{Biểu đồ lớp}
+\begin{columns}[T]
+\begin{column}{0.7\textwidth}
+\centering\includegraphics[width=\linewidth,height=6.3cm,keepaspectratio]{img/u0.png}
+\end{column}
+\begin{column}{0.28\textwidth}
+\vspace{2mm}
+\muc{Người dùng}{\scriptsize Account, Visitor, Admin, TicketChecker}\par\medskip
+\muc{Nội dung bảo tàng}{\scriptsize ContentItem, Zone, Topic, Exhibit, HistoricalEvent}\par\medskip
+\muc{Thuyết minh, trợ lý ảo}{\scriptsize Narration, VirtualGuide, ChatSession, ChatMessage, AIAssistant}\par\medskip
+\muc{Tư liệu, nguồn}{\scriptsize Source, Citation, ArchiveImage, KnowledgeChunk}\par\medskip
+\muc{Vé tham quan}{\scriptsize TicketType, TicketOrder, ETicket}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 12. Biểu đồ hoạt động
+\begin{frame}{Biểu đồ hoạt động}
+\begin{columns}[T]
+\begin{column}{0.72\textwidth}
+\centering
+\begin{minipage}[t]{0.32\linewidth}\centering{\color{lam}(1)}\\[1mm]\includegraphics[height=5.6cm,width=\linewidth,keepaspectratio]{img/u1.png}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering{\color{lam}(2)}\\[1mm]\includegraphics[height=5.6cm,width=\linewidth,keepaspectratio]{img/u2.png}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering{\color{lam}(3)}\\[1mm]\includegraphics[height=5.6cm,width=\linewidth,keepaspectratio]{img/u3.png}\end{minipage}
+\end{column}
+\begin{column}{0.26\textwidth}
+\vspace{10mm}
+{\color{xam}Ba hoạt động chính:}\par\medskip
+\begin{enumerate}\setlength\itemsep{3pt}
+\item[(1)] Tham quan, chọn hiện vật, nghe thuyết minh
+\item[(2)] Hỏi đáp với trợ lý ảo
+\item[(3)] Mua vé điện tử và soát vé (dự kiến)
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 13. Biểu đồ tuần tự
+\begin{frame}{Biểu đồ tuần tự}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\centering
+{\color{lam}(1) Tham quan và nghe thuyết minh}\\[1mm]
+\includegraphics[width=\linewidth,height=5.7cm,keepaspectratio]{img/u4.png}
+\end{column}
+\begin{column}{0.49\textwidth}\centering
+{\color{lam}(2) Hỏi đáp với trợ lý ảo}\\[1mm]
+\includegraphics[width=\linewidth,height=5.7cm,keepaspectratio]{img/u5.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Biểu đồ tuần tự (tiếp)}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}\centering
+{\color{lam}(3) Mua vé điện tử và soát vé}\\[1mm]
+\includegraphics[width=\linewidth,height=5.7cm,keepaspectratio]{img/u6.png}
+\end{column}
+\begin{column}{0.37\textwidth}
+\vspace{10mm}
+\begin{itemize}\setlength\itemsep{3pt}
+\item Khách chọn vé, thanh toán, nhận vé có mã QR
+\item Người soát vé quét mã tại cổng, hệ thống kiểm tra vé hợp lệ và chưa dùng
+\item Thanh toán lỗi hoặc vé sai đều có thông báo lý do
+\item Chức năng thuộc giai đoạn mở rộng, chưa cài đặt
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 15. Kết quả đạt được
+\setphan{Kết quả}
+\begin{frame}{Kết quả đạt được}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\muc{Tham quan và thuyết minh}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Bản đồ tương tác 5 khu vực di tích
+\item Nhà trưng bày: Gian khánh tiết và 4 chủ đề, 19 mục trưng bày
+\item Hiện vật thiếu tư liệu gắn nhãn “Cần bổ sung nguồn”
+\item Thuyết minh giọng đọc AI, lưu lại bản ghi âm
+\item Giao diện và nội dung đủ tiếng Việt, Anh, Trung
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\muc{Trợ lý AI và dữ liệu}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Hỏi đáp có nguồn, kèm ảnh tư liệu phóng to được
+\item Từ chối khi thiếu tư liệu; AI lỗi vẫn trả lời bằng trích đoạn
+\item Kho tri thức: 683 đoạn văn bản, 65 ảnh, 31 sự kiện
+\item Chạy toàn bộ hệ thống bằng 1 lệnh
+\item Kiểm thử tự động: 112 ca máy chủ, 9 ca giao diện
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\muc{Công nghệ sử dụng}
+{\color{black!18}\rule{\textwidth}{0.4pt}}\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}XXXXX@{}}
+\color{xam}Máy chủ & \color{xam}Giao diện & \color{xam}Cơ sở dữ liệu & \color{xam}LLM & \color{xam}Giọng đọc\\
+Python, FastAPI & React, TypeScript & SQLite + JSON & Ollama Cloud & ElevenLabs\\
+\end{tabularx}
+\end{frame}
+
+% ================================================================ 16. Giao diện bản đồ và Nhà trưng bày
+\begin{frame}{Giao diện bản đồ và Nhà trưng bày}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\includegraphics[width=\linewidth]{img/map.png}\par\smallskip
+{\color{lam}Bản đồ khu di tích}
+\begin{itemize}\setlength\itemsep{0pt}
+\item 5 khu vực, bấm để phóng vào khu vực
+\item Người hướng dẫn chào, có thanh chat
+\item Chọn ngôn ngữ, âm thanh, toàn màn hình
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\includegraphics[width=\linewidth]{img/room.png}\par\smallskip
+{\color{lam}Phòng trưng bày 4 chủ đề}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Ghim chủ đề và 3 hiện vật lớn trong phòng
+\item Thanh hành trình: Gian khánh tiết + 4 chủ đề
+\item Rời khu vực thì tự tắt âm thanh
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 17. Trang chủ đề và trợ lý AI
+\begin{frame}{Trang chủ đề và trợ lý AI}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\includegraphics[width=\linewidth]{img/topic1.png}\par\smallskip
+{\color{lam}Chủ đề 1: Hiệp định Giơ-ne-vơ}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Trái: danh sách hiện vật; phải: lời kể, thuyết minh, ảnh, nguồn
+\item Mỗi trích dẫn sách được đối chiếu với đúng trang
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\includegraphics[width=\linewidth,height=3.6cm,keepaspectratio]{img/chat.png}\par\smallskip
+{\color{lam}Trợ lý AI}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Câu trả lời kèm số nguồn, trang sách
+\item Ảnh tư liệu liên quan, bấm để xem lớn
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 18. Kho tri thức
+\begin{frame}{Kho tri thức lịch sử}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\vspace{2mm}
+\muc{Số liệu kho tri thức}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+Nguồn tư liệu & 35\\
+Đoạn văn bản & 683\\
+Hình ảnh & 65\\
+Sự kiện & 31\\
+Quan hệ & 1586\\
+\midrule
+Mục trưng bày số & 19\\
+Ngôn ngữ & 3\\
+\end{tabularx}
+\vspace{3mm}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Sách được OCR theo trang, cắt thành đoạn để tìm kiếm
+\item Nội dung web ghi rõ link, ngày truy cập
+\end{itemize}
+\end{column}
+\begin{column}{0.3\textwidth}
+\centering\includegraphics[height=6cm]{img/kb.png}
+\end{column}
+\begin{column}{0.26\textwidth}
+\vspace{8mm}
+\ghichu{Quy trình nhập tư liệu: nguồn gốc → OCR, xử lý → chia đoạn → biên soạn, gắn thẻ → lưu SQLite / JSON → phục vụ hệ thống}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 19. Tiến độ theo Epic
+\setphan{Tiến độ}
+\begin{frame}{Tiến độ theo Epic}
+\vspace{2mm}
+\begin{tabularx}{\textwidth}{@{}p{9mm}>{\bfseries}p{42mm}p{13mm}p{20mm}X@{}}
+\toprule
+\textbf{Epic} & Nội dung & \textbf{US xong} & \textbf{Trạng thái} & \textbf{Ghi chú}\\
+\midrule
+E01 & Tham quan bảo tàng số & 2/2 & Hoàn thành & \\
+E02 & Kho tri thức lịch sử & 1/2 & {\color{lam}\bfseries Đang làm} & 9 hiện vật còn cần bổ sung nguồn\\
+E03 & Trợ lý AI hỏi đáp & 2/3 & {\color{lam}\bfseries Đang làm} & Chưa nhận biết hiện vật đang xem\\
+E04 & Thuyết minh đa ngôn ngữ & 2/2 & Hoàn thành & Cần kiểm thử giọng đọc thực tế\\
+E05 & Tài khoản, phân quyền & 0/2 & Chưa làm & Giai đoạn mở rộng\\
+E06 & Đặt vé, vé điện tử & 0/2 & Chưa làm & Giai đoạn mở rộng\\
+E07 & Quản trị nội dung, thống kê & 0/2 & Chưa làm & Giai đoạn mở rộng\\
+\midrule
+\textbf{Tổng} & & \textbf{7/15} & & \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+% ================================================================ 20. Khó khăn và cách xử lý
+\begin{frame}{Khó khăn và cách xử lý}
+\vspace{2mm}
+\begin{tabularx}{\textwidth}{@{}p{58mm}X@{}}
+\toprule
+\textbf{Khó khăn} & \textbf{Cách xử lý}\\
+\midrule
+Nhiều hiện vật trong danh mục chưa có tư liệu gốc & Chỉ kể phần có nguồn, gắn nhãn “Cần bổ sung nguồn” cho phần còn thiếu\\[1mm]
+Mô hình AI có thể bịa thông tin lịch sử & Kiểm tra đủ bằng chứng trước khi trả lời, bỏ trích dẫn không có trong tư liệu\\[1mm]
+Dịch vụ giọng đọc giới hạn lượt dùng, có lúc lỗi & Lưu bản ghi âm để dùng lại; lỗi thì đọc bằng giọng trình duyệt\\[1mm]
+Số trang trên bản OCR lệch với sách in & Tự đối chiếu câu trích với chữ OCR của trang, sửa lại số trang\\[1mm]
+Mã nguồn hai thành viên phát triển song song & Gộp về một bản, thống nhất cấu trúc và lệnh chạy chung\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+% ================================================================ 21. Công việc tiếp theo
+\setphan{Kế hoạch}
+\begin{frame}{Công việc tiếp theo}
+\vspace{2mm}
+\begin{tabularx}{\textwidth}{@{}p{5mm}p{62mm}X@{}}
+\toprule
+ & \textbf{Công việc} & \textbf{Kết quả cần có}\\
+\midrule
+1 & Trợ lý AI nhận biết hiện vật đang xem & Hỏi “hiện vật này là gì?” trả lời đúng hiện vật (E03)\\
+2 & Bổ sung, xác minh nguồn cho hiện vật còn thiếu & Giảm số hiện vật gắn nhãn “Cần bổ sung nguồn” (E02)\\
+3 & Kiểm thử với người dùng thật & Đánh giá chất lượng trả lời và giọng đọc 3 ngôn ngữ\\
+4 & Đăng nhập, trang quản trị nội dung & Người quản lý thêm, sửa hiện vật và tư liệu (E05, E07)\\
+5 & Đặt vé, thanh toán, soát vé QR & Hoàn thành luồng mua vé và soát vé (E06)\\
+6 & Hoàn thiện sản phẩm cuối kỳ & Báo cáo, slide, video demo\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\end{document}

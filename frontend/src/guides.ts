@@ -8,13 +8,13 @@ export type Narrator = {
   speaking: string;
   mouthX: string;
   mouthY: string;
-  /** Giới tính giọng đọc theo nhân vật; backend chọn giọng cụ thể theo provider và ngôn ngữ. */
+  /** voice_id ElevenLabs (giọng premade) – hợp với giới tính nhân vật */
   voice: string;
 };
 
-// Backend (Edge/ElevenLabs) ánh xạ sang giọng nam/nữ của từng ngôn ngữ; Piper chỉ có giọng nữ.
-export const VOICE_FEMALE = 'female';
-export const VOICE_MALE = 'male';
+// Giọng premade của ElevenLabs (dùng được với gói Free qua API): Sarah (nữ), George (nam).
+export const VOICE_FEMALE = 'EXAVITQu4vr4xnSDxMaL';
+export const VOICE_MALE = 'JBFqnCBsd6RMkjVDRZzb';
 
 // Mọi nhân vật dùng chung tư thế giới thiệu và nhịp hoạt ảnh; chỉ khác hình và vị trí mặt nạ miệng.
 const soldierGirl = { present: '/guides/flag-present.png', speaking: '/guides/flag-speaking.png', mouthX: '40.5%', mouthY: '32.5%', voice: VOICE_FEMALE };

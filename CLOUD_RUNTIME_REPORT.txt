@@ -1,0 +1,71 @@
+TRẠNG THÁI HIỆN TẠI: đã chuyển sang Groq Free, model openai/gpt-oss-120b.
+Xem GROQ_RUNTIME_REPORT.txt. Nội dung dưới đây ghi lại lần thử Ollama Cloud trước đó.
+
+CHUYỂN SANG GPT-OSS:120B-CLOUD — 30/11/2026
+
+Cấu hình đang chọn:
+- OFFLINE_MODE=false
+- OLLAMA_HOST=http://127.0.0.1:11434
+- OLLAMA_MODEL=gpt-oss:120b-cloud
+- RAG_GUIDE_MODE=true
+- OLLAMA_API_KEY hiện trống. Không có IP Ollama từ xa khác trong .env hay
+  .env.example của gói ZIP bàn giao. Không ghi API key thật vào báo cáo/Git.
+
+Địa chỉ loopback trên là dịch vụ Ollama làm cầu nối tới Cloud, không phải
+máy đang giữ trọng số GPT-OSS 120B. Có thể dùng phiên đăng nhập Ollama trên
+máy; không nhất thiết phải đặt key trong .env cho cách kết nối này.
+Nếu dùng API key trực tiếp: đặt OLLAMA_HOST=https://ollama.com và điền
+OLLAMA_API_KEY trong museum-guide/backend/.env rồi khởi động lại ứng dụng.
+Nếu chỉ bổ sung hạn mức tài khoản hiện tại, có thể gửi lại câu hỏi mà
+không thay cấu hình. Backend bỏ hậu tố -cloud
+khi gọi API trực tiếp theo quy ước tên model.
+
+Chạy:
+  ./run.sh run-online
+Hoặc ./run.sh để đọc chế độ trong .env. run-offline vẫn chỉ cho phép model
+cục bộ; không lén chuyển yêu cầu Cloud thành local.
+
+Đã dừng và xóa toàn bộ model Qwen còn lại trên máy. Ollama hiện chỉ giữ
+metadata tag gpt-oss:120b-cloud, không có model LLM local đang chạy.
+E5 và Piper được giữ vì cần cho vector RAG và giọng thuyết minh.
+
+TƯƠNG THÍCH CLOUD
+Cloud hiện không hỗ trợ structured outputs bằng tham số API format.
+Backend đưa hợp đồng JSON vào system prompt, không gửi format cho Cloud,
+vẫn kiểm tra mã nguồn, số liệu/năm và từ chối đầu ra không hợp lệ.
+GPT-OSS dùng reasoning low; không gửi keep_alive hoặc num_ctx dành cho
+trọng số local. Ngân sách đầu ra có phần dành cho reasoning của Cloud.
+Không có nhánh lấy trích đoạn nguồn thay lời model khi Cloud bị lỗi.
+
+KẾT QUẢ KẾT NỐI THẬT
+Gọi trực tiếp Ollama và gọi API chat qua ứng dụng đều nhận HTTP 402 từ
+nhà cung cấp: tài khoản cần bổ sung usage credits hoặc hạn mức.
+Đây là lỗi hạn mức Cloud, không phải thiếu vector hay thiếu tư liệu.
+Chưa thể đánh giá chất lượng câu trả lời của GPT-OSS trong tình trạng này.
+Không dùng đáp án mock hay transcript Qwen để tuyên bố Cloud đã trả lời đạt.
+
+BẰNG CHỨNG
+museum-guide/data/imports/cloud-migration/configuration-status.json
+museum-guide/data/imports/cloud-migration/smoke/answers.jsonl
+rag-cloud-tests-final.log: kiểm thử phần mềm, dùng mock cho LLM/TTS.
+Các thử nghiệm Qwen trước đây vẫn được giữ trong imports/llm-first để
+đối chiếu, không phải kết quả của GPT-OSS Cloud.
+
+Sau khi bổ sung hạn mức, có thể chạy lại:
+.venv/bin/python museum-guide/scripts/eval_first_visit.py \
+  --db museum-guide/data/imports/rag-recovery/museum-guide.db \
+  --vector museum-guide/data/imports/rag-recovery/vector-comparison/chroma-body \
+  --output museum-guide/data/imports/cloud-migration/visitor-new-run \
+  --model gpt-oss:120b-cloud --guide --online
+Đọc transcript và rubric, không chỉ dựa vào điểm từ khóa.
+
+Tài liệu kỹ thuật:
+https://docs.ollama.com/cloud
+https://docs.ollama.com/capabilities/thinking
+
+KIỂM TRA CUỐI
+207 kiểm thử backend đạt (mock LLM/TTS), bash -n run.sh đạt.
+Qua proxy frontend /mg/api/health: offline_mode=false, model đúng
+gpt-oss:120b-cloud, dense_ready=true, Piper vi/en/zh sẵn sàng.
+Gọi /mg/api/chat thật: phản hồi rõ llm_error:llm_quota_exceeded (402).
+Không có LLM local đang nạp theo ollama ps.

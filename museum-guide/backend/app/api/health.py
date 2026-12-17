@@ -29,6 +29,5 @@ def health(request: Request, db: Session = Depends(get_session)):
         "tts": {"configured": any(tts_languages.values()), "provider": st.settings.tts_provider, "languages": tts_languages,
                 "cache_enabled": st.settings.tts_cache_enabled,
                 "model": {"piper": "piper-onnx", "kokoro": st.settings.kokoro_model,
-                          "elevenlabs": st.settings.elevenlabs_model, "edge": "edge-tts",
-                          "azure": "azure-speech"}[st.settings.tts_provider]},
+                          "elevenlabs": st.settings.elevenlabs_model}[st.settings.tts_provider]},
     }

@@ -13,8 +13,7 @@ export type EntryKind = 'history' | 'source' | 'exhibit' | 'zone';
 export type Entry = { id: string; kind: EntryKind; zone_id: string; title: string; text: string; chunk_id: string | null; url: string | null; published: boolean; evidence?: Evidence };
 
 export class PortalError extends Error {
-  /** `code` lấy từ `{"error": {"code"}}` khi backend trả kèm; lỗi `{"detail"}` không có code. */
-  constructor(public status: number, message: string, public code?: string) { super(message); }
+  constructor(public status: number, message: string) { super(message); }
 }
 
 export async function portal<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
@@ -26,8 +25,7 @@ export async function portal<T>(path: string, method = 'GET', body?: unknown, si
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const message = payload?.detail ?? payload?.error?.message;
-    const code = payload?.error?.code;
-    throw new PortalError(response.status, typeof message === 'string' ? message : String(response.status), typeof code === 'string' ? code : undefined);
+    throw new PortalError(response.status, typeof message === 'string' ? message : String(response.status));
   }
   if (method !== 'GET' && (/^\/account\//.test(path) || /\/(pay-demo|cancel)$/.test(path))) {
     if (!path.includes('/visit/')) window.dispatchEvent(new Event('museum-account-changed'));
