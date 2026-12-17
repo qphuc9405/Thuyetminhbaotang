@@ -345,6 +345,38 @@ def _scan_string(raw, i):
     return "".join(out), n, False
 
 
+# Dòng cuối mới có dấu đầu dòng/tiêu đề, chưa có chữ: "*", "- ", "##", "1.".
+_OPEN_MARKER_LINE = re.compile(r"^[ \t]*(?:#{1,6}|[*+\-\u2022\u25cf]|\d{1,2}[.)]?)?[ \t]*$")
+# Nhãn tiếng Anh có thể đang viết dở sau dấu đầu dòng ("* Backgr"), chưa tới dấu ":".
+_OPEN_PLAIN_LABEL = re.compile(r"[A-Za-z][A-Za-z'/&\- ]{0,38}")
+_EMPHASIS_TOKEN = re.compile(r"\*\*|__|\*|_$")
+
+
+def _hold_open_markdown(text: str, lang: str | None) -> str:
+    """Cắt phần đuôi markdown chưa khép của một khối đang stream, để plain_answer_text không phải xoá lại
+    chữ đã gửi (gây sự kiện `reset`, chữ nhảy trên khung chat). Phần bị giữ hiện ra khi model viết tiếp."""
+    head, sep, line = text.rpartition("\n")
+    if _OPEN_MARKER_LINE.match(line):
+        return head
+    marker = _LINE_MARKER.match(line)
+    body_start = marker.end() if marker else 0
+    body = line[body_start:]
+    if marker and lang != "en" and _OPEN_PLAIN_LABEL.fullmatch(body) and len(body.split()) <= 4:
+        return head + sep + line[:body_start]
+    open_at: dict[str, int] = {}
+    for tok in _EMPHASIS_TOKEN.finditer(body):
+        mark = tok.group()
+        if mark == "_":
+            open_at.setdefault(mark, tok.start())
+        elif mark in open_at:
+            del open_at[mark]
+        else:
+            open_at[mark] = tok.start()
+    if open_at:
+        body = body[:min(open_at.values())]
+    return head + sep + line[:body_start] + body
+
+
 def partial_answer_text(raw: str, lang: str | None = None) -> str:
     """Phần văn xuôi đọc được từ JSON model đang sinh (có thể bị cắt giữa chừng).
 
@@ -365,7 +397,7 @@ def partial_answer_text(raw: str, lang: str | None = None) -> str:
                 if top["expect_key"]:
                     top["key"], top["expect_key"] = (value if closed else None), False
                 elif top["key"] in _PROSE_KEYS:
-                    texts.append(value)
+                    texts.append(value if closed else _hold_open_markdown(value, lang))
             if not closed:
                 break
             continue
@@ -379,8 +411,8 @@ def partial_answer_text(raw: str, lang: str | None = None) -> str:
         i += 1
     parts = []
     for text in texts:
-        text = _OPEN_LABEL.sub("", _FULL_LABEL.sub("", text)).strip()
-        text = plain_answer_text(text, lang)[0]
+        # plain_answer_text tự strip; strip trước sẽ biến "* " thành "*" và dấu đầu dòng lọt ra bản nháp.
+        text = plain_answer_text(_OPEN_LABEL.sub("", _FULL_LABEL.sub("", text)), lang)[0]
         if text:
             parts.append(text)
     return "\n\n".join(parts)
