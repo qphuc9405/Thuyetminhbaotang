@@ -5,7 +5,7 @@ QUY TẮC:
   build_knowledge_base.py kiểm tra anchor; sự kiện không khớp bị gắn cờ `anchor_not_found` (không tự bịa).
 - Bản dịch tiêu đề en/zh là bản dịch giao diện của nhóm phát triển, không phải nội dung sách.
 - Nội dung văn kiện ngoài (Genève) được DIỄN GIẢI ngắn bằng lời của nhóm, kèm điều khoản; trạng thái xác minh nói rõ
-  nguồn xác minh (môi trường không tải được toàn văn - xem PROJECT_STATUS.md).
+  nguồn xác minh (môi trường không tải được toàn văn - xem docs/bao-cao/trien-khai/PROJECT_STATUS.md).
 """
 
 ACCESSED = "2026-10-30"

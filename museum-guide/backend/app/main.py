@@ -1,6 +1,7 @@
 """FastAPI app factory. Chạy: uvicorn app.main:app --reload --port 8000 (từ thư mục backend/)."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -8,8 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from pymongo.errors import PyMongoError
 
@@ -39,8 +39,9 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         with session_scope() as db:
             chunks, imgs, links = R.load_chunks(db), R.load_images(db), R.chunk_image_links(db)
             event_links = R.event_chunk_links(db)
+            events = R.load_events(db)
         if not chunks:
-            raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem KNOWLEDGE_IMPORT_GUIDE.md.")
+            raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md.")
         app.state.settings = settings
         app.state.account_limits = accounts.AccountLimits()
         app.state.runtime_sessions = runtime_sessions(settings.runtime_db_path, source_engine)
@@ -55,11 +56,18 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         app.state.narration = NarrationService(settings, app.state.tts)
         app.state.visits = ContextManager(Path(settings.images_root) / "knowledge_base/zones.json", chunks, links, event_links)
         app.state.rag = RagService(settings, app.state.index, app.state.image_index, app.state.llm, {i["image_id"]: i for i in imgs}, links,
-                                   visits=app.state.visits)
+                                   visits=app.state.visits, events=events, event_links=event_links)
         log.info("Sẵn sàng: %d chunk, %d ảnh, retrieval=%s", len(chunks), len(imgs), app.state.index.backend)
+        warm = None
+        if settings.chat_prewarm and settings.chat_cache_ttl_s:
+            from .services.prewarm import prewarm
+            warm = asyncio.create_task(prewarm(app, Path(settings.images_root) / "knowledge_base/prewarm_questions.json"))
+        app.state.prewarm_task = warm
         try:
             yield
         finally:
+            if warm is not None and not warm.done():
+                warm.cancel()
             if app.state.mongo is not None:
                 app.state.mongo.client.close()
             app.state.runtime_sessions.kw["bind"].dispose()
@@ -125,19 +133,6 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
     else:
         app.include_router(tickets.router)
 
-    # Production: phục vụ frontend đã build (frontend/dist) cùng origin -> không cần CORS/proxy. Dev dùng `npm run dev`.
-    dist = Path(settings.images_root) / "frontend/dist"
-    if dist.is_dir():
-        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
-
-        @app.get("/{path:path}", include_in_schema=False)
-        async def spa(path: str):
-            if path.startswith("api/"):
-                return JSONResponse({"error": {"code": "not_found", "message": "Không tìm thấy."}}, status_code=404)
-            f = (dist / path).resolve()
-            if path and dist.resolve() in f.parents and f.is_file():
-                return FileResponse(f)
-            return FileResponse(dist / "index.html")
     return app
 
 

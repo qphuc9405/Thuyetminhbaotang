@@ -1,10 +1,11 @@
-"""Bộ điều hợp TTS cục bộ và ElevenLabs theo cấu hình."""
+"""Bộ điều hợp TTS (Piper/Kokoro cục bộ, Edge, Azure AI Speech, ElevenLabs) chọn giọng theo giới tính nhân vật."""
 from __future__ import annotations
 
 import asyncio
 import hashlib
 import io
 import re
+import time
 import wave
 from dataclasses import dataclass
 from functools import lru_cache
@@ -13,6 +14,7 @@ from pathlib import Path
 from threading import Lock
 from typing import Protocol
 from urllib.parse import urlparse
+from xml.sax.saxutils import escape, quoteattr
 
 import httpx
 
@@ -20,7 +22,17 @@ from ..config import Settings
 from ..core.exceptions import ConfigError, TTSUnavailable
 
 API = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
-LEGACY_VOICES = {"EXAVITQu4vr4xnSDxMaL", "JBFqnCBsd6RMkjVDRZzb"}
+ELEVEN_FEMALE, ELEVEN_MALE = "EXAVITQu4vr4xnSDxMaL", "JBFqnCBsd6RMkjVDRZzb"
+LEGACY_VOICES = {ELEVEN_FEMALE, ELEVEN_MALE}
+# Frontend gửi "male"/"female" theo nhân vật; bản cũ gửi voice_id ElevenLabs premade (Sarah nữ, George nam).
+GENDER_ALIASES = {"male": "male", "female": "female", ELEVEN_MALE: "male", ELEVEN_FEMALE: "female"}
+EDGE_VOICE = re.compile(r"[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural")
+AZURE_URL = "https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
+AZURE_REGION = re.compile(r"[a-z0-9]{2,40}")
+AZURE_FORMAT = re.compile(r"[a-z0-9-]*mp3[a-z0-9-]*")
+PROSODY_RATE = re.compile(r"[+-]?\d{1,3}%")
+# Không gửi định danh dự án/người dùng ra dịch vụ ngoài.
+AZURE_USER_AGENT = "museum-guide"
 PIPER_LOCK = Lock()
 
 
@@ -33,7 +45,7 @@ class Voice:
 
 
 class TTSProvider(Protocol):
-    def resolve_voice(self, language: str, voice_id: str | None) -> Voice: ...
+    def resolve_voice(self, language: str, voice_id: str | None, provider: str | None = None) -> Voice: ...
     async def synthesize(self, text: str, language: str, voice_id: str | None = None, *,
                          voice: Voice | None = None, pcm: bool = False) -> bytes: ...
 
@@ -65,6 +77,16 @@ def load_piper(model: Path, revision: str):
     return PiperVoice(session=session, config=config, download_dir=model.parent)
 
 
+def is_mp3(audio: bytes) -> bool:
+    return audio.startswith(b"ID3") or len(audio) > 2 and audio[0] == 255 and audio[1] & 224 == 224
+
+
+def azure_ssml(text: str, voice_name: str, rate: str) -> str:
+    locale = "-".join(voice_name.split("-")[:2])
+    return (f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang={quoteattr(locale)}>"
+            f"<voice name={quoteattr(voice_name)}><prosody rate={quoteattr(rate)}>{escape(text)}</prosody></voice></speak>")
+
+
 def piper_wav(model: Path, revision: str, text: str) -> bytes:
     with PIPER_LOCK:
         voice = load_piper(model, revision)
@@ -78,6 +100,7 @@ class TTSService:
     def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self.s = settings
         self._transport = transport
+        self._edge_down_until = 0.0
 
     def available(self) -> bool:
         return any(self.languages.values())
@@ -94,11 +117,30 @@ class TTSService:
                 out[lang] = bool(voice.voice_id)
         return out
 
-    def resolve_voice(self, language: str, voice_id: str | None) -> Voice:
+    def resolve_voice(self, language: str, voice_id: str | None, provider: str | None = None) -> Voice:
         if language not in {"vi", "en", "zh"}:
             raise TTSUnavailable("Ngôn ngữ chưa có giọng đọc.", code="tts_voice_unavailable")
-        provider = self.s.tts_provider
+        provider = provider or self.s.tts_provider
+        gender = GENDER_ALIASES.get(voice_id or "")
+        if gender and provider != "elevenlabs":
+            voice_id = None  # Piper/Kokoro: chưa có giọng nam dùng được → giọng mặc định của ngôn ngữ
+        if provider in {"edge", "azure"} and self.s.offline_mode:
+            provider = "piper"
+        if provider in {"edge", "azure"}:
+            # Azure dùng cùng tên giọng neural Microsoft với Edge (EDGE_VOICE_<LANG>_<MALE|FEMALE>).
+            name = getattr(self.s, f"edge_voice_{language}_{gender or 'female'}")
+            if not EDGE_VOICE.fullmatch(name):
+                raise ConfigError("Tên giọng Edge/Azure không hợp lệ.", code="tts_voice_unavailable")
+            if provider == "edge":
+                return Voice("edge", "edge-tts", name, f"rate{self.s.edge_rate}")
+            if not self.s.azure_speech_key.get_secret_value() or not AZURE_REGION.fullmatch(self.s.azure_speech_region):
+                raise ConfigError("Chưa cấu hình AZURE_SPEECH_KEY và AZURE_SPEECH_REGION.", code="tts_voice_unavailable")
+            if not AZURE_FORMAT.fullmatch(self.s.azure_output_format) or not PROSODY_RATE.fullmatch(self.s.edge_rate):
+                raise ConfigError("AZURE_OUTPUT_FORMAT phải là MP3 và EDGE_RATE dạng +0%.", code="tts_voice_unavailable")
+            return Voice("azure", "azure-speech", name, f"{self.s.azure_output_format}:rate{self.s.edge_rate}")
         if provider == "elevenlabs":
+            if gender:
+                voice_id = ELEVEN_MALE if gender == "male" else ELEVEN_FEMALE
             if self.s.offline_mode:
                 raise ConfigError("Chế độ offline chặn ElevenLabs.", code="tts_offline_config")
             if not self.s.elevenlabs_api_key.get_secret_value():
@@ -141,7 +183,81 @@ class TTSService:
                 raise TTSUnavailable("Piper không tạo được giọng nói.", code="tts_failed") from exc
         if voice.provider == "kokoro":
             return await self._kokoro(text, voice)
+        if voice.provider == "edge":
+            return await self._edge(text, voice)
+        if voice.provider == "azure":
+            return await self._azure(text, voice)
         return await self._elevenlabs(text, language, voice, pcm)
+
+    async def _edge(self, text: str, voice: Voice) -> bytes:
+        import edge_tts
+
+        if time.monotonic() < self._edge_down_until:
+            raise TTSUnavailable("Edge TTS đang tạm nghỉ sau lỗi gần đây.", code="tts_network_error")
+        for attempt in range(self.s.edge_retries):
+            stream = edge_tts.Communicate(text, voice.voice_id, rate=self.s.edge_rate).stream()
+            try:
+                audio = bytearray()
+                # Gói đầu thường về < 2 s; lần hỏng treo ~10 s rồi đóng 1006 → giới hạn thời gian chờ
+                # từng gói (không phải cả bài, vì bài dài cần nhiều lượt) và thử lại sớm.
+                async with asyncio.timeout(self.s.tts_timeout_s):
+                    while True:
+                        try:
+                            chunk = await asyncio.wait_for(anext(stream), self.s.edge_attempt_timeout_s)
+                        except StopAsyncIteration:
+                            break
+                        if chunk["type"] == "audio":
+                            audio += chunk["data"]
+                if audio:
+                    return bytes(audio)
+            except Exception:  # TimeoutError hoặc dịch vụ đóng kết nối tạm thời → thử lại
+                pass
+            finally:
+                await stream.aclose()
+            await asyncio.sleep(0.3 * (attempt + 1))
+        self._edge_down_until = time.monotonic() + self.s.edge_cooldown_s
+        raise TTSUnavailable("Không nhận được âm thanh từ Edge TTS.", code="tts_network_error")
+
+    async def _azure(self, text: str, voice: Voice) -> bytes:
+        key = self.s.azure_speech_key.get_secret_value()
+        region = self.s.azure_speech_region
+        if not key or not AZURE_REGION.fullmatch(region):
+            raise ConfigError("Chưa cấu hình AZURE_SPEECH_KEY và AZURE_SPEECH_REGION.", code="tts_voice_unavailable")
+        headers = {"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
+                   "X-Microsoft-OutputFormat": self.s.azure_output_format, "User-Agent": AZURE_USER_AGENT}
+        body = azure_ssml(text, voice.voice_id, self.s.edge_rate).encode("utf-8")
+        url = AZURE_URL.format(region=region)
+        last = TTSUnavailable("Không kết nối được Azure Speech.", code="tts_network_error")
+        async with httpx.AsyncClient(timeout=self.s.tts_timeout_s, transport=self._transport, trust_env=False) as client:
+            for attempt in range(self.s.azure_retries):
+                delay = 0.5 * (attempt + 1)
+                try:
+                    r = await client.post(url, headers=headers, content=body)
+                except httpx.TimeoutException:
+                    last = TTSUnavailable("Azure Speech quá thời gian chờ.", code="tts_timeout")
+                except httpx.HTTPError:
+                    last = TTSUnavailable("Không kết nối được Azure Speech.", code="tts_network_error")
+                else:
+                    if r.status_code == 200:
+                        if r.content and is_mp3(r.content):
+                            return r.content
+                        raise TTSUnavailable("Azure Speech trả âm thanh sai định dạng.", code="tts_invalid_audio")
+                    if r.status_code in (401, 403):
+                        raise TTSUnavailable("Khoá Azure Speech không hợp lệ, sai vùng hoặc hết hạn mức.", code="tts_auth_error")
+                    if r.status_code == 429:
+                        last = TTSUnavailable("Azure Speech đang giới hạn tốc độ/hạn mức.", code="tts_quota_exceeded")
+                        retry_after = r.headers.get("Retry-After", "")
+                        if retry_after.isdigit():
+                            if int(retry_after) > 10:
+                                break  # chờ quá lâu: để Narration chuyển sang Piper ngay
+                            delay = max(delay, float(retry_after))
+                    elif r.status_code >= 500:
+                        last = TTSUnavailable(f"Azure Speech trả lỗi {r.status_code}.", code="tts_failed")
+                    else:  # 400 (SSML/giọng sai) và lỗi khác: thử lại vô ích
+                        raise TTSUnavailable(f"Azure Speech trả lỗi {r.status_code}.", code="tts_failed")
+                if attempt + 1 < self.s.azure_retries:
+                    await asyncio.sleep(delay)
+        raise last
 
     async def _kokoro(self, text: str, voice: Voice) -> bytes:
         async with httpx.AsyncClient(timeout=self.s.tts_timeout_s, transport=self._transport, trust_env=False) as client:

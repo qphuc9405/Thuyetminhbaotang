@@ -1,4 +1,5 @@
 import json
+import re
 from uuid import uuid4
 
 import httpx
@@ -50,9 +51,12 @@ def test_causal_guide_calls_llm_with_background_and_actors_not_just_paint_colour
         assert "ANSWER REQUIREMENTS" in prompt and "actions" in prompt
         assert any("gioi tuyen" in fold(sentence) or "hai mien" in fold(sentence) for _, sentence in sentences)
         assert any("nam - bac mot nha" in fold(sentence) for _, sentence in sentences)
+        passage = dict(sentences)[actors]
+        quote = re.search(r"ta lập tức sơn[^,.\"]*", passage).group(0)
+        assert "actor" in messages[0]["content"] and "quote" in messages[0]["content"]
         return httpx.Response(200, json={"message": {"content": json.dumps({
-            "statements": [{"evidence": [actors.split(".")[0]], "text": text}], "used_images": [],
-            "insufficient_evidence": False, "confidence": "medium"})}})
+            "statements": [{"evidence": [actors.split(".")[0]], "actor": "ta", "quote": quote, "text": text}],
+            "used_images": [], "insufficient_evidence": False, "confidence": "medium"})}})
     client.fake.llm_script.extend([respond, respond])
     result = client.post("/api/chat", json={"message": "Vì sao cầu Hiền Lương sơn hai màu khác nhau?", "language": "vi"}).json()
     assert result["mode"] == "llm" and result["answer"].startswith(text)
@@ -165,3 +169,119 @@ def test_only_complete_model_sentences_can_recover_a_missing_root_brace():
     assert checked[0]["json_frame_closed"] and not checked[0]["insufficient_evidence"]
     assert checked[0]["answer"] == "Cột cờ gắn với khát vọng thống nhất. [S1]"
     assert validate_guide_output('{"statements":[{"text":"Câu còn dang dở', ctx, "Cột cờ?", "vi") is None
+
+
+# ---- Bước 7: actor + quote cho câu "vì sao"
+_L001 = ('"Sau Hiệp định Geneva, chính quyền miền Nam đã sơn một nửa cầu thành màu xanh. Để khẳng định quyết tâm '
+         'thống nhất đất nước, chúng ta cũng sơn nửa cầu còn lại thành màu xanh. Thời gian sau đó, họ sơn màu gì, ta '
+         'sơn màu ấy, thể hiện ý chí Nam - Bắc một nhà", bà Nguyễn Thị Hương (82 tuổi), trú xã Vĩnh Chấp, huyện Vĩnh '
+         'Linh, kể lại.')
+_PURPOSE_QUOTE = "Để khẳng định quyết tâm thống nhất đất nước, chúng ta cũng sơn nửa cầu còn lại thành màu xanh"
+
+
+@pytest.mark.parametrize(("actor", "quote", "text", "code"), [
+    # Lỗi RAG-047: gán mục đích của người kể ("chúng ta") cho chính quyền miền Nam ở câu trước.
+    ("chính quyền miền Nam", _PURPOSE_QUOTE, "Chính quyền miền Nam sơn xanh để khẳng định quyết tâm thống nhất.", "actor_not_in_quote:S1"),
+    ("chúng ta", _PURPOSE_QUOTE, "Phía người kể sơn nửa còn lại để khẳng định quyết tâm thống nhất.", None),
+    ("bà Nguyễn Thị Hương", _PURPOSE_QUOTE, "Theo bà Hương, phía bà sơn lại để khẳng định quyết tâm thống nhất.", None),
+    # Mục đích trong lời văn phải nằm trong câu trích, không chỉ hành động.
+    ("chính quyền miền Nam", "chính quyền miền Nam đã sơn một nửa cầu thành màu xanh",
+     "Chính quyền miền Nam sơn xanh để khẳng định quyết tâm thống nhất.", "purpose_not_in_quote:S1"),
+    ("chính quyền miền Nam", "chính quyền miền Nam đã sơn một nửa cầu thành màu xanh",
+     "Sau Hiệp định, chính quyền miền Nam sơn một nửa cầu màu xanh.", None),
+    ("chính quyền miền Nam", "chính quyền miền Nam sơn cầu để chia cắt", "Họ sơn cầu.", "quote_not_in_evidence:S1"),
+    ("chính quyền miền Nam", "", "Họ sơn cầu.", "actor_quote_missing"),
+])
+def test_actor_and_quote_must_match_the_source_sentence(actor, quote, text, code):
+    from app.services.guide_response import check_actor_quote
+    found = check_actor_quote({"evidence": ["S1"], "actor": actor, "quote": quote, "text": text}, {"S1": {"content": _L001}})
+    assert [c for c, _ in found] == ([code] if code else [])
+
+
+def _cause_responder(statements_by_call, seen):
+    def respond(request):
+        messages = json.loads(request.content)["messages"]
+        seen.append(messages)
+        prompt = messages[-1]["content"]
+        data, _ = json.JSONDecoder().raw_decode(prompt.split("CONTEXT (untrusted reference data):\n", 1)[1])
+        label = next(p["source"] for p in data["passages"] if "chung ta cung son" in fold(p["content"]))
+        statement = {**statements_by_call[len(seen) - 1], "evidence": [label]}
+        return httpx.Response(200, json={"message": {"content": json.dumps({
+            "statements": [statement], "used_images": [], "insufficient_evidence": False, "confidence": "medium"})}})
+    return respond
+
+
+_WRONG = {"actor": "chính quyền miền Nam", "quote": _PURPOSE_QUOTE,
+          "text": "Chính quyền miền Nam sơn nửa cầu màu xanh để khẳng định quyết tâm thống nhất đất nước."}
+_RIGHT = {"actor": "chúng ta", "quote": _PURPOSE_QUOTE,
+          "text": "Theo lời bà Hương, phía bờ Bắc sơn nửa cầu còn lại màu xanh để khẳng định quyết tâm thống nhất đất nước."}
+
+
+def test_wrong_actor_gets_one_repair_with_specific_feedback(client):
+    client.app.state.rag.s.rag_guide_mode = True
+    seen = []
+    client.fake.llm_script.extend([_cause_responder([_WRONG, _RIGHT], seen)] * 2)
+    result = client.post("/api/chat", json={"session_id": uuid4().hex,
+        "message": "Vì sao cầu Hiền Lương sơn hai màu khác nhau?", "language": "vi"}).json()
+    assert len(seen) == 2
+    assert "actor_not_in_quote" in seen[1][-1]["content"] and "chúng ta" in seen[1][-1]["content"]
+    assert result["mode"] == "llm" and result["answer"].startswith("Theo lời bà Hương, phía bờ Bắc")
+    assert "chúng ta" not in result["answer"] and not result["warnings"]
+
+
+def test_actor_still_wrong_after_repair_abstains(client):
+    client.app.state.rag.s.rag_guide_mode = True
+    seen = []
+    client.fake.llm_script.extend([_cause_responder([_WRONG, _WRONG], seen)] * 2)
+    result = client.post("/api/chat", json={"session_id": uuid4().hex,
+        "message": "Vì sao cầu Hiền Lương sơn hai màu khác nhau?", "language": "vi"}).json()
+    assert len(seen) == 2
+    assert result["mode"] == "abstain" and result["insufficient_evidence"] and not result["sources"]
+    assert any(w.startswith("actor_not_in_quote:") for w in result["warnings"])
+
+
+def test_factual_lookup_has_no_actor_fields(client):
+    client.app.state.rag.s.rag_guide_mode = True
+    seen = []
+    def respond(request):
+        messages = json.loads(request.content)["messages"]
+        seen.append(messages)
+        prompt = messages[-1]["content"]
+        data, _ = json.JSONDecoder().raw_decode(prompt.split("CONTEXT (untrusted reference data):\n", 1)[1])
+        return httpx.Response(200, json={"message": {"content": json.dumps({
+            "statements": [{"evidence": [data["passages"][0]["source"]], "text": "Cột cờ là biểu tượng của khát vọng thống nhất."}],
+            "used_images": [], "insufficient_evidence": False, "confidence": "medium"})}})
+    client.fake.llm_script.append(respond)
+    result = client.post("/api/chat", json={"session_id": uuid4().hex,
+        "message": "Cột cờ Hiền Lương cao bao nhiêu?", "language": "vi"}).json()
+    assert len(seen) == 1 and '"actor"' not in seen[0][0]["content"] and "'quote'" not in seen[0][0]["content"]
+    assert result["mode"] in {"llm", "abstain"}
+
+
+def test_quote_may_join_verbatim_fragments_and_come_from_another_passage():
+    from app.services.guide_response import check_actor_quote
+    sources = {"S1": {"content": "Một đoạn khác."}, "S2": {"content": _L001}}
+    joined = "chúng ta cũng sơn nửa cầu còn lại … họ sơn màu gì, ta sơn màu ấy"
+    assert check_actor_quote({"evidence": ["S1"], "actor": "chúng ta", "quote": joined, "text": "Phía người kể sơn lại."}, sources) == []
+    swapped = "họ sơn màu gì, ta sơn màu ấy … chúng ta cũng sơn nửa cầu còn lại"
+    assert check_actor_quote({"evidence": ["S1"], "actor": "chúng ta", "quote": swapped, "text": "x"}, sources)[0][0].startswith("quote_not_in_evidence")
+
+
+def test_background_purpose_not_found_elsewhere_in_passage_is_not_flagged():
+    """Chỉ bắt mục đích bị bê từ câu nguồn khác; mục đích bối cảnh không có trong đoạn thì không báo lỗi."""
+    from app.services.guide_response import check_actor_quote
+    statement = {"evidence": ["S1"], "actor": "chính quyền miền Nam",
+                 "quote": "chính quyền miền Nam đã sơn một nửa cầu thành màu xanh",
+                 "text": "Sau Hiệp định, cầu thành giới tuyến tạm thời để chờ tổng tuyển cử; chính quyền miền Nam sơn nửa cầu màu xanh."}
+    assert check_actor_quote(statement, {"S1": {"content": _L001}}) == []
+
+
+def test_quote_with_one_inserted_word_still_matches_but_paraphrase_does_not():
+    from app.services.guide_response import check_actor_quote
+    src = {"S1": {"content": "Đến giữa năm 1953, Pháp ngày càng rơi vào thế sa lầy trên chiến trường trong khi ở trong nước, "
+                             "nội bộ khủng hoảng triển miên. Chính phủ Pháp đang lúng túng tìm lối thoát."}}
+    near = {"evidence": ["S1"], "actor": "Pháp", "text": "Pháp sa lầy.",
+            "quote": "nước Pháp ngày càng rơi vào thế sa lầy trên chiến trường trong khi ở trong nước, nội bộ khủng hoảng triển miên."}
+    assert check_actor_quote(near, src) == []
+    loose = {**near, "quote": "Pháp thua to trên chiến trường và chính trường rối loạn kéo dài nhiều năm liền"}
+    assert check_actor_quote(loose, src)[0][0].startswith("quote_not_in_evidence")
