@@ -27,6 +27,8 @@ STOP = set("""la cua va cac nhung mot cho trong khi duoc o tai voi de den tu nam
 cung nen boi vi neu hay hoac the theo ve len ra vao sau truoc gi sao nao ai dau bao nhieu hoi nhung cai viec phai rat qua
 the a an of and or to in on at is are was were be been it its this that these those for from by with as did do does why what when where who how which about""".split())
 # từ hỏi/từ chung không mang nội dung (không tính vào độ phủ khái niệm)
+# Danh xưng viết hoa đứng trước tên người ("Mrs Nguyen Thi Diem"): không phải thực thể ngoài kho.
+HONORIFICS = {"mrs", "miss", "mister", "madam", "madame", "sir", "uncle", "aunt", "auntie", "lady"}
 GENERIC_Q = set("""vai tro lich su y nghia dien ke cho biet gioi thieu noi hoi cau hoi tai sao nhu the nao ra sao nhung gi duoc
 role history historical important importance significance happen happened tell explain describe meaning mean whom whose did does
 play played events event story during period time year years was were has have had can could would should please give show list name summarize summarise define compare hay cho toi ban xin vui long january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday""".split())
@@ -164,7 +166,7 @@ class RetrievalIndex:
                  if w[0].isupper() and len(w) > 2 and not re.search(r"[一-鿿]", w)]
         for w in words:
             f = fold(w)
-            if len(f) >= 3 and f not in self.vocab and f not in gl and f not in GENERIC_Q and f not in STOP:
+            if len(f) >= 3 and f not in self.vocab and f not in gl and f not in GENERIC_Q and f not in STOP and f not in HONORIFICS:
                 out.append(w)
         return out
 
@@ -214,7 +216,10 @@ class RetrievalIndex:
         if self.dense is not None and mask.any():
             try:
                 allowed = [self.chunks[i]["chunk_id"] for i in np.flatnonzero(mask)] if flt or restrict_ids is not None else None
+                t_embed = time.perf_counter()
                 scores = self.dense.scores(query, max(k, self.dense_top_k), allowed)
+                # Thời gian mã hoá câu hỏi bằng E5 + truy vấn Chroma, ghi riêng để thấy phần dense trong retrieval_ms.
+                qp["dense_ms"] = round((time.perf_counter() - t_embed) * 1000, 2)
                 comps["dense"] = np.array([scores.get(c["chunk_id"], 0.0) for c in self.chunks], dtype=np.float32)
             except Exception as exc:
                 log.warning("Chroma/E5 truy xuất lỗi (%s). Đang dùng lexical.", type(exc).__name__)
@@ -258,7 +263,7 @@ class RetrievalIndex:
             attributions = [name for name in ("cuc di san", "bao nhan dan", "quan doi nhan dan", "hb4524", "vov5")
                             if name in folded_query]
             article = re.search(r"\b(?:dieu|article)\s+(\d+)\b", folded_query)
-            specific_groups = [alts for key, alts in qp["groups"] if key in {"river_mouth", "paint", "team76"}]
+            specific_groups = [alts for key, alts in qp["groups"] if key in {"river_mouth", "paint", "team76", "effective"}]
             years = set(re.findall(r"\b(?:18|19|20)\d{2}\b", query))
             for i in np.flatnonzero(fused):
                 chunk = self.chunks[i]

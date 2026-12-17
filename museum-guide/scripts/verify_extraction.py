@@ -191,7 +191,7 @@ Nhóm bản trùng (cùng một bức ảnh, khác mã hoá/khung): `{d['duplica
 Trang sách: {d['pages']} · Chunk theo nguồn: {d['chunks_by_source']} · Tổng ảnh: {d['images_total']} · Sự kiện: {d['events_total']} (anchor không khớp OCR: {d['events_anchor_failed']}).
 
 ## 5. Nguồn bổ sung (Genève)
-Xem `knowledge_base/sources.json` và mục "Nguồn tư liệu ngoài" trong `PROJECT_STATUS.md`. **Trung thực về phạm vi:** môi trường phát triển không truy cập được toàn văn 5 URL bắt buộc (máy chủ không nằm trong allowlist); thông tin về điều khoản được xác minh qua trích đoạn từ kết quả tìm kiếm (Wikisource, FRUS, Fordham, CIA Reading Room, Britannica…) và được ghi `partially_verified_via_search_snippets`; DOC005 (UN Peacemaker) chỉ đăng ký metadata (`not_accessed`). Dữ liệu ngoài lưu riêng (`chunks.source_type != BOOK`), không ghi đè nội dung sách. Chưa thu thập nghiên cứu học thuật về di cư 1954–1955.
+Xem `knowledge_base/sources.json` và mục "Nguồn tư liệu ngoài" trong `docs/bao-cao/trien-khai/PROJECT_STATUS.md`. **Trung thực về phạm vi:** môi trường phát triển không truy cập được toàn văn 5 URL bắt buộc (máy chủ không nằm trong allowlist); thông tin về điều khoản được xác minh qua trích đoạn từ kết quả tìm kiếm (Wikisource, FRUS, Fordham, CIA Reading Room, Britannica…) và được ghi `partially_verified_via_search_snippets`; DOC005 (UN Peacemaker) chỉ đăng ký metadata (`not_accessed`). Dữ liệu ngoài lưu riêng (`chunks.source_type != BOOK`), không ghi đè nội dung sách. Chưa thu thập nghiên cứu học thuật về di cư 1954–1955.
 
 {supplement_section(db)}
 

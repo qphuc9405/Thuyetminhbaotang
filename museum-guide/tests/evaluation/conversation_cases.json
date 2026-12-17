@@ -1,0 +1,955 @@
+{
+ "version": 1,
+ "note": "Hội thoại nhiều lượt để đo ngữ cảnh và độ trễ. expect_terms: mọi nhóm phải có ít nhất một cụm (so khớp sau fold, ranh giới từ với cụm Latin). forbid_terms: không được xuất hiện. kind: start/pronoun/followup/more/why/same_zone_switch/topic_change/out_of_kb.",
+ "conversations": [
+  {
+   "id": "C01",
+   "title": "Đại từ thời gian 'lúc đó' sau câu vì sao",
+   "turns": [
+    {
+     "id": "C01-1",
+     "q": "Vì sao cầu Hiền Lương có hai màu sơn?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "cau-hai-mau"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "xanh"
+      ],
+      [
+       "1958",
+       "1959"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C01-2",
+     "q": "Đội sơn cầu của phía Bắc lúc đó có mấy người?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "cau-hai-mau"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "10",
+       "muoi"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "title": "Đổi hiện vật trong cùng khu rồi hỏi 'so với lúc nãy'",
+   "turns": [
+    {
+     "id": "C02-1",
+     "q": "Nửa cầu phía Bắc có bao nhiêu tấm ván?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "450-tam-van"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "450"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C02-2",
+     "q": "So với lúc nãy thì nửa phía Nam có bao nhiêu tấm?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "doi-bo"
+     },
+     "kind": "same_zone_switch",
+     "expect_terms": [
+      [
+       "444"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "title": "Đại từ 'nó' chỉ cột cờ",
+   "turns": [
+    {
+     "id": "C03-1",
+     "q": "Cột cờ đầu tiên ở bờ Bắc cao bao nhiêu mét?",
+     "language": "vi",
+     "context": {
+      "zone_id": "flag",
+      "item_id": "choi-co"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "12"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C03-2",
+     "q": "Năm 1962 nó được dựng lại cao bao nhiêu mét?",
+     "language": "vi",
+     "context": {
+      "zone_id": "flag",
+      "item_id": "choi-co"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "38,6",
+       "38.6"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "title": "Đại từ 'bà ấy', 'ông ấy' qua bốn lượt",
+   "turns": [
+    {
+     "id": "C04-1",
+     "q": "Mẹ Ngô Thị Diệm đã làm gì cho lá cờ ở Hiền Lương?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "me-va-co"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "va"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C04-2",
+     "q": "Bà ấy được phong danh hiệu gì?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "me-va-co"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "anh hung"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C04-3",
+     "q": "Ông Nguyễn Đức Lãng bắt đầu may cờ từ năm nào?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "me-va-co"
+     },
+     "kind": "followup",
+     "expect_terms": [
+      [
+       "1959"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C04-4",
+     "q": "Ông ấy may một lá cờ mất bao lâu?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "me-va-co"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "bay ngay",
+       "7 ngay",
+       "hai ngay ruoi",
+       "2,5 ngay"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "title": "'nó' rồi 'kể kỹ hơn'",
+   "turns": [
+    {
+     "id": "C05-1",
+     "q": "Địa đạo Vịnh Mốc bắt đầu được đào khi nào?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-2",
+      "item_id": "dia-dao"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "1965"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C05-2",
+     "q": "Nó dài bao nhiêu mét?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-2",
+      "item_id": "dia-dao"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "2.034",
+       "2034",
+       "2 034"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C05-3",
+     "q": "Kể kỹ hơn về nó đi.",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-2",
+      "item_id": "dia-dao"
+     },
+     "kind": "more",
+     "expect_terms": [
+      [
+       "cua",
+       "gieng",
+       "ham",
+       "sau"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "title": "Đổi hiện vật cùng chủ đề, 'việc đó'",
+   "turns": [
+    {
+     "id": "C06-1",
+     "q": "Có mấy loại giấy thông hành qua khu phi quân sự?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-1",
+      "item_id": "thong-hanh"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "ba",
+       "3"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C06-2",
+     "q": "Ai kiểm soát việc đó trong khu phi quân sự?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-1",
+      "item_id": "luc-luong"
+     },
+     "kind": "same_zone_switch",
+     "expect_terms": [
+      [
+       "76"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "title": "Đổi khu hẳn: cầu sang tượng đài",
+   "turns": [
+    {
+     "id": "C07-1",
+     "q": "Cầu Hiền Lương bị đánh sập năm nào?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "1967"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C07-2",
+     "q": "Tượng đài Khát vọng thống nhất nằm ở bờ nào sông Bến Hải?",
+     "language": "vi",
+     "context": {
+      "zone_id": "monument"
+     },
+     "kind": "topic_change",
+     "expect_terms": [
+      [
+       "bo nam"
+      ]
+     ],
+     "forbid_terms": [
+      "danh sap"
+     ],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "title": "Đổi chủ đề trong nhà trưng bày: loa sang Hoàng Thị Chẩm",
+   "turns": [
+    {
+     "id": "C08-1",
+     "q": "Chiếc loa lớn nhất ở bờ Bắc có công suất bao nhiêu?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-2",
+      "item_id": "choi-loa"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "500"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C08-2",
+     "q": "Hoàng Thị Chẩm cắm cờ ở căn cứ nào?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-4",
+      "item_id": "hoang-thi-cham"
+     },
+     "kind": "topic_change",
+     "expect_terms": [
+      [
+       "doc mieu"
+      ]
+     ],
+     "forbid_terms": [
+      "500w",
+      "loa"
+     ],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "title": "'Vì sao vậy' sau câu dữ kiện",
+   "turns": [
+    {
+     "id": "C09-1",
+     "q": "Hiệp định đình chỉ chiến sự ở Việt Nam được ký năm nào?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-1",
+      "item_id": "hiep-dinh"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "1954"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C09-2",
+     "q": "Giới tuyến lúc đó có phải là biên giới quốc gia không?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-1",
+      "item_id": "hiep-dinh"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "tam thoi"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C09-3",
+     "q": "Vì sao vậy?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-1",
+      "item_id": "hiep-dinh"
+     },
+     "kind": "why",
+     "expect_terms": [
+      [
+       "tam thoi",
+       "quan su"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "title": "Câu ngoài kho ở lượt 2 (cầu)",
+   "turns": [
+    {
+     "id": "C10-1",
+     "q": "Cầu Hiền Lương do công binh Pháp bắc lại năm 1952 dài bao nhiêu mét?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "178"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C10-2",
+     "q": "Giá vé gửi xe máy ở đó hôm nay là bao nhiêu?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge"
+     },
+     "kind": "out_of_kb",
+     "expect_terms": [],
+     "forbid_terms": [],
+     "answerable": false
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "title": "Câu ngoài kho ở lượt 2 (cờ)",
+   "turns": [
+    {
+     "id": "C11-1",
+     "q": "Lá cờ trên cột cao 38,6 m rộng bao nhiêu mét vuông?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "choi-co"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "134"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C11-2",
+     "q": "Người nào kéo lá cờ đó lên vào sáng ngày 1-1-1963?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "choi-co"
+     },
+     "kind": "out_of_kb",
+     "expect_terms": [],
+     "forbid_terms": [],
+     "answerable": false
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "title": "'Kể kỹ hơn' về bưu thiếp",
+   "turns": [
+    {
+     "id": "C12-1",
+     "q": "Bưu thiếp qua giới tuyến được viết tối đa mấy dòng?",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "buu-thiep"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "5",
+       "nam dong"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C12-2",
+     "q": "Kể kỹ hơn đi.",
+     "language": "vi",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "buu-thiep"
+     },
+     "kind": "more",
+     "expect_terms": [
+      [
+       "1955",
+       "gia dinh",
+       "1960"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "title": "Đổi hiện vật cùng chủ đề, 'vùng đó'",
+   "turns": [
+    {
+     "id": "C13-1",
+     "q": "Căn cứ Dốc Miếu bị chiếm vào ngày nào?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-4",
+      "item_id": "doc-mieu"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "1972"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C13-2",
+     "q": "Sau chiến tranh, người dân vùng đó rà phá được bao nhiêu quả bom mìn?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-4",
+      "item_id": "tai-thiet"
+     },
+     "kind": "same_zone_switch",
+     "expect_terms": [
+      [
+       "150.000",
+       "150 000",
+       "150000"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "title": "Nhà Liên hợp, 'ở đó'",
+   "turns": [
+    {
+     "id": "C14-1",
+     "q": "Nhà Liên hợp từng được dùng để làm gì?",
+     "language": "vi",
+     "context": {
+      "zone_id": "union"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "giao ban",
+       "hop"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C14-2",
+     "q": "Những cuộc họp ở đó có ai giám sát?",
+     "language": "vi",
+     "context": {
+      "zone_id": "union"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "76"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C15",
+   "title": "'Họ' và 'lúc đó' sau Hiệp định Paris",
+   "turns": [
+    {
+     "id": "C15-1",
+     "q": "Đôi đầu tiên rước dâu qua cầu sau năm 1973 là ai?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-4",
+      "item_id": "sum-hop"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "hoang nghi"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C15-2",
+     "q": "Họ rước dâu qua cây cầu nào?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-4",
+      "item_id": "sum-hop"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "hien luong"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C15-3",
+     "q": "Cây cầu mới xây lúc đó dài bao nhiêu mét?",
+     "language": "vi",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-4",
+      "item_id": "sum-hop"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "186"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C16",
+   "title": "EN: same-zone exhibit switch, 'it'",
+   "turns": [
+    {
+     "id": "C16-1",
+     "q": "How many planks did the northern half of the bridge have?",
+     "language": "en",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "450-tam-van"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "450"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C16-2",
+     "q": "Why was it painted in two colours?",
+     "language": "en",
+     "context": {
+      "zone_id": "bridge",
+      "item_id": "cau-hai-mau"
+     },
+     "kind": "same_zone_switch",
+     "expect_terms": [
+      [
+       "blue"
+      ],
+      [
+       "1958",
+       "1959"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C17",
+   "title": "EN: 'they', 'it' about the flagpole",
+   "turns": [
+    {
+     "id": "C17-1",
+     "q": "How tall was the first flagpole on the northern bank?",
+     "language": "en",
+     "context": {
+      "zone_id": "flag",
+      "item_id": "choi-co"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "12"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C17-2",
+     "q": "When did they raise it to 38.6 metres?",
+     "language": "en",
+     "context": {
+      "zone_id": "flag",
+      "item_id": "choi-co"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "1962"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C17-3",
+     "q": "What happened to it in 1967?",
+     "language": "en",
+     "context": {
+      "zone_id": "flag",
+      "item_id": "choi-co"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "destroy",
+       "broke",
+       "brought down",
+       "knocked",
+       "toppled",
+       "fell",
+       "collapse",
+       "hit by a bomb",
+       "bombed"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C18",
+   "title": "EN: out-of-archive question in turn 2",
+   "turns": [
+    {
+     "id": "C18-1",
+     "q": "How long are the Vinh Moc tunnels?",
+     "language": "en",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-2",
+      "item_id": "dia-dao"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "2,034",
+       "2034",
+       "2.034"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C18-2",
+     "q": "Is there a café inside it today, and what does it serve?",
+     "language": "en",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-2",
+      "item_id": "dia-dao"
+     },
+     "kind": "out_of_kb",
+     "expect_terms": [],
+     "forbid_terms": [],
+     "answerable": false
+    }
+   ]
+  },
+  {
+   "id": "C19",
+   "title": "ZH: 它",
+   "turns": [
+    {
+     "id": "C19-1",
+     "q": "贤良桥是哪一年被炸毁的？",
+     "language": "zh",
+     "context": {
+      "zone_id": "bridge"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "1967"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C19-2",
+     "q": "它在1952年重建时有多长？",
+     "language": "zh",
+     "context": {
+      "zone_id": "bridge"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "178"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  },
+  {
+   "id": "C20",
+   "title": "ZH: 当时",
+   "turns": [
+    {
+     "id": "C20-1",
+     "q": "跨分界线的明信片每张最多能写几行字？",
+     "language": "zh",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "thu-tu"
+     },
+     "kind": "start",
+     "expect_terms": [
+      [
+       "5",
+       "五"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    },
+    {
+     "id": "C20-2",
+     "q": "当时是从哪一年开始允许交换明信片的？",
+     "language": "zh",
+     "context": {
+      "zone_id": "museum",
+      "topic_id": "topic-3",
+      "item_id": "thu-tu"
+     },
+     "kind": "pronoun",
+     "expect_terms": [
+      [
+       "1955"
+      ]
+     ],
+     "forbid_terms": [],
+     "answerable": true
+    }
+   ]
+  }
+ ]
+}
