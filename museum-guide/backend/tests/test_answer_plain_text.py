@@ -125,3 +125,29 @@ def test_markdown_only_answer_is_cleaned_without_a_repair_call(client):
         "message": "Giới thiệu cột cờ Hiền Lương", "language": "vi"}).json()
     assert len(client.fake.llm_calls) == 1
     assert result["mode"] == "llm" and result["answer"].startswith("Cột cờ là biểu tượng của khát vọng")
+
+
+def _stream_drafts(obj, lang):
+    import json
+    raw = json.dumps(obj, ensure_ascii=False)
+    return [partial_answer_text(raw[:k], lang) for k in range(1, len(raw) + 1)]
+
+
+def test_streamed_draft_never_shows_then_removes_markdown():
+    obj = {"statements": [
+        {"text": "**Background:** Cầu **Hiền Lương** xây năm 1952 [S1].\n* **Mục đích:** nối hai bờ *sông Bến Hải*.",
+         "sources": ["S1"]},
+        {"text": "### Ý nghĩa\n- Biểu tượng chia cắt [S2].\n1. Nay là di tích.", "sources": ["S2"]}]}
+    drafts = _stream_drafts(obj, "vi")
+    for before, after in zip(drafts, drafts[1:]):
+        assert after.startswith(before), (before, after)  # chỉ có `delta`, không `reset`
+        assert not any(mark in after for mark in ("*", "#", "__", "Background"))
+    assert drafts[-1] == ("Cầu Hiền Lương xây năm 1952.\nMục đích: nối hai bờ sông Bến Hải.\n\n"
+                          "Ý nghĩa\nBiểu tượng chia cắt.\nNay là di tích.")
+
+
+def test_streamed_english_draft_keeps_labels_without_reset():
+    obj = {"statements": [{"text": "* **Purpose:** to link *both* banks [S1].", "sources": ["S1"]}]}
+    drafts = _stream_drafts(obj, "en")
+    assert all(b.startswith(a) for a, b in zip(drafts, drafts[1:]))
+    assert drafts[-1] == "Purpose: to link both banks."
