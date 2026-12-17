@@ -70,7 +70,7 @@ def test_format_rules_are_one_block_in_v2_and_replace_the_old_no_list_style():
     text = build_system_prompt("vi", GUIDE_WORDS[1], min_words=GUIDE_WORDS[0])
     assert text.count("ANSWER FORMAT (for answers") == 1
     flat = _flat(text)
-    assert "`* **Keyword:** `" in flat and "1 to 4 statements" in flat and "1-2 sentences" in flat
+    assert "`* **Keyword:** `" not in flat and "no Markdown" in flat and "1 to 4 statements" in flat and "1-2 sentences" in flat
     assert "about 120-180 words" in flat and "never pad" in flat
     assert "No greeting" in flat and "the application writes the refusal" in flat
     assert "no lists, no headings" not in flat and "At most 180 words" not in flat
@@ -109,7 +109,7 @@ def test_groq_and_ollama_guide_prompts_carry_the_same_format_block(settings):
     assert "\"maxItems\": 6" in system  # schema Ollama cho đủ mở đầu + 4 ý + kết
 
 
-def test_guide_schema_allows_opening_three_bullets_and_closing():
+def test_guide_schema_allows_opening_three_points_and_closing():
     from app.services.guide_response import guide_schema
     from app.services.prompts import GUIDE_MAX_STATEMENTS
     assert GUIDE_MAX_STATEMENTS >= 6
@@ -117,12 +117,12 @@ def test_guide_schema_allows_opening_three_bullets_and_closing():
     assert schema["properties"]["statements"]["maxItems"] == GUIDE_MAX_STATEMENTS
 
 
-def test_format_rules_send_refusals_to_empty_statements_and_allow_fewer_bullets():
+def test_format_rules_send_refusals_to_empty_statements_and_allow_fewer_points():
     flat = " ".join(build_system_prompt("vi").split())
     assert "return empty statements: the application writes the refusal" in flat
     assert "Never write a refusal or a greeting as a statement" in flat
     assert "plain sentences" not in flat
-    assert "use fewer bullets when the passages support fewer points" in flat
+    assert "use fewer points when the passages support fewer ideas" in flat
     assert "3 to 6 statements" in flat
 
 
