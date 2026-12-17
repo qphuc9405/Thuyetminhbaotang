@@ -4,8 +4,6 @@ dist/
 .env
 .env.*
 !.env.example
-backend/data/*.sqlite3
-backend/data/*.sqlite3-*
 __pycache__/
 *.pyc
 museum-guide/data/audio_cache/
@@ -19,3 +17,7 @@ artifacts/
 BUNDLE_ENV.example
 BUNDLE_MANIFEST.json
 museum-guide/data/acceptance/
+
+# Cấu hình Claude Code cục bộ (agents, settings, CLAUDE.md) — không đẩy lên Git
+.claude/
+CLAUDE.md

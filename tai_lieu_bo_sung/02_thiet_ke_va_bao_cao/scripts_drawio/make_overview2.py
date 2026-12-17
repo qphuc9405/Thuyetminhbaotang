@@ -48,15 +48,15 @@ el("top", 510, 12, 590, 58, "banner", fill=C["banner"], title="Hệ thống Tr�
 # ---------- 1. Người dùng ----------
 f, s, cf = C["users"]
 el("b1", 20, 120, 185, 445, "block", f, s, title="Người dùng\nhệ thống", fs=14)
-el("u1", 12, 66, 161, 118, "card", cf, s, lines=["Khách", "tham quan", "(vi / en / zh)"], parent="b1", icon="actor")
-el("u2", 12, 194, 161, 118, "card", cf, s, True, lines=["Nhân viên soát vé", "(dự kiến)"], parent="b1", icon="actor")
-el("u3", 12, 322, 161, 118, "card", cf, s, lines=["Quản trị viên /", "Biên tập viên"], parent="b1", icon="actor")
+el("u1", 12, 96, 161, 118, "card", cf, s, lines=["Khách", "tham quan", "(vi / en / zh)"], parent="b1", icon="actor")
+# Nhân viên soát vé gộp vào Admin (quyết định 06/12/2026).
+el("u3", 12, 262, 161, 118, "card", cf, s, lines=["Admin", "(tối đa 2,", "kiêm soát vé)"], parent="b1", icon="actor")
 
 # ---------- 2. Giao diện ----------
 f, s, cf = C["ui"]
 el("b2", 282, 163, 132, 359, "block", f, s, title="Giao diện\nngười dùng\n(React Frontend)", fs=12)
 el("w1", 10, 112, 112, 44, "card", cf, s, lines=["Web khách"], parent="b2")
-el("w2", 10, 168, 112, 52, "card", cf, s, True, lines=["Web soát vé", "(dự kiến)"], parent="b2")
+el("w2", 10, 168, 112, 52, "card", cf, s, True, lines=["Soát vé QR", "(trong Web Admin)"], parent="b2")
 el("w3", 10, 232, 112, 52, "card", cf, s, True, lines=["Web Admin", "(dự kiến)"], parent="b2")
 
 # ---------- 3. API ----------

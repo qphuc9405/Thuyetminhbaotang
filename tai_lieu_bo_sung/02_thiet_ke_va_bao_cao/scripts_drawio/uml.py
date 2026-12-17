@@ -141,7 +141,7 @@ note(p, "L3 = nội dung 3 ngôn ngữ { vi, en, zh }.<br>needs_source = true �
      120, 1060, 560, 70)
 
 pk4 = package(p, "Mở rộng – bán vé & tài khoản (dự kiến)", 1080, 430, 560, 730, C_PLAN)
-user, _, _ = uml_class(p, "UserAccount", ["+ user_id: str «PK»", "+ email: str", "+ password_hash: str", "+ role: str (khách | admin | soát vé)", "+ created_at: datetime"],
+user, _, _ = uml_class(p, "UserAccount", ["+ user_id: str «PK»", "+ email: str", "+ password_hash: str", "+ role: str (visitor | admin, tối đa 2 admin)", "+ created_at: datetime"],
                        x=20, y=46, parent=pk4, col=C_PLAN, stereo="entity", dashed=True)
 ttype, _, _ = uml_class(p, "TicketType", ["+ type_id: str «PK»", "+ name: str", "+ price: int", "+ valid_days: int"], x=330, y=300, parent=pk4, col=C_PLAN,
                         stereo="entity", dashed=True)

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vĩ tuyến 17 | Đăng nhập (mockup)</title>
+<style>
+:root{
+  --ink:#17382f;--muted:#6b7a70;--paper:#fbf8f0;--line:#e1ddcf;--field:#f3f0e6;
+  --green:#1a4b37;--green-deep:#0f2e24;--gold:#d4b46e;--gold-ink:#8b6a2c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--green-deep);color:var(--ink);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-decoration:none}
+.serif{font-family:Georgia,"Times New Roman","DejaVu Serif",serif}
+
+/* ===== scene ===== */
+.scene{position:relative;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(420px,1fr);overflow:hidden}
+.photo{position:absolute;inset:0;background:url(toan-canh.jpg) 62% 45%/cover no-repeat;transform:scale(1.03)}
+.veil{position:absolute;inset:0;background:
+  linear-gradient(90deg,#0c2a20f0 0%,#0f3226c7 28%,#0f322640 50%,#0f322626 70%,#0f322659 100%),
+  linear-gradient(180deg,#0c2a2066 0%,transparent 30%,transparent 65%,#0c2a20d9 100%)}
+
+/* top bar */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:28px clamp(24px,4.5vw,72px)}
+.brand{display:flex;align-items:center;gap:12px;color:#f4ead0}
+.brand .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid #d4b46e88;background:#0f2e24a6;color:var(--gold);backdrop-filter:blur(6px)}
+.brand .mark svg{width:21px;height:21px}
+.brand strong{display:block;font-family:Georgia,serif;font-size:23px;font-weight:600;letter-spacing:.01em}
+.brand small{display:block;font-size:10.5px;letter-spacing:.16em;color:#c9d3bd;text-transform:uppercase;margin-top:2px}
+.top-actions{display:flex;gap:10px;align-items:center}
+.chip-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;border:1px solid #ffffff3d;background:#0f2e2499;color:#f1ead6;font-size:12.5px;backdrop-filter:blur(8px)}
+.chip-btn.lang b{color:var(--gold);font-weight:700}
+.chip-btn svg{width:15px;height:15px}
+
+/* story (left) */
+.story{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:140px clamp(24px,4.5vw,72px) 56px;color:#f6efda}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
+.story h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(40px,4.3vw,70px);line-height:1.08;margin:18px 0 20px;white-space:nowrap;text-shadow:0 2px 24px #0006}
+.story h1 em{color:var(--gold);font-style:italic}
+.story p.lead{max-width:440px;font-size:15px;line-height:1.75;color:#dfe6d6;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.fact{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;border-radius:16px;background:#0f2e2480;border:1px solid #ffffff26;backdrop-filter:blur(10px)}
+.fact .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#d4b46e26;color:var(--gold)}
+.fact strong{display:block;font-size:14px;color:#fff8e6}
+.fact span{display:block;font-size:11.5px;color:#c4cfbd;margin-top:1px}
+.caption{display:flex;align-items:center;gap:8px;margin-top:40px;font-size:11.5px;color:#c4cfbdcc;letter-spacing:.04em}
+.caption svg{width:14px;height:14px;color:var(--gold)}
+
+/* form side */
+.form-side{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;padding:120px clamp(24px,4vw,64px) 48px}
+.card{width:100%;max-width:440px;background:var(--paper);border-radius:28px;padding:34px 36px 28px;box-shadow:0 30px 80px #04140ecc,0 0 0 1px #ffffff40 inset;position:relative}
+.card::before{content:"";position:absolute;left:36px;right:36px;top:0;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--gold),#e9cf8f 50%,var(--gold))}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:14px;background:#ece8db;position:relative}
+.tabs button{all:unset;cursor:pointer;text-align:center;padding:10px 0;font-size:13.5px;font-weight:600;color:#6b7a70;border-radius:10px;position:relative;z-index:1;transition:color .2s}
+.tabs button.on{color:var(--green)}
+.tabs .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);background:#fff;border-radius:10px;box-shadow:0 2px 8px #17382f1f;transition:transform .25s ease}
+.tabs.reg .pill{transform:translateX(100%)}
+.card h2{font-family:Georgia,serif;font-weight:500;font-size:32px;margin:26px 0 6px;letter-spacing:-.005em}
+.card .sub{margin:0 0 24px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+.field{display:block;margin-bottom:16px}
+.field>span{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;margin-bottom:7px;color:#2b4a3d}
+.field>span small{font-weight:400;color:#8a9488;font-size:11.5px}
+.inp{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border-radius:14px;background:var(--field);border:1.5px solid transparent;transition:border-color .15s,background .15s,box-shadow .15s}
+.inp svg{color:#7f8c80}
+.inp input{all:unset;flex:1;min-width:0;font-size:14.5px;color:var(--ink)}
+.inp input::placeholder{color:#9aa39a}
+.inp.focus{background:#fff;border-color:#2f6a4f;box-shadow:0 0 0 4px #2f6a4f1f}
+.inp.focus svg{color:#2f6a4f}
+.inp .eye{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#7f8c80}
+.strength{display:flex;gap:5px;margin-top:8px}
+.strength i{flex:1;height:4px;border-radius:4px;background:#e2ddce}
+.strength i.ok{background:#3f8a63}
+.hint{font-size:11.5px;color:#8a9488;margin:6px 2px 0;display:flex;gap:6px;align-items:center}
+.hint svg{width:13px;height:13px}
+.only-reg{display:none}
+.reg .only-reg{display:block}
+.reg .only-login{display:none}
+.primary{all:unset;cursor:pointer;box-sizing:border-box;width:100%;height:52px;margin-top:10px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(180deg,#22593f,#1a4b37);box-shadow:0 10px 24px #1a4b3740,0 1px 0 #ffffff26 inset}
+.primary svg{width:18px;height:18px}
+.switch{text-align:center;font-size:13px;color:var(--muted);margin:20px 0 0}
+.switch a{color:var(--green);font-weight:700;border-bottom:1.5px solid var(--gold)}
+.divider{height:1px;background:var(--line);margin:22px 0 16px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11.5px;color:#8a9488}
+.foot .demo{display:flex;gap:6px;align-items:center}
+.foot .demo svg{width:13px;height:13px;color:var(--gold-ink)}
+.foot a{display:inline-flex;align-items:center;gap:5px;color:#4b6455;font-weight:600}
+.foot a svg{width:13px;height:13px}
+
+.mini-facts{display:none;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px auto 0;max-width:520px}
+.mini-facts span{display:inline-flex;gap:7px;align-items:center;font-size:12px;color:#4b6455;padding:8px 12px;border-radius:999px;background:#efebdf}
+.mini-facts svg{width:14px;height:14px;color:var(--gold-ink)}
+
+/* ===== tablet ===== */
+@media (max-width:1023px){
+  .scene{grid-template-columns:1fr;grid-template-rows:auto 1fr;background:var(--paper)}
+  .photo{bottom:auto;height:min(56vh,560px);transform:none}
+  .veil{bottom:auto;height:min(56vh,560px);background:linear-gradient(180deg,#0c2a20b3 0%,#0f322659 28%,#0c2a20cc 62%,#0c2a20 100%)}
+  .story{padding:120px 48px 120px;min-height:min(56vh,560px);justify-content:flex-end;text-align:center;align-items:center}
+  .story h1{white-space:normal;font-size:clamp(38px,6.2vw,58px);margin:14px 0 14px}
+  .story h1 br.d{display:none}
+  .story p.lead{font-size:14.5px}
+  .facts,.caption{display:none}
+  .form-side{padding:0 32px 56px;margin-top:-92px;align-items:flex-start}
+  .card{max-width:520px;box-shadow:0 24px 60px #0c2a2033,0 0 0 1px #e8e3d4}
+  .mini-facts{display:flex}
+}
+
+/* ===== phone ===== */
+@media (max-width:639px){
+  .photo,.veil{height:300px}
+  .veil{background:linear-gradient(180deg,#0c2a20b3 0%,#0c2a2066 30%,#0c2a20d9 66%,#0c2a20 100%)}
+  .topbar{padding:max(18px,env(safe-area-inset-top)) 16px 0}
+  .brand .mark{width:36px;height:36px;border-radius:10px}
+  .brand strong{font-size:19px}
+  .brand small{font-size:9px;letter-spacing:.12em}
+  .chip-btn{height:34px;padding:0 11px;font-size:12px}
+  .chip-btn .txt{display:none}
+  .story{padding:96px 20px 60px;min-height:300px;text-align:left;align-items:flex-start}
+  .eyebrow{font-size:9.5px;letter-spacing:.16em}
+  .eyebrow::before{width:18px}
+  .story h1{font-size:34px;margin:10px 0 0;line-height:1.1}
+  .story p.lead{display:none}
+  .form-side{padding:0 0 28px;margin-top:-34px}
+  .card{max-width:none;border-radius:28px 28px 0 0;padding:14px 20px 22px;box-shadow:0 -10px 30px #0c2a2033}
+  .card::before{left:50%;right:auto;width:44px;transform:translateX(-50%);top:8px;height:4px;border-radius:4px;background:#d8d2c0}
+  .tabs{margin-top:14px}
+  .card h2{font-size:27px;margin-top:22px}
+  .card .sub{font-size:13px;margin-bottom:20px}
+  .inp{height:52px}
+  .inp input{font-size:16px} /* tránh iOS tự zoom */
+  .mini-facts{padding:0 16px;margin-top:18px}
+  .foot{flex-direction:column-reverse;align-items:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <div class="photo" role="img" aria-label="Toàn cảnh khu di tích đôi bờ Hiền Lương – Bến Hải"></div>
+  <div class="veil"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 8 5H4z"/></svg></span>
+      <span><strong>Vĩ tuyến 17</strong><small>Di sản số</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="chip-btn lang" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg><b>VI</b></a>
+      <a class="chip-btn" href="#"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg><span class="txt">Cổng quản trị</span></a>
+    </div>
+  </header>
+
+  <section class="story">
+    <span class="eyebrow">Hiền Lương – Bến Hải</span>
+    <h1>Một hành trình.<br class="d"> Những câu chuyện<br class="d"> <em>còn mãi.</em></h1>
+    <p class="lead">Khám phá năm khu di tích đôi bờ vĩ tuyến 17, lắng nghe thuyết minh và hỏi đáp cùng hướng dẫn viên ảo.</p>
+    <div class="facts">
+      <div class="fact"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><div><strong>5 khu di tích</strong><span>Cầu, cột cờ, tượng đài…</span></div></div>
+      <div class="fact"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><div><strong>Thuyết minh</strong><span>Tiếng Việt · English · 中文</span></div></div>
+      <div class="fact"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><div><strong>Vé điện tử</strong><span>Mỗi lượt 5 phút</span></div></div>
+    </div>
+    <div class="caption"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>Toàn cảnh đôi bờ Hiền Lương – Bến Hải: cầu, cột cờ, nhà trưng bày, tượng đài</div>
+  </section>
+
+  <section class="form-side">
+    <div style="width:100%;max-width:520px">
+    <div class="card" id="card">
+      <div class="tabs" id="tabs" role="tablist">
+        <span class="pill"></span>
+        <button class="on" data-m="login" role="tab">Đăng nhập</button>
+        <button data-m="reg" role="tab">Tạo tài khoản</button>
+      </div>
+
+      <h2><span class="only-login">Chào mừng trở lại</span><span class="only-reg">Bắt đầu hành trình</span></h2>
+      <p class="sub"><span class="only-login">Đăng nhập để xem vé và tiếp tục chuyến tham quan của bạn.</span><span class="only-reg">Một tài khoản giữ vé, lượt tham quan và hành trình của bạn.</span></p>
+
+      <form onsubmit="return false">
+        <label class="field"><span>Email</span>
+          <div class="inp focus" id="f-email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><input type="email" placeholder="ban@example.com" value="khach.thamquan@example.com"></div>
+        </label>
+        <label class="field"><span>Mật khẩu <small class="only-reg">Ít nhất 10 ký tự</small></span>
+          <div class="inp"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input type="password" value="matkhau-demo-123"><button class="eye" type="button" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div class="strength only-reg"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i></i></div>
+        </label>
+        <label class="field only-reg"><span>Nhập lại mật khẩu</span>
+          <div class="inp"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><input type="password" value="matkhau-demo-123"></div>
+        </label>
+        <p class="hint only-login"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Không chia sẻ mật khẩu với người khác.</p>
+        <button class="primary" type="submit"><span class="only-login">Đăng nhập</span><span class="only-reg">Tạo tài khoản</span><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      </form>
+
+      <p class="switch"><span class="only-login">Lần đầu đến đây? <a href="#" data-go="reg">Tạo tài khoản</a></span><span class="only-reg">Đã có tài khoản? <a href="#" data-go="login">Đăng nhập</a></span></p>
+      <div class="divider"></div>
+      <div class="foot">
+        <span class="demo"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>Thanh toán và thời lượng vé đang ở chế độ mô phỏng</span>
+      </div>
+    </div>
+    <div class="mini-facts">
+      <span><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>5 khu di tích</span>
+      <span><svg viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>Thuyết minh vi · en · zh</span>
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Mỗi lượt 5 phút</span>
+    </div>
+    </div>
+  </section>
+</main>
+<script>
+const card=document.getElementById('card'),tabs=document.getElementById('tabs');
+function mode(m){card.classList.toggle('reg',m==='reg');tabs.classList.toggle('reg',m==='reg');
+  tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
+tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();mode(a.dataset.go)});
+document.querySelectorAll('.inp input').forEach(i=>{i.onfocus=()=>{document.querySelectorAll('.inp').forEach(x=>x.classList.remove('focus'));i.parentElement.classList.add('focus')}});
+if(location.hash==='#dang-ky')mode('reg');
+</script>
+</body>
+</html>

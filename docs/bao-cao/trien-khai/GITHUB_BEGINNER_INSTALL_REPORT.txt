@@ -1,0 +1,52 @@
+KIỂM TRA CÀI ĐẶT CHO NGƯỜI TẢI GITHUB — 01/12/2026
+
+TRƯỚC KHI SỬA
+GitHub chỉ có kho nền 683 đoạn, không có kho đang chạy và một ảnh thứ 66.
+setup-online gọi MongoDB trước bước tải model; máy chưa cài MongoDB bị kẹt.
+Bash 3/macOS lỗi PIDS[@]: unbound variable khi setup thoát với mảng PID rỗng.
+Test bảo mật gọi Git bắt buộc, không chạy được từ Download ZIP không có .git.
+MongoDB server chưa bao giờ được nhúng trong ZIP; trước đây hướng dẫn chưa đủ rõ.
+
+ĐÃ SỬA
+Xuất snapshot kiến thức riêng lên Git: 57 nguồn, 877 đoạn tổng, 66 ảnh,
+260 trang. Xóa toàn bộ chat_messages/narrations rồi VACUUM; không có bảng
+người dùng, phiên, vé. Giữ kho nền riêng cho regression tests. Template dùng
+đường dẫn tương đối tới snapshot; 812 đoạn đủ điều kiện dựng chỉ mục.
+Chép ảnh cổng cầu 2010 vào đường dẫn public tracked, giữ nguồn/chú thích.
+setup-online tự tạo .env khi thiếu, không ghi đè cấu hình đã có; chuẩn bị
+thư viện/model/vector không phụ thuộc MongoDB. Kiểm tra backend đã dừng trước
+khi dựng vector. Tái sử dụng model đầy đủ sẵn có; chỉ tải phần còn thiếu.
+Sửa xử lý mảng rỗng cho Bash 3. Kiểm tra bí mật hỗ trợ cả thư mục không có Git.
+Gói bàn giao giữ symlink nguồn đúng như Git archive, bổ sung các ảnh kho cần,
+xóa lịch sử thuyết minh/chat khỏi snapshot. Không phân phối binary MongoDB.
+compose.mongodb.yml dùng mongo:8.0, loopback 27018, volume bền vững,
+healthcheck mongosh. Native MongoDB vẫn là lựa chọn khác với URI 27017.
+README hướng dẫn WSL/macOS/Ubuntu, phần mềm nền, Download ZIP/clone, .env/key,
+MongoDB, setup, chạy, admin, thử vé, dừng/mở lại và lỗi thường gặp.
+
+KIỂM CHỨNG THỰC TẾ
+Tạo thư mục nguồn riêng không có .git, .env cũ, node_modules; giữ đúng 4
+symlink như Git archive. Cài requirements thật trong venv Python 3.12 mới;
+npm ci thật; model E5/Piper tái dùng từ máy, không tải lại model từ đầu.
+setup-online chạy thành công khi MongoDB URI thử nghiệm chưa có dịch vụ,
+dựng 812 vector; chạy lại idempotent với 0 upsert và exit code 0.
+run.sh run-online chạy với MongoDB native riêng cổng 27119 và DB hoàn toàn
+mới, frontend15173/backend18077 để không ảnh hưởng hệ thống chính.
+CLI tạo admin thành công. 12 kiểm tra HTTP qua frontend proxy đạt: cookie
+HttpOnly, chặn khách chưa có lượt, đơn pending trong admin, decode QR thật,
+thanh toán demo, đồng bộ trạng thái, cấp đúng 300 giây, 5 khu, ảnh thứ66,
+RAG search, reset hành trình không reset vé, 3 video range playback.
+224 test backend đạt, gồm RUN_MONGO_TESTS=1 dùng MongoDB thật.
+79 test frontend đạt; TypeScript/Vite build đạt.
+
+GIỚI HẠN
+Docker chưa cài trên máy kiểm thử: đã kiểm YAML, loopback port, volume và
+healthcheck; chưa chạy container mongo:8.0. Chưa chạy trực tiếp Windows/Ubuntu.
+Mẫu CLI Docker/WSL/native dẫn nguồn tài liệu chính thức trong README.
+Không dùng key cá nhân ở bản test: không đánh giá lại suy luận cloud ở đợt này.
+Máy nhận cần tự cài MongoDB hoặc Docker, Python/Node và tự điền API key.
+MongoDB schema/index tự tạo; dữ liệu tài khoản/vé bắt đầu mới, không có dữ liệu
+người dùng tác giả. Không có mật khẩu admin mặc định. Đây là cấu hình local demo.
+
+BẰNG CHỨNG CỤC BỘ (KHÔNG ĐƯA LÊN GIT)
+museum-guide/data/imports/workspace-qa/github-install/

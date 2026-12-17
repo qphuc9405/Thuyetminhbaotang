@@ -196,7 +196,7 @@ p = Page("Lớp 3 – Phiên chat & mở rộng", 1720, 960)
 title(p, "Biểu đồ lớp (3/3) – Phiên chat, cache giọng đọc và phần mở rộng", "Nhóm tài khoản / vé điện tử là thiết kế dự kiến (viền nét đứt), chưa có trong mã nguồn.")
 k = grid(p, [
     [S("msg", "ChatMessage", ["+ id: int «PK»", "+ session_id: str", "+ role: user | assistant", "+ content: text", "+ language: str", "+ created_at"], col=C_SES),
-     S("user", "UserAccount", ["+ user_id: str «PK»", "+ email: str", "+ password_hash: str", "+ role: khách | admin | soát vé", "+ created_at"], col=C_PLAN, dashed=True),
+     S("user", "UserAccount", ["+ user_id: str «PK»", "+ email: str", "+ password_hash: str", "+ role: visitor | admin (tối đa 2)", "+ created_at"], col=C_PLAN, dashed=True),
      S("ttype", "TicketType", ["+ type_id: str «PK»", "+ name: str", "+ price: int", "+ valid_days: int"], col=C_PLAN, dashed=True)],
     [S("narr", "Narration", ["+ audio_id: str «PK» (hash)", "+ language: str", "+ voice_id: str", "+ path: str (mp3)", "+ status: str"], col=C_SES),
      S("order", "TicketOrder", ["+ order_id: str «PK»", "+ user_id «FK»", "+ total: int", "+ status: str", "+ created_at"], col=C_PLAN, dashed=True),

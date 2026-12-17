@@ -28,6 +28,8 @@ const D = {
   listenNarration: { vi: 'Nghe thuyết minh', en: 'Listen to the narration', zh: '收听解说' },
   chatDisclaimer: { vi: 'Trợ lý trả lời dựa trên tư liệu đã kiểm chứng; xem nguồn ở cuối mỗi câu trả lời.', en: 'The assistant answers from verified sources; see the sources at the end of each answer.', zh: '助手根据已核实的资料回答；请查看每个回答末尾的来源。' },
   tryAgain: { vi: 'Thử lại', en: 'Try again', zh: '再试一次' },
+  rateLimited: { vi: 'Trợ lý đang nhận nhiều câu hỏi cùng lúc nên chưa trả lời kịp. Bạn đợi một chút rồi hỏi lại nhé.', en: 'The assistant is receiving many questions right now. Please wait a moment and ask again.', zh: '助手此刻收到的问题较多，请稍等片刻再提问。' },
+  tryAgainIn: { vi: 'Thử lại sau {s} giây', en: 'Try again in {s} s', zh: '{s} 秒后可重试' },
   feedbackUp: { vi: 'Câu trả lời hữu ích', en: 'Helpful answer', zh: '回答有帮助' },
   feedbackDown: { vi: 'Câu trả lời chưa tốt', en: 'Not a good answer', zh: '回答不够好' },
   feedbackThanks: { vi: 'Cảm ơn bạn đã góp ý!', en: 'Thanks for your feedback!', zh: '感谢您的反馈！' },
@@ -53,11 +55,13 @@ const D = {
   voiceInput: { vi: 'Nhập bằng giọng nói', en: 'Speak your question', zh: '语音输入' },
   send: { vi: 'Gửi câu hỏi', en: 'Send', zh: '发送' },
   searching: { vi: 'Đang soạn câu trả lời từ tư liệu…', en: 'Preparing an answer from the archive…', zh: '正在根据资料生成回答…' },
+  drafting: { vi: 'Đang viết… nguồn trích dẫn sẽ được kiểm tra khi viết xong', en: 'Writing… citations will be checked once the answer is complete', zh: '正在撰写……写完后将核对引用来源' },
   chatError: { vi: 'Chưa kết nối được kho tư liệu museum-guide. Hãy chạy backend museum-guide và thử lại.', en: 'Could not reach the museum-guide archive. Please start the museum-guide backend and try again.', zh: '无法连接museum-guide资料库。请启动museum-guide后端后重试。' },
   sources: { vi: 'Nguồn', en: 'Sources', zh: '来源' },
   sourcesFull: { vi: 'Nguồn tư liệu', en: 'Sources', zh: '资料来源' },
   suggestions: { vi: 'Gợi ý câu hỏi', en: 'Try asking', zh: '推荐问题' },
   chatHistory: { vi: 'Hội thoại', en: 'Conversation', zh: '对话' },
+  chatHistoryAt: { vi: 'Hội thoại tại {x}', en: 'Conversation at {x}', zh: '在{x}的对话' },
   clearChat: { vi: 'Xoá hội thoại', en: 'Clear conversation', zh: '清除对话' },
   imagesInAnswer: { vi: 'Ảnh tư liệu liên quan – chạm để xem lớn', en: 'Related archive photos – tap to enlarge', zh: '相关档案照片——点击放大' },
   askAssistant: { vi: 'Hỏi trợ lý', en: 'Ask the guide', zh: '问讲解员' },
@@ -112,7 +116,7 @@ const D = {
   mapPlaces: { vi: 'Địa điểm', en: 'Places', zh: '地点' },
   homeHello: { vi: 'Xin chào!', en: 'Hello!', zh: '您好！' },
   homeIntro: { vi: 'Nghe giới thiệu tổng quan khu di tích', en: 'Hear an introduction to the site', zh: '收听遗址总体介绍' },
-  // = home.description trong docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md
+  // = home.description trong docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md
   homeIntroText: {
     vi: 'Chào mừng bạn đến Khu di tích quốc gia đặc biệt Đôi bờ Hiền Lương – Bến Hải. Theo Hiệp định Genève ký tháng 7 năm 1954, sông Bến Hải ở vĩ tuyến 17 trở thành giới tuyến quân sự tạm thời, hai bên bờ là khu phi quân sự rộng không quá 5 km mỗi bên. Giới tuyến được dự định chỉ tồn tại tạm thời, nhưng hai miền đã chia cắt hơn hai mươi năm, cho đến ngày thống nhất 30/4/1975. Ngày nay, cầu Hiền Lương là trục nối Kỳ đài ở bờ Bắc với Tượng đài Khát vọng thống nhất ở bờ Nam. Hãy chọn một địa điểm trên bản đồ để nghe câu chuyện của từng nơi.',
     en: 'Welcome to the Hien Luong – Ben Hai Special National Relic Site. Under the Geneva Agreement signed in July 1954, the Ben Hai River at the 17th parallel became a provisional military demarcation line, with a demilitarized zone of no more than 5 km on each bank. The line was meant to be temporary, yet the two halves of the country stayed divided for more than twenty years, until reunification on 30 April 1975. Today, Hien Luong Bridge links the Flag Tower on the north bank with the Aspiration for Reunification Monument on the south bank. Choose a place on the map to hear its story.',
@@ -149,7 +153,6 @@ const D = {
   relatedItems: { vi: 'Mục tham quan liên quan', en: 'Related exhibit entries', zh: '相关参观条目' },
   topicsNav: { vi: 'Hành trình tham quan', en: 'Visit journey', zh: '参观路线' },
   roomHint: { vi: 'Chạm vào một chủ đề hoặc hiện vật để bắt đầu', en: 'Tap a topic or an exhibit to begin', zh: '点击一个主题或展品开始参观' },
-  roomGreeting: { vi: 'Chào mừng bạn đến Nhà trưng bày Vĩ tuyến 17! Phòng được chia thành bốn chủ đề theo dòng lịch sử, từ Hiệp định Genève năm 1954 đến ngày giải phóng Quảng Trị năm 1972. Hãy chạm vào một chủ đề để bắt đầu nhé.', en: 'Welcome to the 17th Parallel Exhibition Hall! The room is divided into four topics in historical order, from the 1954 Geneva Agreement to the liberation of Quang Tri in 1972. Tap a topic to begin.', zh: '欢迎来到十七度线展厅！展厅按历史顺序分为四个主题，从1954年日内瓦协定到1972年广治解放。请点击一个主题开始参观。' },
   backRoom: { vi: 'Về phòng trưng bày', en: 'Back to the hall', zh: '返回展厅' },
   itemsOfTopic: { vi: 'Hiện vật trong chủ đề', en: 'Exhibits in this topic', zh: '本主题展品' },
   needsSource: { vi: 'Cần bổ sung nguồn', en: 'Source needed', zh: '需补充来源' },
@@ -160,8 +163,59 @@ const D = {
   enterTopic: { vi: 'Vào chủ đề', en: 'Enter topic', zh: '进入主题' },
   itemOf: { vi: '{a}/{b}', en: '{a}/{b}', zh: '{a}/{b}' },
   introTitle: { vi: 'Tượng Chủ tịch Hồ Chí Minh', en: 'Statue of President Ho Chi Minh', zh: '胡志明主席雕像' },
+  // Trang khu "trợ lý ảo toàn màn hình" (Cầu, Kỳ đài, Tượng đài, Nhà Liên hợp)
+  bankRiver: { vi: 'Bờ sông Bến Hải', en: 'Ben Hai riverbank', zh: '边海河畔' },
+  bankNorth: { vi: 'Bờ Bắc', en: 'North bank', zh: '北岸' },
+  bankSouth: { vi: 'Bờ Nam', en: 'South bank', zh: '南岸' },
+  listenZone: { vi: 'Nghe thuyết minh khu này', en: 'Listen to this area', zh: '收听本区解说' },
+  toolMap: { vi: 'Bản đồ', en: 'Map', zh: '地图' },
+  toolListen: { vi: 'Nghe', en: 'Listen', zh: '收听' },
+  toolZoom: { vi: 'Phóng to', en: 'Expand', zh: '全屏' },
+  toolSound: { vi: 'Âm thanh', en: 'Sound', zh: '声音' },
+  nextShort: { vi: 'Điểm tiếp: {x}', en: 'Next: {x}', zh: '下一站：{x}' },
+  zoneMenu: { vi: 'Tư liệu của khu', en: 'Area resources', zh: '本区资料' },
+  railPhotos: { vi: 'Ảnh tư liệu', en: 'Archive photos', zh: '档案图片' },
+  railBackMap: { vi: 'Về bản đồ', en: 'Back to map', zh: '回到地图' },
+  account: { vi: 'Tài khoản', en: 'Account', zh: '账户' },
+  accountProfile: { vi: 'Thông tin cá nhân', en: 'Personal information', zh: '个人信息' },
+  accountTickets: { vi: 'Vé & lượt còn lại', en: 'Tickets & remaining visits', zh: '门票与剩余次数' },
+  accountReplay: { vi: 'Xem lại lời chào & video', en: 'Replay the welcome & video', zh: '重看欢迎词与视频' },
+  accountAdmin: { vi: 'Bảng quản trị', en: 'Admin panel', zh: '管理面板' },
+  logout: { vi: 'Đăng xuất', en: 'Sign out', zh: '退出登录' },
+  accountTimeLeft: { vi: 'Còn {x}', en: '{x} left', zh: '剩余 {x}' },
+  meterActive: { vi: 'Lượt đang sử dụng', en: 'Current visit', zh: '当前参观' },
+  meterLeft: { vi: 'Thời gian còn lại', en: 'Time left', zh: '剩余时间' },
+  meterPercent: { vi: 'Phần trăm thời gian còn lại', en: 'Percentage of time left', zh: '剩余时间百分比' },
+  meterSummary: { vi: '{p}% thời gian · Còn {n} lượt dự phòng hôm nay', en: '{p}% of time · {n} spare visits left today', zh: '剩余 {p}% 时间 · 今天还有 {n} 次备用参观' },
+  meterEndSoon: { vi: 'Lượt tham quan sắp kết thúc.', en: 'Your visit is about to end.', zh: '参观即将结束。' },
+  meterUnderMinute: { vi: 'Bạn còn dưới một phút tham quan.', en: 'Less than a minute of your visit is left.', zh: '参观时间已不足一分钟。' },
+  meterAutoNext: { vi: 'Lượt tiếp theo sẽ tự động được sử dụng.', en: 'Your next visit will start automatically.', zh: '下一次参观将自动开始。' },
+  meterBackToTickets: { vi: 'Bạn sẽ trở về trang vé khi hết giờ.', en: 'You will return to the tickets page when time is up.', zh: '时间结束后将返回门票页面。' },
+  meterIdle: { vi: 'Chưa bắt đầu lượt tham quan', en: 'No visit started yet', zh: '尚未开始参观' },
+  progressSaveFail: { vi: 'Không lưu được tiến độ tham quan. Hãy kiểm tra kết nối và thử lại.', en: 'Could not save your visit progress. Please check your connection and try again.', zh: '无法保存参观进度。请检查网络连接后重试。' },
+  meterAdmin: { vi: 'Quyền quản trị · không giới hạn lượt', en: 'Admin access · unlimited visits', zh: '管理员权限 · 不限次数' },
+  // Nhà trưng bày dạng trợ lý ảo toàn màn hình
+  galleryHall: { vi: 'Gian trưng bày', en: 'Exhibition hall', zh: '展厅' },
+  insideHall: { vi: 'Nhà trưng bày · Bên trong', en: 'Exhibition hall · Inside', zh: '展厅 · 内部' },
+  fourTopics: { vi: 'Bốn chủ đề trưng bày', en: 'Four exhibition themes', zh: '四个展览主题' },
+  topicOfN: { vi: 'Chủ đề {a}/{b}', en: 'Topic {a}/{b}', zh: '主题 {a}/{b}' },
+  listenTopicStory: { vi: 'Nghe câu chuyện chủ đề', en: 'Listen to the topic story', zh: '收听主题故事' },
+  listenStory: { vi: 'Nghe câu chuyện', en: 'Listen to the story', zh: '收听故事' },
+  askExhibit: { vi: 'Hỏi về hiện vật', en: 'Ask about this exhibit', zh: '询问此展品' },
+  photoCount: { vi: '{x} ảnh tư liệu', en: '{x} archive photos', zh: '{x}张档案照片' },
+  sourcePending: { vi: 'Đang bổ sung nguồn', en: 'Sources being added', zh: '来源补充中' },
+  noPhotoYet: { vi: 'Chưa có ảnh tư liệu', en: 'No archive photo yet', zh: '暂无档案照片' },
+  partlyUnsourced: { vi: 'Một phần chưa đủ nguồn', en: 'Partly unsourced', zh: '部分内容来源不足' },
+  morePhotos: { vi: '+{x} ảnh', en: '+{x} photos', zh: '+{x}张' },
+  moreSources: { vi: '+{x} nguồn', en: '+{x} sources', zh: '+{x}个来源' },
+  mainHall: { vi: 'Gian chính', en: 'Main hall', zh: '主厅' },
+  backToExhibit: { vi: 'Quay lại hiện vật', en: 'Back to the exhibit', zh: '返回展品' },
+  showChat: { vi: 'Xem hội thoại ({x})', en: 'Show conversation ({x})', zh: '查看对话（{x}）' },
+  hallPhotosNote: { vi: 'Ảnh ở gian khánh tiết và ảnh đại diện của bốn chủ đề.', en: 'Photos from the reception hall and the cover photo of each of the four themes.', zh: '礼宾厅照片及四个主题的代表照片。' },
 } as const;
 
+/** Bảng dịch phần bảo tàng (xuất cho test kiểm tra đủ vi/en/zh). */
+export const DICT = D;
 export type Key = keyof typeof D;
 export const KEYS = Object.keys(D) as Key[];
 
@@ -179,7 +233,7 @@ export function pick<T>(m: Partial<Record<Lang, T>> | null | undefined, lang: La
 
 export type ZoneText = { title: Record<Lang, string>; short: Record<Lang, string>; description: Record<Lang, string>; highlights: Record<Lang, string[]> };
 
-// Nguyên văn từ docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md (title, short, description, highlights) – không tự dịch lại.
+// Nguyên văn từ docs/frontend/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md (title, short, description, highlights) – không tự dịch lại.
 export const ZONE_TEXT: Record<ZoneId, ZoneText> = {
   bridge: {
     title: { vi: 'Cầu Hiền Lương', en: 'Hien Luong Bridge', zh: '贤良桥' },
@@ -191,7 +245,7 @@ export const ZONE_TEXT: Record<ZoneId, ZoneText> = {
     title: { vi: 'Nhà trưng bày Vĩ tuyến 17', en: '17th Parallel Exhibition Hall', zh: '十七度线展厅' },
     short: { vi: 'Tư liệu, hiện vật về hơn hai mươi năm giới tuyến', en: 'Documents and artefacts from two decades of division', zh: '二十余年分界岁月的资料与文物' },
     description: { vi: 'Nhà trưng bày "Vĩ tuyến 17 và khát vọng thống nhất" kể lại lịch sử đôi bờ Hiền Lương – Bến Hải qua ảnh, tài liệu và hiện vật. Ở gian khánh tiết có tượng Chủ tịch Hồ Chí Minh và mảng phù điêu. Gian trưng bày chính chia thành bốn chủ đề nối tiếp nhau: Hiệp định Genève và sự hình thành giới tuyến; cuộc đấu tranh của quân dân Vĩnh Linh nơi tuyến đầu; cuộc đấu tranh của đồng bào phía Nam vĩ tuyến 17; và vùng giới tuyến sau ngày giải phóng Quảng Trị năm 1972. Trong số hiện vật có hình ảnh người mẹ vá cờ, một ngôi sao bằng đồng và chiếc loa phát thanh gợi lại "cuộc chiến âm thanh" hai bờ. Đây là nơi nên ghé đầu tiên để nắm bối cảnh trước khi ra cầu và kỳ đài.', en: 'The exhibition "The 17th Parallel and the Aspiration for Reunification" tells the history of the Hien Luong – Ben Hai banks through photographs, documents and artefacts. The reception hall holds a statue of President Hồ Chí Minh and a relief panel. The main hall follows four themes in sequence: the Geneva Agreement and the creation of the demarcation line; the struggle of the people and soldiers of Vinh Linh on the front line; the struggle of the people south of the 17th parallel; and the border area after the liberation of Quang Tri in 1972. Among the artefacts are an image of a mother mending the flag, a bronze star and a loudspeaker that recalls the "battle of sound" between the two banks. It is the best place to start, to understand the background before visiting the bridge and the Flag Tower.', zh: '展览“十七度线与统一的渴望”通过照片、文献和文物讲述贤良—边海两岸的历史。礼宾厅内有胡志明主席塑像和浮雕。主展厅依次分为四个主题：日内瓦协定与分界线的形成；永灵军民在前线的斗争；十七度线以南人民的斗争；以及1972年广治解放后的分界地区。展品中有母亲缝补国旗的画面、一颗铜星和一只广播喇叭，让人回想起两岸之间的“声音之战”。建议首先参观这里，了解历史背景后再去桥和旗台。' },
-    highlights: { vi: ['Gian khánh tiết với tượng Chủ tịch Hồ Chí Minh và phù điêu', 'Bốn chủ đề: Chia cắt, Lũy thép Vĩnh Linh, Khát vọng thống nhất của đồng bào bờ Nam, Sau giải phóng 1972', 'Hệ thống loa: bờ Bắc có 5 cụm trên khoảng 1.500 m, mỗi cụm 24 loa, hoạt động đến năm 1965', 'Đò vượt sông và du kích bờ Nam (chủ đề 3)'], en: ['The reception hall with the statue of President Hồ Chí Minh and a relief', 'Four themes: Division, Vinh Linh\'s steel rampart, the South\'s aspiration for reunification, after liberation in 1972', 'The loudspeakers: 5 clusters of 24 speakers each along about 1,500 m of the north bank, in use until 1965', 'Ferries and southern guerrillas (theme 3)'], zh: ['设有胡志明主席塑像与浮雕的礼宾厅', '四个主题：分裂、永灵钢铁堡垒、南岸同胞的统一渴望、1972年解放之后', '广播喇叭：北岸约1500米内设5组，每组24只，一直使用到1965年', '渡船与南岸游击队（主题3）'] },
+    highlights: { vi: ['Gian khánh tiết với tượng Chủ tịch Hồ Chí Minh và phù điêu', 'Bốn chủ đề: Dòng sông chia cắt, Lũy thép tuyến đầu, Nam Bắc một nhà, Ngày đôi bờ sum họp', 'Hệ thống loa: bờ Bắc có 5 cụm trên khoảng 1.500 m, mỗi cụm 24 loa, hoạt động đến năm 1965', 'Đò vượt sông và du kích bờ Nam (chủ đề 3)'], en: ['The reception hall with the statue of President Hồ Chí Minh and a relief', 'Four themes: The dividing river, Steel rampart at the front line, North and South, one family, The two banks reunited', 'The loudspeakers: 5 clusters of 24 speakers each along about 1,500 m of the north bank, in use until 1965', 'Ferries and southern guerrillas (theme 3)'], zh: ['设有胡志明主席塑像与浮雕的礼宾厅', '四个主题：分隔的河流、前线钢铁堡垒、南北一家、两岸团聚', '广播喇叭：北岸约1500米内设5组，每组24只，一直使用到1965年', '渡船与南岸游击队（主题3）'] },
   },
   flag: {
     title: { vi: 'Kỳ đài Hiền Lương', en: 'Hien Luong Flag Tower', zh: '贤良旗台' },

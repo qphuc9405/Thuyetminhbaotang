@@ -32,15 +32,15 @@ box("sys", 260, 40, 1030, 750, "", "", "#fafafa", "#333333", True, "boundary")
 
 # --- người dùng ---
 box("u1", 90, 145, 50, 80, "Khách tham quan", "(vi / en / zh)", "#fff", "#333", False, "actor")
-box("u2", 90, 395, 50, 80, "Nhân viên soát vé", "", "#fff", "#333", False, "actor")
-box("u3", 90, 645, 50, 80, "Admin / Curator", "", "#fff", "#333", False, "actor")
+# Nhân viên soát vé gộp vào Admin (quyết định 06/12/2026): chỉ hai loại người dùng, Khách tham quan và Admin (tối đa 2).
+box("u3", 90, 520, 50, 80, "Admin", "(tối đa 2, kiêm soát vé)", "#fff", "#333", False, "actor")
 
 # --- 3 web ---
 box("w1", 290, 90, 200, 190, "Web khách", "", *BLUE, False)
 box("w1a", 300, 122, 180, 84, "", "Bản đồ Thuyết minh (zoom,\nphòng trưng bày) + App\nchat, ảnh, timeline, mẩu chuyện",
     "#ffffff", BLUE[1], False, "sub")
 box("w1b", 300, 214, 180, 56, "", "Mua vé online\n(dự kiến)", "#ffffff", BLUE[1], True, "sub")
-box("w2", 290, 370, 200, 130, "Web soát vé", "Quét mã QR, kiểm tra vé,\nxác nhận vào cổng\n(dự kiến)", *BLUE, True)
+box("w2", 290, 370, 200, 130, "Màn soát vé (Web Admin)", "Admin quét mã QR, kiểm tra vé,\nxác nhận vào cổng", *BLUE, True)
 box("w3", 290, 590, 200, 190, "Web Admin", "Đăng nhập, phân quyền\nQuản lý nguồn, ảnh, mẩu chuyện\nDuyệt nội dung trước khi công khai\nXem analytics, báo cáo test\n(dự kiến)", *BLUE, True)
 
 # --- gateway ---
@@ -78,7 +78,7 @@ for k, (i, t, b, d) in enumerate(ext):
 box("t14", 30, 985, 200, 40, "", "Dịch vụ bên ngoài", "#fff", "#fff", False, "text")
 
 # --- huy hiệu số ---
-BADGES = [("u1", "1"), ("u2", "1"), ("u3", "1"), ("w1", "2"), ("w2", "3"), ("w3", "4"), ("gw", "5"),
+BADGES = [("u1", "1"), ("u3", "1"), ("w1", "2"), ("w2", "3"), ("w3", "4"), ("gw", "5"),
           ("s1", "6"), ("s2", "7"), ("s3", "8"), ("s4", "9"), ("d1", "10"), ("d2", "11"), ("d3", "12"),
           ("ch", "13"), ("t14", "14"), ("src", "15")]
 
@@ -95,8 +95,8 @@ def fy(center, top=90, h=690):
 
 
 edge("u1", "w1", 1, .5, 0, .5, label="câu hỏi, mua vé")
-edge("u2", "w2", 1, .5, 0, .5, dashed=True, label="quét QR")
-edge("u3", "w3", 1, .5, 0, .5, dashed=True, label="quản trị")
+edge("u3", "w2", 1, .3, 0, .5, dashed=True, label="quét QR")
+edge("u3", "w3", 1, .7, 0, .5, dashed=True, label="quản trị")
 edge("w1", "gw", 1, .5, 0, fy(185), both=True)
 edge("w2", "gw", 1, .5, 0, fy(435), both=True, dashed=True)
 edge("w3", "gw", 1, .5, 0, fy(685), both=True, dashed=True)

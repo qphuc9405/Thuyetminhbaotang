@@ -10,7 +10,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'museum-guide/backend'))
@@ -26,7 +26,7 @@ def snapshot(source: Path, destination: Path, *, knowledge: bool = False):
             if knowledge:
                 tables = {row[0] for row in target.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                 # Knowledge archives can contain legacy chat tables; remove their rows.
-                for name in ('chat_messages', 'visitor_accounts', 'visitor_sessions',
+                for name in ('chat_messages', 'narrations', 'visitor_accounts', 'visitor_sessions',
                              'visitor_tickets', 'chat_feedback', 'editorial_entries'):
                     if name in tables:
                         target.execute('DELETE FROM "' + name + '"')
@@ -75,6 +75,12 @@ def main():
             db = temp / 'museum-guide.db'
             snapshot(source_db, db, knowledge=True)
             files['museum-guide/data/acceptance/museum-guide.db'] = db
+            with sqlite3.connect(db) as knowledge:
+                for (relative,) in knowledge.execute('SELECT image_path FROM images'):
+                    path = ROOT / 'museum-guide' / relative
+                    if not path.is_file() or not path.resolve().is_relative_to(ROOT / 'museum-guide'):
+                        raise SystemExit('Missing or nonportable image path: ' + relative)
+                    files['museum-guide/' + relative] = path
             # Also remove legacy chat rows from the repository's baseline database in the ZIP.
             baseline = temp / 'baseline.db'
             snapshot(ROOT / 'museum-guide/data/museum.db', baseline, knowledge=True)
@@ -96,8 +102,17 @@ def main():
             records = []
             with ZipFile(partial, 'w', ZIP_DEFLATED, compresslevel=5) as archive:
                 for name, path in sorted(files.items()):
-                    data = path.read_bytes()
-                    archive.write(path, 'Thuyetminhbaotang/' + name)
+                    if path.is_symlink():
+                        if not path.resolve().is_relative_to(ROOT):
+                            raise SystemExit('Refusing symlink outside project: ' + name)
+                        data = os.readlink(path).encode()
+                        entry = ZipInfo('Thuyetminhbaotang/' + name)
+                        entry.create_system = 3
+                        entry.external_attr = 0o120777 << 16
+                        archive.writestr(entry, data)
+                    else:
+                        data = path.read_bytes()
+                        archive.write(path, 'Thuyetminhbaotang/' + name)
                     records.append({'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
                 data = env.encode()
                 archive.writestr('Thuyetminhbaotang/BUNDLE_ENV.example', data)

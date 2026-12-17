@@ -84,7 +84,7 @@ note(p, "L3 = nội dung 3 ngôn ngữ { vi, en, zh }.<br>needs_source = true �
      60, 1110, 560, 66)
 
 P4 = (package(p, "Mở rộng – tài khoản & bán vé (dự kiến)", 950, 430, 670, 770, C_PLAN), 950, 430)
-user = K_(p, "UserAccount", ["+ user_id: str «PK»", "+ email: str", "+ password_hash: str", "+ role: str (khách | admin | soát vé)", "+ created_at: datetime"],
+user = K_(p, "UserAccount", ["+ user_id: str «PK»", "+ email: str", "+ password_hash: str", "+ role: str (visitor | admin, tối đa 2 admin)", "+ created_at: datetime"],
           col=C_PLAN, pkg=P4, rx=30, ry=50, stereo="entity", dashed=True)
 order = K_(p, "TicketOrder", ["+ order_id: str «PK»", "+ user_id: str «FK»", "+ total: int", "+ status: str", "+ created_at: datetime"],
            col=C_PLAN, pkg=P4, rx=30, ry=300, stereo="entity", dashed=True)
