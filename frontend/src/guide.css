@@ -11,7 +11,8 @@
 @keyframes soldier-talk { 0%, 9%, 38%, 48%, 78%, 100% { opacity: 0; } 17%, 29%, 57%, 70%, 88% { opacity: 1; } }
 
 .guide-row { display: flex; align-items: center; gap: clamp(10px, 2vw, 20px); min-width: 0; }
-.guide-row > .soldier-guide { flex: 0 0 clamp(58px, 9vw, 130px); align-self: start; }
+/* Chú bộ đội cỡ lớn ở mọi khu vực: rộng ~30% màn hình (tối đa 560px), đứng sát đáy hàng, bong bóng lời chào bên cạnh. */
+.guide-row > .soldier-guide { flex: 0 0 clamp(170px, 32vw, 560px); width: auto; align-self: end; margin-bottom: -6px; }
 .guide-row > :not(.soldier-guide) { min-width: 0; }
 .guide-row > .guide-bubble { max-width: 640px; }
 .home-portrait .soldier-sprite { animation: home-guide-idle 5.6s ease-in-out infinite; }
@@ -24,4 +25,5 @@
 }
 @media (max-width: 600px) {
   .topic-guide { align-items: start; }
+  .guide-row > .soldier-guide { flex-basis: clamp(130px, 42vw, 220px); }
 }
