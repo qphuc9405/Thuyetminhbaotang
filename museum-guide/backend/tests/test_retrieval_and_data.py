@@ -184,8 +184,21 @@ def test_no_secrets_in_repository():
     import subprocess
 
     pat = re.compile(r"(sk_[A-Za-z0-9]{20,}|[0-9a-f]{32}\.[A-Za-z0-9_\-]{20,}|(?i:api[_-]?key)\s*=\s*['\"]?[A-Za-z0-9]{24,})")
-    files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                           cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
+    try:
+        tracked = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                                 cwd=ROOT, capture_output=True, check=False)
+    except FileNotFoundError:
+        tracked = None
+    if tracked is not None and tracked.returncode == 0:
+        files = tracked.stdout.decode().split("\0")
+    else:
+        # GitHub Download ZIP contains source without .git. Audit source files,
+        # excluding the same private/configuration and generated folders as Git.
+        excluded = {".git", ".venv", "node_modules", "dist", "__pycache__", ".pytest_cache",
+                    "models", "runtime", "imports", "chroma", "audio_cache", "thumbs"}
+        files = [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*")
+                 if p.is_file() and not excluded.intersection(p.relative_to(ROOT).parts)
+                 and (not p.name.startswith(".env") or p.name == ".env.example")]
     assert "backend/.env" not in files
     bad = []
     for name in filter(None, files):
