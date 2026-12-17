@@ -1,4 +1,5 @@
 """Ngăn hồi quy ngân sách CPU và cache làm lẫn ngữ cảnh/ngôn ngữ."""
+import time
 from app.services.answer_profiles import classify, local_profile
 from app.services.context_builder import build_context
 from app.services.rag_service import local_chunks
@@ -54,7 +55,8 @@ def test_expired_cache_calls_model_again(client):
     cache = client.app.state.rag._answer_cache
     key = next(iter(cache))
     _, result = cache[key]
-    cache[key] = (0, result)
+    # Cũ hơn TTL tính từ hiện tại (không dùng 0: sau khi máy vừa khởi động, time.monotonic() có thể nhỏ hơn TTL).
+    cache[key] = (time.monotonic() - client.app.state.rag.s.chat_cache_ttl_s - 1, result)
     client.post("/api/chat", json={"message": q, "session_id": "expired-2"})
     assert len(client.fake.llm_calls) == 2
 

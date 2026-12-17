@@ -127,3 +127,344 @@ def test_kokoro_language_and_loopback(settings):
     assert asyncio.run(tts.synthesize("你好", "zh")) == b"test"
     with pytest.raises(TTSUnavailable):
         tts.resolve_voice("zh", "af_sarah")
+
+
+def test_voice_follows_narrator_gender(settings):
+    """Chú bộ đội gửi "male", nữ chiến sĩ gửi "female"; voice_id ElevenLabs cũ vẫn hiểu đúng giới tính."""
+    from app.services.tts_service import ELEVEN_FEMALE, ELEVEN_MALE, TTSService
+
+    edge = TTSService(settings.model_copy(update={"tts_provider": "edge"}))
+    assert edge.resolve_voice("vi", "male").voice_id == "vi-VN-NamMinhNeural"
+    assert edge.resolve_voice("vi", ELEVEN_MALE).voice_id == "vi-VN-NamMinhNeural"
+    assert edge.resolve_voice("vi", "female").voice_id == "vi-VN-HoaiMyNeural"
+    assert edge.resolve_voice("en", "male").voice_id == "en-US-GuyNeural"
+    assert edge.resolve_voice("zh", "male").voice_id == "zh-CN-YunxiNeural"
+    assert edge.resolve_voice("zh", None).voice_id == "zh-CN-XiaoxiaoNeural"
+    assert edge.resolve_voice("vi", ELEVEN_FEMALE).provider == "edge"
+    eleven = TTSService(settings)
+    assert eleven.resolve_voice("vi", "male").voice_id == ELEVEN_MALE
+    assert eleven.resolve_voice("vi", "female").voice_id == ELEVEN_FEMALE
+
+
+def test_edge_offline_uses_piper(settings, tmp_path):
+    from app.services.tts_service import TTSService
+
+    voices = tmp_path / "piper"
+    voices.mkdir()
+    for suffix in (".onnx", ".onnx.json"):
+        (voices / f"vi_VN-vais1000-medium{suffix}").write_bytes(b"x")
+    tts = TTSService(settings.model_copy(update={"tts_provider": "edge", "offline_mode": True, "tts_voice_dir": voices}))
+    voice = tts.resolve_voice("vi", "male")
+    assert voice.provider == "piper" and voice.voice_id == "vi_VN-vais1000-medium"
+
+
+def test_edge_failure_falls_back_to_piper(client, monkeypatch):
+    """Edge chập chờn (đóng kết nối 1006): thử lại rồi vẫn phát được bằng Piper thay vì báo lỗi."""
+    import io
+    import wave
+    from app.core.exceptions import TTSUnavailable
+    from app.services.tts_service import Voice
+
+    tts = client.app.state.tts
+    monkeypatch.setattr(tts.s, "tts_provider", "edge")
+    calls = []
+
+    def resolve(language, voice_id, provider=None):
+        calls.append((provider, voice_id))
+        if provider == "piper":
+            return Voice("piper", "piper-onnx", "vi_VN-vais1000-medium", "r1")
+        return Voice("edge", "edge-tts", "vi-VN-NamMinhNeural", "rate+0%")
+
+    async def synthesize(text, language, voice_id=None, *, voice=None, pcm=False):
+        if voice.provider == "edge":
+            raise TTSUnavailable("down", code="tts_network_error")
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setparams((1, 2, 22050, 0, "NONE", "not compressed")); w.writeframes(b"\0\0" * 50)
+        return out.getvalue()
+
+    monkeypatch.setattr(tts, "resolve_voice", resolve)
+    monkeypatch.setattr(tts, "synthesize", synthesize)
+    r = gen(client, "Chú bộ đội kể chuyện cầu Hiền Lương.", voice_id="male")
+    assert r.status_code == 200 and r.json()["provider"] == "piper"
+    assert calls == [(None, "male"), ("piper", "male")]
+
+
+def test_edge_retries_then_cools_down(settings, monkeypatch):
+    import asyncio
+    import edge_tts
+    from app.core.exceptions import TTSUnavailable
+    from app.services.tts_service import TTSService
+
+    attempts = []
+
+    class Flaky:
+        def __init__(self, text, voice, rate):
+            attempts.append(voice)
+
+        async def stream(self):
+            if len(attempts) == 1:
+                raise ConnectionError("1006")
+            yield {"type": "audio", "data": b"\xff\xf3mp3"}
+
+    monkeypatch.setattr(edge_tts, "Communicate", Flaky)
+    tts = TTSService(settings.model_copy(update={"tts_provider": "edge"}))
+    voice = tts.resolve_voice("vi", "male")
+    assert asyncio.run(tts.synthesize("Xin chào", "vi", voice=voice)) == b"\xff\xf3mp3" and len(attempts) == 2
+
+    class Down(Flaky):
+        async def stream(self):
+            raise ConnectionError("1006")
+            yield {}
+
+    monkeypatch.setattr(edge_tts, "Communicate", Down)
+    attempts.clear()
+    with pytest.raises(TTSUnavailable):
+        asyncio.run(tts.synthesize("Câu khác", "vi", voice=voice))
+    n = len(attempts)
+    with pytest.raises(TTSUnavailable):  # trong thời gian nghỉ: không gọi mạng, Narration chuyển sang Piper ngay
+        asyncio.run(tts.synthesize("Câu nữa", "vi", voice=voice))
+    assert n == settings.edge_retries and len(attempts) == n
+
+
+def test_edge_long_text_is_split_and_joined_in_order(client, monkeypatch):
+    """Đo 14/12: Edge chậm, bài thuyết minh dài một lượt quá hạn chờ rồi rơi sang Piper (giọng nữ) dù nhân vật nam.
+    Bài dài được chia đoạn, gọi song song và nối MP3 đúng thứ tự, vẫn là giọng nam của Edge."""
+    import asyncio
+    from app.services.tts_service import Voice
+
+    tts = client.app.state.tts
+    monkeypatch.setattr(tts.s, "tts_provider", "edge")
+    monkeypatch.setattr(tts.s, "edge_chunk_chars", 80)
+    monkeypatch.setattr(tts, "resolve_voice",
+                        lambda language, voice_id, provider=None: Voice("edge", "edge-tts", "vi-VN-NamMinhNeural", "rate+0%"))
+    seen, active, peak = [], 0, 0
+
+    async def synthesize(text, language, voice_id=None, *, voice=None, pcm=False):
+        nonlocal active, peak
+        active += 1; peak = max(peak, active)
+        seen.append(text)
+        # conftest thay asyncio.sleep bằng no-op; chờ thật bằng future để các đoạn chạy chồng nhau, đoạn sau có thể xong trước.
+        done = asyncio.get_running_loop().create_future()
+        asyncio.get_running_loop().call_later(0.01 * (5 - len(seen) % 5), done.set_result, None)
+        await done
+        active -= 1
+        return b"\xff\xf3" + text.encode()
+
+    monkeypatch.setattr(tts, "synthesize", synthesize)
+    text = " ".join(f"Câu thứ {i} kể về cầu Hiền Lương bắc qua sông Bến Hải." for i in range(8))
+    r = gen(client, text, voice_id="male")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["provider"] == "edge" and body["voice_id"] == "vi-VN-NamMinhNeural" and body["segments"] >= 4
+    audio = client.get(body["audio_url"]).content
+    assert peak > 1, (peak, seen)
+    assert [int(n) for n in __import__("re").findall(r"Câu thứ (\d+)", audio.decode(errors="ignore"))] == list(range(8))
+
+
+# --- Azure AI Speech (REST chính thức) -------------------------------------------------------------
+
+AZURE_MP3 = b"\xff\xf3azure"
+
+
+def azure_settings(settings, **extra):
+    from pydantic import SecretStr
+    return settings.model_copy(update={"tts_provider": "azure", "azure_speech_key": SecretStr("test-azure-key-123456"),
+                                       "azure_speech_region": "southeastasia", **extra})
+
+
+def test_azure_ssml_headers_and_voice_by_gender(settings):
+    import asyncio
+    import httpx
+    from app.services.tts_service import TTSService
+
+    seen = []
+
+    def handler(req):
+        seen.append(req)
+        return httpx.Response(200, content=AZURE_MP3)
+
+    tts = TTSService(azure_settings(settings), transport=httpx.MockTransport(handler))
+    male = tts.resolve_voice("vi", "male")
+    assert (male.provider, male.model, male.voice_id) == ("azure", "azure-speech", "vi-VN-NamMinhNeural")
+    assert tts.resolve_voice("vi", "female").voice_id == "vi-VN-HoaiMyNeural"
+    assert tts.resolve_voice("zh", "male").voice_id == "zh-CN-YunxiNeural"
+    assert tts.resolve_voice("en", None).voice_id == "en-US-JennyNeural"
+    assert asyncio.run(tts.synthesize("Cầu <Hiền Lương> & 'sông' Bến Hải", "vi", "male")) == AZURE_MP3
+    req = seen[0]
+    assert str(req.url) == "https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1" and req.method == "POST"
+    assert req.headers["Ocp-Apim-Subscription-Key"] == "test-azure-key-123456"
+    assert req.headers["Content-Type"] == "application/ssml+xml"
+    assert req.headers["X-Microsoft-OutputFormat"] == "audio-24khz-48kbitrate-mono-mp3"
+    assert req.headers["User-Agent"] == "museum-guide"
+    body = req.content.decode()
+    assert "xml:lang=\"vi-VN\"" in body and "name=\"vi-VN-NamMinhNeural\"" in body and "rate=\"+0%\"" in body
+    # Văn bản được thoát XML: không chèn được thẻ SSML từ nội dung.
+    assert "Cầu &lt;Hiền Lương&gt; &amp; 'sông' Bến Hải" in body and "<Hiền" not in body
+    import xml.etree.ElementTree as ET
+    assert ET.fromstring(body).itertext().__next__() == "Cầu <Hiền Lương> & 'sông' Bến Hải"
+
+
+def test_azure_config_missing_and_offline(settings):
+    from pydantic import SecretStr
+    from app.core.exceptions import ConfigError
+    from app.services.tts_service import TTSService
+
+    no_key = TTSService(azure_settings(settings, azure_speech_key=SecretStr("")))
+    with pytest.raises(ConfigError) as err:
+        no_key.resolve_voice("vi", "male")
+    assert err.value.code == "tts_voice_unavailable" and no_key.languages == {"vi": False, "en": False, "zh": False}
+    bad_region = TTSService(azure_settings(settings, azure_speech_region="evil.example.com/x"))
+    with pytest.raises(ConfigError):
+        bad_region.resolve_voice("vi", "male")
+    with pytest.raises(ConfigError):
+        TTSService(azure_settings(settings, azure_output_format="riff-24khz-16bit-mono-pcm")).resolve_voice("vi", None)
+    assert TTSService(azure_settings(settings)).available()
+
+
+def test_azure_offline_uses_piper(settings, tmp_path):
+    from app.services.tts_service import TTSService
+
+    voices = tmp_path / "piper"
+    voices.mkdir()
+    for suffix in (".onnx", ".onnx.json"):
+        (voices / f"vi_VN-vais1000-medium{suffix}").write_bytes(b"x")
+    tts = TTSService(azure_settings(settings, offline_mode=True, tts_voice_dir=voices))
+    assert tts.resolve_voice("vi", "male").provider == "piper"
+
+
+def test_azure_retries_429_then_succeeds(settings, monkeypatch):
+    import asyncio
+    import httpx
+    from app.services import tts_service
+
+    waits, calls = [], []
+
+    async def fake_sleep(delay):
+        waits.append(delay)
+    monkeypatch.setattr(tts_service.asyncio, "sleep", fake_sleep)
+
+    def handler(req):
+        calls.append(1)
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"Retry-After": "2"})
+        if len(calls) == 2:
+            return httpx.Response(503)
+        return httpx.Response(200, content=b"ID3azure")
+    tts = tts_service.TTSService(azure_settings(settings), transport=httpx.MockTransport(handler))
+    assert asyncio.run(tts.synthesize("Xin chào", "vi", "male")) == b"ID3azure"
+    assert len(calls) == 3 and waits[0] == 2.0
+
+
+def test_azure_errors(settings, monkeypatch):
+    import asyncio
+    import httpx
+    from app.core.exceptions import TTSUnavailable
+    from app.services import tts_service
+
+    async def fake_sleep(_):
+        return None
+    monkeypatch.setattr(tts_service.asyncio, "sleep", fake_sleep)
+
+    def run(handler):
+        tts = tts_service.TTSService(azure_settings(settings), transport=httpx.MockTransport(handler))
+        with pytest.raises(TTSUnavailable) as err:
+            asyncio.run(tts.synthesize("Xin chào", "vi", "female"))
+        return err.value.code
+
+    calls = []
+
+    def unauthorized(req):
+        calls.append(1)
+        return httpx.Response(401)
+    assert run(unauthorized) == "tts_auth_error" and len(calls) == 1  # khoá sai: không thử lại
+    assert run(lambda req: httpx.Response(429)) == "tts_quota_exceeded"
+    calls.clear()
+
+    def long_wait(req):
+        calls.append(1)
+        return httpx.Response(429, headers={"Retry-After": "60"})
+    assert run(long_wait) == "tts_quota_exceeded" and len(calls) == 1
+    assert run(lambda req: httpx.Response(200, content=b"<html>not audio</html>")) == "tts_invalid_audio"
+
+    def down(req):
+        raise httpx.ConnectError("down")
+    assert run(down) == "tts_network_error"
+
+
+def test_azure_failure_falls_back_to_piper(client, monkeypatch):
+    """Azure 401 (khoá sai) → Narration vẫn phát được bằng Piper cục bộ."""
+    import io
+    import wave
+    import httpx
+    from app.services.tts_service import TTSService, Voice
+
+    s = azure_settings(client.app.state.settings)
+    tts = TTSService(s, transport=httpx.MockTransport(lambda req: httpx.Response(401)))
+    real_resolve = tts.resolve_voice
+
+    def resolve(language, voice_id, provider=None):
+        if provider == "piper":
+            return Voice("piper", "piper-onnx", "vi_VN-vais1000-medium", "r1")
+        return real_resolve(language, voice_id, provider)
+
+    real_synth = tts.synthesize
+
+    async def synthesize(text, language, voice_id=None, *, voice=None, pcm=False):
+        if voice.provider == "azure":
+            return await real_synth(text, language, voice_id, voice=voice, pcm=pcm)
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setparams((1, 2, 22050, 0, "NONE", "not compressed")); w.writeframes(b"\0\0" * 50)
+        return out.getvalue()
+
+    monkeypatch.setattr(tts, "resolve_voice", resolve)
+    monkeypatch.setattr(tts, "synthesize", synthesize)
+    client.app.state.narration.tts = tts
+    r = gen(client, "Chú bộ đội kể chuyện cầu Hiền Lương, bản Azure.", voice_id="male")
+    assert r.status_code == 200 and r.json()["provider"] == "piper"
+
+
+def test_azure_long_text_split_parallel_and_joined(client, monkeypatch):
+    import asyncio
+    import re
+    import httpx
+    from app.services.tts_service import TTSService
+
+    monkeypatch.setattr(client.app.state.settings, "azure_chunk_chars", 80)
+    active = peak = 0
+    bodies = []
+
+    async def handler(req):
+        nonlocal active, peak
+        active += 1; peak = max(peak, active)
+        text = re.search(r"<prosody[^>]*>(.*)</prosody>", req.content.decode()).group(1)
+        bodies.append(text)
+        done = asyncio.get_running_loop().create_future()
+        asyncio.get_running_loop().call_later(0.01 * (5 - len(bodies) % 5), done.set_result, None)
+        await done
+        active -= 1
+        # Mỗi đoạn có thẻ ID3 riêng; khi nối chỉ giữ thẻ của đoạn đầu.
+        return httpx.Response(200, content=b"ID3\x04\x00\x00\x00\x00\x00\x02xx" + b"\xff\xf3" + text.encode())
+
+    s = azure_settings(client.app.state.settings)
+    client.app.state.narration.tts = TTSService(s, transport=httpx.MockTransport(handler))
+    text = " ".join(f"Câu thứ {i} kể về cầu Hiền Lương bắc qua sông Bến Hải." for i in range(8))
+    r = gen(client, text, voice_id="male")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["provider"] == "azure" and body["voice_id"] == "vi-VN-NamMinhNeural" and body["segments"] >= 4
+    audio = client.get(body["audio_url"]).content
+    assert audio.startswith(b"ID3") and audio.count(b"ID3") == 1 and peak == 2
+    assert [int(n) for n in re.findall(r"Câu thứ (\d+)", audio.decode(errors="ignore"))] == list(range(8))
+    again = gen(client, text, voice_id="male").json()
+    assert again["cached"] is True and again["audio_id"] == body["audio_id"]
+
+
+def test_health_reports_azure(settings):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+
+    with TestClient(create_app(azure_settings(settings))) as c:
+        tts = c.get("/api/health").json()["tts"]
+    assert tts["provider"] == "azure" and tts["model"] == "azure-speech" and tts["configured"] is True

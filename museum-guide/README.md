@@ -4,7 +4,7 @@ Trợ lý ảo & thuyết minh đa ngôn ngữ (vi/en/zh): hỏi đáp dựa tr�
 
 **Kiến trúc:** OCR/ingestion → Knowledge Base (SQLite) → hybrid retrieval (BM25 + char-TF-IDF, RRF) → context builder → Ollama Cloud (`gpt-oss:120b`) → **xác thực citation bằng code** → UI React + ElevenLabs TTS (`eleven_flash_v2_5`).
 
-> **Trung thực về năng lực:** retrieval ảnh là *metadata-based* (KHÔNG có image embedding); retrieval văn bản mặc định là từ khoá/n-gram + glossary đa ngôn ngữ (dense embedding đã cài adapter nhưng *chưa chạy/kiểm thử* ở môi trường phát triển). Xem `PROJECT_STATUS.md`.
+> **Trung thực về năng lực:** retrieval ảnh là *metadata-based* (KHÔNG có image embedding); retrieval văn bản mặc định là từ khoá/n-gram + glossary đa ngôn ngữ (dense embedding đã cài adapter nhưng *chưa chạy/kiểm thử* ở môi trường phát triển). Xem [PROJECT_STATUS.md](../docs/bao-cao/trien-khai/PROJECT_STATUS.md).
 
 > **Cập nhật 31/10/2026:** đã bổ sung 3 bài viết lịch sử và 16 ảnh từ Archive_4.zip vào kho tư liệu và pipeline RAG. Xem `docs/SUPPLEMENT_INTEGRATION_REPORT.md`.
 
@@ -36,7 +36,7 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
    python scripts/build_knowledge_base.py --output data/rebuilds/kho-goc-kiem-tra
    python scripts/verify_extraction.py --write-doc
    ```
-   Lệnh dựng xuất SQLite và JSON vào một thư mục mới. Để bổ sung tài liệu vào kho đang dùng hoặc đồng bộ Chroma, xem [Hướng dẫn Import Knowledge Base](../KNOWLEDGE_IMPORT_GUIDE.md).
+   Lệnh dựng xuất SQLite và JSON vào một thư mục mới. Để bổ sung tài liệu vào kho đang dùng hoặc đồng bộ Chroma, xem [Hướng dẫn Import Knowledge Base](../docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md).
 6. **Chạy:**
    ```bash
    cd frontend && npm install && npm run build      # backend sẽ phục vụ frontend/dist

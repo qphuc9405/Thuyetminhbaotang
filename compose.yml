@@ -1,0 +1,65 @@
+# Toàn bộ ứng dụng trong Docker: web (nginx) + api (FastAPI) + mongodb.
+#   docker compose up -d --build
+#   Mở http://localhost:8080 (đổi bằng WEB_PORT=...).
+# API key đọc từ museum-guide/backend/.env (tạo từ .env.example); không đưa vào image.
+# Xem docs/huong-dan/DOCKER.md.
+name: thuyetminhbaotang-app
+
+services:
+  mongodb:
+    image: mongo:8.0
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: api
+    env_file:
+      - path: museum-guide/backend/.env
+        required: false
+    # Các đường dẫn và địa chỉ bên dưới ghi đè .env của máy chạy run.sh, để image dùng đúng kho trong container.
+    environment:
+      DATABASE_URL: sqlite:////app/data/published/museum-guide.db
+      VECTOR_DB_PATH: /app/data/chroma
+      RUNTIME_DB_PATH: /app/data/runtime/state.db
+      AUDIO_CACHE_DIR: /app/data/audio_cache
+      EMBEDDING_PATH: /app/data/models/e5
+      TTS_VOICE_DIR: /app/data/models/piper
+      IMAGES_ROOT: /app
+      OPERATIONS_BACKEND: mongo
+      MONGODB_URI: mongodb://mongodb:27017
+      OFFLINE_MODE: "false"
+      # Địa chỉ web người dùng mở; backend chỉ tạo mã QR thanh toán demo cho các địa chỉ này.
+      CORS_ORIGINS: ${PUBLIC_ORIGINS:-http://localhost:${WEB_PORT:-8080},http://127.0.0.1:${WEB_PORT:-8080}}
+    volumes:
+      - api_runtime:/app/data/runtime
+      - api_audio:/app/data/audio_cache
+      - api_thumbs:/app/data/thumbs
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+  api_runtime:
+  api_audio:
+  api_thumbs:
