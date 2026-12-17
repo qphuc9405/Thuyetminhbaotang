@@ -5,4 +5,3 @@
 *.jpg binary
 *.jpeg binary
 *.zip binary
-*.sh text eol=lf

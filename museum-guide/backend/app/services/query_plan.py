@@ -107,7 +107,7 @@ def guide_answer_plan(plan: QueryPlan, question_intent: str) -> dict:
             "Resolve first-person witness pronouns from the witness's position and explicit actor names across passages. Never exchange the narrator's side and its opponent. If the referent is unclear, attribute the testimony without assigning a geographic side.",
             "Name the actor of each action explicitly instead of vague 'one side/the other'. An action alone does not establish a motive: omit any intention that is not actually stated in the evidence.",
             "If the source describes an action and a counteraction, explain that sequence, including any repeated changes; do not stop at the initial state.",
-            "In the closing statement, give the outcome or meaning only if a passage states it and it helps answer this question; otherwise close with what the visitor can see on site or the part the archive does not cover."],
+            "Close with the outcome or meaning only if it helps answer this question."],
         "historical_explanation": ["Set the relevant historical context, explain the sequence and actors' actions, then its significance."],
         "event": ["Explain what happened, who did what and the sequence supported by the sources."],
         "meaning": ["State the meaning directly, then explain the historical or artistic context that supports it."],

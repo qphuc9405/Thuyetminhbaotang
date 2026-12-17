@@ -21,9 +21,6 @@ class Settings(BaseSettings):
     groq_base_url: str = "https://api.groq.com/openai/v1"
     groq_model: str = "openai/gpt-oss-120b"
     groq_reasoning_effort: Literal["low", "medium", "high"] = "medium"
-    # Viết lại câu nối tiếp thành câu độc lập bằng model nhỏ, CHỈ để truy xuất (câu gửi model chính giữ nguyên).
-    # llama-3.1-8b-instant (gợi ý trong lộ trình) không có trong tài khoản Groq hiện tại (12/2026), nên mặc định gpt-oss-20b.
-    groq_rewrite_model: str = "openai/gpt-oss-20b"
     offline_mode: bool = False
     ollama_host: str = "http://127.0.0.1:11434"
     ollama_model: str = "gpt-oss:120b-cloud"
@@ -32,34 +29,6 @@ class Settings(BaseSettings):
     llm_context_tokens: int = Field(default=8192, ge=4096, le=32768)
     local_fast_mode: bool = True
     rag_guide_mode: bool = True
-    rag_query_rewrite: bool = False
-    # v1: prompt hiện hành (giữ để A/B); v2: services/prompts.py, dùng chung cho Groq và Ollama ở guide mode.
-    rag_prompt_version: Literal["v1", "v2"] = "v1"
-    # Agentic RAG hai pha: pha 1 model gọi tool cục bộ để gom bằng chứng, pha 2 là pipeline hiện có.
-    rag_agent_mode: Literal["off", "auto", "always"] = "off"
-    # Ngữ cảnh câu "vì sao": v1 giữ cách chọn cũ (4 đoạn đầu, chỉ thêm đoạn đã duyệt khi chưa có);
-    # v2 lấy nhóm ứng viên sâu hơn, bỏ bản tin trùng lặp, không đếm "vĩ/vị" là "vì", và giữ tới hai đoạn
-    # reviewed_verified có từ nối nguyên nhân từ các nguồn khác nhau (Q200-008/025 sau khi duyệt WEB021/022).
-    rag_cause_context: Literal["v1", "v2"] = "v2"
-    rag_agent_max_rounds: int = 3
-    rag_agent_budget_s: float = 8.0
-    rag_agent_max_passages: int = 8
-    groq_reasoning_agent: Literal["low", "medium", "high"] = "low"
-    # Bước C: mức suy luận theo loại câu, model dự phòng khi 429, giới hạn song song, làm nóng cache.
-    groq_reasoning_fact: Literal["low", "medium", "high"] = "low"
-    groq_reasoning_explain: Literal["low", "medium", "high"] = "medium"
-    # Câu có kiểm actor/quote (Bước 7): mức medium hay tiêu hết trần 2.048 token cho suy luận, JSON rỗng (400).
-    groq_reasoning_actor: Literal["low", "medium", "high"] = "low"
-    groq_fact_max_tokens: int = 900
-    groq_fallback_models: str = ""  # danh sách cách nhau bằng dấu phẩy, vd. "openai/gpt-oss-20b"
-    # Khi mọi model Groq hết hạn mức (429): gọi model Ollama CỤC BỘ này (OLLAMA_HOST phải là loopback), vd. "qwen2.5:3b".
-    # Rỗng = tắt (giữ hành vi cũ: báo model không khả dụng). Câu trả lời vẫn qua đủ bước kiểm nguồn của RAG.
-    llm_local_fallback_model: str = ""
-    llm_max_concurrency: int = 2
-    chat_prewarm: bool = False
-    chat_prewarm_delay_s: float = 4.0
-    chat_prewarm_langs: str = "vi"
-    rag_query_rewrite_timeout_s: float = 1.5
     embedding_strategy: Literal["body", "historical_passages"] = "body"
     chat_cache_ttl_s: int = Field(default=600, ge=0)
 
@@ -68,35 +37,7 @@ class Settings(BaseSettings):
     elevenlabs_voice_vi: str = "JBFqnCBsd6RMkjVDRZzb"
     elevenlabs_voice_en: str = "JBFqnCBsd6RMkjVDRZzb"
     elevenlabs_voice_zh: str = "JBFqnCBsd6RMkjVDRZzb"
-    tts_provider: Literal["piper", "kokoro", "elevenlabs", "edge", "azure"] = "piper"
-    # Edge TTS (giọng neural Microsoft, cần mạng, không cần khoá). Lỗi mạng → tự đọc bằng Piper.
-    # Azure AI Speech (REST chính thức, cần khoá + vùng) dùng CÙNG tên giọng EDGE_VOICE_* và EDGE_RATE bên dưới.
-    edge_voice_vi_male: str = "vi-VN-NamMinhNeural"
-    edge_voice_vi_female: str = "vi-VN-HoaiMyNeural"
-    edge_voice_en_male: str = "en-US-GuyNeural"
-    edge_voice_en_female: str = "en-US-JennyNeural"
-    edge_voice_zh_male: str = "zh-CN-YunxiNeural"
-    edge_voice_zh_female: str = "zh-CN-XiaoxiaoNeural"
-    edge_rate: str = "+0%"
-    # Đo 14/12: khoảng một nửa kết nối Edge bị đóng 1006 trước khi có âm thanh, nên thử lại nhiều hơn.
-    edge_retries: int = Field(default=4, ge=1, le=6)
-    # Chờ tối đa giữa hai gói âm thanh. Đo 14/12: gói đầu có lúc về sau 7-11 s, nên 8 s làm Edge bị coi là hỏng
-    # và rơi sang Piper (chỉ có giọng nữ) dù nhân vật là nam.
-    edge_attempt_timeout_s: float = Field(default=20.0, gt=0, le=60)
-    # Edge tạo âm thanh chậm hơn đọc: bài dài được chia đoạn và gọi song song rồi nối MP3.
-    edge_chunk_chars: int = Field(default=300, ge=80, le=3000)
-    edge_concurrency: int = Field(default=4, ge=1, le=8)
-    # Sau khi Edge lỗi: đọc thẳng bằng Piper trong khoảng này để khách không phải chờ lại.
-    edge_cooldown_s: float = Field(default=120.0, ge=0)
-    # Azure AI Speech: khoá và vùng (vd. southeastasia) chỉ đặt trong .env, không ghi vào code/log.
-    azure_speech_key: SecretStr = Field(default=SecretStr(""))
-    azure_speech_region: str = ""
-    azure_output_format: str = "audio-24khz-48kbitrate-mono-mp3"
-    # Một lần gọi REST tối đa 10 phút âm thanh; chia đoạn vừa phải để gọi song song và thử lại từng đoạn.
-    azure_chunk_chars: int = Field(default=1500, ge=80, le=5000)
-    # Gói F0 giới hạn số yêu cầu mỗi phút, nên mặc định chỉ 2 đoạn song song.
-    azure_concurrency: int = Field(default=2, ge=1, le=8)
-    azure_retries: int = Field(default=3, ge=1, le=6)
+    tts_provider: Literal["piper", "kokoro", "elevenlabs"] = "piper"
     tts_voice_dir: Path = ROOT / "data/models/piper"
     tts_voice_vi: str = "vi_VN-vais1000-medium"
     tts_voice_en: str = "en_US-lessac-medium"
@@ -138,9 +79,7 @@ class Settings(BaseSettings):
     rag_rerank_timeout_s: float = Field(default=15, gt=0, le=120)
     rag_final_top_k: int = Field(default=5, ge=1, le=20)
     # Cổng bằng chứng, nhánh không có khái niệm đặc thù: cho qua khi một đoạn top-3 có độ phủ >= dense_cov
-    # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem docs/lo-trinh-nhat-ky/RAG_WORKLOG.md).
-    # Bước 7: câu cause/historical_explanation/comparison ghi actor + quote cho mỗi statement, kiểm bằng code.
-    rag_actor_check: bool = True
+    # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem RAG_WORKLOG.md).
     rag_gate_dense_min: float = Field(default=0.85, ge=0, le=1)
     rag_gate_dense_cov: float = Field(default=0.70, ge=0, le=1)
     audio_cache_dir: str = str(ROOT / "data/audio_cache")

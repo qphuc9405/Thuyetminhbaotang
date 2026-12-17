@@ -1,0 +1,274 @@
+CẬP NHẬT: Chiến lược trả lời trích xuất trong báo cáo này đã được thay bằng
+LLM viết lời hướng dẫn, RAG chỉ cấp tư liệu. Xem LLM_FIRST_GUIDE_REPORT.txt
+và các lượt thử mới trong museum-guide/data/imports/llm-first/.
+
+KHÔI PHỤC DỮ LIỆU VÀ KIỂM CHỨNG RAG — 30/11/2026
+
+PHẠM VI
+
+Mã chạy: museum-guide/backend và frontend ở thư mục gốc.
+Không triển khai tính năng vào hai thư mục backend/frontend cũ còn lại.
+Không commit, push hoặc sửa ZIP bàn giao.
+
+1. KHO NGHIỆM THU VÀ MÔI TRƯỜNG
+
+Kho bàn giao có sẵn 35 nguồn, 683 đoạn và 65 ảnh. Script nhập năm khu trước
+đây giả định một kho trung gian đã tồn tại, nên chạy trực tiếp trên bản bàn
+giao chỉ tạo 723 đoạn. Đã sửa import_five_zones.py để nhập đủ cả các gói
+verified gốc và phần bổ sung, phục hồi 53 nguồn, 746 đoạn và 66 ảnh.
+
+Ảnh thứ 66 được tải lại và đối chiếu đúng SHA-256 trong hồ sơ bàn giao.
+SQLite integrity_check=ok; không có lỗi khóa ngoại hay đường dẫn ảnh thiếu.
+Chroma riêng của kho nghiệm thu có 746 vector và nạp được DenseIndex.
+
+Đây là tái dựng từ dữ liệu/manifest trong gói bàn giao, không phải xác nhận
+byte-for-byte với một file DB nghiệm thu cũ chưa được cung cấp. SHA-256 của
+hai file DB hiện tại được lưu trong archive-validation.json.
+
+Đã tạo Python 3.12 .venv, cài requirements, npm ci, E5 ONNX và Piper vi/en/zh.
+requirements-tested-macos.txt ghi phiên bản Python packages đã sử dụng.
+Cấu hình offline nằm trong museum-guide/backend/.env, không chứa API key.
+Kho hội thoại/runtime tách khỏi SQLite tư liệu.
+
+2. ĐỌC LẠI, TRÍCH XUẤT VÀ MỨC XÁC MINH
+
+Đã xuất lại lớp văn bản của 5 PDF cục bộ và lưu hash + đường dẫn trích xuất
+ở data/imports/rag-recovery/local-pdf-extracts/manifest.json. Sách Đôi bờ
+giới tuyến là bản scan: pdftotext chỉ lấy được 3.510 ký tự, không phải toàn
+bộ nội dung. Vì vậy đã dùng lại kho OCR 260 trang in, xuất ra book-ocr-full.txt
+và đối chiếu các trang liên quan Genève, bưu thiếp, cầu, cột cờ với trang PDF.
+Số trang in và số trang PDF vẫn được giữ riêng. Không coi pdftotext thành
+công là chứng minh đã đọc được toàn bộ sách scan.
+
+Đã rà soát danh mục 57 URL, lưu được 48 bản gốc và 47 bản trích xuất văn bản.
+Một bản là ảnh nhị phân, được xử lý qua hồ sơ ảnh. Chín URL còn lại gồm lỗi
+403, 404, chuỗi chứng chỉ TLS, vòng lặp chuyển hướng và một URL Commons bị
+cắt. Không bỏ xác minh TLS, không đánh dấu link lỗi là đã truy cập thành công.
+source-captures/manifest.json ghi URL gốc/đích, ngày tải, SHA-256, lỗi và file.
+Các bản HTML trích xuất toàn trang có thể còn phần điều hướng; không được
+tự động đưa toàn bộ vào vector như một nguồn lịch sử đã xác minh.
+
+Bốn gói tài liệu bổ sung được nhập lại vào kho thử nghiệm: 65 đoạn ở trạng
+thái pending_review. Có vấn đề cần rà soát như ngắt ý qua trang, chuỗi \n
+literal, mốc ngày và phạm vi 1965–1975. Chúng bị loại khỏi truy xuất, không
+được tự động nâng trạng thái chỉ để tăng số lượng tư liệu hoặc điểm test.
+
+Trong 746 đoạn nghiệm thu chỉ có 63 đoạn mang reviewed_verified. Phần lớn
+còn lại là OCR hoặc tài liệu thứ cấp chưa xác minh đầy đủ. Phục hồi số lượng
+không có nghĩa là toàn bộ nội dung đã được một nhà sử học chứng nhận.
+Các vấn đề OCR và hiện vật needs_source trong báo cáo bàn giao vẫn cần xử lý.
+
+3. ẢNH
+
+Đã quan sát 65 ảnh bằng 6 contact sheet và xem riêng ảnh thứ 66 khôi phục.
+Quan sát từng ảnh nằm trong knowledge_base/image_visual_review.json.
+Phân biệt rõ: điều nhìn thấy; chú thích tài liệu; thời điểm/địa điểm theo hồ
+sơ; các chi tiết chưa có căn cứ. Không xác nhận danh tính bằng khuôn mặt.
+
+Ví dụ: IMG043 là người phụ nữ nói trước micro, cầm giấy; IMG050 là khâu vá
+tấm vải có hình ngôi sao. IMG038 có biển ghi năm xây dựng và thông số cầu;
+những chữ trên biển không được tự động coi là ngày chụp hay phép đo đã được
+đối chiếu với mọi thế hệ cầu.
+
+Đã tạo 66 hồ sơ ảnh có thể tìm kiếm bằng văn bản. Những hồ sơ này dùng nhãn
+visual_metadata_attributed và needs_review, không thay thế nguồn xác minh.
+Câu hỏi có mã ảnh cụ thể được trả bằng hồ sơ đúng ảnh, tránh LLM đoán hoạt
+động hoặc ngày chụp. Câu hỏi lịch sử thông thường không bị hồ sơ ảnh lấn át.
+Đây là truy xuất mô tả ảnh; chưa phải image embedding hay nhận dạng ảnh mới.
+
+4. TIỀN XỬ LÝ CÂU HỎI VÀ NGỮ CẢNH LỊCH SỬ
+
+Luồng mới:
+  Câu gốc -> NFC/khoảng trắng/ký tự ẩn -> bí danh có giới hạn -> nhận diện
+  năm, loại câu hỏi, trường cần trả lời -> phạm vi khu/hiện vật và hội thoại
+  -> hybrid retrieval -> ngữ cảnh theo thời kỳ -> bằng chứng -> LLM -> kiểm tra.
+
+Không dùng LLM tự viết lại câu hỏi trước truy xuất. Giữ nguyên phủ định,
+ngày năm, số đo và câu gốc trong trace. Các cách viết Geneva/Giơ-ne-vơ,
+cau hien luong, song ben hai được chuẩn hóa có kiểm soát.
+
+Câu hỏi tên kỹ sư, số hiệu bản vẽ hoặc mã kiểm kê phải có trường tương ứng
+trong bằng chứng; không được trả bằng một câu chỉ có năm xây hoặc chiều dài.
+Năm của câu nối tiếp chỉ được kế thừa từ câu hỏi trước của chính khách;
+không ghi đè năm mới và không ghim câu chuyển thời gian kiểu “sau đó”.
+
+Đoạn có nhiều thế hệ công trình được giữ nguyên trong kho/vector. Với tra
+cứu một năm, ngữ cảnh LLM được chọn theo câu có mốc năm đó và các câu tiếp
+theo của cùng đợt; câu so sánh nhiều năm và ghi chú đối chiếu giữ đầy đủ.
+Câu hỏi vật liệu, số liệu và so sánh hai mốc thời gian dùng trích xuất có cấu trúc,
+giữ nguyên vai trò trụ/thân/mặt cầu và không chuyển số đo sang cột cờ khác.
+
+Giới thiệu Nhà trưng bày dùng hồ sơ nội dung trưng bày, không tự thêm vị trí
+bờ sông đang có bất đồng giữa nguồn. Hỏi trực tiếp vị trí thì trình bày từng
+nguồn và nói rõ chưa thể xác nhận hiện trạng. Câu hỏi số khách/vận hành trực
+tiếp không được suy ra từ kho lịch sử.
+
+5. CHIẾN LƯỢC NHÚNG VÀ ĐO TRUY XUẤT
+
+Model: intfloat/multilingual-e5-small, ONNX CPU, 384 chiều, cosine.
+Giữ tiền tố query: / passage: theo model card, kể cả tiếng Việt.
+Giới hạn model là 512 token. Cả 812 đoạn được nhúng đều không vượt giới hạn:
+trung vị 199 token, lớn nhất 445 token. Đã bổ sung chặn cắt ngầm đoạn quá dài.
+
+Giữ ID, trang, nguồn, khu/chủ đề/hiện vật và trạng thái xác minh. Không gộp
+các nguồn, không xóa dị bản mốc thời gian, không chèn giả thuyết vào nội dung
+nhúng. Đơn vị chính vẫn là đoạn/mục có nguồn và trang; chọn ngữ cảnh theo năm
+ở tầng trả lời để tránh lẫn các thế hệ công trình.
+
+Đo trên 91 câu độc lập có đáp án từ bộ năm khu và bộ cầu, không dùng câu nối
+tiếp, không lọc khu, không gọi LLM:
+
+  Cấu hình                         Recall@5     MRR@10
+  BM25 + char TF-IDF                76,37%       0,5483
+  Hybrid E5 nội dung đoạn           81,87%       0,6171
+  Hybrid E5 thêm tiêu đề nguồn/mục   81,32%       0,6245
+
+Chọn body hybrid vì Recall@5 nhỉnh hơn và giữ nguyên nội dung. Cấu hình có
+tiêu đề đạt MRR cao hơn; đây là đánh đổi, không có một cấu hình thắng mọi chỉ
+số. Chênh lệch Recall chỉ 0,55 điểm phần trăm, không đủ kết luận tổng quát.
+Lần đo ban đầu trước khi loại hồ sơ ảnh khỏi câu lịch sử có kết quả khác;
+đã giữ riêng vector-comparison-initial-811, không ghi đè thành số liệu cuối.
+
+Kết quả không chứng minh E5 là model tốt nhất trong mọi model nhúng. BGE-M3
+chưa được tải và so sánh trên máy này; không có tuyên bố đã thử model đó.
+Các câu đánh giá hiện có đã được dùng khi phát triển, không phải tập holdout.
+
+Kho đang thử có 877 đoạn lưu vật lý: 746 nghiệm thu + 66 hồ sơ ảnh + 65 chờ
+duyệt. Chroma có 812 vector tương ứng đúng các đoạn được phép truy xuất.
+Có chỉ mục riêng cho cả body và historical_passages; không trộn hai cách nhúng.
+
+Tài liệu kỹ thuật đối chiếu:
+  https://huggingface.co/intfloat/multilingual-e5-small
+  https://huggingface.co/BAAI/bge-m3
+  https://ollama.com/library/qwen2.5:7b
+
+6. PROMPT HƯỚNG DẪN VIÊN VÀ KIỂM TRA ĐẦU RA
+
+Prompt riêng cho vi/en/zh: trả lời ngay điều khách hỏi, giải thích ngắn, văn
+xuôi tự nhiên, không bịa lời thoại/cảm xúc/danh tính, không tự thêm vị trí
+đứng của khách, phân biệt văn kiện ngày 20/7 với tuyên bố ngày 21/7/1954.
+
+Ngữ cảnh guide được chuẩn hóa thành JSON, tách metadata khỏi từng câu có
+mã như S1.2. LLM chọn mã câu làm evidence trước khi viết text; ứng dụng lấy
+nguyên văn câu từ kho, không yêu cầu model tự chép hoặc dịch dẫn chứng.
+Mã không tồn tại bị từ chối. Trace lưu mã và câu gốc đã được chọn.
+Sau đó kiểm tra năm và số đo theo từng đoạn nguồn được chọn cho statement,
+không gộp nguồn của các statement khác. Giữ quy tắc gốc cho phép nhắc lại số
+trong câu hỏi (ví dụ tên loa 500 W); điều này không chứng minh quan hệ lịch sử
+và vẫn cần kiểm tra ý nghĩa khi đọc thủ công. Không tự gán nguồn chưa được chọn.
+Câu giải thích chung ưu tiên đoạn đã rà soát khi đoạn đứng đầu đủ liên quan.
+Câu hỏi theo sách, bài báo, nhân chứng, so sánh nguồn hoặc có năm cụ thể vẫn
+giữ đầy đủ tài liệu và ghi chú đối chiếu. Riêng chủ đề màu sơn cầu được tách
+khỏi câu xây dựng/phá hủy; nghĩa của màu sơn lấy từ câu đã được rà soát.
+Tra cứu dữ kiện dùng trích xuất, tránh LLM tự đổi quan hệ giữa ngày và sự kiện.
+Thông thường tối đa hai ý; kể chuyện theo yêu cầu có thể dài hơn. Vẫn giữ
+kiểm tra nhãn nguồn/ảnh, năm, số đo, bằng chứng, prompt injection và từ chối.
+
+Có trích dẫn đúng định dạng chưa chứng minh câu văn được nguồn hỗ trợ đúng
+ý nghĩa. Ví dụ trong lượt thử, model dùng các số có thật nhưng gán nhầm cho
+thế hệ công trình khác. Vì vậy đã đọc thủ công câu trả lời và giữ trace/context,
+không hạ cổng bằng chứng để làm đẹp điểm số.
+
+7. CÁC LƯỢT LLM THẬT VÀ GIỚI HẠN CỦA ĐIỂM TỰ ĐỘNG
+
+Đã thử qwen2.5:3b, qwen3:1.7b và qwen2.5:7b bằng Ollama cục bộ.
+Qwen3:1.7b đã được gỡ sau thử nghiệm; không gỡ model 3B gốc của người dùng.
+
+Các kết quả trước bản sửa cuối:
+  3B baseline thật, 12 câu: 7/12.
+  3B guide lượt đầu, 24 câu: 16/24.
+  Qwen3 1.7B guide, 24 câu: 15/24.
+  7B guide lượt đầu, 24 câu: 16/24.
+  3B sau đổi schema, 24 câu: 18/24; có lỗi nội dung tiếng Anh và lẫn niên đại.
+
+Đây là kiểm tra từ khóa, không phải số câu được chuyên gia xác nhận đúng.
+Một câu đủ từ khóa vẫn có thể bịa chi tiết; một câu giới thiệu hợp lệ có thể
+trượt vì không nhắc đúng tên địa danh mà bộ chấm bắt buộc. Các lượt thay đổi
+code/prompt khác nhau không phải so sánh model có kiểm soát hoàn toàn. Thời
+gian của một số lượt đầu còn chịu tải đồng thời, không dùng làm benchmark.
+Lượt baseline không gọi được Ollama vì sandbox được lưu riêng và không tính
+như một phép đo chất lượng model.
+
+Kết quả bản cuối và nhận xét từng câu được bổ sung ở phần cuối báo cáo này.
+Chưa chạy lại toàn bộ 110 câu LLM của hai bộ 80/30. Đã đo 91 câu độc lập
+ở tầng truy xuất và 24 tình huống khách mới ở tầng API. Không lấy điểm
+bộ 80/30 trong hồ sơ cũ làm điểm đạt của phiên bản mới.
+
+8. KIỂM THỬ VÀ HỒ SƠ BÀN GIAO
+
+Backend: 194 passed; các nhánh sửa có test hồi quy về nguồn, ngày, vật liệu,
+câu nối tiếp và ý định câu hỏi.
+Frontend: 55 passed; npm run build thành công.
+Backend tests dùng mock để kiểm tra phần mềm và cổng bằng chứng; các lượt
+Ollama thật được lưu riêng. Một cảnh báo Starlette/httpx về test client không
+làm các kiểm thử thất bại. Không có một bộ test riêng nào được coi là chứng
+nhận toàn bộ tri thức lịch sử đúng.
+
+Các thư mục bằng chứng dưới museum-guide/data/imports/rag-recovery/:
+  archive-validation.json, acceptance-recovery.json: kho và hash.
+  source-captures/: bản gốc web, văn bản trích xuất, danh mục lỗi.
+  pending-source-quality.json: vấn đề còn lại của bốn nguồn chờ duyệt.
+  local-pdf-extracts/, book-ocr-full.txt: PDF/OCR.
+  image-review/: contact sheet, danh mục ảnh.
+  token-budget.json: kiểm tra token toàn bộ dữ liệu được nhúng.
+  vector-comparison/: phép đo và hai chỉ mục vector.
+  visitor-*/ và guide-statements-7b/: transcript, output thô, context, nguồn.
+  final-code-fingerprints.json: mã nguồn dùng cho lượt cuối.
+  pending-import.json: bốn nguồn/65 đoạn chờ rà soát.
+  tts-smoke/: kiểm tra tổng hợp âm thanh cục bộ.
+
+Cách chạy, đổi model và xây lại chỉ mục: RAG_RUNTIME_GUIDE.txt.
+
+
+9. KẾT QUẢ CHỐT VÀ ĐIỂM CẦN HIỂU ĐÚNG
+
+Cấu hình đang chạy: qwen2.5:7b local, E5 body hybrid, guide mode, không rerank.
+Ứng dụng: http://localhost:5173 ; backend: http://127.0.0.1:8077.
+
+Một lượt đủ 24 tình huống và các lượt hồi quy đã gọi API/Ollama thật. Kết quả
+gần nhất từng câu ở final-review/transcript.txt; source_run chỉ rõ lượt gốc.
+Không gộp phép phát lại output đã lưu thành một lượt sinh LLM mới.
+
+Các lỗi nội dung đã quan sát và cách xử lý:
+- Vật liệu trụ/thân/mặt cầu và thế hệ 1950/1952: giữ đoạn theo năm, trích
+  nguyên văn mô tả kết cấu thay vì để LLM viết lại rồi đổi vai bộ phận.
+- LLM từng gán ngày bắt đầu bưu thiếp thành ngày ký biên bản. Nhánh tra cứu
+  factual bằng tiếng Việt dùng câu nguồn được chọn; văn bản LLM không được
+  dùng làm câu trả lời ở nhánh này.
+- Câu vì sao có từ “khác nhau” trước đây bị xếp thành so sánh: đã ưu tiên
+  ý định nguyên nhân và thêm test. Màu sơn, năm dựng và năm phá hủy được tách
+  thành các câu đúng chủ đề trong ngữ cảnh. Câu hỏi chung dùng hồ sơ đã rà
+  soát; câu hỏi có năm hoặc yêu cầu theo sách/nguồn/nhân chứng giữ đầy đủ tư liệu.
+- Hai đối tượng bến đò/cầu có hồ sơ riêng, được so bằng dữ liệu định danh.
+- Hỏi lá cờ “trên cột đó” giữ năm do khách đã nêu, không lấy số đo cột khác.
+- Bắt model chép quote từng làm phần bằng chứng tiếng Trung bị dịch. Bản cuối
+  dùng mã câu; ứng dụng giữ nguyên văn nguồn và hỗ trợ nhiều ngôn ngữ ở phần giải thích.
+
+Chấm từ khóa tổng hợp: 20/24; trượt: VIS-01, VIS-09, VIS-21, VIS-22.
+Các câu này có ghi chú rà soát riêng. Ví dụ: “phóng thanh” không khớp danh
+sách từ khóa “phát thanh”; “demarcation” khác từ khóa “division”; “暂时” khác
+chuỗi “临时” mà bộ chấm yêu cầu. Không đổi bộ chấm sau khi thấy câu trả lời.
+Cũng không tuyên bố 100% chính xác chỉ vì có nguồn hoặc có đủ từ khóa.
+
+Ở các lượt hồi quy cuối, câu màu sơn tiếng Anh từng giảm còn khoảng 7–8 giây
+khi ngữ cảnh được thu hẹp đúng chủ đề; nhánh trích hồ sơ có thể dưới 0,1 giây.
+Câu cần LLM chọn/diễn giải nhiều đoạn vẫn có thể mất 20–40 giây hoặc hơn.
+Đây là thời gian quan sát trên M1 16 GB, không phải benchmark tải cố định.
+
+Giới hạn còn lại: 65 đoạn pending chưa vào vector; 12 trang OCR và các hiện
+vật needs_source trong hồ sơ cũ cần rà soát tiếp; 9 URL chưa lấy lại được;
+chưa đo đầy đủ tập câu hỏi mới/ngoài bộ phát triển, câu dài kể chuyện và mọi
+biến thể en/zh. Truy xuất ảnh vẫn dựa trên mô tả, không nhận dạng ảnh mới.
+LLM 7B chưa đáng tin để tự thay đổi hoặc xác lập dữ kiện lịch sử. Bản ứng dụng
+đã giới hạn vai trò của model bằng trích xuất, phạm vi thời kỳ và nguồn chứng
+cứ; phù hợp để chạy thử có kiểm tra, chưa phải chứng nhận thay hướng dẫn viên
+hoặc nhà sử học cho toàn bộ câu hỏi thực tế.
+
+10. KIỂM TRA MÔI TRƯỜNG CUỐI
+
+Đã khởi động lại bằng run.sh với mã cuối, kiểm tra HTTP frontend/backend,
+dense_ready=true, model local 7B, và gọi chat thực tế cho màu sơn, bưu thiếp
+và câu tiếng Anh. runtime-health-final.json lưu nguyên kết quả. Cả hai DB
+khớp hash đã ghi, integrity_check=ok và không có lỗi khóa ngoại. Ba giọng
+Piper đã sinh WAV thực tế, kiểm tra định dạng và mẫu âm thanh khác 0; chưa
+coi kiểm tra đó là đánh giá chuyên môn phát âm/thuyết minh.

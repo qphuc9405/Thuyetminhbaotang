@@ -1,0 +1,115 @@
+CẬP NHẬT HIỆN TẠI: xem WORKSPACE_FIVE_MINUTE_REPORT.txt cho vé 5 phút và giao diện mới.
+Nội dung dưới đây lưu thiết kế/lần kiểm tra trước đó.
+
+MONGODB VÀ CỔNG VÉ THAM QUAN — 30/11/2026
+
+TRẠNG THÁI THỰC TẾ
+Đã tìm thấy mongod /usr/local/mongodb/bin/mongod, phiên bản 8.3.4.
+Lúc kiểm tra ban đầu MongoDB chưa chạy. Đã chạy riêng cho dự án tại:
+  mongodb://127.0.0.1:27017
+  database: museum_guide_operations
+  data: museum-guide/data/runtime/mongodb
+Không sử dụng hay nâng cấp thư mục MongoDB cũ /Users/ducdung/data/db.
+./run.sh run-online tự kiểm tra MongoDB và khởi động thư mục dự án nếu cần.
+Chỉ bind 127.0.0.1. Cấu hình hiện tại là môi trường phát triển trên máy này.
+
+CÁC TRANG
+/tickets: công khai, đăng ký/đăng nhập, đặt vé và thanh toán mô phỏng.
+/admin: đăng nhập quản trị riêng; khách thường không xem được bảng admin.
+/: chỉ dựng ứng dụng tham quan khi backend xác nhận quyền truy cập.
+Khách chưa đủ điều kiện thấy trang mua vé; API nội dung cũng kiểm tra vé.
+/admin/setup#token=...: thiết lập admin đầu tiên bằng link riêng dùng một lần.
+
+QUY TẮC TRUY CẬP
+Chưa đăng nhập: mua vé/đăng nhập được, nội dung tham quan trả 401.
+Đăng nhập nhưng chưa có vé trả tiền hôm nay: nội dung trả 403.
+Vé pending, cancelled, ngày tương lai hoặc quá ngày: không mở tham quan.
+Vé paid hoặc used của hôm nay (Asia/Ho_Chi_Minh): mở thuyết minh, tư liệu.
+Sau soát vé, khách vẫn dùng thuyết minh đến hết ngày tham quan.
+Admin có quyền nghiệp vụ, không cần mua vé cho tài khoản quản trị.
+Đăng xuất thu hồi phiên; gọi API nội dung sau đó bị chặn ngay.
+Cổng frontend kiểm tra lại khi thay đổi tài khoản, thanh toán/hủy, trở lại
+cửa sổ và mỗi 15 giây. Quyền API được kiểm tra lại trên từng yêu cầu.
+Tài nguyên tĩnh của giao diện vẫn là tài nguyên web công khai, không phải DRM.
+
+THIẾT KẾ COLLECTION
+1. accounts
+   _id: UUID string; email: lowercase/trim, unique;
+   password_hash: scrypt có salt; role: visitor | admin; created_at: unix time.
+   Không lưu mật khẩu rõ. API đăng ký thường luôn tạo visitor, bỏ role tự gửi.
+
+2. sessions
+   _id: SHA-256 của cookie ngẫu nhiên; account_id -> accounts._id;
+   expires_at: BSON Date UTC.
+   Cookie HttpOnly, SameSite=strict. TTL index expires_at=0 dọn phiên hết hạn.
+   API vẫn tự kiểm tra hạn, không chờ tác vụ TTL của MongoDB.
+
+3. tickets
+   _id: UUID string; account_id -> accounts._id; visit_date: YYYY-MM-DD;
+   items: {adult, student, senior, child}; quantity: 1..10;
+   total_vnd: số tiền do backend tính; payment: demo;
+   status: pending -> paid -> used hoặc pending -> cancelled;
+   qr_token: token ngẫu nhiên unique, chỉ có sau thanh toán;
+   created_at, used_at; events[]: {type, at, actor_id}.
+   events ghi tạo đơn, thanh toán/hủy và nhân viên xác nhận vào cửa.
+   Trạng thái vé và events được cập nhật cùng một thao tác nguyên tử.
+   Không cần transaction nhiều collection/replica set để chống quét trùng.
+   Quét vé dùng find_one_and_update lọc status=paid và đúng ngày.
+   QR chỉ chứa museum-ticket:<token>, không chứa email hay dữ liệu cá nhân.
+
+4. admin_setup_tokens
+   _id: SHA-256 của token thiết lập; used: boolean; expires_at: BSON Date.
+   TTL index, link riêng 24 giờ, chỉ dùng một lần và chỉ khi chưa có admin.
+   Token nằm trong fragment URL nên không gửi trong URL HTTP của trang.
+   Chỉ lưu link gốc trong file runtime quyền 0600, không đưa vào Git/báo cáo.
+   Người dùng tự nhập email/mật khẩu trên web; không có admin mặc định.
+
+INDEX VÀ RÀNG BUỘC
+accounts.email unique; sessions.account_id; sessions.expires_at TTL;
+tickets.qr_token unique với partial filter kiểu string;
+tickets(account_id, created_at); tickets(visit_date, status, created_at).
+MongoDB có JSON Schema validator cho accounts/sessions/tickets.
+Tìm đơn theo email/mã được escape trước regex; API phân trang và giới hạn.
+API khách chỉ xem/sửa vé của mình. Sổ đơn và soát vé yêu cầu role admin.
+Danh sách đơn không trả password_hash, cookie, QR token hay ID chủ tài khoản.
+
+CHUYỂN DỮ LIỆU
+python -m app.migrate_operations (chạy từ museum-guide/backend).
+Sao lưu runtime SQLite bằng SQLite backup API trước khi copy.
+Giữ nguyên ID, hash mật khẩu, phiên và QR của tài khoản/vé cũ.
+Chạy lại không ghi đè dữ liệu đã có trong MongoDB (setOnInsert).
+Kho runtime thực tế lúc chuyển có 0 tài khoản/0 phiên/0 đơn sau khi dọn QA;
+không có tài khoản đăng ký thành công trước đó bị mất do chuyển cơ sở dữ liệu.
+Đã kiểm bằng dữ liệu thử: tài khoản, phiên và vé SQL chuyển sang Mongo đúng;
+chạy lại không trùng và không đổi vé đã dùng trở lại vé đã thanh toán.
+Kho sách/tư liệu RAG SQLite và vector Chroma tiếp tục dùng cho nội dung.
+Chat, cache giọng nói và biên tập cũ vẫn ở runtime SQLite; MongoDB là nguồn
+chính thức cho toàn bộ tài khoản, phiên, đặt vé/thanh toán demo/soát vé.
+Không tự chuyển ngược sang SQLite khi MongoDB lỗi; trả lỗi kết nối/503.
+
+KHỞI TẠO ADMIN TRÊN WEB
+Mở museum-guide/data/runtime/admin-setup-link.txt, sao chép link vào trình duyệt.
+Tự đặt email quản trị mới và mật khẩu 10..128 ký tự, nhập lại mật khẩu.
+Tạo xong chuyển sang /admin và đăng nhập bằng phiên quản trị vừa tạo.
+Nếu link hết hạn, từ museum-guide/backend chạy:
+  ../../.venv/bin/python -m app.bootstrap_admin
+Sau khi có admin, link thiết lập đầu tiên không tạo thêm admin được nữa.
+Có thể tạo thêm admin bằng app.account_admin từ máy chủ như trước.
+
+KIỂM TRA
+215 kiểm thử backend đạt, bao gồm 4 kiểm thử với MongoDB thật và DB thử riêng.
+4 kiểm thử Mongo được chạy lại sau sửa cuối và đạt (kể cả mất kết nối DB).
+65 kiểm thử frontend đạt, gồm cổng vé, /tickets, /admin, lỗi mật khẩu ngắn,
+link admin có token ở fragment, xác nhận mật khẩu và xử lý lỗi tạo tài khoản.
+Build TypeScript/Vite đạt; git diff --check và bash -n run.sh đạt.
+29 bước HTTP thật qua localhost:5173/mg/api đạt, gồm cổng vé, nhận QR,
+soát vé đồng thời, lịch sử client/admin và đăng xuất.
+Không kiểm tra trực quan được vì browser access host unavailable.
+Đã xóa đúng 5 tài khoản QA và 6 đơn QA Mongo, giữ dữ liệu ngoài QA.
+
+BẰNG CHỨNG
+museum-guide/data/imports/ticket-flow/mongo-live-access-results.json
+museum-guide/data/imports/ticket-flow/mongo-final-status.json
+Log mongo-*.log trong museum-guide/data/imports/ticket-flow/.
+Để chạy lại kiểm thử MongoDB:
+  RUN_MONGO_TESTS=1 ../../.venv/bin/python -m pytest tests/test_mongo_operations.py -q
