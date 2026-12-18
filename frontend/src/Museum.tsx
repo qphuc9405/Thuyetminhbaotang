@@ -275,7 +275,10 @@ function RoomStage({ topic, item, picked, onOpen, onNext }: { topic: Topic; item
   const own = periodImage(item.images);
   const image = own ?? (picked ? undefined : roomImage(topic));
   const info = image && archiveInfo[image.image_id];
-  const caption = image && [`${imgTitle(image, lang)}${info?.modern ? '' : ` ${t('archiveTag')}`}`, info && `${t('sources')}: ${info.source.split(/[;(]/)[0].trim()}`].filter(Boolean).join(' · ');
+  const tag = info?.illustration ? ` ${t('illustrationTag')}` : info?.modern ? '' : ` ${t('archiveTag')}`;
+  const credit = info && [info.author, info.license].filter(Boolean).join(', ');
+  const caption = image && [`${imgTitle(image, lang)}${tag}`, info && `${t('sources')}: ${info.source.split(/[;(]/)[0].trim()}`,
+    info?.illustration ? credit : ''].filter(Boolean).join(' · ');
   const zoom = image ? toLb([image, ...(own ? item.images.filter(x => x !== own) : [])], lang) : [];
   const closeOverview = () => { stopAll(); setOverviewOpen(false); };
   return (

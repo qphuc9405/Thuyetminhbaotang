@@ -81,7 +81,7 @@ class Settings(BaseSettings):
     elevenlabs_voice_vi: str = "JBFqnCBsd6RMkjVDRZzb"
     elevenlabs_voice_en: str = "JBFqnCBsd6RMkjVDRZzb"
     elevenlabs_voice_zh: str = "JBFqnCBsd6RMkjVDRZzb"
-    tts_provider: Literal["piper", "kokoro", "elevenlabs", "edge", "azure"] = "piper"
+    tts_provider: Literal["piper", "kokoro", "elevenlabs", "edge", "azure", "tinyvoca"] = "piper"
     # Edge TTS (giọng neural Microsoft, cần mạng, không cần khoá). Lỗi mạng → tự đọc bằng Piper.
     # Azure AI Speech (REST chính thức, cần khoá + vùng) dùng CÙNG tên giọng EDGE_VOICE_* và EDGE_RATE bên dưới.
     edge_voice_vi_male: str = "vi-VN-NamMinhNeural"
@@ -112,6 +112,8 @@ class Settings(BaseSettings):
     azure_retries: int = Field(default=3, ge=1, le=6)
     tts_voice_dir: Path = ROOT / "data/models/piper"
     tts_voice_vi: str = "vi_VN-vais1000-medium"
+    # Giọng Piper cho nhân vật nam tiếng Việt; để trống thì dùng TTS_VOICE_VI.
+    tts_voice_vi_male: str = ""
     tts_voice_en: str = "en_US-lessac-medium"
     tts_voice_zh: str = "zh_CN-huayan-medium"
     tts_local_url: str = "http://127.0.0.1:8880"
@@ -119,6 +121,16 @@ class Settings(BaseSettings):
     kokoro_revision: str = "v1.0"
     kokoro_voice_en: str = "af_sarah"
     kokoro_voice_zh: str = "zf_xiaobei"
+    # TinyVoca-Vi (ONNX, chạy cục bộ): TTS_PROVIDER=tinyvoca đọc tiếng Việt giọng NỮ bằng TinyVoca;
+    # giọng nam tiếng Việt và tiếng Anh/Trung vẫn đọc bằng Piper.
+    tinyvoca_model: Path = Path("~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-v0.2.2.onnx")
+    # Thư mục chứa gói tiny_voca_vi (bộ G2P). Để trống: lấy <thư mục repo>/src cạnh thư mục models.
+    tinyvoca_src: str = ""
+    # v0.2.2: 0 Mai Anh, 1 Quỳnh Anh (mặc định), 2 Trúc Ly.
+    tinyvoca_voice_id: int = Field(default=1, ge=0, le=7)
+    tinyvoca_speed: float = Field(default=1.0, ge=0.7, le=1.5)
+    tinyvoca_pitch_shift: float = Field(default=0.0, ge=-4, le=4)
+    tinyvoca_pause: float = Field(default=1.0, ge=0.5, le=2.0)
     tts_cache_enabled: bool = True
     tts_chunk_chars: int = Field(default=450, ge=2, le=4000)
     tts_timeout_s: float = 45
