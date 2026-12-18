@@ -16,8 +16,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 [lang|="zh"] { font-family: var(--font-sans); }
 button, input, select, textarea { font: inherit; }
 /* bỏ kiểu nút mặc định của trình duyệt; bản đồ (map.css) tự khai báo kiểu nút của nó */
-:where(button:not(.home-page *, .map-panel *, .museum-account *)) { padding: 0; border: 0; background: none; color: inherit; text-align: inherit; }
-:where(h1, h2, h3, p, figure, ol, ul, dl, blockquote):where(:not(.home-page *, .map-panel *, .museum-account *)) { margin: 0; }
+:where(button:not(.map-panel *, .museum-account *)) { padding: 0; border: 0; background: none; color: inherit; text-align: inherit; }
+:where(h1, h2, h3, p, figure, ol, ul, dl, blockquote):where(:not(.map-panel *, .museum-account *)) { margin: 0; }
 button, a, input { -webkit-tap-highlight-color: transparent; }
 button, summary, select, [role="button"], [role="tab"] { cursor: pointer; touch-action: manipulation; }
 :where(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .5; }

@@ -859,7 +859,7 @@ class RagService:
         carried = previous if more_detail else conv_subject
         rq = " ".join(dict.fromkeys(part for part in (HERE.sub("", message).strip(), carried, subject) if part))
         rewrite_ms = rewritten = rewrite_error = None
-        if followup and self.s.rag_query_rewrite and self.s.llm_provider == "groq" and not self.s.offline_mode:
+        if followup and self.s.rag_query_rewrite and self.s.openai_compatible_llm and not self.s.offline_mode:
             t_rw = time.perf_counter()
             rewritten, rewrite_error = await self._rewrite_query(message, history, lang)
             rewrite_ms = round((time.perf_counter() - t_rw) * 1000, 1)
@@ -1130,7 +1130,7 @@ class RagService:
         actor_check = bool(self.s.rag_guide_mode and self.s.rag_actor_check and answer_plan["kind"] in ACTOR_KINDS)
         trace["actor_check"] = actor_check
         if self.s.rag_guide_mode:
-            if self.s.llm_provider == "groq":
+            if self.s.openai_compatible_llm:
                 # Keep the cloud contract short; repeated narrative instructions
                 # obscured source attribution and actor/action relationships.
                 sp = (
@@ -1554,8 +1554,8 @@ class RagService:
     _EXPLAIN_KINDS = {"cause", "historical_explanation", "comparison", "meaning"}
 
     def _reasoning_for(self, question_intent: str, answer_plan: dict, prof) -> tuple[str | None, int]:
-        """Mức suy luận và trần token theo loại câu (chỉ Groq). Câu giải thích được ưu tiên trước câu dữ kiện."""
-        if self.s.llm_provider != "groq":
+        """Mức suy luận và trần token theo loại câu (Groq; Gemini dùng GEMINI_REASONING_EFFORT). Câu giải thích được ưu tiên trước câu dữ kiện."""
+        if not self.s.openai_compatible_llm:
             return None, prof.max_tokens
         if answer_plan.get("kind") in self._EXPLAIN_KINDS or question_intent in self._EXPLAIN_KINDS:
             return self.s.groq_reasoning_explain, prof.max_tokens
@@ -1565,7 +1565,7 @@ class RagService:
 
     def _agent_applies(self, answer_plan: dict, prof, plan) -> bool:
         mode = self.s.rag_agent_mode
-        if mode == "off" or self.s.llm_provider != "groq" or self.s.offline_mode or not self.s.rag_guide_mode:
+        if mode == "off" or not self.s.openai_compatible_llm or self.s.offline_mode or not self.s.rag_guide_mode:
             return False
         if plan.image_question:
             return False

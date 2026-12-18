@@ -1,6 +1,6 @@
 /* Hệ thiết kế "Vĩ tuyến 17 · Di sản số": nền xám giấy, panel xanh rêu đậm, nhấn đồng.
    Mọi màu, bo góc, bóng và font của giao diện khai báo ở đây; CSS component chỉ dùng biến.
-   Trang bản đồ tổng quan (map.css) giữ bảng màu riêng của nó. */
+   Hộp thoại mở từ bản đồ (map.css) còn giữ bảng màu riêng. */
 :root {
   /* nền và mặt sáng */
   --bg-page: #c9c9c7;
@@ -85,6 +85,18 @@
   --warn-line: #d8c08a;
   --recording: #b23a2c;
   --on-recording: #ffffff;
+
+  /* lớp phủ trên ảnh flycam của bản đồ */
+  --map-label: #0c282cde;
+  --map-chip: #0c282ca6;
+  --map-shade: #0c282c59;
+  --map-river: #f5e6bdd9;
+  --pin-halo: #f5e6bd8c;
+  --pin-ring: #0c282c4d;
+  --pin-shadow: 0 4px 12px #00000059;
+  --text-shadow-map: 0 1px 6px #00000099;
+  --meter-track: #24553a33;
+  --on-panel-dim: #f3ead6b8;
 
   --backdrop: #0c282cb3;
   --focus-ring: var(--ink);

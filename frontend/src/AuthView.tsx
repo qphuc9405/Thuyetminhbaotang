@@ -10,11 +10,14 @@ export default function AuthView({ register = false, admin = false }: { register
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const form = new FormData(e.currentTarget);
     const password = String(form.get('password') || '');
+    const fullName = String(form.get('display_name') || '').trim().replace(/\s+/g, ' ');
+    if (register && fullName.length < 2) { setError('Vui lòng nhập họ và tên.'); return; }
     if (password.length < 10) { setError('Mật khẩu cần ít nhất 10 ký tự.'); return; }
     if (register && password !== form.get('confirm')) { setError('Hai mật khẩu không trùng nhau.'); return; }
     setBusy(true); setError('');
     try {
-      await portal(register ? '/account/register' : '/account/login', 'POST', { email: String(form.get('email') || '').trim(), password });
+      const email = String(form.get('email') || '').trim();
+      await portal(register ? '/account/register' : '/account/login', 'POST', register ? { display_name: fullName, email, password } : { email, password });
       go(admin ? '/admin' : next);
     } catch (err) { setError((err as Error).message); setBusy(false); }
   };
@@ -29,6 +32,7 @@ export default function AuthView({ register = false, admin = false }: { register
         <h2>{admin ? 'Đăng nhập quản trị' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</h2><p>{admin ? 'Quản lý khách hàng, vé và các phiên tham quan.' : 'Tài khoản của bạn kết nối vé và hành trình tham quan.'}</p>
         {error && <p className="ws-error" role="alert">{error}</p>}
         <form onSubmit={submit} className="ws-form">
+          {register && <label>Họ và tên<input name="display_name" autoComplete="name" required minLength={2} maxLength={80} placeholder="Nguyễn Văn A" /></label>}
           <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="ban@example.com" /></label>
           <label>Mật khẩu<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={10} maxLength={128} /></label>
           <small>Ít nhất 10 ký tự. Không chia sẻ mật khẩu với người khác.</small>

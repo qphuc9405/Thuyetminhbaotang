@@ -5,7 +5,7 @@ from uuid import uuid4
 from time import time
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Literal
 from pymongo import ReturnDocument
 from .accounts import active_account, check_write, _public, _digest, COOKIE
@@ -14,7 +14,12 @@ router = APIRouter(prefix='/api/account', tags=['visitor-workspace'])
 
 
 class Profile(BaseModel):
-    display_name: str = Field(default='', max_length=80)
+    display_name: str = Field(min_length=2, max_length=80)
+
+    @field_validator('display_name', mode='before')
+    @classmethod
+    def clean_name(cls, value):
+        return ' '.join(str(value or '').split())
 
 
 class Preferences(BaseModel):
@@ -69,7 +74,7 @@ def store_for(request):
 def state(request, account):
     if account.role == 'admin':
         return {**store_for(request).wallet.state(account.id), 'allowed': True, 'account': _public(account), 'reason': 'admin'}
-    return {**store_for(request).wallet.state(account.id), 'account': {**_public(account), 'display_name': account.display_name}}
+    return {**store_for(request).wallet.state(account.id), 'account': _public(account)}
 
 
 @router.get('/profile')
@@ -82,9 +87,9 @@ def profile(request: Request, response: Response, account=Depends(active_account
 @router.patch('/profile', dependencies=[Depends(check_write)])
 def update_profile(body: Profile, request: Request, account=Depends(active_account)):
     store = store_for(request)
-    store.db.accounts.update_one({'_id': account.id}, {'$set': {'display_name': body.display_name.strip()}})
+    store.db.accounts.update_one({'_id': account.id}, {'$set': {'display_name': body.display_name}})
     store.notify(account.id)
-    return {'display_name': body.display_name.strip()}
+    return {'display_name': body.display_name}
 
 
 @router.post('/visit/start', dependencies=[Depends(check_write)])

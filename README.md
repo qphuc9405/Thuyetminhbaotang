@@ -52,7 +52,7 @@ Tạo admin đầu tiên bằng CLI, nhập mật khẩu theo lời nhắc (khô
 
 ```bash
 cd museum-guide/backend
-../../.venv/bin/python -m app.account_admin admin@example.com
+../../.venv/bin/python -m app.account_admin admin@example.com --name "Họ và tên"
 ```
 
 Có thể dùng `python -m app.bootstrap_admin` để tạo link thiết lập một lần khi chưa có admin. Link nằm trong thư mục runtime riêng tư, không chia sẻ hoặc commit.

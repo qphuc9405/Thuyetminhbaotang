@@ -21,10 +21,10 @@
 }
 .topbar .visit-toolbar > button:active { background: var(--on-panel-active); }
 .topbar .visit-toolbar svg { width: calc(18 * var(--px)); height: calc(18 * var(--px)); stroke-width: 1.6; }
-.topbar .visit-toolbar > button > span:not(.lang-short, .avatar > span) { display: none; }
-.topbar .toolbar-lang { padding: 0 calc(8 * var(--px)); }
-.topbar .toolbar-lang .lucide-languages, .topbar .visit-toolbar > :is(.toolbar-more, .toolbar-copy) { display: none; }
-.topbar .toolbar-lang .lang-caret { width: calc(14 * var(--px)); height: calc(14 * var(--px)); }
+/* nút ngôn ngữ chỉ là một biểu tượng, giống nhau ở cả ba ngôn ngữ; tên ngôn ngữ đang chọn nằm trong aria-label và menu */
+.topbar .visit-toolbar > button > span:not(.avatar > span) { display: none; }
+.topbar .toolbar-lang :is(.lang-caret, .lang-short) { display: none; }
+.topbar .visit-toolbar > :is(.toolbar-more, .toolbar-copy) { display: none; }
 .topbar .visit-toolbar > .avatar {
   position: relative; width: calc(26 * var(--px)); min-width: calc(26 * var(--px)); height: calc(26 * var(--px)); margin-left: calc(8 * var(--px)); background: var(--cream); color: var(--on-brass); font-weight: 600; font-size: var(--fs-small);
 }
@@ -142,8 +142,8 @@
 :is(.primary, .secondary).small { min-height: calc(32 * var(--px)); padding: calc(4 * var(--px)) calc(12 * var(--px)); }
 .text-button { display: inline-flex; align-items: center; gap: calc(6 * var(--px)); min-height: calc(32 * var(--px)); color: var(--ink); font-size: var(--fs-ui); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: currentColor; text-underline-offset: 3px; transition: var(--transition); }
 .text-button.danger { color: var(--danger); }
-.icon-button, .visit-icon:not(.home-page *, .map-panel *) { flex: none; display: inline-grid; place-items: center; width: calc(34 * var(--px)); height: calc(34 * var(--px)); border-radius: var(--radius-md); color: var(--ink-muted); transition: var(--transition); }
-:is(.icon-button, .visit-icon:not(.home-page *, .map-panel *)):active { background: var(--surface-sunken-line); }
+.icon-button, .visit-icon:not(.map-panel *) { flex: none; display: inline-grid; place-items: center; width: calc(34 * var(--px)); height: calc(34 * var(--px)); border-radius: var(--radius-md); color: var(--ink-muted); transition: var(--transition); }
+:is(.icon-button, .visit-icon:not(.map-panel *)):active { background: var(--surface-sunken-line); }
 .icon-button.close { position: absolute; top: calc(12 * var(--px)); right: calc(12 * var(--px)); }
 .panel .icon-button, .chat-drawer :is(.icon-button, .visit-icon) { color: var(--on-panel); }
 
@@ -300,10 +300,10 @@ dialog { color: var(--ink); }
 .assistant-dot { position: absolute; top: 2px; right: 6px; width: 12px; height: 12px; border: 2px solid var(--surface-raised); border-radius: 50%; background: var(--recording); }
 
 /* thông báo ngắn */
-.visit-notice:not(.home-page *) { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border: 1px solid var(--tabs-line); border-radius: var(--radius-md); background: var(--panel-bottom); color: var(--on-panel); font-size: var(--fs-ui); }
+.visit-notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border: 1px solid var(--tabs-line); border-radius: var(--radius-md); background: var(--panel-bottom); color: var(--on-panel); font-size: var(--fs-ui); }
 .zone-page ~ .visit-notice { position: fixed; z-index: 50; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); box-shadow: var(--shadow-float); }
 .chat-drawer .visit-notice { margin-bottom: 10px; }
-.visit-notice:not(.home-page *) .visit-icon { color: var(--on-panel); }
+.visit-notice .visit-icon { color: var(--on-panel); }
 
 /* trạng thái tải */
 .zone-state { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 56px 20px; text-align: center; }
@@ -348,8 +348,8 @@ dialog { color: var(--ink); }
   .pill-button:hover:not(:disabled, :active), .secondary:hover:not(:disabled, :active), .story-back:hover:not(:active), .zone-state button:not(.map-panel *):hover, .lang-dialog-option:hover:not([aria-current="true"], :active) { background: var(--pill-hover); border-color: var(--pill-hover-line); }
   .primary:hover:not(:disabled, :active), .qr-listen:hover:not(:active), .assistant-launcher:not(.on-map):hover:not(:active), .lang-dialog-option[aria-current="true"]:hover:not(:active) { background: var(--brass-hover); box-shadow: var(--shadow-hover); }
   .text-button:hover:not(:disabled) { text-decoration-thickness: 2px; }
-  :is(.icon-button, .visit-icon:not(.home-page *, .map-panel *)):hover:not(:disabled, :active) { background: var(--surface-sunken); color: var(--ink); }
-  :is(.panel .icon-button, .chat-drawer .icon-button, .chat-drawer .visit-icon, .visit-notice:not(.home-page *) .visit-icon):hover:not(:disabled, :active), .chat-autoread:hover { background: var(--on-panel-hover); color: var(--brass); }
+  :is(.icon-button, .visit-icon:not(.map-panel *)):hover:not(:disabled, :active) { background: var(--surface-sunken); color: var(--ink); }
+  :is(.panel .icon-button, .chat-drawer .icon-button, .chat-drawer .visit-icon, .visit-notice .visit-icon):hover:not(:disabled, :active), .chat-autoread:hover { background: var(--on-panel-hover); color: var(--brass); }
   .chat-note button:hover { text-decoration-thickness: 2px; color: var(--brass-hover); }
   .narration-play:hover { background: var(--cream-hover); box-shadow: 0 0 0 2px var(--cream-ring); }
   .narration-mute:hover:not(:active) { background: var(--cream-soft); }
@@ -389,5 +389,5 @@ dialog { color: var(--ink); }
   :is(.panel-chip, .pill-button, .icon-button, .narration-play, .narration-mute, .ask-bar .mic, .ask-bar .send, .text-button, .story-back, .chat-listen button, .chat-autoread, .chat-note button, .zone-crumb button, .small:not(.photo-grid))::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .guide-chips { gap: 20px 6px; margin-top: 20px; }
   .guide-panel .ask-bar { margin-top: 20px; }
-  .visit-icon:not(.home-page *, .map-panel *) { width: 44px; height: 44px; }
+  .visit-icon:not(.map-panel *) { width: 44px; height: 44px; }
 }

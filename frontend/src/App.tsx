@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Ticket, Volume2, X } from 'lucide-react';
-import { zones, type Zone, type ZoneId } from './data';
+import { BookOpen, Check, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Sparkles, Ticket, Volume2, X } from 'lucide-react';
+import { tourOrder, zones, type Zone, type ZoneId } from './data';
 import { narrators } from './guides';
 import MuseumTopics from './Museum';
 import { MapCamera } from './MapCamera';
@@ -9,7 +9,6 @@ import { isSmallTalk, remainingQuestions, suggestedQuestions } from './suggested
 import { PlaceView, StoryZoneView } from './Zones';
 import ChatDock, { type Talk } from './ChatDock';
 import { AssistantContext, AssistantLauncher, chatScope, type AssistantApi, type ChatCfg } from './Assistant';
-import { NarratorGuide } from './Guide';
 import { AutoPlayContext, useAudio } from './Narration';
 import { Modal, PhotosModal, StoriesModal } from './common';
 import VisitToolbar from './VisitToolbar';
@@ -91,6 +90,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   initialVisited?: ZoneId[]; onZoneVisited?: (zone: ZoneId) => Promise<ZoneId[]>;
 } = {}) {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
+  const [routeTab, setRouteTab] = useState<'all' | 'north' | 'south'>('all');
   const [lang, setLangState] = useState<Lang>(() => storedLang() ?? guessLang());
   const [askLang, setAskLang] = useState(() => storedLang() === null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -378,7 +378,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
 
 
   const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
-    onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} showAccount={!!active} />;
+    onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} showAccount accountDetail={!active} />;
 
   const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
@@ -405,33 +405,98 @@ export default function App({ initialVisited = [], onZoneVisited }: {
       { id: 'places', label: t('mapPlaces'), Icon: MapPin },
       { id: 'portal', label: portalLabels[lang].title, Icon: Ticket },
     ] as const;
+    const nextId = tourOrder.find(id => !visited.includes(id)) ?? null;
+    const nextZone = zones.find(z => z.id === nextId);
+    const routeZones = zones.filter(z => routeTab === 'all' || z.bank === 'both' || z.bank === routeTab);
+    const guideText = (() => {
+      const key = !visited.length ? 'guideStart' : nextZone ? 'guideNextStop' : 'guideAllDone';
+      const [before, after = ''] = t(key, { a: visited.length, b: zones.length, x: '\u0000' }).split('\u0000');
+      return <>{before}{nextZone && <b>{zt(nextZone.id).title[lang]}</b>}{after}</>;
+    })();
     page = (
       <main className={`home-page ${lang !== 'vi' ? 'tr' : ''} ${busy ? 'camera-busy' : ''}`} data-phase={navigation.phase} aria-busy={busy} {...(busy ? { inert: '' } : {})}>
-        <MapCamera zone={navigation.zone} phase={navigation.phase} stageRef={mapRef}
-          alt={zones.map(z => zt(z.id).title[lang]).join(', ')}
-          header={<header className="home-heading">
-            <div className="home-branding"><span>{t('homeKicker')}</span><h1>{t('homeTitle')}</h1>
-              <small className="home-visited" data-progress={visited.length ? 'started' : 'empty'}>{visited.length ? '✓' : '◌'} <span className="visited-long">{t('visitedCount', { a: visited.length, b: zones.length })}</span>
-                <span className="visited-short" aria-hidden="true">{visited.length}/{zones.length}</span></small></div>
-            {tools}
-          </header>}
-          destinationsLabel={t('chooseDestination')} portrait={<NarratorGuide narrator={narrators.home} />}
-          markers={zones.map((zone, i) => {
-            const label = zt(zone.id).title[lang];
-            return { id: zone.id, number: i + 1, visited: visited.includes(zone.id), visitedLabel: t('visited'), ...zone.hotspot, label, image: zone.image, description: zt(zone.id).short[lang],
-              actionLabel: t('explore', { x: label }), onPreview: () => setHomePanel(zone), onSelect: () => openZone(zone) };
-          })}>
-          <nav className="home-resources" aria-label={t('resources')}>
-            {panelTools.map(({ id, label, Icon }) => (
-              <button key={id} type="button" className="visit-action"
-                aria-haspopup="dialog" aria-label={label} title={label}
-                data-map-directory={id === 'places' ? '' : undefined} onClick={() => id === 'portal' ? go('/tickets') : setHomePanel(id)}>
-                <Icon aria-hidden="true" /><span>{label}</span>
-                {id === 'stories' && <span className="map-compact-label">{t('tabStories')}</span>}
+        <header className="topbar home-topbar">
+          <span className="topbar-logo">{t('brand')}</span>
+          <span className="home-kicker">{t('homeKicker')}</span>
+          {tools}
+        </header>
+        <div className="home-grid">
+          <section className="content-card home-card">
+            <p className="zone-crumb home-crumb">{t('map')}</p>
+            <div className="zone-heading home-heading">
+              <h1>{t('homeTitle')}</h1>
+              <span className="label-chip">{t('mapBadge')}</span>
+              <span className="home-visited" data-progress={visited.length ? 'started' : 'empty'}>
+                <Check aria-hidden="true" /><span>{t('visitedCount', { a: visited.length, b: zones.length })}</span>
+                <i aria-hidden="true">{zones.map(z => <b key={z.id} className={visited.includes(z.id) ? 'on' : undefined} />)}</i>
+              </span>
+            </div>
+            <figure className="art-frame home-frame">
+              <MapCamera zone={navigation.zone} phase={navigation.phase} stageRef={mapRef}
+                alt={`${t('mapPhotoAlt')}: ${zones.map(z => zt(z.id).title[lang]).join(', ')}`} compassLabel={t('mapNorth')}
+                overlay={<>
+                  <span className="home-map-river" aria-hidden="true">{t('mapRiver')}</span>
+                  <span className="home-map-bank south" aria-hidden="true">{t('mapSouthBank')}</span>
+                  <span className="home-map-bank north" aria-hidden="true">{t('mapNorthBank')}</span>
+                </>}
+                markers={zones.map((zone, i) => ({
+                  id: zone.id, number: i + 1, ...zone.hotspot, label: zt(zone.id).title[lang],
+                  visited: visited.includes(zone.id), visitedLabel: t('visited'), current: zone.id === nextId,
+                  onPreview: () => setHomePanel(zone),
+                }))} />
+            </figure>
+            <nav className="home-resources" aria-label={t('resources')}>
+              {panelTools.map(({ id, label, Icon }) => (
+                <button key={id} type="button" className="home-resource"
+                  aria-haspopup={id === 'portal' ? undefined : 'dialog'} aria-label={label} title={label}
+                  data-map-directory={id === 'places' ? '' : undefined} onClick={() => id === 'portal' ? go('/tickets') : setHomePanel(id)}>
+                  <Icon aria-hidden="true" /><span>{label}</span>
+                  {id === 'stories' && <span className="map-compact-label" aria-hidden="true">{t('tabStories')}</span>}
+                </button>
+              ))}
+            </nav>
+          </section>
+          <aside className="side-column home-side">
+            <section className="panel home-route" aria-labelledby="home-route-title">
+              <h2 className="panel-title" id="home-route-title">{t('routeTitle')}</h2>
+              <div className="tabs" role="tablist" aria-label={t('routeTitle')}>
+                {(['all', 'north', 'south'] as const).map(id => (
+                  <button key={id} type="button" role="tab" aria-selected={routeTab === id} aria-controls="home-route-panel" onClick={() => setRouteTab(id)}>
+                    {t(id === 'all' ? 'routeAll' : id === 'north' ? 'bankNorth' : 'bankSouth')}
+                  </button>
+                ))}
+              </div>
+              <div id="home-route-panel" role="tabpanel" className="panel-body home-route-body"><ul className="panel-list home-route-list" aria-label={t('chooseDestination')}>
+                {routeZones.map(zone => {
+                  const label = zt(zone.id).title[lang];
+                  const seen = visited.includes(zone.id);
+                  return (
+                    <li key={zone.id}>
+                      <button type="button" className="panel-row home-route-row" data-zone={zone.id} aria-current={zone.id === nextId ? 'step' : undefined}
+                        onClick={() => openZone(zone)} aria-label={t('explore', { x: label }) + (seen ? ` (${t('visited')})` : '')}>
+                        <span className="home-route-no" aria-hidden="true">{zones.indexOf(zone) + 1}</span>
+                        <img src={zone.thumb} alt="" loading="lazy" />
+                        <span className="home-route-text"><strong>{label}</strong><small>{zt(zone.id).short[lang]}</small></span>
+                        {seen ? <span className="home-route-seen"><Check aria-hidden="true" />{t('seen')}</span> : <ChevronRight className="home-route-go" aria-hidden="true" />}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul></div>
+            </section>
+            <section className="panel home-guide" aria-labelledby="home-guide-title">
+              <h2 className="panel-title" id="home-guide-title">{t('guidePanelTitle')}</h2>
+              <p className="home-guide-message"><span className="home-guide-face" aria-hidden="true"><Sparkles /></span><span>{guideText}</span></p>
+              <div className="home-guide-chips" role="group" aria-label={t('suggestions')}>
+                {suggestedQuestions.home[lang].map(q => <button key={q} type="button" className="panel-chip" onClick={() => assistant.ask(q)}>{q}</button>)}
+              </div>
+              <button type="button" className={`home-ask${unread ? ' has-unread' : ''}`} onClick={assistant.open} aria-haspopup="dialog">
+                <span className="home-ask-hint">{t('askPlaceholder')}</span>
+                <span className="home-ask-go"><MessageCircle aria-hidden="true" />{t('askAssistant')}</span>
               </button>
-            ))}
-          </nav>
-        </MapCamera>
+            </section>
+          </aside>
+        </div>
         {!chatOpen && toast}
         {homePanel === 'narration' && <Modal title={t('mapNarration')} icon={<Volume2 />} onClose={closePanel} onMap>
           <div className="map-panel-copy"><HomeNarrationButton lang={lang} /><p>{t('homeIntroText')}</p></div>
@@ -444,7 +509,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
               <div className="map-place-list">
                 {zones.map((zone, i) => (
                   <button key={zone.id} type="button" className="home-place-card" onClick={() => setHomePanel(zone)}>
-                    <span className="home-place-no" aria-hidden="true">{i + 1}</span><img src={zone.image} alt="" />
+                    <span className="home-place-no" aria-hidden="true">{i + 1}</span><img src={zone.thumb} alt="" />
                     <span><strong>{zt(zone.id).title[lang]}{visited.includes(zone.id) && <span className="place-visited"> ✓<span className="sr-only"> ({t('visited')})</span></span>}</strong><small>{zt(zone.id).short[lang]}</small></span>
                     <ChevronRight aria-hidden="true" />
                   </button>

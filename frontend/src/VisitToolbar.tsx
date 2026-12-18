@@ -15,9 +15,11 @@ type Props = {
   onLanguage: (lang: Lang) => void;
   /** Trong các khu vực: avatar mở bảng tài khoản và đồng hồ lượt (bản đồ có thẻ tài khoản riêng). */
   showAccount?: boolean;
+  /** Bản đồ tổng quan: avatar kèm tên tài khoản và trạng thái lượt. */
+  accountDetail?: boolean;
 };
 
-export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, showAccount = false }: Props) {
+export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, showAccount = false, accountDetail = false }: Props) {
   const lang = useLang();
   const t = useT();
   const { muted } = useAudio();
@@ -101,9 +103,10 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
           <MoreHorizontal />
         </button>
         {account && (
-          <button type="button" className="avatar" data-secondary="" ref={accountTrigger} onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
-            aria-haspopup="dialog" aria-expanded={open === 'account'} aria-label={`${t('account')}: ${accountName(account.access)}`} title={t('account')}>
+          <button type="button" className={`avatar${accountDetail ? ' has-detail' : ''}`} data-secondary="" ref={accountTrigger} onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
+            aria-haspopup="dialog" aria-expanded={open === 'account'} aria-label={`${t('account')}: ${accountName(account.access)} (${t(account.access.account?.role === 'admin' ? 'roleAdmin' : 'roleVisitor')})`} title={t('account')}>
             <span aria-hidden="true">{[...accountName(account.access)][0]?.toLocaleUpperCase()}</span>{account.access.active && <i aria-hidden="true" />}
+            {accountDetail && <span className="avatar-detail" aria-hidden="true"><b>{accountName(account.access)}</b><small data-role={account.access.account?.role}>{t(account.access.account?.role === 'admin' ? 'roleAdmin' : 'roleVisitor')}</small></span>}
           </button>
         )}
       </div>

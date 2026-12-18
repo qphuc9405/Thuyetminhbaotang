@@ -17,7 +17,7 @@ export function AccountPanel({ access, onReplayIntro, onClose }: AccountInfo & {
   const t = useT();
   return <section className="account-popover" aria-label={t('accountTitle')}>
     <button type="button" className="icon-button close" aria-label={t('accountClose')} title={t('accountClose')} onClick={onClose}><X size={18} aria-hidden="true" /></button>
-    <h3>{t('accountTitle')}</h3><p>{access.account?.email}</p><VisitMeter access={access} />
+    <h3>{access.account?.display_name?.trim() || t('accountTitle')}</h3><p>{t(access.account?.role === 'admin' ? 'roleAdmin' : 'roleVisitor')} · {access.account?.email}</p><VisitMeter access={access} />
     <nav aria-label={t('account')}>
       {onReplayIntro && <button type="button" className="text-button" onClick={onReplayIntro}>{t('replayIntro')}</button>}
       <a href="/profile">{t('profileLink')}</a><a href="/tickets">{t('ticketsLink')}</a>
@@ -31,7 +31,7 @@ export function AccountPanel({ access, onReplayIntro, onClose }: AccountInfo & {
 export default function MuseumAccount({ access, onReplayIntro }: AccountInfo) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  return <aside className="museum-account"><button type="button" className="account-trigger" aria-expanded={open} onClick={() => setOpen(v => !v)}><UserRound size={19} aria-hidden="true" /><span>{accountName(access)}<small>{t(access.active ? 'accountRunning' : 'accountPersonal')}</small></span></button>
+  return <aside className="museum-account"><button type="button" className="account-trigger" aria-expanded={open} onClick={() => setOpen(v => !v)}><UserRound size={19} aria-hidden="true" /><span>{accountName(access)}<small>{t(access.account?.role === 'admin' ? 'roleAdmin' : 'roleVisitor')}{access.active ? ` · ${t('accountRunning')}` : ''}</small></span></button>
     {!open && access.active && <div className="compact-meter"><VisitMeter access={access} /></div>}
     {open && <AccountPanel access={access} onReplayIntro={onReplayIntro} onClose={() => setOpen(false)} />}
   </aside>;

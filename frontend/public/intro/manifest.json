@@ -1,32 +1,27 @@
 {
-  "duration_seconds": 24,
-  "fps": 24,
+  "duration_seconds": 85.7,
+  "fps": 25,
   "resolution": [
-    1280,
-    720
+    1920,
+    1080
   ],
-  "illustrations": [
-    "home-map-clean-toolbar.png",
-    "museum-room.webp",
-    "flag-3d.png",
-    "bridge-3d.png",
-    "union-reference.png",
-    "monument-3d.png"
+  "scenes": [
+    "title: bridge-3d.png",
+    "geneva: museum/topic-1-geneva.webp",
+    "bridge: bridge-3d.png",
+    "flag: flag-3d.png",
+    "monument: monument-3d.png",
+    "museum hall: museum-room.webp",
+    "today: map/flycam.webp (blurred)",
+    "features 01-05: app screenshots (home, zone, chat, guide, tickets)",
+    "closing: map/flycam.webp"
   ],
-  "audio_models": {
-    "vi": "vi_VN-vais1000-medium",
-    "en": "en_US-lessac-medium",
-    "zh": "zh_CN-huayan-medium"
+  "audio": "Background music only (no narration), taken from the team's 2-minute Vietnamese cut (18/12/2026), trimmed with fade-out.",
+  "captions": {
+    "vi": "welcome-vi.vtt",
+    "en": "welcome-en.vtt",
+    "zh": "welcome-zh.vtt"
   },
-  "narration_seconds": {
-    "vi": 11.888616780045352,
-    "en": 14.547301587301588,
-    "zh": 12.956734693877552
-  },
-  "transcripts": {
-    "vi": "Xin chào bạn! Chào mừng bạn đến với không gian di sản số Vĩ tuyến mười bảy, đôi bờ Hiền Lương, Bến Hải. Mời bạn ghé nhà trưng bày, khám phá từng khu vực và lắng nghe những câu chuyện từ tư liệu. Hãy chọn điểm đến trên bản đồ để bắt đầu hành trình.",
-    "en": "Welcome to the digital heritage experience of the seventeenth parallel, Hien Luong and Ben Hai. Begin at the exhibition hall, explore the different areas, and listen to stories grounded in the museum documents. Choose a destination on the map and start your own journey.",
-    "zh": "您好，欢迎来到十七度线贤良桥与边海河数字遗产空间。请先走进展厅，再探索各个区域，聆听文献中的故事。选择地图上的目的地，开始您的参观之旅。"
-  },
-  "description": "Edited introduction using existing digital illustrations; not archival film."
+  "notes": "Rebuilt 18/12/2026 from the team's cut: no black opening, no empty frames, stats no longer overlap, titles fit on one line, feature section uses the current flycam UI. Ticket screen is Vietnamese in every language because that page is Vietnamese-only.",
+  "description": "Edited introduction using digital illustrations, an aerial photo and app screenshots; not archival film."
 }

@@ -7,21 +7,21 @@ import { portal, PortalError, type Account, type Ticket, type TicketType } from 
 import AdminPanel from './AdminPanel';
 
 export const portalLabels = {
-  vi: { title: 'Vé và tài khoản', login: 'Đăng nhập', register: 'Đăng ký', logout: 'Đăng xuất', password: 'Mật khẩu',
+  vi: { title: 'Vé và tài khoản', login: 'Đăng nhập', register: 'Đăng ký', logout: 'Đăng xuất', password: 'Mật khẩu', fullName: 'Họ và tên',
     tickets: 'Vé của tôi', admin: 'Quản trị', date: 'Ngày tham quan', guests: 'Số khách', order: 'Đặt vé', pay: 'Thanh toán demo',
     cancel: 'Hủy vé', download: 'Tải ảnh QR', qr: 'Mã QR vé', demo: 'Giá và thanh toán mô phỏng. Vé nhóm dùng một lần vào ngày đã đặt.',
     refresh: 'Cập nhật vé', orderId: 'Mã đơn', expired: 'Đã qua ngày tham quan',
     loading: 'Đang tải…', empty: 'Bạn chưa đặt vé.', pending: 'Chờ thanh toán', paid: 'Đã thanh toán demo', used: 'Đã sử dụng', cancelled: 'Đã hủy',
     types: 'Loại vé', unit: 'khách', total: 'Tổng', usedAt: 'Vào cửa lúc', limit: 'Tối đa {n} khách mỗi đơn.',
     adult: 'Người lớn', student: 'Học sinh, sinh viên', senior: 'Người cao tuổi', child: 'Trẻ em dưới 6 tuổi' },
-  en: { title: 'Tickets and account', login: 'Sign in', register: 'Sign up', logout: 'Sign out', password: 'Password',
+  en: { title: 'Tickets and account', login: 'Sign in', register: 'Sign up', logout: 'Sign out', password: 'Password', fullName: 'Full name',
     tickets: 'My tickets', admin: 'Administration', date: 'Visit date', guests: 'Visitors', order: 'Book tickets', pay: 'Simulate payment',
     cancel: 'Cancel', download: 'Download QR', qr: 'Ticket QR code', demo: 'Demo prices and payment. A group ticket admits the group once on the booked date.',
     refresh: 'Refresh tickets', orderId: 'Order ID', expired: 'Visit date has passed',
     loading: 'Loading…', empty: 'You have no bookings yet.', pending: 'Awaiting payment', paid: 'Demo payment completed', used: 'Used', cancelled: 'Cancelled',
     types: 'Ticket types', unit: 'visitors', total: 'Total', usedAt: 'Admitted at', limit: 'Up to {n} visitors per booking.',
     adult: 'Adult', student: 'Student', senior: 'Senior', child: 'Child under 6' },
-  zh: { title: '门票和账户', login: '登录', register: '注册', logout: '退出登录', password: '密码',
+  zh: { title: '门票和账户', login: '登录', register: '注册', logout: '退出登录', password: '密码', fullName: '姓名',
     tickets: '我的门票', admin: '管理', date: '参观日期', guests: '人数', order: '预订门票', pay: '模拟付款',
     cancel: '取消', download: '下载二维码', qr: '门票二维码', demo: '票价和付款均为模拟。团体票仅可在预约日期使用一次。',
     refresh: '刷新门票', orderId: '订单编号', expired: '参观日期已过',
@@ -105,8 +105,10 @@ export default function VisitPortal({ onClose, standalone = false, adminOnly = f
       setError(lang === 'vi' ? 'Mật khẩu cần từ 10 đến 128 ký tự.' : lang === 'zh' ? '密码需要10至128个字符。' : 'Password must contain 10 to 128 characters.');
       return;
     }
+    const email = String(data.get('email') || '').trim();
+    const fullName = String(data.get('display_name') || '').trim().replace(/\s+/g, ' ');
     void act(async () => setAccount(await portal<Account>(registration ? '/account/register' : '/account/login',
-      'POST', { email: String(data.get('email') || '').trim(), password })));
+      'POST', registration ? { display_name: fullName, email, password } : { email, password })));
   };
   const book = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -132,6 +134,7 @@ export default function VisitPortal({ onClose, standalone = false, adminOnly = f
           {!adminOnly && <button type="button" aria-pressed={registration} onClick={() => { setRegistration(true); setError(''); }}>{l.register}</button>}
         </div>
         <form className="portal-form" onSubmit={authenticate}>
+          {registration && <label>{l.fullName}<input name="display_name" autoComplete="name" required minLength={2} maxLength={80} /></label>}
           <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
           <label>{l.password}<input name="password" type="password" autoComplete={registration ? 'new-password' : 'current-password'} required minLength={10} maxLength={128} aria-describedby="portal-password-help" /></label>
           <small id="portal-password-help">{lang === 'vi' ? 'Mật khẩu từ 10 đến 128 ký tự.' : lang === 'zh' ? '密码长度为10至128个字符。' : 'Password: 10 to 128 characters.'}</small>

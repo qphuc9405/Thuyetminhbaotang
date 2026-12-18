@@ -1,4 +1,10 @@
-"""Gọi Groq hoặc Ollama với JSON, timeout và retry có giới hạn."""
+"""Gọi Groq, Gemini hoặc Ollama với JSON, timeout và retry có giới hạn.
+
+Groq và Gemini dùng chung API chat/completions kiểu OpenAI. Khi một model cloud bị 429 (hoặc 5xx), model đó bị khoá
+tạm (theo Retry-After/retryDelay hoặc LLM_RATE_LIMIT_COOLDOWN_S) và yêu cầu chuyển sang model kế tiếp trong
+chuỗi: model chính → GROQ/GEMINI_FALLBACK_MODELS → nhà cung cấp còn lại (LLM_CLOUD_FAILOVER). Hết thời gian
+khoá thì yêu cầu sau tự quay về nhà cung cấp chính. Mọi model cloud đều hết hạn mức mới sang Ollama cục bộ.
+"""
 from __future__ import annotations
 
 import asyncio
@@ -16,6 +22,16 @@ from ..config import Settings
 from ..core.exceptions import ConfigError, LLMUnavailable
 
 log = logging.getLogger(__name__)
+
+
+# Gemini tính token suy luận vào max_tokens: cộng thêm phần này để câu trả lời không bị cắt.
+_GEMINI_THINKING_HEADROOM = {"none": 0, "low": 1024, "medium": 4096, "high": 8192}
+
+
+@dataclass(frozen=True)
+class _Target:
+    provider: str  # "groq" | "gemini"
+    model: str
 
 
 @dataclass
@@ -43,9 +59,61 @@ class LLMService:
             self._sem = asyncio.Semaphore(max(1, self.s.llm_max_concurrency))
         return self._sem
 
-    def _groq_models(self) -> list[str]:
-        extra = [m.strip() for m in self.s.groq_fallback_models.split(",") if m.strip()]
-        return list(dict.fromkeys([self.model, *extra]))
+    def _cloud_targets(self) -> list[_Target]:
+        """Chuỗi model cloud theo thứ tự thử: nhà cung cấp chính (model chính + dự phòng), rồi nhà còn lại."""
+        out: list[_Target] = []
+        for provider in self.s.cloud_providers():
+            main, extra = ((self.s.groq_model, self.s.groq_fallback_models) if provider == "groq"
+                           else (self.s.gemini_model, self.s.gemini_fallback_models))
+            models = [main, *(m.strip() for m in extra.split(",") if m.strip())]
+            out += [_Target(provider, m) for m in dict.fromkeys(models)]
+        return out
+
+    def _endpoint(self, provider: str) -> tuple[str, dict]:
+        if provider == "gemini":
+            base, key = self.s.gemini_base_url, self.s.gemini_api_key
+        else:
+            base, key = self.s.groq_base_url, self.s.groq_api_key
+        return (base.rstrip("/") + "/chat/completions",
+                {"Content-Type": "application/json", "Authorization": "Bearer " + key.get_secret_value()})
+
+    def _cloud_body(self, target: _Target, messages: list[dict], *, temperature: float, max_tokens: int,
+                    reasoning_effort: str | None, json_mode: bool, stream: bool) -> dict:
+        body = {"model": target.model, "messages": messages, "stream": stream, "temperature": temperature}
+        if target.provider == "gemini":
+            effort = self.s.gemini_reasoning_effort
+            body["max_tokens"] = min(max_tokens, 2048) + _GEMINI_THINKING_HEADROOM[effort]
+            body["reasoning_effort"] = effort
+        else:
+            body["max_completion_tokens"] = min(max_tokens, 2048)
+            body["reasoning_effort"] = reasoning_effort or self.s.groq_reasoning_effort
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+        return body
+
+    def _note_429(self, target: _Target, r: httpx.Response, retry_after: float) -> float:
+        """Ghi khoá hạn mức cho model vừa bị 429; trả số giây chờ đọc được (0 nếu không rõ)."""
+        if target.provider == "gemini":
+            # Gemini không gửi header x-ratelimit-*; thời gian chờ nằm trong RetryInfo.retryDelay ("37s").
+            retry_after = retry_after or _retry_delay(r.text)
+            self._limits[target.model] = (0, time.monotonic() + (retry_after or self.s.llm_rate_limit_cooldown_s))
+            return retry_after
+        self._note_limits(target.model, r, retry_after if retry_after > 5 else 0)
+        if retry_after <= 0 and target.model not in self._limits:
+            self._limits[target.model] = (0, time.monotonic() + self.s.llm_rate_limit_cooldown_s)
+        return retry_after
+
+    def _note_overload(self, target: _Target) -> None:
+        """Model trả 5xx: tạm tránh trong LLM_OVERLOAD_COOLDOWN_S (không rút ngắn khoá 429 dài hơn đang có)."""
+        until = time.monotonic() + self.s.llm_overload_cooldown_s
+        if self._limits.get(target.model, (0, 0.0))[1] < until:
+            self._limits[target.model] = (0, until)
+
+    def _next_target(self, targets: list[_Target], current: int, need_tokens: int) -> int | None:
+        for j in range(current + 1, len(targets)):
+            if self._usable(targets[j].model, need_tokens):
+                return j
+        return None
 
     def _usable(self, model: str, need_tokens: int) -> bool:
         """False khi header gần nhất cho biết model còn ít token hơn yêu cầu (hoặc đang bị khoá do 429) và chưa tới lúc reset."""
@@ -70,8 +138,10 @@ class LLMService:
     def _check_config(self) -> None:
         if self.s.offline_mode and not self.s.offline_ollama_allowed:
             raise ConfigError("Chế độ offline cần Ollama loopback và model cục bộ.", code="ollama_offline_config")
-        if self.s.llm_provider == "groq":
-            if not self.s.groq_api_key.get_secret_value():
+        if self.s.openai_compatible_llm:
+            if not self.s.cloud_providers():
+                if self.s.llm_provider == "gemini":
+                    raise ConfigError("Chưa cấu hình GEMINI_API_KEY.", code="gemini_key_missing")
                 raise ConfigError("Chưa cấu hình GROQ_API_KEY.", code="groq_key_missing")
             return
         direct_cloud = self.s.ollama_host.rstrip("/").endswith("ollama.com")
@@ -134,28 +204,33 @@ class LLMService:
                 # Explicitly reserve the small output budget for the visitor's
                 # answer, rather than an internal thinking preamble.
                 body["think"] = False
-        if self.s.llm_provider == "groq":
-            url = self.s.groq_base_url.rstrip("/") + "/chat/completions"
-            headers["Authorization"] = "Bearer " + self.s.groq_api_key.get_secret_value()
-            body = {"model": self.model, "messages": body["messages"], "stream": False,
-                    "temperature": temperature, "max_completion_tokens": min(max_tokens, 2048),
-                    "reasoning_effort": reasoning_effort or self.s.groq_reasoning_effort}
-            if json_mode:
-                body["response_format"] = {"type": "json_object"}
+        cloud = self.s.openai_compatible_llm
+        cloud_messages = body["messages"]
+        targets: list[_Target] = self._cloud_targets() if cloud else []
+        ti = 0
+
+        def build(i: int) -> tuple[str, dict, dict]:
+            u, h = self._endpoint(targets[i].provider)
+            return u, h, self._cloud_body(targets[i], cloud_messages, temperature=temperature, max_tokens=max_tokens,
+                                          reasoning_effort=reasoning_effort, json_mode=json_mode,
+                                          stream=on_progress is not None)
+
         t0 = time.perf_counter()
         last_err = "unknown"
         max_attempts = 1 + max(0, self.s.llm_max_retries)
-        groq = self.s.llm_provider == "groq"
-        models = self._groq_models() if groq else [self.model]
-        need = len(json.dumps(body, ensure_ascii=False)) // 3 + body.get("max_completion_tokens", 0) // 2
-        usable = [i for i, m in enumerate(models) if self._usable(m, need)]
-        mi = usable[0] if usable else 0
-        if groq and not usable and self._local_fallback_ready():
-            # Header Groq gần nhất cho biết mọi model còn đang bị khoá: không tốn thêm một lượt 429.
-            return await self._local_fallback(messages, json_mode, output_schema, max_tokens, on_progress, t0, "groq_limits")
-        if groq:
-            body["model"] = models[mi]
-        async with self._semaphore() if groq else _nullcontext(), \
+        need = 0
+        if cloud:
+            url, headers, body = build(0)
+            need = len(json.dumps(body, ensure_ascii=False)) // 3 + max_tokens // 2
+            usable = [i for i, t in enumerate(targets) if self._usable(t.model, need)]
+            if not usable and self._local_fallback_ready():
+                # Mọi model cloud còn đang bị khoá theo lần 429/header gần nhất: không tốn thêm một lượt 429.
+                return await self._local_fallback(messages, json_mode, output_schema, max_tokens, on_progress, t0, "cloud_limits")
+            ti = usable[0] if usable else 0
+            if ti:
+                url, headers, body = build(ti)
+                log.info("Model cloud chính đang bị khoá hạn mức → dùng %s:%s", targets[ti].provider, targets[ti].model)
+        async with self._semaphore() if cloud else _nullcontext(), \
                 httpx.AsyncClient(timeout=self.s.llm_timeout_s, transport=self._transport, trust_env=not self.s.offline_mode) as client:
             if self.s.offline_mode:
                 await self._verify_local_model(client)
@@ -168,8 +243,8 @@ class LLMService:
                     if on_progress is None:
                         r = await client.post(url, headers=headers, json=body)
                         streamed = None
-                        if (r.status_code == 400 and groq and "response_format" in body
-                                and "json_validate_failed" in r.text):
+                        if (r.status_code == 400 and cloud and "response_format" in body
+                                and ("json_validate_failed" in r.text or targets[ti].provider == "gemini")):
                             # Groq tự kiểm JSON ở json_object mode và trả 400 khi model viết JSON hỏng (vd dấu "
                             # chưa escape trong câu trích). Gửi lại đúng một lần không kèm response_format;
                             # hợp đồng JSON vẫn nằm trong prompt và đầu ra vẫn qua cùng bước kiểm của RAG.
@@ -177,14 +252,14 @@ class LLMService:
                                 failed = (r.json().get("error") or {}).get("failed_generation") or ""
                             except ValueError:
                                 failed = ""
-                            log.info("Groq json_validate_failed (failed_generation %d ký tự, cuối: %r) → thử lại "
-                                     "một lần không response_format", len(failed), failed[-160:])
+                            log.info("%s 400 với JSON mode (failed_generation %d ký tự, cuối: %r) → thử lại "
+                                     "một lần không response_format", targets[ti].provider, len(failed), failed[-160:])
                             body = {k: v for k, v in body.items() if k != "response_format"}
                             r = await client.post(url, headers=headers, json=body)
                     else:
                         r, streamed = await self._stream(client, url, headers, body, on_progress)
-                        if (r.status_code == 400 and self.s.llm_provider == "groq" and "response_format" in body):
-                            # Một số model Groq không nhận JSON mode khi stream: gửi lại một lần không kèm
+                        if (r.status_code == 400 and cloud and "response_format" in body):
+                            # Một số model Groq/Gemini không nhận JSON mode khi stream: gửi lại một lần không kèm
                             # response_format. Hợp đồng JSON vẫn nằm trong system prompt và đầu ra vẫn qua
                             # cùng bước kiểm tra của RAG.
                             body = {k: v for k, v in body.items() if k != "response_format"}
@@ -205,7 +280,7 @@ class LLMService:
                         except (ValueError, KeyError, TypeError, IndexError):
                             last_err = "invalid_response"
                         else:
-                            if groq:
+                            if cloud:
                                 self._note_limits(body["model"], r)
                             if isinstance(content, str) and content.strip():
                                 return LLMResult(content=content.strip(), model=body.get("model") or self.model,
@@ -215,11 +290,14 @@ class LLMService:
                     elif r.status_code == 402:
                         raise LLMUnavailable("Ollama Cloud yêu cầu bổ sung usage credits hoặc hạn mức tài khoản.", code="llm_quota_exceeded")
                     elif r.status_code in (401, 403):
-                        if self.s.llm_provider == "groq":
+                        if cloud and targets[ti].provider == "gemini":
+                            raise LLMUnavailable("Xác thực Gemini thất bại (kiểm tra GEMINI_API_KEY).", code="llm_auth_error")
+                        if cloud:
                             raise LLMUnavailable("Xác thực Groq thất bại (kiểm tra GROQ_API_KEY).", code="llm_auth_error")
                         raise LLMUnavailable("Xác thực Ollama Cloud thất bại (kiểm tra OLLAMA_API_KEY).", code="llm_auth_error")
                     elif r.status_code == 404:
-                        raise LLMUnavailable(f"Model '{self.model}' không tồn tại trên máy chủ AI.", code="llm_model_not_found")
+                        raise LLMUnavailable(f"Model '{body.get('model') or self.model}' không tồn tại trên máy chủ AI.",
+                                             code="llm_model_not_found")
                     elif r.status_code == 429 or r.status_code >= 500:
                         last_err = f"http_{r.status_code}"
                         ra = r.headers.get("Retry-After")
@@ -227,17 +305,32 @@ class LLMService:
                             retry_after = float(ra) if ra else 0
                         except ValueError:
                             retry_after = 0
-                        if groq and r.status_code == 429:
-                            self._note_limits(body["model"], r, retry_after if retry_after > 5 else 0)
-                            if mi + 1 < len(models) and (retry_after <= 0 or retry_after > 5):
-                                # Hạn mức của model này cần chờ lâu: chuyển ngay sang model dự phòng (không tính lượt thử).
-                                mi += 1
-                                body["model"] = models[mi]
-                                log.info("Groq 429 → chuyển sang model dự phòng %s", models[mi])
+                        if cloud and r.status_code == 429:
+                            retry_after = self._note_429(targets[ti], r, retry_after)
+                            nxt = self._next_target(targets, ti, need)
+                            if nxt is not None and (retry_after <= 0 or retry_after > 5):
+                                # Hạn mức của model này cần chờ lâu: chuyển ngay sang model/nhà cung cấp kế tiếp
+                                # (không tính lượt thử).
+                                log.info("%s:%s 429 → chuyển sang %s:%s", targets[ti].provider, targets[ti].model,
+                                         targets[nxt].provider, targets[nxt].model)
+                                ti = nxt
+                                url, headers, body = build(ti)
                                 attempt -= 1
                                 continue
                             if retry_after > 60 and self._local_fallback_ready():
-                                break  # hết hạn mức dài: thử lại Groq vô ích, sang Ollama cục bộ ngay
+                                break  # hết hạn mức dài: thử lại cloud vô ích, sang Ollama cục bộ ngay
+                        elif cloud:
+                            # 5xx (503 quá tải, 500, 502, 504): còn model/nhà cung cấp khác thì chuyển ngay
+                            # thay vì chờ thử lại cùng model; tạm tránh model lỗi trong LLM_OVERLOAD_COOLDOWN_S.
+                            nxt = self._next_target(targets, ti, need)
+                            if nxt is not None:
+                                self._note_overload(targets[ti])
+                                log.info("%s:%s %s → chuyển sang %s:%s", targets[ti].provider, targets[ti].model,
+                                         r.status_code, targets[nxt].provider, targets[nxt].model)
+                                ti = nxt
+                                url, headers, body = build(ti)
+                                attempt -= 1
+                                continue
                         if 0 < retry_after <= 60 and attempt < max_attempts:
                             await asyncio.sleep(retry_after)
                             continue
@@ -247,7 +340,7 @@ class LLMService:
                 if attempt < max_attempts:
                     await asyncio.sleep(min(8, 0.8 * (2 ** (attempt - 1))) + random.random() * 0.2)
         log.warning("LLM không khả dụng sau %d lần thử: %s", max_attempts, last_err)
-        if groq and last_err == "http_429" and self._local_fallback_ready():
+        if cloud and (last_err == "http_429" or last_err.startswith("http_5")) and self._local_fallback_ready():
             return await self._local_fallback(messages, json_mode, output_schema, max_tokens, on_progress, t0, last_err)
         code = {"http_429": "llm_rate_limited", "timeout": "llm_timeout", "invalid_response": "llm_invalid_response"}.get(last_err, "llm_unavailable")
         raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code=code)
@@ -257,13 +350,13 @@ class LLMService:
 
     async def _local_fallback(self, messages: list[dict], json_mode: bool, output_schema: dict | None, max_tokens: int,
                               on_progress: Callable[[str], None] | None, t0: float, reason: str) -> LLMResult:
-        """Groq hết hạn mức: gọi một lần model Ollama cục bộ (LLM_LOCAL_FALLBACK_MODEL) với cùng messages.
+        """Mọi model cloud hết hạn mức: gọi một lần model Ollama cục bộ (LLM_LOCAL_FALLBACK_MODEL) với cùng messages.
 
         Không stream; nếu bên gọi cần bản nháp thì nhận toàn văn một lần. Đầu ra vẫn đi qua bước kiểm nguồn
         của RAG như mọi câu trả lời khác. Lỗi ở đây trả về LLMUnavailable mã llm_rate_limited như trước.
         """
         model = self.s.llm_local_fallback_model.strip()
-        log.info("Groq hết hạn mức (%s) → chuyển sang Ollama cục bộ %s", reason, model)
+        log.info("Cloud hết hạn mức (%s) → chuyển sang Ollama cục bộ %s", reason, model)
         body = {"model": model, "messages": messages, "stream": False, "keep_alive": "30m",
                 "options": {"temperature": 0.0, "num_predict": min(max_tokens, 1024), "num_ctx": self.s.llm_context_tokens}}
         if json_mode:
@@ -291,80 +384,115 @@ class LLMService:
 
     async def chat_with_tools(self, messages: list[dict], tools: list[dict], *, tool_choice: str = "auto",
                               reasoning_effort: str = "low", max_tokens: int = 700, timeout_s: float = 8.0) -> LLMResult:
-        """Một lượt Groq có tool (không response_format). Trả LLMResult với `message` = {content, tool_calls}.
-        400 tool_use_failed: thử lại đúng một lần. 429, lỗi khác hay hết giờ: LLMUnavailable ngay (bên gọi bỏ pha tool)."""
+        """Một lượt Groq/Gemini có tool (không response_format). Trả LLMResult với `message` = {content, tool_calls}.
+        400 tool_use_failed: thử lại đúng một lần. 429: chuyển sang model cloud kế tiếp còn hạn mức, hết thì
+        LLMUnavailable. Lỗi khác hay hết giờ: LLMUnavailable ngay (bên gọi bỏ pha tool)."""
         self._check_config()
-        if self.s.llm_provider != "groq":
-            raise LLMUnavailable("Tool chỉ hỗ trợ Groq.", code="llm_tools_unsupported")
-        url = self.s.groq_base_url.rstrip("/") + "/chat/completions"
-        headers = {"Content-Type": "application/json",
-                   "Authorization": "Bearer " + self.s.groq_api_key.get_secret_value()}
-        body = {"model": self.model, "messages": messages, "tools": tools, "tool_choice": tool_choice, "stream": False,
-                "temperature": 0, "max_completion_tokens": max_tokens, "reasoning_effort": reasoning_effort}
+        if not self.s.openai_compatible_llm:
+            raise LLMUnavailable("Tool chỉ hỗ trợ Groq/Gemini.", code="llm_tools_unsupported")
+        targets = [t for t in self._cloud_targets() if self._usable(t.model, max_tokens)]
+        if not targets:
+            raise LLMUnavailable("Hết hạn mức.", code="llm_rate_limited")
         t0 = time.perf_counter()
-        timeout_s = max(0.5, timeout_s)
-        async with httpx.AsyncClient(timeout=timeout_s, transport=self._transport, trust_env=True) as client:
-            for attempt in (1, 2):
-                try:
-                    r = await asyncio.wait_for(client.post(url, headers=headers, json=body), timeout_s)
-                except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
-                    raise LLMUnavailable("Hết thời gian.", code="llm_timeout") from exc
-                except httpx.HTTPError as exc:
-                    raise LLMUnavailable("Lỗi mạng.", code="llm_unavailable") from exc
-                if r.status_code == 400 and attempt == 1 and "tool_use_failed" in r.text:
-                    continue
-                if r.status_code == 429:
-                    raise LLMUnavailable("Hết hạn mức.", code="llm_rate_limited")
-                if r.status_code == 400 and "tool_use_failed" in r.text:
+        deadline = t0 + max(0.5, timeout_s)
+        for target in targets:
+            url, headers = self._endpoint(target.provider)
+            body = self._cloud_body(target, messages, temperature=0, max_tokens=max_tokens,
+                                    reasoning_effort=reasoning_effort, json_mode=False, stream=False)
+            if target.provider == "groq":
+                body["max_completion_tokens"] = max_tokens
+            body.update(tools=tools, tool_choice=tool_choice)
+            left = deadline - time.perf_counter()
+            if left <= 0:
+                raise LLMUnavailable("Hết thời gian.", code="llm_timeout")
+            async with httpx.AsyncClient(timeout=left, transport=self._transport, trust_env=True) as client:
+                for attempt in (1, 2):
+                    try:
+                        r = await asyncio.wait_for(client.post(url, headers=headers, json=body),
+                                                   max(0.1, deadline - time.perf_counter()))
+                    except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
+                        raise LLMUnavailable("Hết thời gian.", code="llm_timeout") from exc
+                    except httpx.HTTPError as exc:
+                        raise LLMUnavailable("Lỗi mạng.", code="llm_unavailable") from exc
+                    if r.status_code == 400 and attempt == 1 and "tool_use_failed" in r.text:
+                        continue
+                    if r.status_code == 429:
+                        self._note_429(target, r, _retry_after(r))
+                        break  # sang model kế tiếp
+                    if r.status_code >= 500:
+                        self._note_overload(target)
+                        break
+                    if r.status_code == 400 and "tool_use_failed" in r.text:
+                        raise LLMUnavailable("Model gọi tool sai.", code="llm_tool_use_failed")
+                    if r.status_code != 200:
+                        raise LLMUnavailable(f"Mã {r.status_code}.", code="llm_bad_request")
+                    try:
+                        packet = r.json()
+                        msg = packet["choices"][0]["message"]
+                    except (ValueError, KeyError, TypeError, IndexError) as exc:
+                        raise LLMUnavailable("Phản hồi không hợp lệ.", code="llm_invalid_response") from exc
+                    message = {"content": msg.get("content") or "", "tool_calls": msg.get("tool_calls") or []}
+                    return LLMResult(content=message["content"], model=target.model,
+                                     elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,
+                                     usage=_usage(packet), message=message)
+                else:
                     raise LLMUnavailable("Model gọi tool sai.", code="llm_tool_use_failed")
-                if r.status_code != 200:
-                    raise LLMUnavailable(f"Mã {r.status_code}.", code="llm_bad_request")
-                try:
-                    packet = r.json()
-                    msg = packet["choices"][0]["message"]
-                except (ValueError, KeyError, TypeError, IndexError) as exc:
-                    raise LLMUnavailable("Phản hồi không hợp lệ.", code="llm_invalid_response") from exc
-                message = {"content": msg.get("content") or "", "tool_calls": msg.get("tool_calls") or []}
-                return LLMResult(content=message["content"], model=self.model,
-                                 elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,
-                                 usage=_usage(packet), message=message)
-        raise LLMUnavailable("Model gọi tool sai.", code="llm_tool_use_failed")
+        raise LLMUnavailable("Hết hạn mức hoặc máy chủ AI quá tải.", code="llm_rate_limited")
 
     async def quick_text(self, messages: list[dict], *, model: str, timeout_s: float, max_tokens: int = 96) -> str:
-        """Một lần gọi Groq ngắn, không thử lại, không JSON mode (dùng cho bước viết lại câu hỏi để truy xuất).
-        Lỗi, mã khác 200, nội dung rỗng hay quá thời gian đều thành LLMUnavailable để bên gọi quay về cách cũ."""
+        """Một lần gọi ngắn, không JSON mode (dùng cho bước viết lại câu hỏi để truy xuất). `model` là model Groq;
+        với Gemini dùng GEMINI_MODEL. 429 thì thử nhà cung cấp còn lại trong cùng hạn thời gian. Lỗi, mã khác 200,
+        nội dung rỗng hay quá thời gian đều thành LLMUnavailable để bên gọi quay về cách cũ."""
         self._check_config()
-        if self.s.llm_provider != "groq":
-            raise LLMUnavailable("Chỉ hỗ trợ Groq.", code="llm_unavailable")
-        url = self.s.groq_base_url.rstrip("/") + "/chat/completions"
-        headers = {"Content-Type": "application/json",
-                   "Authorization": "Bearer " + self.s.groq_api_key.get_secret_value()}
-        body = {"model": model, "messages": messages, "stream": False, "temperature": 0,
-                "max_completion_tokens": max_tokens}
-        if model.lower().startswith("openai/gpt-oss"):
-            # gpt-oss luôn suy luận trước khi trả lời: giữ mức thấp và chừa token cho phần suy luận.
-            body["reasoning_effort"] = "low"
-            body["max_completion_tokens"] = max(max_tokens, 320)
-        try:
-            async with httpx.AsyncClient(timeout=timeout_s, transport=self._transport, trust_env=True) as client:
-                r = await asyncio.wait_for(client.post(url, headers=headers, json=body), timeout_s)
-        except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
-            raise LLMUnavailable("Hết thời gian.", code="llm_timeout") from exc
-        except httpx.HTTPError as exc:
-            raise LLMUnavailable("Lỗi mạng.", code="llm_unavailable") from exc
-        if r.status_code != 200:
-            raise LLMUnavailable(f"Mã {r.status_code}.", code="llm_rate_limited" if r.status_code == 429 else "llm_bad_request")
-        try:
-            content = r.json()["choices"][0]["message"]["content"]
-        except (ValueError, KeyError, TypeError, IndexError) as exc:
-            raise LLMUnavailable("Phản hồi không hợp lệ.", code="llm_invalid_response") from exc
-        if not isinstance(content, str) or not content.strip():
-            raise LLMUnavailable("Phản hồi rỗng.", code="llm_invalid_response")
-        return content.strip()
+        if not self.s.openai_compatible_llm:
+            raise LLMUnavailable("Chỉ hỗ trợ Groq/Gemini.", code="llm_unavailable")
+        targets = [_Target(p, model if p == "groq" else self.s.gemini_model) for p in self.s.cloud_providers()]
+        targets = [t for t in targets if self._usable(t.model, max_tokens)]
+        if not targets:
+            raise LLMUnavailable("Hết hạn mức.", code="llm_rate_limited")
+        deadline = time.perf_counter() + timeout_s
+        for target in targets:
+            url, headers = self._endpoint(target.provider)
+            body = {"model": target.model, "messages": messages, "stream": False, "temperature": 0}
+            if target.provider == "gemini":
+                body["max_tokens"] = max_tokens + _GEMINI_THINKING_HEADROOM[self.s.gemini_reasoning_effort]
+                body["reasoning_effort"] = self.s.gemini_reasoning_effort
+            else:
+                body["max_completion_tokens"] = max_tokens
+                if target.model.lower().startswith("openai/gpt-oss"):
+                    # gpt-oss luôn suy luận trước khi trả lời: giữ mức thấp và chừa token cho phần suy luận.
+                    body["reasoning_effort"] = "low"
+                    body["max_completion_tokens"] = max(max_tokens, 320)
+            left = deadline - time.perf_counter()
+            if left <= 0:
+                raise LLMUnavailable("Hết thời gian.", code="llm_timeout")
+            try:
+                async with httpx.AsyncClient(timeout=left, transport=self._transport, trust_env=True) as client:
+                    r = await asyncio.wait_for(client.post(url, headers=headers, json=body), left)
+            except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
+                raise LLMUnavailable("Hết thời gian.", code="llm_timeout") from exc
+            except httpx.HTTPError as exc:
+                raise LLMUnavailable("Lỗi mạng.", code="llm_unavailable") from exc
+            if r.status_code == 429:
+                self._note_429(target, r, _retry_after(r))
+                continue
+            if r.status_code >= 500:
+                self._note_overload(target)
+                continue
+            if r.status_code != 200:
+                raise LLMUnavailable(f"Mã {r.status_code}.", code="llm_bad_request")
+            try:
+                content = r.json()["choices"][0]["message"]["content"]
+            except (ValueError, KeyError, TypeError, IndexError) as exc:
+                raise LLMUnavailable("Phản hồi không hợp lệ.", code="llm_invalid_response") from exc
+            if not isinstance(content, str) or not content.strip():
+                raise LLMUnavailable("Phản hồi rỗng.", code="llm_invalid_response")
+            return content.strip()
+        raise LLMUnavailable("Hết hạn mức hoặc máy chủ AI quá tải.", code="llm_rate_limited")
 
     def _packet_message(self, packet) -> tuple:
-        """(content, thinking) từ một phản hồi JSON trọn gói của Groq hoặc Ollama."""
-        msg = packet["choices"][0]["message"] if self.s.llm_provider == "groq" else packet["message"]
+        """(content, thinking) từ một phản hồi JSON trọn gói của Groq/Gemini hoặc Ollama."""
+        msg = packet["choices"][0]["message"] if self.s.openai_compatible_llm else packet["message"]
         return msg["content"], msg.get("thinking")
 
     async def _stream(self, client: httpx.AsyncClient, url: str, headers: dict, body: dict,
@@ -372,7 +500,7 @@ class LLMService:
         """Gửi một yêu cầu stream; trả (response, (content, thinking)), hoặc (response, None) khi mã khác 200
         hay gói JSON trọn vẹn không đọc được (thân đã được đọc để bên gọi xử lý như nhánh thường).
 
-        Groq gửi SSE (`data: {...}` … `data: [DONE]`), Ollama gửi NDJSON. Máy chủ bỏ qua stream và trả
+        Groq/Gemini gửi SSE (`data: {...}` … `data: [DONE]`), Ollama gửi NDJSON. Máy chủ bỏ qua stream và trả
         một gói JSON trọn vẹn cũng được chấp nhận. Gói có `error` hoặc dòng không phải JSON được coi là
         lỗi mạng (httpx.DecodingError) để vòng retry xử lý.
         """
@@ -409,7 +537,7 @@ class LLMService:
                 if not isinstance(obj, dict) or obj.get("error"):
                     raise httpx.DecodingError("Máy chủ AI báo lỗi giữa stream.")
                 usage = _usage(obj) or usage
-                if self.s.llm_provider == "groq":
+                if self.s.openai_compatible_llm:
                     choices = obj.get("choices") or [{}]
                     delta = (choices[0] or {}).get("delta") or {}
                     piece, thought = delta.get("content"), delta.get("reasoning")
@@ -432,6 +560,19 @@ class _nullcontext:
 
     async def __aexit__(self, *exc):
         return False
+
+
+def _retry_after(r: httpx.Response) -> float:
+    try:
+        return float(r.headers.get("Retry-After") or 0)
+    except ValueError:
+        return 0.0
+
+
+def _retry_delay(text: str) -> float:
+    """Gemini 429: '"retryDelay": "37s"' (google.rpc.RetryInfo) hoặc 'retry in 37.2s' trong message -> giây."""
+    m = re.search(r'"retryDelay"\s*:\s*"([\d.]+)s"', text or "") or re.search(r"retry in ([\d.]+)\s*s", text or "", re.I)
+    return float(m.group(1)) if m else 0.0
 
 
 def _duration_s(text: str) -> float:

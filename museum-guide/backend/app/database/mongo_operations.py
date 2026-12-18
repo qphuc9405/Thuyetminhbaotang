@@ -73,7 +73,7 @@ class MongoOperations:
 
     def add_account(self, credentials, password_hash, role='visitor'):
         doc = {'_id': uuid4().hex, 'email': credentials.email, 'password_hash': password_hash,
-               'role': role, 'created_at': int(time())}
+               'role': role, 'display_name': getattr(credentials, 'display_name', '') or '', 'created_at': int(time())}
         try:
             self.db.accounts.insert_one(doc)
         except DuplicateKeyError as exc:

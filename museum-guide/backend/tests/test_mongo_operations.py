@@ -96,7 +96,7 @@ def test_mongo_atomic_admission_ledger_and_access_after_use(mongo_app):
 def test_private_first_admin_setup_is_one_use(mongo_app):
     app, client = mongo_app
     token = 'private-setup-token-' + uuid4().hex
-    body = {**ADMIN.model_dump(), 'token': token}
+    body = {**ADMIN.model_dump(), 'display_name': 'Quản Trị Viên', 'token': token}
     assert client.post('/api/account/admin-setup', json=body, headers=ACTION).status_code == 403
     app.state.mongo.db.admin_setup_tokens.insert_one({'_id': sha256(token.encode()).hexdigest(),
         'used': False, 'expires_at': datetime.now(timezone.utc) + timedelta(minutes=10)})

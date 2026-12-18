@@ -15,7 +15,7 @@ from app.main import create_app
 from app.schemas import VisitContext
 
 ACTION = {"X-Museum-Action": "1"}
-VISITOR = {"email": "visitor@example.test", "password": "visitor-demo-123"}
+VISITOR = {"email": "visitor@example.test", "password": "visitor-demo-123", "display_name": "Nguyễn Văn Khách"}
 ADMIN = Credentials(email="admin@example.test", password="local-admin-demo-321")
 
 

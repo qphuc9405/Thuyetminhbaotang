@@ -2,7 +2,7 @@
 from time import time
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from .accounts import admin_account, check_write, Credentials, password_hash
+from .accounts import admin_account, check_new_admin, check_write, Registration, password_hash
 from .visitor_workspace import store_for
 from ..services.visit_wallet import clock
 
@@ -13,7 +13,7 @@ class UserEdit(BaseModel):
     disabled: bool
 
 
-class NewUser(Credentials):
+class NewUser(Registration):
     role: str = Field(default='visitor', pattern='^(visitor|admin)$')
 
 
@@ -39,10 +39,12 @@ def users(request: Request, q: str = Query(default='', max_length=254), page: in
 @router.post('/users', dependencies=[Depends(check_write)], status_code=201)
 def new_user(body: NewUser, request: Request, staff=Depends(admin_account)):
     store = store_for(request)
+    if body.role == 'admin':
+        check_new_admin(body.email, store.db.accounts.count_documents({'role': 'admin'}), request.app.state.settings)
     row = store.add_account(body, password_hash(body.password), body.role)
     audit(store, staff.id, 'create_account', row.id)
     store.notify(row.id)
-    return {'id': row.id, 'email': row.email, 'role': row.role}
+    return {'id': row.id, 'email': row.email, 'role': row.role, 'display_name': row.display_name}
 
 
 @router.patch('/users/{account_id}', dependencies=[Depends(check_write)])
