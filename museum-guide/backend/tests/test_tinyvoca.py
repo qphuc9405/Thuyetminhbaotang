@@ -48,7 +48,7 @@ def tiny_settings(settings, tmp_path, **kw):
 def test_female_vi_uses_tinyvoca_male_and_other_languages_use_piper(settings, tmp_path):
     tts = TTSService(tiny_settings(settings, tmp_path))
     female = tts.resolve_voice("vi", "female")
-    assert female.provider == "tinyvoca" and female.voice_id == "tinyvoca-1" and female.model == "tiny-voca-v0.2.2"
+    assert female.provider == "tinyvoca" and female.voice_id == "tinyvoca-0" and female.model == "tiny-voca-v0.2.2"
     assert tts.resolve_voice("vi", None).provider == "tinyvoca"  # mặc định (không chọn nhân vật) là giọng nữ
     male = tts.resolve_voice("vi", "male")
     assert male.provider == "piper" and male.voice_id == "vi_VN-vais1000-medium"
@@ -171,3 +171,18 @@ def test_dates_are_spelled_for_g2p():
     assert spell_dates("Ngày 9-11-1958, đội sơn cầu") == "Ngày 9 tháng 11 năm 1958, đội sơn cầu"
     assert spell_dates("cầu bị đánh sập tháng 9-1966") == "cầu bị đánh sập tháng 9 năm 1966"
     assert spell_dates("giai đoạn 1954-1967 và mã 12-34-5678") == "giai đoạn 1954-1967 và mã 12-34-5678"
+
+
+def test_male_vi_uses_tinyvoca_male_model_when_set(settings, tmp_path):
+    s = tiny_settings(settings, tmp_path)
+    male_model = tmp_path / "tiny-voca-vi-v0.2.4.onnx"
+    male_model.write_bytes(b"onnx-nam")
+    tts = TTSService(s.model_copy(update={"tinyvoca_model_male": str(male_model)}))
+    male = tts.resolve_voice("vi", "male")
+    assert male.provider == "tinyvoca" and male.voice_id == "tinyvoca-nam-0" and male.model == "tiny-voca-vi-v0.2.4"
+    assert tts.resolve_voice("vi", "female").voice_id == "tinyvoca-0"
+    assert tts.resolve_voice("en", "male").provider == "piper"
+    # model nam ghi sai đường dẫn: báo lỗi để NarrationService chuyển sang Piper
+    bad = TTSService(s.model_copy(update={"tinyvoca_model_male": str(tmp_path / "khong-co.onnx")}))
+    with pytest.raises(TTSUnavailable):
+        bad.resolve_voice("vi", "male")
