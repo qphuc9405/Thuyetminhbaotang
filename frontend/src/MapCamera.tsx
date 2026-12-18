@@ -7,6 +7,8 @@ type Marker = {
   number: number; visited?: boolean; visitedLabel?: string; current?: boolean;
   id: string; x: number; y: number; side?: 'left' | 'right'; label: string;
   onPreview: () => void;
+  /** Ghim đang được nối với dòng lộ trình cùng khu (rê chuột hoặc focus ở một trong hai nơi). */
+  linked?: boolean; onLink?: (on: boolean) => void;
 };
 /** Ảnh flycam đã cắt bỏ phần trời mù và logo báo (1790 × 1029). */
 const mapPhoto = '/map/flycam.webp';
@@ -128,8 +130,10 @@ export function MapCamera({ zone, phase, stageRef, markers, alt, overlay, compas
         {phase === 'idle' && <div className="home-map-pins">
           {markers.map(marker => (
             <button key={marker.id} type="button" style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
-              className={`home-map-pin${marker.visited ? ' is-visited' : ''}${marker.current ? ' is-current' : ''}${marker.side === 'left' ? ' label-left' : ''}`}
+              className={`home-map-pin${marker.visited ? ' is-visited' : ''}${marker.current ? ' is-current' : ''}${marker.side === 'left' ? ' label-left' : ''}${marker.linked ? ' is-linked' : ''}`}
               data-map-pin={marker.id} data-zone={marker.id} aria-haspopup="dialog" onClick={marker.onPreview}
+              onMouseEnter={() => marker.onLink?.(true)} onMouseLeave={() => marker.onLink?.(false)}
+              onFocus={() => marker.onLink?.(true)} onBlur={() => marker.onLink?.(false)}
               aria-label={marker.visited && marker.visitedLabel ? `${marker.label} (${marker.visitedLabel})` : marker.label} title={marker.label}>
               <span className="home-map-pin-no" aria-hidden="true">{marker.number}
                 {marker.visited && <span className="home-map-pin-check"><Check strokeWidth={3} /></span>}</span>

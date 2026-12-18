@@ -91,6 +91,8 @@ export default function App({ initialVisited = [], onZoneVisited }: {
 } = {}) {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
   const [routeTab, setRouteTab] = useState<'all' | 'north' | 'south'>('all');
+  // điểm đang được trỏ tới ở ghim bản đồ hoặc dòng lộ trình: hai nơi sáng lên cùng lúc
+  const [linkedZone, setLinkedZone] = useState<string | null>(null);
   const [lang, setLangState] = useState<Lang>(() => storedLang() ?? guessLang());
   const [askLang, setAskLang] = useState(() => storedLang() === null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -426,10 +428,6 @@ export default function App({ initialVisited = [], onZoneVisited }: {
             <div className="zone-heading home-heading">
               <h1>{t('homeTitle')}</h1>
               <span className="label-chip">{t('mapBadge')}</span>
-              <span className="home-visited" data-progress={visited.length ? 'started' : 'empty'}>
-                <Check aria-hidden="true" /><span>{t('visitedCount', { a: visited.length, b: zones.length })}</span>
-                <i aria-hidden="true">{zones.map(z => <b key={z.id} className={visited.includes(z.id) ? 'on' : undefined} />)}</i>
-              </span>
             </div>
             <figure className="art-frame home-frame">
               <MapCamera zone={navigation.zone} phase={navigation.phase} stageRef={mapRef}
@@ -442,7 +440,8 @@ export default function App({ initialVisited = [], onZoneVisited }: {
                 markers={zones.map((zone, i) => ({
                   id: zone.id, number: i + 1, ...zone.hotspot, label: zt(zone.id).title[lang],
                   visited: visited.includes(zone.id), visitedLabel: t('visited'), current: zone.id === nextId,
-                  onPreview: () => setHomePanel(zone),
+                  onPreview: () => setHomePanel(zone), linked: zone.id === linkedZone,
+                  onLink: (on: boolean) => setLinkedZone(on ? zone.id : null),
                 }))} />
             </figure>
             <nav className="home-resources" aria-label={t('resources')}>
@@ -473,6 +472,9 @@ export default function App({ initialVisited = [], onZoneVisited }: {
                   return (
                     <li key={zone.id}>
                       <button type="button" className="panel-row home-route-row" data-zone={zone.id} aria-current={zone.id === nextId ? 'step' : undefined}
+                        data-linked={zone.id === linkedZone || undefined}
+                        onMouseEnter={() => setLinkedZone(zone.id)} onMouseLeave={() => setLinkedZone(null)}
+                        onFocus={() => setLinkedZone(zone.id)} onBlur={() => setLinkedZone(null)}
                         onClick={() => openZone(zone)} aria-label={t('explore', { x: label }) + (seen ? ` (${t('visited')})` : '')}>
                         <span className="home-route-no" aria-hidden="true">{zones.indexOf(zone) + 1}</span>
                         <img src={zone.thumb} alt="" loading="lazy" />

@@ -683,18 +683,38 @@ describe('Micro và tự đọc câu trả lời (P1.2)', () => {
   });
 });
 
+// số khu đã xem trên bản đồ: đếm nhãn "Đã xem" trong danh sách lộ trình
+const seenCount = async () => {
+  const list = await screen.findByRole('list', { name: 'Chọn địa điểm tham quan' });
+  return within(list).queryAllByText('Đã xem').length;
+};
+
 describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
+  it('trỏ vào dòng lộ trình thì ghim cùng khu trên bản đồ sáng lên, và ngược lại', async () => {
+    mockFetch(); window.location.hash = '';
+    const { container } = render(<App />);
+    const row = await screen.findByRole('button', { name: /^Khám phá Cầu Hiền Lương/ });
+    const pin = container.querySelector<HTMLElement>('.home-map-pin[data-zone="bridge"]')!;
+    fireEvent.mouseEnter(row);
+    expect(pin.classList.contains('is-linked')).toBe(true);
+    fireEvent.mouseLeave(row);
+    expect(pin.classList.contains('is-linked')).toBe(false);
+    fireEvent.focus(pin);
+    expect(row.hasAttribute('data-linked')).toBe(true);
+    fireEvent.blur(pin);
+    expect(row.hasAttribute('data-linked')).toBe(false);
+  });
   it('bắt đầu từ 0/5 ở mỗi lần vào, không đọc số đã xem của người trước', async () => {
     mockFetch(); localStorage.setItem('tm-visited', JSON.stringify(['museum', 'flag', 'bridge', 'union', 'monument']));
     window.location.hash = '';
     const first = render(<App />);
-    expect(await screen.findByText('Đã tham quan 0/5')).toBeTruthy();
+    await waitFor(async () => expect(await seenCount()).toBe(0));
     first.unmount();
     const previousEntry = render(<App initialVisited={['bridge', 'flag']} />);
-    expect(await screen.findByText('Đã tham quan 2/5')).toBeTruthy();
+    await waitFor(async () => expect(await seenCount()).toBe(2));
     previousEntry.unmount();
     render(<App />);
-    expect(await screen.findByText('Đã tham quan 0/5')).toBeTruthy();
+    await waitFor(async () => expect(await seenCount()).toBe(0));
   });
   it('thẻ "Điểm tiếp theo" theo lộ trình museum → flag → bridge → union → monument; ghi lại khu đã xem', async () => {
     mockFetch();
@@ -706,7 +726,7 @@ describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
     await waitFor(() => expect(window.location.hash).toBe('#bridge'));
     expect(localStorage.getItem('tm-visited')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Quay lại bản đồ/ }));
-    expect(await screen.findByText('Đã tham quan 3/5')).toBeTruthy();
+    await waitFor(async () => expect(await seenCount()).toBe(3));
     fireEvent.click(screen.getByRole('button', { name: 'Địa điểm' }));
     const list = screen.getByRole('dialog', { name: 'Chọn địa điểm tham quan' });
     expect(within(list).getByRole('button', { name: /Kỳ đài Hiền Lương ✓ \(đã tham quan\)/ })).toBeTruthy();
