@@ -22,7 +22,6 @@ const D = {
   chooseLanguage: { vi: 'Chọn ngôn ngữ', en: 'Choose your language', zh: '选择语言' },
   nextStop: { vi: 'Điểm tiếp theo: {x}', en: 'Next stop: {x}', zh: '下一站：{x}' },
   tourRoute: { vi: 'Lộ trình gợi ý', en: 'Suggested route', zh: '推荐路线' },
-  visitedCount: { vi: 'Đã tham quan {a}/{b}', en: 'Visited {a}/{b}', zh: '已参观 {a}/{b}' },
   visited: { vi: 'đã tham quan', en: 'visited', zh: '已参观' },
   listenNarration: { vi: 'Nghe thuyết minh', en: 'Listen to the narration', zh: '收听解说' },
   chatDisclaimer: { vi: 'Trợ lý trả lời dựa trên tư liệu đã kiểm chứng; xem nguồn ở cuối mỗi câu trả lời.', en: 'The assistant answers from verified sources; see the sources at the end of each answer.', zh: '助手根据已核实的资料回答；请查看每个回答末尾的来源。' },

@@ -54,8 +54,8 @@
 .toolbar-account nav :is(a, button) { padding: 2px 0; min-height: 0; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--surface-sunken-line); text-underline-offset: 3px; transition: var(--transition); }
 
 /* ---------- panel xanh rêu, tab, danh sách ---------- */
-.panel { min-width: 0; padding: calc(10 * var(--px)) calc(10 * var(--px)) calc(6 * var(--px)); border-radius: var(--radius-xl); background: var(--panel); color: var(--on-panel); }
-.panel-title { color: var(--on-panel); font: 400 var(--fs-h2)/1.35 var(--font-serif); }
+.panel { min-width: 0; padding: calc(14 * var(--px)) calc(12 * var(--px)) calc(10 * var(--px)); border: 1px solid var(--panel-edge); box-shadow: var(--shadow-card); border-radius: var(--radius-xl); background: var(--panel); color: var(--on-panel); }
+.panel-title { padding-left: calc(4 * var(--px)); color: var(--on-panel); font: 400 var(--fs-h2)/1.35 var(--font-serif); }
 .tabs { display: flex; gap: 2px; height: calc(32 * var(--px)); margin-top: calc(9 * var(--px)); padding: 2px; border: 1px solid var(--tabs-line); border-radius: var(--radius-md); background: var(--tabs-bg); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs [role="tab"] {
@@ -69,12 +69,12 @@
 .tabs [role="tab"][aria-selected="true"]:active { background: var(--brass-active); }
 .panel-body { height: auto; margin-top: calc(15 * var(--px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--panel-chip-line) transparent; }
 .panel-list { padding: 0; list-style: none; }
-.panel-list li:not(:last-child) { border-bottom: 1px solid var(--panel-line); }
+.panel-list { display: grid; gap: calc(4 * var(--px)); }
 .panel-row {
   position: relative; isolation: isolate; display: flex; align-items: center; width: 100%; min-height: calc(57 * var(--px)); padding: calc(8 * var(--px)) calc(8 * var(--px)) calc(8 * var(--px)) calc(5 * var(--px)); text-align: left; color: var(--on-panel);
 }
 .panel-list li:last-child .panel-row { min-height: calc(58 * var(--px)); }
-.panel-row::before { content: ""; position: absolute; z-index: -1; inset: 3px 0; border-radius: var(--radius-row); background: var(--panel-row); transition: var(--transition); }
+.panel-row::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--radius-row); background: var(--panel-row); transition: var(--transition); }
 .panel-row.static::before { background: none; }
 .panel-row:focus-visible { outline-offset: -3px; border-radius: var(--radius-row); }
 .panel-row:is(:active, [aria-current="true"])::before { background: var(--panel-row-active); }
