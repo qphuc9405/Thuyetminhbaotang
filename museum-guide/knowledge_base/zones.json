@@ -1814,7 +1814,20 @@
        "provision": null
       }
      ],
-     "images": [],
+     "images": [
+      {
+       "image_id": "WIMG08",
+       "title": "Máy điện thoại dã chiến TA-57 (Liên Xô) mở nắp",
+       "title_en": "A Soviet TA-57 field telephone with its case open",
+       "title_zh": "打开机盒的苏联TA-57野战电话",
+       "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Sergeev Pavel. Nguồn: Wikimedia Commons. Giấy phép CC0. https://commons.wikimedia.org/wiki/File:TA-57.JPG",
+       "kind": "contemporary_photo",
+       "time_period": "Ảnh chụp thời nay",
+       "image_url": "/api/images/WIMG08/file",
+       "medium_url": "/api/images/WIMG08/file?size=medium",
+       "thumb_url": "/api/images/WIMG08/file?size=thumb"
+      }
+     ],
      "documented": true
     },
     {
@@ -2336,7 +2349,20 @@
        "provision": null
       }
      ],
-     "images": [],
+     "images": [
+      {
+       "image_id": "WIMG09",
+       "title": "Hình vẽ mẫu Huân chương Chiến công hạng Nhất",
+       "title_en": "Drawing of the Military Exploit Order, first class",
+       "title_zh": "一级战功勋章图样",
+       "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Hieunguyen.e4. Nguồn: Wikimedia Commons. Giấy phép CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:HCCC1.png",
+       "kind": "contemporary_photo",
+       "time_period": "Ảnh chụp thời nay",
+       "image_url": "/api/images/WIMG09/file",
+       "medium_url": "/api/images/WIMG09/file?size=medium",
+       "thumb_url": "/api/images/WIMG09/file?size=thumb"
+      }
+     ],
      "documented": true
     },
     {
@@ -3065,7 +3091,20 @@
          "provision": null
         }
        ],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG01",
+         "title": "Mô hình trong đồn bờ Bắc cầu Hiền Lương: cán bộ hai bên gặp nhau làm việc",
+         "title_en": "Diorama inside the north-bank post at Hien Luong Bridge: officers of both sides at work",
+         "title_zh": "贤良桥北岸哨所内的场景模型：双方人员会面办公",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: LÊ TẤN LỘC. Nguồn: Wikimedia Commons. Giấy phép CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93n_c%E1%BA%A3nh_s%C3%A1t_b%E1%BB%9D_B%E1%BA%AFc_c%E1%BA%A7u_HL.JPG",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG01/file",
+         "medium_url": "/api/images/WIMG01/file?size=medium",
+         "thumb_url": "/api/images/WIMG01/file?size=thumb"
+        }
+       ],
        "room": [
         21.0,
         45.0
@@ -3376,7 +3415,20 @@
          "url": "https://special.nhandan.vn/Vinh-Moc-huyen-thoai-luy-thep-luy-hoa/index.html"
         }
        ],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG02",
+         "title": "Một đoạn đường hầm trong địa đạo Vịnh Mốc, vách đất còn vết đào",
+         "title_en": "A passage in the Vinh Moc tunnels, the clay walls still showing dig marks",
+         "title_zh": "永莫地道中的一段通道，土壁上仍留有挖掘痕迹",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Margrethe Store. Nguồn: Wikimedia Commons (ảnh gốc trên Flickr). Giấy phép CC BY 2.0. https://commons.wikimedia.org/wiki/File:Vinh_Moc_tunnels.jpg",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG02/file",
+         "medium_url": "/api/images/WIMG02/file?size=medium",
+         "thumb_url": "/api/images/WIMG02/file?size=thumb"
+        }
+       ],
        "room": [
         40.5,
         58.0
@@ -4418,7 +4470,20 @@
          "url": "https://nhandan.vn/di-tim-o-diu-cua-vi-tuyen-17-ngay-va-dem-post469555.html"
         }
        ],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG03",
+         "title": "Sông Bến Hải và cầu Hiền Lương ngày nay, xa xa có một chiếc thuyền nhỏ",
+         "title_en": "The Ben Hai River and Hien Luong Bridge today, with a small boat in the distance",
+         "title_zh": "今日的边海河与贤良桥，远处有一条小船",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Rolf Müller. Nguồn: Wikimedia Commons. Giấy phép CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Benhairiver1.jpg",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG03/file",
+         "medium_url": "/api/images/WIMG03/file?size=medium",
+         "thumb_url": "/api/images/WIMG03/file?size=thumb"
+        }
+       ],
        "room": [
         67.6,
         53.8
@@ -4728,7 +4793,20 @@
          "url": "https://nhandan.vn/di-tim-o-diu-cua-vi-tuyen-17-ngay-va-dem-post469555.html"
         }
        ],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG04",
+         "title": "Vỏ xe tăng Mỹ và tấm bia di tích còn lại trên căn cứ Dốc Miếu",
+         "title_en": "A US tank hull and the relic plaque left at the former Doc Mieu base",
+         "title_zh": "道庙基地旧址残留的美军坦克车壳和遗址碑",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Lam Giang. Nguồn: Báo Nhân Dân (14/9/2026). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://nhandan.vn/can-som-phuc-dung-di-tich-can-cu-doc-mieu-con-tien-post988526.html",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG04/file",
+         "medium_url": "/api/images/WIMG04/file?size=medium",
+         "thumb_url": "/api/images/WIMG04/file?size=thumb"
+        }
+       ],
        "room": [
         84.0,
         45.0
@@ -4803,7 +4881,20 @@
          "url": "https://lsvn.vn/ky-niem-50-nam-giai-phong-quang-tri-0151972-0152022-phat-huy-truyen-thong-anh-hung-xay-dung-que-huong-phat-trien-toan-dien1651374041-a118251.html"
         }
        ],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG04",
+         "title": "Vỏ xe tăng Mỹ và tấm bia di tích còn lại trên căn cứ Dốc Miếu",
+         "title_en": "A US tank hull and the relic plaque left at the former Doc Mieu base",
+         "title_zh": "道庙基地旧址残留的美军坦克车壳和遗址碑",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Lam Giang. Nguồn: Báo Nhân Dân (14/9/2026). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://nhandan.vn/can-som-phuc-dung-di-tich-can-cu-doc-mieu-con-tien-post988526.html",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG04/file",
+         "medium_url": "/api/images/WIMG04/file?size=medium",
+         "thumb_url": "/api/images/WIMG04/file?size=thumb"
+        }
+       ],
        "room": null,
        "scene": null,
        "needs_source": false,
@@ -4855,7 +4946,20 @@
          "url": "https://special.nhandan.vn/song-Ben-Hai-chay-ve-phia-tuong-lai/index.html"
         }
        ],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG05",
+         "title": "Vỏ bom đạn chưa nổ được trưng bày ở Vịnh Mốc",
+         "title_en": "Shells of unexploded bombs and rounds displayed at Vinh Moc",
+         "title_zh": "永莫展示的未爆炸弹弹壳",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Bút Chiến. Nguồn: Wikimedia Commons. Giấy phép CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Left_unexploided_bombs_in_Vinh_Moc.JPG",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG05/file",
+         "medium_url": "/api/images/WIMG05/file?size=medium",
+         "thumb_url": "/api/images/WIMG05/file?size=thumb"
+        }
+       ],
        "room": [
         91.5,
         69.0
@@ -4922,7 +5026,20 @@
          "url": "https://www.sggp.org.vn/vi-tuyen-17-va-thao-thuc-khat-vong-hoa-binh-post750165.html"
         }
        ],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG06",
+         "title": "Lễ thượng cờ “Thống nhất non sông” tại Kỳ đài Hiền Lương, 30-4-2021",
+         "title_en": "The “National Reunification” flag-raising at the Hien Luong flag tower, 30 April 2021",
+         "title_zh": "2021年4月30日在贤良旗台举行的“山河统一”升旗仪式",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Nguyễn Hoàng. Nguồn: Báo Sài Gòn Giải Phóng (30/4/2021). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://www.sggp.org.vn/trang-trong-le-thuong-co-thong-nhat-non-song-o-doi-bo-hien-luong-ben-hai-post592361.html",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG06/file",
+         "medium_url": "/api/images/WIMG06/file?size=medium",
+         "thumb_url": "/api/images/WIMG06/file?size=thumb"
+        }
+       ],
        "room": [
         94.0,
         48.0
@@ -4955,7 +5072,20 @@
         ]
        },
        "citations": [],
-       "images": [],
+       "images": [
+        {
+         "image_id": "WIMG07",
+         "title": "Cuốn nhật ký nhỏ của liệt sĩ Hoàng Hữu Thảo, trang tháng 4-1972",
+         "title_en": "The small diary of the fallen soldier Hoang Huu Thao, pages from April 1972",
+         "title_zh": "烈士黄友草的小日记本，1972年4月的页面",
+         "caption": "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. Tác giả: Thanh Thủy. Nguồn: TTXVN / VietnamPlus (26/7/2026). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://www.vietnamplus.vn/tu-cuon-nhat-ky-da-nga-mau-den-cau-chuyen-ve-mot-nguoi-linh-tre-post1126356.vnp",
+         "kind": "contemporary_photo",
+         "time_period": "Ảnh chụp thời nay",
+         "image_url": "/api/images/WIMG07/file",
+         "medium_url": "/api/images/WIMG07/file?size=medium",
+         "thumb_url": "/api/images/WIMG07/file?size=thumb"
+        }
+       ],
        "room": null,
        "scene": null,
        "needs_source": true,
