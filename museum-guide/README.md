@@ -53,10 +53,11 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
 TTS_PROVIDER=tinyvoca
 TINYVOCA_MODEL=~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-v0.2.2.onnx   # repo TinyVoca-Vi trên máy
 # TINYVOCA_SRC=~/tinyvoca_ws/tiny-voca-vi/src   # mặc định: thư mục src cạnh thư mục models
-# TINYVOCA_VOICE_ID=1                           # v0.2.2: 0 Mai Anh, 1 Quỳnh Anh, 2 Trúc Ly
+# TINYVOCA_VOICE_ID=0                           # v0.2.2: 0 Mai Anh (mặc định), 1 Quỳnh Anh, 2 Trúc Ly
+# TINYVOCA_MODEL_MALE=~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-vi-v0.2.4-hnvocos-fp16.onnx  # giọng nam (voice 0)
 # TTS_VOICE_VI_MALE=                            # giọng Piper cho nhân vật nam (trống = TTS_VOICE_VI)
 ```
-Nhân vật nữ đọc tiếng Việt bằng TinyVoca; nhân vật nam và tiếng Anh/Trung đọc bằng Piper. Thiếu model TinyVoca hoặc lỗi khi đọc thì tự chuyển sang Piper.
+Nhân vật nữ đọc tiếng Việt bằng TinyVoca; nhân vật nam đọc bằng model TinyVoca giọng nam nếu đặt TINYVOCA_MODEL_MALE, không thì bằng Piper; tiếng Anh/Trung đọc bằng Piper. Thiếu model TinyVoca hoặc lỗi khi đọc thì tự chuyển sang Piper.
 
 ## Ảnh minh hoạ bổ sung cho các thẻ hiện vật
 `knowledge_base/anh_bo_sung_web.json` liệt kê ảnh tìm trên Internet (Wikimedia Commons và báo chí) kèm tác giả, nguồn, giấy phép.

@@ -52,8 +52,8 @@ class Voice:
 
 class TTSProvider(Protocol):
     def resolve_voice(self, language: str, voice_id: str | None, provider: str | None = None) -> Voice: ...
-    def _tinyvoca_voice(self) -> Voice:
-        model, src = tinyvoca_paths(self.s)
+    def _tinyvoca_voice(self, male: bool = False) -> Voice:
+        model, src = tinyvoca_paths(self.s, male)
         try:
             g2p_file = src / "tiny_voca_vi/g2p.py"
             stamps = [(p.stat().st_size, p.stat().st_mtime_ns) for p in (model, g2p_file)]
@@ -62,7 +62,8 @@ class TTSProvider(Protocol):
             raise TTSUnavailable("Chưa tìm thấy model hoặc mã nguồn TinyVoca (TINYVOCA_MODEL, TINYVOCA_SRC).",
                                  code="tts_voice_unavailable") from exc
         knobs = f"s{self.s.tinyvoca_speed:g}p{self.s.tinyvoca_pitch_shift:g}z{self.s.tinyvoca_pause:g}"
-        return Voice("tinyvoca", model.stem, f"tinyvoca-{self.s.tinyvoca_voice_id}", f"{revision}:{knobs}")
+        vid = self.s.tinyvoca_voice_id_male if male else self.s.tinyvoca_voice_id
+        return Voice("tinyvoca", model.stem, f"tinyvoca-{'nam-' if male else ''}{vid}", f"{revision}:{knobs}")
 
     async def synthesize(self, text: str, language: str, voice_id: str | None = None, *,
                          voice: Voice | None = None, pcm: bool = False) -> bytes: ...
@@ -114,10 +115,11 @@ def piper_wav(model: Path, revision: str, text: str) -> bytes:
         return buffer.getvalue()
 
 
-def tinyvoca_paths(settings: Settings) -> tuple[Path, Path]:
-    """(tệp ONNX, thư mục src chứa gói tiny_voca_vi)."""
-    model = Path(settings.tinyvoca_model).expanduser()
-    src = Path(settings.tinyvoca_src).expanduser() if settings.tinyvoca_src.strip() else model.parent.parent / "src"
+def tinyvoca_paths(settings: Settings, male: bool = False) -> tuple[Path, Path]:
+    """(tệp ONNX, thư mục src chứa gói tiny_voca_vi). male=True: model giọng nam (TINYVOCA_MODEL_MALE)."""
+    model = Path(settings.tinyvoca_model_male if male else settings.tinyvoca_model).expanduser()
+    base = Path(settings.tinyvoca_model).expanduser()  # G2P lấy theo repo TinyVoca chính
+    src = Path(settings.tinyvoca_src).expanduser() if settings.tinyvoca_src.strip() else base.parent.parent / "src"
     return model, src
 
 
@@ -260,7 +262,9 @@ class TTSService:
         if provider == "tinyvoca":
             if language == "vi" and gender != "male":
                 return self._tinyvoca_voice()
-            provider = "piper"  # giọng nam tiếng Việt, tiếng Anh, tiếng Trung
+            if language == "vi" and self.s.tinyvoca_model_male.strip():
+                return self._tinyvoca_voice(male=True)
+            provider = "piper"  # giọng nam tiếng Việt (khi chưa có model nam), tiếng Anh, tiếng Trung
         if provider in {"edge", "azure"} and self.s.offline_mode:
             provider = "piper"
         if provider in {"edge", "azure"}:
@@ -309,8 +313,8 @@ class TTSService:
                 raise TTSUnavailable(f"Chưa chuẩn bị giọng Piper {configured}.", code="tts_voice_unavailable") from exc
         return Voice(provider, model, configured, revision)
 
-    def _tinyvoca_voice(self) -> Voice:
-        model, src = tinyvoca_paths(self.s)
+    def _tinyvoca_voice(self, male: bool = False) -> Voice:
+        model, src = tinyvoca_paths(self.s, male)
         try:
             g2p_file = src / "tiny_voca_vi/g2p.py"
             stamps = [(p.stat().st_size, p.stat().st_mtime_ns) for p in (model, g2p_file)]
@@ -319,7 +323,8 @@ class TTSService:
             raise TTSUnavailable("Chưa tìm thấy model hoặc mã nguồn TinyVoca (TINYVOCA_MODEL, TINYVOCA_SRC).",
                                  code="tts_voice_unavailable") from exc
         knobs = f"s{self.s.tinyvoca_speed:g}p{self.s.tinyvoca_pitch_shift:g}z{self.s.tinyvoca_pause:g}"
-        return Voice("tinyvoca", model.stem, f"tinyvoca-{self.s.tinyvoca_voice_id}", f"{revision}:{knobs}")
+        vid = self.s.tinyvoca_voice_id_male if male else self.s.tinyvoca_voice_id
+        return Voice("tinyvoca", model.stem, f"tinyvoca-{'nam-' if male else ''}{vid}", f"{revision}:{knobs}")
 
     async def synthesize(self, text: str, language: str, voice_id: str | None = None, *,
                          voice: Voice | None = None, pcm: bool = False) -> bytes:
@@ -333,10 +338,11 @@ class TTSService:
             except Exception as exc:
                 raise TTSUnavailable("Piper không tạo được giọng nói.", code="tts_failed") from exc
         if voice.provider == "tinyvoca":
-            model, src = tinyvoca_paths(self.s)
+            male = voice.voice_id.startswith("tinyvoca-nam-")
+            model, src = tinyvoca_paths(self.s, male)
             try:
                 return await asyncio.wait_for(asyncio.to_thread(
-                    tinyvoca_wav, model, src, voice.revision, text, self.s.tinyvoca_voice_id,
+                    tinyvoca_wav, model, src, voice.revision, text, int(voice.voice_id.rsplit("-", 1)[1]),
                     self.s.tinyvoca_speed, self.s.tinyvoca_pitch_shift, self.s.tinyvoca_pause), self.s.tts_timeout_s)
             except TimeoutError as exc:
                 raise TTSUnavailable("TinyVoca quá thời gian chờ.", code="tts_timeout") from exc
