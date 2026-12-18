@@ -126,8 +126,11 @@ class Settings(BaseSettings):
     tinyvoca_model: Path = Path("~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-v0.2.2.onnx")
     # Thư mục chứa gói tiny_voca_vi (bộ G2P). Để trống: lấy <thư mục repo>/src cạnh thư mục models.
     tinyvoca_src: str = ""
-    # v0.2.2: 0 Mai Anh, 1 Quỳnh Anh (mặc định), 2 Trúc Ly.
-    tinyvoca_voice_id: int = Field(default=1, ge=0, le=7)
+    # v0.2.2: 0 Mai Anh (mặc định), 1 Quỳnh Anh, 2 Trúc Ly.
+    tinyvoca_voice_id: int = Field(default=0, ge=0, le=7)
+    # Giọng NAM: model TinyVoca có giọng nam (v0.2.3/v0.2.4: voice 0 là nam). Để trống thì nhân vật nam đọc bằng Piper.
+    tinyvoca_model_male: str = ""
+    tinyvoca_voice_id_male: int = Field(default=0, ge=0, le=7)
     tinyvoca_speed: float = Field(default=1.0, ge=0.7, le=1.5)
     tinyvoca_pitch_shift: float = Field(default=0.0, ge=-4, le=4)
     tinyvoca_pause: float = Field(default=1.0, ge=0.5, le=2.0)
