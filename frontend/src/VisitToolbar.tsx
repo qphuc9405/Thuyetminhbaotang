@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, Copy, Languages, Maximize, Minimize, MoreHorizontal, Share2, Volume2, VolumeX } from 'lucide-react';
+import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Check, ChevronDown, Copy, Languages, Maximize, Minimize, MoreHorizontal, Share2, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { setMuted } from './audio';
 import { LANGS, useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
+import { AccountContext, AccountPanel, accountName } from './MuseumAccount';
 
 type Props = {
   fullscreen: boolean;
@@ -12,14 +13,18 @@ type Props = {
   onShare: () => void;
   onCopy: () => void;
   onLanguage: (lang: Lang) => void;
+  /** Trong các khu vực: avatar mở bảng tài khoản và đồng hồ lượt (bản đồ có thẻ tài khoản riêng). */
+  showAccount?: boolean;
 };
 
-export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage }: Props) {
+export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, showAccount = false }: Props) {
   const lang = useLang();
   const t = useT();
   const { muted } = useAudio();
   // một menu mở tại một thời điểm: ngôn ngữ, hoặc "⋯" (các công cụ phụ, chỉ hiện trên điện thoại)
-  const [open, setOpenMenu] = useState<'lang' | 'more' | null>(null);
+  const [open, setOpenMenu] = useState<'lang' | 'more' | 'account' | null>(null);
+  const info = useContext(AccountContext);
+  const account = showAccount && info?.access.account ? info : null;
   const menuId = useId();
   const moreId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -27,6 +32,8 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
   const moreTrigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const moreMenu = useRef<HTMLDivElement>(null);
+  const accountTrigger = useRef<HTMLButtonElement>(null);
+  const accountBox = useRef<HTMLDivElement>(null);
   const locale = LANGS.find(l => l.id === lang)!;
   const sound = t(muted ? 'soundOff' : 'soundOn');
   const screen = t(fullscreen ? 'exitFullscreen' : 'fullscreen');
@@ -41,7 +48,8 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
   useEffect(() => {
     if (!open) return;
     if (open === 'lang') menu.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
-    else menuButtons(moreMenu.current)[0]?.focus();
+    else if (open === 'more') menuButtons(moreMenu.current)[0]?.focus();
+    else accountBox.current?.querySelector<HTMLElement>('button')?.focus();
     const outside = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpenMenu(null);
     };
@@ -49,7 +57,11 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
     return () => window.removeEventListener('pointerdown', outside);
   }, [open]);
 
-  const close = () => { (open === 'more' ? moreTrigger : trigger).current?.focus(); setOpenMenu(null); };
+  const close = () => {
+    const opener = open === 'account' ? (accountTrigger.current?.getClientRects().length ? accountTrigger : moreTrigger) : open === 'more' ? moreTrigger : trigger;
+    opener.current?.focus();
+    setOpenMenu(null);
+  };
   const menuKeys = (event: KeyboardEvent) => {
     if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape', 'Tab'].includes(event.key)) return;
     if (event.key === 'Tab') { close(); return; }
@@ -76,10 +88,10 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
           if (e.key === 'ArrowDown' && open !== 'lang') { e.preventDefault(); e.stopPropagation(); setOpenMenu('lang'); }
           if (e.key === 'Escape' && open) { e.stopPropagation(); close(); }
         }} aria-haspopup="menu" aria-expanded={open === 'lang'} aria-controls={menuId} aria-label={`${t('language')}: ${locale.label}`} title={t('language')}>
-          <Languages /><span className="lang-long">{locale.label}</span><span className="lang-short" aria-hidden="true">{locale.short}</span>
+          <Languages /><span className="lang-long">{locale.label}</span><span className="lang-short" aria-hidden="true">{locale.short}</span><ChevronDown className="lang-caret" aria-hidden="true" />
         </button>
         <button type="button" data-secondary="" onClick={onShare} disabled={sharing} aria-busy={sharing} aria-label={t('share')} title={t('share')}><Share2 /><span>{t('share')}</span></button>
-        <button type="button" data-secondary="" onClick={onCopy} data-state={copied ? 'success' : undefined} aria-label={copy} title={copy}>
+        <button type="button" data-secondary="" className="toolbar-copy" onClick={onCopy} data-state={copied ? 'success' : undefined} aria-label={copy} title={copy}>
           {copied ? <Check /> : <Copy />}<span aria-live="polite">{copy}</span>
         </button>
         <button type="button" className="toolbar-more" ref={moreTrigger} onClick={() => setOpenMenu(v => (v === 'more' ? null : 'more'))} onKeyDown={e => {
@@ -88,7 +100,18 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
         }} aria-haspopup="menu" aria-expanded={open === 'more'} aria-controls={moreId} aria-label={t('moreTools')} title={t('moreTools')}>
           <MoreHorizontal />
         </button>
+        {account && (
+          <button type="button" className="avatar" data-secondary="" ref={accountTrigger} onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
+            aria-haspopup="dialog" aria-expanded={open === 'account'} aria-label={`${t('account')}: ${accountName(account.access)}`} title={t('account')}>
+            <span aria-hidden="true">{[...accountName(account.access)][0]?.toLocaleUpperCase()}</span>{account.access.active && <i aria-hidden="true" />}
+          </button>
+        )}
       </div>
+      {account && open === 'account' && (
+        <div ref={accountBox} className="toolbar-account" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
+          <AccountPanel {...account} onClose={close} />
+        </div>
+      )}
       <div id={moreId} ref={moreMenu} className="toolbar-more-menu" role="menu" aria-label={t('moreTools')} hidden={open !== 'more'} onKeyDown={menuKeys}>
         <button type="button" role="menuitemcheckbox" data-dup="" aria-checked={!muted} tabIndex={-1} onClick={() => { close(); setMuted(!muted); }}>
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}<span>{sound}</span>
@@ -102,6 +125,9 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
         <button type="button" role="menuitem" data-dup="" tabIndex={-1} onClick={() => { close(); onCopy(); }}>
           <Copy aria-hidden="true" /><span>{t('copy')}</span>
         </button>
+        {account && <button type="button" role="menuitem" data-dup="" tabIndex={-1} onClick={() => setOpenMenu('account')}>
+          <UserRound aria-hidden="true" /><span>{t('account')}</span>
+        </button>}
       </div>
       <div id={menuId} ref={menu} className="toolbar-language-menu" role="menu" aria-label={t('language')} hidden={open !== 'lang'} onKeyDown={menuKeys}>
         {LANGS.map(l => (

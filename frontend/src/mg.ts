@@ -3,7 +3,8 @@
 import { tr, type Lang } from './i18n';
 
 export const MG = '/mg';
-export const mgUrl = (path: string | null | undefined) => (path ? `${MG}${path}` : '');
+/** Ảnh trong kho lấy qua backend; ảnh ở /archive/ nằm sẵn trong frontend. */
+export const mgUrl = (path: string | null | undefined) => (!path ? '' : path.startsWith('/archive/') ? path : `${MG}${path}`);
 
 export type L3<T = string> = { vi: T; en?: T; zh?: T };
 export type Citation = {

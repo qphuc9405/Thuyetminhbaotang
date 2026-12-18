@@ -1,0 +1,37 @@
+/* Nền trang, chữ, focus và các lớp tiện ích dùng ở mọi trang. */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg-page); scrollbar-gutter: auto; }
+html, body, #root { margin: 0; min-height: 100%; }
+body {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+/* Lớp giấy đứng yên sau nội dung; không dùng background-attachment nên cuộn mượt trên điện thoại. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--page-vignette), var(--paper-grain); }
+[lang|="zh"] { font-family: var(--font-sans); }
+button, input, select, textarea { font: inherit; }
+/* bỏ kiểu nút mặc định của trình duyệt; bản đồ (map.css) tự khai báo kiểu nút của nó */
+:where(button:not(.home-page *, .map-panel *, .museum-account *)) { padding: 0; border: 0; background: none; color: inherit; text-align: inherit; }
+:where(h1, h2, h3, p, figure, ol, ul, dl, blockquote):where(:not(.home-page *, .map-panel *, .museum-account *)) { margin: 0; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button, summary, select, [role="button"], [role="tab"] { cursor: pointer; touch-action: manipulation; }
+:where(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .5; }
+a { color: inherit; }
+code { font-family: inherit; overflow-wrap: anywhere; }
+img { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+:is(.topbar, .panel, .chat-drawer, .assistant-launcher) { --focus-ring: var(--brass); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01s !important; scroll-behavior: auto !important; }
+  :is(button, a):is(:hover, :active) :is(svg, img), :is(.play, .avatar, .mic, .send, .photo-grid button, .story-tile, .digital-ticket):is(:hover, :active) { transform: none !important; }
+}

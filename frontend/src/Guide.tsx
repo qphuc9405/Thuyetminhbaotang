@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { MessageCircle, RotateCcw, X } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import type { Narrator } from './guides';
 import { useAudio } from './Narration';
 import { pick, useLang, useT } from './i18n';
@@ -33,49 +32,5 @@ export function NarratorGuide({ narrator, className = '' }: { narrator: Narrator
   }
   return (
     <div className={cls} data-narrator={narrator.id} style={style} role="img" aria-label={imgLabel}>{sprite}</div>
-  );
-}
-
-/** Bong bóng lời hướng dẫn: hiện chữ dần, thu gọn được, có nút nghe lại. */
-export function GuideBubble({ text, onListen, className = '', speaking, autoHide }: { text: string; onListen?: () => void; className?: string; speaking?: boolean; autoHide?: number }) {
-  const t = useT();
-  const [open, setOpen] = useState(true);
-  const [n, setN] = useState(0);
-  const toggleButton = useRef<HTMLButtonElement>(null);
-  const moveFocus = useRef(false);
-  const setExpanded = (value: boolean) => { moveFocus.current = true; setOpen(value); };
-  useLayoutEffect(() => {
-    if (moveFocus.current) { toggleButton.current?.focus({ preventScroll: true }); moveFocus.current = false; }
-  }, [open]);
-  useEffect(() => {
-    setOpen(true);
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { setN(text.length); return; }
-    setN(0);
-    const id = setInterval(() => setN(x => { if (x >= text.length) { clearInterval(id); return x; } return x + 2; }), 18);
-    return () => clearInterval(id);
-  }, [text]);
-  // tự thu gọn sau một lúc (khi không đọc) để không che hiện vật
-  useEffect(() => {
-    if (!autoHide || !open || speaking) return;
-    const id = setTimeout(() => { if (!toggleButton.current?.closest('.guide-bubble')?.contains(document.activeElement)) setOpen(false); }, autoHide);
-    return () => clearTimeout(id);
-  }, [autoHide, open, speaking, text]);
-  if (!open) {
-    return (
-      <button type="button" ref={toggleButton} className={`guide-bubble-min visit-icon ${className}`} aria-expanded={false} onClick={() => setExpanded(true)} aria-label={t('showBubble')} title={t('showBubble')}>
-        <MessageCircle size={20} />{speaking && <span className="guide-dots" aria-hidden="true"><i /><i /><i /></span>}
-      </button>
-    );
-  }
-  return (
-    <div className={`guide-bubble ${className} ${speaking ? 'is-speaking' : ''}`} role="note">
-      <p aria-live="polite">{text.slice(0, n)}<span className="guide-caret" aria-hidden="true" style={{ opacity: n < text.length ? 1 : 0 }}>▍</span></p>
-      <div className="guide-bubble-actions">
-        {onListen && <button type="button" onClick={onListen} title={t('listenAgain')} aria-label={t('listenAgain')}><RotateCcw size={15} /><span>{t('listenAgain')}</span></button>}
-        <span className="guide-sound" aria-hidden="true"><i /><i /><i /><i /></span>
-        <button type="button" ref={toggleButton} className="guide-bubble-close" aria-expanded={true} onClick={() => setExpanded(false)} aria-label={t('hideBubble')} title={t('hideBubble')}><X size={15} /></button>
-      </div>
-    </div>
   );
 }

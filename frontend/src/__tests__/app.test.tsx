@@ -72,7 +72,9 @@ function mockFetch(opts: { tts?: 'ok' | 'down' } = {}) {
 beforeEach(() => localStorage.setItem('tm-lang', 'vi'));
 
 /** Mở khung trợ lý nổi (P0.1: không còn ô chat cuối trang). */
-async function openChat(name = 'Hỏi trợ lý', dialog = 'Trợ lý AI') {
+/** Nhãn nút nổi: bản đồ là "Hỏi trợ lý", trong khu vực gọi đúng nhân vật đang đứng ở khu đó. */
+const LAUNCHER = /^Hỏi (trợ lý|chú bộ đội|cô bộ đội|người thuyết minh)$/;
+async function openChat(name: string | RegExp = LAUNCHER, dialog = 'Trợ lý AI') {
   fireEvent.click(await screen.findByRole('button', { name }));
   return screen.getByRole('dialog', { name: dialog });
 }
@@ -228,7 +230,10 @@ describe('bộ điều khiển âm thanh', () => {
   });
 });
 
-describe('Nhà trưng bày theo 4 chủ đề', () => {
+/** 4 ô gian ở bước Tổng quan của Nhà trưng bày. */
+const roomTiles = async (name = 'Bên trong nhà trưng bày') => within(await screen.findByRole('navigation', { name })).getAllByRole('button');
+
+describe('Nhà trưng bày: Tổng quan và 4 gian', () => {
   it('đọc, nghe giới thiệu chủ đề và mở đúng mục liên quan', async () => {
     const request = mockFetch({ tts: 'ok' });
     window.location.hash = '#museum/topic-1/hiep-dinh';
@@ -252,11 +257,11 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     expect(getAudio().key).not.toMatch(/^overview-/);
   });
 
-  it('phòng chính có 4 chủ đề; bấm chủ đề → phóng vào trang chủ đề; Esc về phòng thì tắt tiếng; về bản đồ cũng tắt tiếng', async () => {
+  it('bước Tổng quan có 4 ô gian; bấm ô → vào gian; Esc về Tổng quan thì tắt tiếng; về bản đồ cũng tắt tiếng', async () => {
     mockFetch();
     window.location.hash = '#museum';
     render(<App />);
-    const pins = await screen.findAllByRole('button', { name: /^Chủ đề \d: / });
+    const pins = await roomTiles();
     expect(pins).toHaveLength(4);
     expect(screen.getByRole('navigation', { name: 'Hành trình tham quan' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /Nữ chiến sĩ hướng dẫn/ })).toBeTruthy();
@@ -267,31 +272,35 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     expect(within(panel).queryByText('Đoạn ba.')).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: /Đọc tiếp/ }));
     expect(within(panel).getByText('Đoạn ba.')).toBeTruthy();
-    // danh sách bên trái: hiện vật chưa có tư liệu gắn nhãn
+    // hàng hiện vật: chưa có ảnh thật thì ghi rõ, không lấy ảnh khác thay vào
     const list = screen.getByRole('navigation', { name: 'Hiện vật trong chủ đề' });
     const pass = within(list).getByRole('button', { name: /Giấy thông hành/ });
-    expect(within(pass).getByText('Cần bổ sung nguồn')).toBeTruthy();
+    expect(within(pass).getByText('Chưa có ảnh hiện vật')).toBeTruthy();
+    expect(pass.querySelector('img')).toBeNull();
     fireEvent.click(pass);
     const p2 = await screen.findByRole('complementary', { name: 'Giấy thông hành' });
     expect(within(p2).getByText(/Chưa có ảnh giấy thông hành/)).toBeTruthy();
+    expect(within(p2).getByText(/Cần bổ sung nguồn/)).toBeTruthy();
+    expect(pass.getAttribute('aria-current')).toBe('true');
     expect(window.location.hash).toBe('#museum/topic-1/thong-hanh');
     expect(screen.getByRole('img', { name: /Nữ chiến sĩ hướng dẫn/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Hỏi trợ lý' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hỏi cô bộ đội' })).toBeTruthy();
     speech.cancel.mockClear();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(speech.cancel).toHaveBeenCalled();
-    expect(await screen.findAllByRole('button', { name: /^Chủ đề \d: / })).toHaveLength(4);
+    expect(await roomTiles()).toHaveLength(4);
     speech.cancel.mockClear();
     fireEvent.click(screen.getByRole('button', { name: /Quay lại bản đồ/ }));
     expect(speech.cancel).toHaveBeenCalled();
     expect(getAudio().status).toBe('idle');
   });
 
-  it('bấm hiện vật lớn trong phòng (loa) → mở đúng chủ đề và hiện vật; thanh hành trình chuyển chủ đề', async () => {
+  it('tab Hiện vật mở đúng gian và hiện vật; thanh bước chuyển gian; #museum/gioi-thieu vẫn mở được', async () => {
     mockFetch();
     window.location.hash = '#museum';
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Loa phát thanh' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Hiện vật (6)' }));
+    fireEvent.click(screen.getByRole('button', { name: /Cuộc chiến chọi loa/ }));
     expect(await screen.findByRole('complementary', { name: 'Cuộc chiến chọi loa' }, { timeout: 3000 })).toBeTruthy();
     expect(window.location.hash).toBe('#museum/topic-2/choi-loa');
     const strip = screen.getByRole('navigation', { name: 'Hành trình tham quan' });
@@ -299,9 +308,12 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     fireEvent.click(within(strip).getByRole('button', { name: /Giải phóng – Hồi sinh/ }));
     const p4 = await screen.findByRole('complementary', { name: 'Đôi bờ sum họp' });
     expect(within(p4).getByRole('link', { name: /Xem ảnh tại bài báo nguồn/ }).getAttribute('href')).toBe('https://example.org/a');
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Hành trình tham quan' })).getByRole('button', { name: /Tượng Chủ tịch Hồ Chí Minh/ }));
-    expect(await screen.findByRole('complementary', { name: 'Tượng Chủ tịch Hồ Chí Minh' })).toBeTruthy();
-    expect(window.location.hash).toBe('#museum/gioi-thieu');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Hành trình tham quan' })).getByRole('button', { name: /Tổng quan/ }));
+    expect(await screen.findByRole('complementary', { name: 'Giới thiệu nhà trưng bày' })).toBeTruthy();
+    expect(window.location.hash).toBe('#museum');
+    await act(async () => { window.history.pushState({}, '', '#museum/gioi-thieu'); window.dispatchEvent(new PopStateEvent('popstate')); });
+    expect(screen.getByRole('complementary', { name: 'Giới thiệu nhà trưng bày' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Nhà trưng bày Vĩ tuyến 17, bờ Bắc/ })).toBeTruthy();
   });
 
   it('Back của trình duyệt trong nhà trưng bày: từ chủ đề về phòng, tắt tiếng', async () => {
@@ -312,21 +324,21 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     speech.cancel.mockClear();
     await act(async () => { window.history.pushState({}, '', '#museum'); window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(speech.cancel).toHaveBeenCalled();
-    expect(await screen.findAllByRole('button', { name: /^Chủ đề \d: / })).toHaveLength(4);
+    expect(await roomTiles()).toHaveLength(4);
   });
 
   it('đổi sang tiếng Trung: chủ đề, nhãn, ô chat và nút đều đổi theo', async () => {
     mockFetch();
     window.location.hash = '#museum';
     render(<App />);
-    await screen.findAllByRole('button', { name: /^Chủ đề \d: / });
+    await roomTiles();
     fireEvent.click(screen.getByRole('button', { name: /Ngôn ngữ/ }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: /中文/ }));
-    expect(await screen.findAllByRole('button', { name: /^主题\d: / })).toHaveLength(4);
-    expect(screen.getByRole('button', { name: '广播喇叭' })).toBeTruthy();
+    expect(await roomTiles('展厅内部')).toHaveLength(4);
+    expect(screen.getByRole('tab', { name: '展品 (6)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /返回地图/ })).toBeTruthy();
     expect(localStorage.getItem('tm-lang')).toBe('zh');
-    const chat = await openChat('问讲解员', 'AI 助手');
+    const chat = await openChat(/^问(讲解员|战士讲解员|女战士讲解员)$/, 'AI 助手');
     expect(within(chat).getByPlaceholderText('询问关于十七度线展厅…')).toBeTruthy();
     expect(within(chat).getByText('正在询问：十七度线展厅')).toBeTruthy();
   });
@@ -335,14 +347,14 @@ describe('Nhà trưng bày theo 4 chủ đề', () => {
     mockFetch();
     window.location.hash = '#museum';
     render(<App />);
-    await screen.findAllByRole('button', { name: /^Chủ đề \d: / });
+    await roomTiles();
     expect(screen.queryByRole('textbox', { name: /Câu hỏi tra cứu/ })).toBeNull(); // không còn ô chat cuối trang
     await openChat();
     const input = screen.getByRole('textbox', { name: /Câu hỏi tra cứu/ });
     expect(screen.getByText('Đang hỏi về: Nhà trưng bày Vĩ tuyến 17')).toBeTruthy();
     expect(screen.queryByText(/^Hội thoại/)).toBeNull();
     fireEvent.change(input, { target: { value: 'Đấu loa?' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Gửi câu hỏi' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Trợ lý AI' })).getByRole('button', { name: 'Gửi câu hỏi' }));
     expect(await screen.findByText('Câu trả lời có ảnh.')).toBeTruthy();
     const thumbs = screen.getAllByRole('button', { name: /Xem lớn: Ảnh IMG04/ });
     expect(thumbs).toHaveLength(2);
@@ -367,7 +379,7 @@ describe('Các khu khác', () => {
     expect(await screen.findByRole('heading', { name: 'The two-coloured bridge' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /Soldier guide at Hien Luong Bridge/ })).toBeTruthy();
     expect(screen.queryByPlaceholderText('Ask about Hien Luong Bridge…')).toBeNull();
-    const chat = await openChat('Ask the guide', 'AI assistant');
+    const chat = await openChat(/^Ask the (guide|soldier guide)$/, 'AI assistant');
     expect(within(chat).getByPlaceholderText('Ask about Hien Luong Bridge…')).toBeTruthy();
     expect(within(chat).getByText('Asking about: Hien Luong Bridge › The two-coloured bridge')).toBeTruthy();
     speech.cancel.mockClear();
@@ -379,10 +391,10 @@ describe('Các khu khác', () => {
 describe('Trợ lý nổi (P0.1)', () => {
   it('có nút trợ lý ở cả 5 khu vực; bấm nhân vật hướng dẫn cũng mở chat', async () => {
     mockFetch();
-    for (const hash of ['#bridge', '#flag', '#museum', '#monument', '#union']) {
+    for (const [hash, label] of [['#bridge', 'Hỏi chú bộ đội'], ['#flag', 'Hỏi cô bộ đội'], ['#museum', 'Hỏi cô bộ đội'], ['#monument', 'Hỏi người thuyết minh'], ['#union', 'Hỏi người thuyết minh']]) {
       window.location.hash = hash;
       const view = render(<App />);
-      expect(await screen.findByRole('button', { name: 'Hỏi trợ lý' })).toBeTruthy();
+      expect(await screen.findByRole('button', { name: label })).toBeTruthy();
       view.unmount();
     }
     window.location.hash = '#bridge';
@@ -445,7 +457,7 @@ describe('Gợi ý câu hỏi (P0.2)', () => {
     localStorage.setItem('tm-lang', 'zh');
     window.location.hash = '#bridge';
     render(<App />);
-    const chat = await openChat('问讲解员', 'AI 助手');
+    const chat = await openChat(/^问(讲解员|战士讲解员|女战士讲解员)$/, 'AI 助手');
     const group = within(chat).getByRole('group', { name: '推荐问题' });
     expect(within(group).getByRole('button', { name: '贤良桥为什么有两种颜色？' })).toBeTruthy();
   });
@@ -472,7 +484,7 @@ describe('Gợi ý câu hỏi (P0.2)', () => {
     mockFetch();
     localStorage.setItem('tm-lang', 'en');
     render(<App />);
-    const chat = await openChat('Ask the guide', 'AI assistant');
+    const chat = await openChat(/^Ask the (guide|soldier guide)$/, 'AI assistant');
     expect(within(chat).getByRole('button', { name: 'Where should I start my visit?' })).toBeTruthy();
   });
 });
@@ -486,8 +498,8 @@ describe('Ẩn mã nội bộ (P0.3)', () => {
       const url = String(input);
       const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200 });
       if (url.endsWith('/api/zones/bridge')) {
-        return json({ ...BRIDGE, images: [{ ...img('IMG004'), title: 'Ảnh bờ sông', time_period: 'Chưa xác định' }],
-          stories: BRIDGE.stories.map(s => ({ ...s, citations: [cite, { ...cite, printed_page: 189 }, article] })) });
+        return json({ ...BRIDGE, images: [{ ...img('IMG004'), title: 'Ảnh bờ sông', time_period: 'Chưa xác định' }, { ...img('IMG038'), title: 'Ảnh cầu 1952', time_period: 'Chưa xác định' }],
+          stories: BRIDGE.stories.map(s => ({ ...s, image_ids: ['IMG004', 'IMG038'], citations: [cite, { ...cite, printed_page: 189 }, article] })) });
       }
       if (url.endsWith('/api/chat')) {
         return json({ ...CHAT, mode: 'extractive_fallback', images: [{ ...img('IMG041'), title: 'Ảnh cầu', time_period: 'Chưa xác định' }],
@@ -513,7 +525,7 @@ describe('Ẩn mã nội bộ (P0.3)', () => {
     expect(within(chat).getByText('¹ Về lịch sử cầu Hiền Lương')).toBeTruthy();
     fireEvent.click(within(chat).getByRole('button', { name: /Xem lớn: Ảnh cầu/ }));
     const text = document.body.textContent ?? '';
-    for (const code of ['SRC0', 'dòng ', 'Chưa xác định', '[S1]', 'IMG041', 'IMG004']) expect(text, code).not.toContain(code);
+    for (const code of ['SRC0', 'dòng ', 'Chưa xác định', '[S1]', 'IMG041', 'IMG004', 'IMG038']) expect(text, code).not.toContain(code);
   });
 
   it('?debug=1 hiện lại mã gốc cho nhóm phát triển', async () => {

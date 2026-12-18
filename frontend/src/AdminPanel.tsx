@@ -180,9 +180,9 @@ export default function AdminPanel({ section = 'all' }: { section?: 'all' | 'gat
     </section>
     </>}
     {section !== 'gate' && <>
-    <h3>Câu trả lời bị đánh giá 👎 gần đây</h3>
+    <h3>Câu trả lời bị đánh giá không hữu ích gần đây</h3>
     <section className="portal-feedback" aria-label="Câu trả lời bị đánh giá chưa tốt">
-      {!downVotes.length && <p>Chưa có câu trả lời nào bị đánh giá 👎.</p>}
+      {!downVotes.length && <p>Chưa có câu trả lời nào bị đánh giá không hữu ích.</p>}
       {downVotes.map(row => <article className="portal-card" key={row.id}>
         <strong>{row.question || '(không có câu hỏi)'}</strong>
         <span>{[row.created_at ? new Date(row.created_at * 1000).toLocaleString('vi-VN') : null, row.zone_id ? (ZONE_TEXT[row.zone_id as keyof typeof ZONE_TEXT]?.title.vi ?? row.zone_id) : 'Trang chủ',

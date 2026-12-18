@@ -8,13 +8,12 @@ import AdminWorkspace from './AdminWorkspace';
 import AuthView from './AuthView';
 import ClientDashboard from './ClientDashboard';
 import ProfilePanel from './ProfilePanel';
-import MuseumAccount from './MuseumAccount';
+import MuseumAccount, { AccountContext } from './MuseumAccount';
 import PaymentPage from './PaymentPage';
 import { PortalError, portal } from './visitPortalApi';
 import { LangContext } from './i18n';
 import { go, safeNext } from './navigation';
 import type { Access } from './workspace';
-import './workspace.css';
 
 export default function SiteEntry() {
   const [access, setAccess] = useState<Access>();
@@ -118,18 +117,19 @@ export default function SiteEntry() {
     window.addEventListener('pageshow', returned);
     return () => window.removeEventListener('pageshow', returned);
   }, [museum]);
+  const replayIntro = () => setIntroOpen(true);
   if (auth) return <AuthView register={path === '/register'} />;
   if (admin && access && !access.account) return <AuthView admin />;
   if (museum && access?.allowed && access.account) {
     if (!journey || journey.owner !== access.account.id) return <main className="museum-entry-loading"><Landmark /><h1>Đang chuẩn bị hành trình của bạn…</h1>{journeyError && <><p role="alert">{journeyError}</p><button onClick={() => setJourneyRetry(v => v + 1)}>Thử lại</button></>}</main>;
-    return <>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><App key={access.account.id + ':' + journey.id} initialVisited={journey.visited} onZoneVisited={markVisited} /></div>}
-      {!introOpen && <MuseumAccount access={access} onReplayIntro={() => setIntroOpen(true)} />}
+    return <>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><AccountContext.Provider value={{ access, onReplayIntro: replayIntro }}><App key={access.account.id + ':' + journey.id} initialVisited={journey.visited} onZoneVisited={markVisited} /></AccountContext.Provider></div>}
+      {!introOpen && <MuseumAccount access={access} onReplayIntro={replayIntro} />}
       {renewing && <div className="renew-overlay" role="status">Đang xác nhận lượt tiếp theo…</div>}</>;
   }
   const signOut = () => void portal('/account/logout', 'POST').then(() => go('/login', true));
   return <LangContext.Provider value="vi"><div className="workspace-shell">
-    <header className="workspace-header"><a className="workspace-brand" href="/tickets"><Landmark />Vĩ tuyến 17<span>DI SẢN SỐ</span></a><nav aria-label="Điều hướng khách hàng"><a href="/tickets" aria-current={path === '/tickets' ? 'page' : undefined}><Ticket size={18} />Vé của tôi</a><a href="/">Vào bảo tàng ↗</a>{access?.account?.role === 'admin' && <a href="/admin" aria-current={admin ? 'page' : undefined}>Quản trị</a>}</nav>
-      {access?.account && <div className="header-account"><a href="/profile"><UserRound size={18} /><span>{access.account.display_name || access.account.email.split('@')[0]}</span></a><button className="icon-button" aria-label="Đăng xuất" onClick={signOut}><LogOut size={18} /></button></div>}</header>
+    <header className="topbar workspace-header"><a className="topbar-logo" href="/tickets">VĨ TUYẾN 17 · DI SẢN SỐ</a><nav aria-label="Điều hướng khách hàng"><a href="/tickets" aria-current={path === '/tickets' ? 'page' : undefined}><Ticket size={18} />Vé của tôi</a><a href="/">Vào bảo tàng ↗</a>{access?.account?.role === 'admin' && <a href="/admin" aria-current={admin ? 'page' : undefined}>Quản trị</a>}</nav>
+      {access?.account && <div className="header-account"><a href="/profile"><UserRound size={18} /><span>{access.account.display_name || access.account.email.split('@')[0]}</span></a><button className="icon-button" aria-label="Đăng xuất" title="Đăng xuất" onClick={signOut}><LogOut size={18} /></button></div>}</header>
     <main className={`workspace-body${admin ? ' admin-body' : ''}`}>
       {error ? <section className="ws-card ws-empty"><h1>Chưa kết nối được hệ thống</h1><p className="ws-error" role="alert">{error}</p><button className="primary" onClick={() => setRetry(v => v + 1)}>Thử lại</button></section>
         : setup ? <section className="ws-card setup-card"><h1>Thiết lập quản trị đầu tiên</h1><AdminSetup /></section>

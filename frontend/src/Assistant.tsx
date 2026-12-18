@@ -14,7 +14,14 @@ export type ChatCfg = {
 
 export const chatScope = (context?: VisitContext) => [context?.zone_id, context?.topic_id, context?.item_id].filter(Boolean).join('/');
 
-export type AssistantApi = { register: (cfg: ChatCfg) => void; open: () => void };
+export type AssistantApi = {
+  register: (cfg: ChatCfg) => void;
+  open: () => void;
+  /** Mở khung chat và gửi câu hỏi; đang chờ câu trước thì đặt câu hỏi vào ô nhập để khách gửi sau. */
+  ask: (question: string) => void;
+  /** Mở khung chat và bắt đầu nghe; không có khi trình duyệt không nhận dạng giọng nói. */
+  listen?: () => void;
+};
 export const AssistantContext = createContext<AssistantApi | null>(null);
 export const useAssistantApi = () => useContext(AssistantContext);
 
@@ -25,13 +32,15 @@ export function useAssistant(cfg: ChatCfg) {
   useLayoutEffect(() => { api?.register(cfg); }, [api, key]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** Nút tròn nổi ở góc phải dưới, mở khung trò chuyện. */
-export function AssistantLauncher({ onOpen, unread, onMap }: { onOpen: () => void; unread: boolean; onMap: boolean }) {
+/** Nút nổi ở góc phải dưới, mở khung trò chuyện. Trong các khu vực, máy tính đã có ô hỏi ở panel người hướng dẫn
+ *  nên nút chỉ hiện trên điện thoại hoặc khi có câu trả lời mới. */
+export function AssistantLauncher({ onOpen, unread, onMap, label }: { onOpen: () => void; unread: boolean; onMap: boolean; label?: string }) {
   const t = useT();
+  const text = label ?? t('askAssistant');
   return (
-    <button type="button" className={`assistant-launcher${onMap ? ' on-map' : ''}`} onClick={onOpen} aria-haspopup="dialog"
-      aria-label={unread ? `${t('askAssistant')} – ${t('newAnswer')}` : t('askAssistant')}>
-      <MessageCircle aria-hidden="true" /><span>{t('askAssistant')}</span>
+    <button type="button" className={`assistant-launcher${onMap ? ' on-map' : ''}${unread ? ' has-unread' : ''}`} onClick={onOpen} aria-haspopup="dialog"
+      aria-label={unread ? `${text} – ${t('newAnswer')}` : text}>
+      <MessageCircle aria-hidden="true" /><span>{text}</span>
       {unread && <i className="assistant-dot" aria-hidden="true" />}
     </button>
   );

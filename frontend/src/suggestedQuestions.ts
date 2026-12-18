@@ -57,6 +57,57 @@ export const questionsByTopic: Record<string, Qs> = {
   },
 };
 
+/** Chip ngắn ở panel người hướng dẫn → câu hỏi đầy đủ gửi vào khung trợ lý. */
+export type GuideChip = { label: string; question: string };
+const L3 = ['vi', 'en', 'zh'] as const;
+const chipsFrom = (zone: ZoneId, rows: { at: number; label: Record<Lang, string> }[]) => Object.fromEntries(L3.map(l =>
+  [l, rows.map(r => ({ label: r.label[l], question: suggestedQuestions[zone][l][r.at] }))])) as Record<Lang, GuideChip[]>;
+const bridgeChips = chipsFrom('bridge', [
+  { at: 0, label: { vi: 'Ý nghĩa 2 màu sơn', en: 'Why two colours', zh: '两种颜色的含义' } },
+  { at: 1, label: { vi: 'Khám phá lịch sử', en: 'Explore the history', zh: '探索历史' } },
+]);
+const event1964: Record<Lang, GuideChip> = {
+  vi: { label: 'Sự kiện 1964', question: 'Năm 1964 ở đôi bờ Hiền Lương có sự kiện gì?' },
+  en: { label: 'Events of 1964', question: 'What happened on the two banks at Hien Luong in 1964?' },
+  zh: { label: '1964年的事件', question: '1964年贤良两岸发生了什么事件？' },
+};
+export const guideChips: Record<ZoneId, Record<Lang, GuideChip[]>> = {
+  bridge: Object.fromEntries(L3.map(l => [l, [bridgeChips[l][0], event1964[l], bridgeChips[l][1]]])) as Record<Lang, GuideChip[]>,
+  flag: chipsFrom('flag', [
+    { at: 0, label: { vi: 'Cuộc chọi cờ', en: 'The flag contest', zh: '“斗旗”经过' } },
+    { at: 1, label: { vi: 'Người may, vá cờ', en: 'Who sewed the flags', zh: '谁缝补国旗' } },
+    { at: 3, label: { vi: 'Cột cờ năm 1967', en: 'The flagpole in 1967', zh: '1967年的旗杆' } },
+  ]),
+  museum: chipsFrom('museum', [
+    { at: 0, label: { vi: 'Bốn chủ đề', en: 'The four themes', zh: '四个主题' } },
+    { at: 1, label: { vi: 'Hiệp định Genève', en: 'Geneva Agreement', zh: '日内瓦协定' } },
+    { at: 2, label: { vi: 'Loa hai bờ', en: 'The loudspeakers', zh: '两岸的喇叭' } },
+  ]),
+  monument: chipsFrom('monument', [
+    { at: 0, label: { vi: 'Ý nghĩa tượng đài', en: 'What it means', zh: '纪念碑的意义' } },
+    { at: 1, label: { vi: 'Chất liệu tượng', en: 'What it is made of', zh: '雕像材料' } },
+    { at: 2, label: { vi: 'Vì sao hướng về Bắc', en: 'Why it faces north', zh: '为何面向北岸' } },
+  ]),
+  union: chipsFrom('union', [
+    { at: 0, label: { vi: 'Công dụng ngôi nhà', en: 'What it was for', zh: '会所的用途' } },
+    { at: 1, label: { vi: 'Tổ Quốc tế 76', en: 'International Team 76', zh: '第76国际小组' } },
+    { at: 2, label: { vi: 'Qua giới tuyến', en: 'Crossing the line', zh: '越过分界线' } },
+  ]),
+};
+
+/** Bước Tổng quan của Nhà trưng bày; câu đầu gửi nguyên văn câu gợi ý đã kiểm chứng. */
+export const museumOverviewChips = Object.fromEntries(L3.map(l => [l, [
+  { label: { vi: 'Nhà trưng bày có gì?', en: 'What is in the hall?', zh: '展厅里有什么？' }[l], question: suggestedQuestions.museum[l][0] },
+  ...[{ vi: 'Nên xem gian nào trước?', en: 'Which room should I see first?', zh: '应该先看哪个展室？' }[l]].map(q => ({ label: q, question: q })),
+]])) as Record<Lang, GuideChip[]>;
+
+/** Chip của từng gian lấy từ questionsByTopic; nhãn rút gọn để vừa một hàng, câu gửi đi vẫn nguyên văn. */
+const shortLabels: Record<string, string> = {
+  'Hiệp định Giơ-ne-vơ được ký khi nào?': 'Hiệp định ký khi nào?', 'When was the Geneva Agreement signed?': 'When was it signed?', 'How wide was the demilitarized zone?': 'How wide was the DMZ?',
+};
+export const topicChips = (topicId: string, lang: Lang): GuideChip[] | undefined =>
+  questionsByTopic[topicId]?.[lang].map(q => ({ label: shortLabels[q] ?? q, question: q }));
+
 /** Câu xã giao: trả lời ngay ở frontend, không gọi backend. */
 const SMALL_TALK = /^(xin chào|chào( bạn)?|hello|hi|hey|你好|您好|bạn là ai|bạn là gì|who are you|你是谁|cảm ơn( bạn)?|cám ơn( bạn)?|thanks?( you)?|谢谢(你|您)?)$/i;
 export const isSmallTalk = (q: string) => SMALL_TALK.test(q.trim().replace(/[\s!.?？！。,，~]+$/u, '').trim());

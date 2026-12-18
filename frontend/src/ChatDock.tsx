@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Loader2, Maximize2, Mic, Pause, Play, SendHorizontal, Trash2 } from 'lucide-react';
+import { BookOpen, Loader2, Maximize2, Mic, Pause, Play, Search, ArrowRight, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
 import { imgTitle, inlineCites, isDebug, mgUrl, type ChatImage, type VisitContext } from './mg';
 import { imageMeta } from './common';
@@ -59,7 +59,7 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
   }, [talks.length, busy, expanded]);
 
   const openImages = (imgs: ChatImage[], i: number) => setLb({
-    i, items: imgs.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im) })),
+    i, items: imgs.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im, lang) })),
   });
   const last = talks[talks.length - 1];
   const followUps = !busy && last?.role === 'assistant' ? last.followUps ?? [] : [];
@@ -69,13 +69,13 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
   const chips = (label: string, qs: string[]) => (
     <div className="chat-suggest" role="group" aria-label={label}>
       <span>{label}</span>
-      {qs.map(q => <button type="button" key={q} onClick={() => send(q)} disabled={busy}>{q}</button>)}
+      {qs.map(q => <button type="button" className="panel-chip" key={q} onClick={() => send(q)} disabled={busy}>{q}</button>)}
     </div>
   );
   const suggested = initial.length > 0 && chips(t('suggestions'), initial);
 
   return (
-    <section className={`chat-dock2 ${className}`} aria-label={t('askLabel')}>
+    <section className={`chat-dock ${className}`} aria-label={t('askLabel')}>
       {noteOpen && <div className="chat-note" role="note"><p>{t('chatDisclaimer')}</p>
         <button type="button" onClick={dismissNote}>{t('dismiss')}</button></div>}
       <div className="chat-dock-top">
@@ -90,9 +90,9 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
         <div className="chat-panel">
           <div className="chat-panel-head">
             <strong>{t('chatHistory')} <small>({talks.filter(x => x.role === 'user').length})</small></strong>
-            {talks.length > 0 && <button type="button" className="visit-icon" onClick={onClear} aria-label={t('clearChat')} title={t('clearChat')}><Trash2 size={17} /></button>}
+            {talks.length > 0 && <button type="button" className="icon-button" onClick={onClear} aria-label={t('clearChat')} title={t('clearChat')}><Trash2 size={17} /></button>}
           </div>
-          <div className="chat-history2" ref={hist} aria-live="polite">
+          <div className="chat-history" ref={hist} aria-live="polite">
             {talks.map((talk, k) => {
               if (talk.role === 'system') return <p className="chat-sep" key={k}>{t('switchedTo', { x: talk.text })}</p>;
               const key = `chat:${k}`;
@@ -104,7 +104,7 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
                 <div className={`chat-msg ${talk.role} ${talk.error ? 'error' : ''}`} key={k}>
                   <p>{talk.role === 'assistant' && !debug ? inlineCites(talk.text, (talk.sources ?? []).map(s => s.key)) : talk.text}</p>
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
-                  {talk.retry && <button type="button" className="chat-retry visit-action" disabled={busy} onClick={() => send(talk.retry)}>{t('tryAgain')}</button>}
+                  {talk.retry && <button type="button" className="chat-retry pill-button" disabled={busy} onClick={() => send(talk.retry)}>{t('tryAgain')}</button>}
                   {!!talk.excerpts?.length && <details className="chat-excerpts" open={!!talk.retry}>
                     <summary>{t('chatExcerpts')}</summary>
                     {talk.excerpts.map((excerpt, i) => <blockquote key={i}>{excerpt}</blockquote>)}
@@ -132,10 +132,10 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
                         {listeningLabel}
                       </button>
                       {onFeedback && talk.mode && (talk.vote
-                        ? <small className="chat-thanks" role="status">{talk.vote === 'up' ? '👍' : '👎'} {t('feedbackThanks')}</small>
+                        ? <small className="chat-thanks" role="status">{talk.vote === 'up' ? <ThumbsUp size={14} aria-hidden="true" /> : <ThumbsDown size={14} aria-hidden="true" />} {t('feedbackThanks')}</small>
                         : <span className="chat-feedback">
-                          <button type="button" onClick={() => onFeedback(k, 'up')} aria-label={t('feedbackUp')} title={t('feedbackUp')}>👍</button>
-                          <button type="button" onClick={() => onFeedback(k, 'down')} aria-label={t('feedbackDown')} title={t('feedbackDown')}>👎</button>
+                          <button type="button" onClick={() => onFeedback(k, 'up')} aria-label={t('feedbackUp')} title={t('feedbackUp')}><ThumbsUp size={15} aria-hidden="true" /></button>
+                          <button type="button" onClick={() => onFeedback(k, 'down')} aria-label={t('feedbackDown')} title={t('feedbackDown')}><ThumbsDown size={15} aria-hidden="true" /></button>
                         </span>)}
                       {mine && audio.ttsError && <small role="status">{t(audio.fallback ? 'browserVoice' : 'voiceUnavailable')}</small>}
                     </div>
@@ -148,13 +148,14 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
           </div>
         </div>
       )}
-      <form className="chat-form2" onSubmit={e => { e.preventDefault(); send(); }}>
-        {onMic && (
-          <button type="button" className={`chat-mic${listening ? ' is-listening' : ''}`} onClick={onMic} aria-pressed={listening}
-            aria-label={t(listening ? 'stopListening' : 'voiceInput')} title={t(listening ? 'stopListening' : 'voiceInput')}><Mic size={20} aria-hidden="true" /></button>
-        )}
+      <form className="ask-bar chat-form" onSubmit={e => { e.preventDefault(); send(); }}>
+        <Search size={16} aria-hidden="true" />
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder={placeholder} aria-label={t('askLabel')} maxLength={800} />
-        <button type="submit" className="chat-send" disabled={busy || !query.trim()} aria-label={t('send')} title={t('send')}><SendHorizontal size={19} aria-hidden="true" /></button>
+        {onMic && (
+          <button type="button" className={`mic${listening ? ' is-listening' : ''}`} onClick={onMic} aria-pressed={listening}
+            aria-label={t(listening ? 'stopListening' : 'voiceInput')} title={t(listening ? 'stopListening' : 'voiceInput')}><Mic size={18} aria-hidden="true" /></button>
+        )}
+        <button type="submit" className="send" disabled={busy || !query.trim()} aria-label={t('send')} title={t('send')}><ArrowRight size={17} aria-hidden="true" /></button>
       </form>
       {micNote && <small className="chat-mic-note" role="status">{t('micCloudNote')}</small>}
       {suggested}
