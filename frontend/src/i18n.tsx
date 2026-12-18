@@ -66,6 +66,7 @@ const D = {
   highlights: { vi: 'Điểm nổi bật', en: 'Highlights', zh: '亮点' },
   tabLookFor: { vi: 'Nên xem', en: 'What to see', zh: '看点' },
   archiveTag: { vi: '(Ảnh tư liệu)', en: '(Archive photo)', zh: '（档案照片）' },
+  illustrationTag: { vi: '(Ảnh minh hoạ)', en: '(Illustration)', zh: '（示意图片）' },
   photoPending: { vi: 'Đang bổ sung tư liệu', en: 'Archive photo to be added', zh: '资料正在补充' },
   photoYear: { vi: 'Năm chụp', en: 'Taken in', zh: '拍摄年份' },
   photoAuthor: { vi: 'Tác giả', en: 'Photographer', zh: '作者' },

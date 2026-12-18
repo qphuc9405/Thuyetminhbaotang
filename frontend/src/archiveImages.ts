@@ -19,6 +19,8 @@ export type ArchiveInfo = {
   trim?: string;
   /** Ảnh dọc: hiện trọn chủ thể giữa khung ngang, hai bên là nền mờ của chính ảnh. */
   tall?: boolean;
+  /** Ảnh minh hoạ tìm trên Internet, không phải hiện vật của nhà trưng bày. */
+  illustration?: boolean;
 };
 
 export const archiveInfo: Record<string, ArchiveInfo> = {
@@ -87,6 +89,16 @@ export const archiveInfo: Record<string, ArchiveInfo> = {
   IMG_FIVE_BRIDGE_2010: { year: '18-11-2010', author: 'ChieuTimViet', source: 'Wikimedia Commons', license: 'CC BY 3.0', verified: true, modern: true },
   KYDAI2016: { year: '30-9-2016', author: 'Linhcandng', source: 'Wikimedia Commons', license: 'CC BY-SA 3.0', verified: true, modern: true, tall: true, position: '50% 28%' },
   KYDAI2010: { year: '18-11-2010', author: 'ChieuTimViet', source: 'Wikimedia Commons', license: 'CC BY 3.0', verified: true, modern: true, tall: true, position: '50% 30%' },
+  // Ảnh minh hoạ bổ sung 18-12-2026 (museum-guide/knowledge_base/anh_bo_sung_web.json). Ảnh báo chí: license null = bản quyền của báo.
+  WIMG01: { year: null, author: 'LÊ TẤN LỘC', source: 'Wikimedia Commons', license: 'CC BY-SA 3.0', verified: false, modern: true, illustration: true },
+  WIMG02: { year: null, author: 'Margrethe Store', source: 'Wikimedia Commons', license: 'CC BY 2.0', verified: false, modern: true, illustration: true, tall: true, position: '50% 45%' },
+  WIMG03: { year: null, author: 'Rolf Müller', source: 'Wikimedia Commons', license: 'CC BY-SA 3.0', verified: false, modern: true, illustration: true },
+  WIMG04: { year: '2026', author: 'Lam Giang', source: 'Báo Nhân Dân', license: null, verified: false, modern: true, illustration: true },
+  WIMG05: { year: null, author: 'Bút Chiến', source: 'Wikimedia Commons', license: 'CC BY-SA 3.0', verified: false, modern: true, illustration: true },
+  WIMG06: { year: '30-4-2021', author: 'Nguyễn Hoàng', source: 'Báo Sài Gòn Giải Phóng', license: null, verified: false, modern: true, illustration: true },
+  WIMG07: { year: '2026', author: 'Thanh Thủy (TTXVN)', source: 'TTXVN / VietnamPlus', license: null, verified: false, modern: true, illustration: true, watermark: true },
+  WIMG08: { year: null, author: 'Sergeev Pavel', source: 'Wikimedia Commons', license: 'CC0', verified: false, modern: true, illustration: true },
+  WIMG09: { year: null, author: 'Hieunguyen.e4', source: 'Wikimedia Commons', license: 'CC BY-SA 4.0', verified: false, modern: true, illustration: true, tall: true, position: '50% 70%' },
 };
 
 /** Ảnh Kỳ đài ngày nay từ Wikimedia Commons, đặt sẵn trong frontend/public/archive. */

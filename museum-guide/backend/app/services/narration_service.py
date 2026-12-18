@@ -92,12 +92,18 @@ class NarrationService:
             err = AppError("Văn bản không có nội dung để đọc.", code="tts_empty_text")
             err.status_code = 422
             raise err
-        voice = self.tts.resolve_voice(language, voice_id)
-        if voice.provider in CLOUD_MP3:
+        try:
+            voice = self.tts.resolve_voice(language, voice_id)
+        except TTSUnavailable:
+            if self.s.tts_provider != "tinyvoca":
+                raise
+            # Thiếu model/mã TinyVoca: vẫn đọc được bằng Piper cục bộ.
+            voice = self.tts.resolve_voice(language, voice_id, provider="piper")
+        if voice.provider in CLOUD_MP3 | {"tinyvoca"}:
             try:
                 return await self._generate(db, text, language, voice)
             except TTSUnavailable:
-                # Edge/Azure cần mạng; khi lỗi vẫn phát được bằng giọng Piper cục bộ.
+                # Edge/Azure cần mạng, TinyVoca có thể lỗi khi nạp model; khi lỗi vẫn phát được bằng giọng Piper cục bộ.
                 voice = self.tts.resolve_voice(language, voice_id, provider="piper")
         return await self._generate(db, text, language, voice)
 

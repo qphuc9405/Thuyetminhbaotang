@@ -1,0 +1,182 @@
+{
+  "note": "Ảnh bổ sung từ Internet (18/12/2026) cho các thẻ hiện vật chưa có ảnh. Tất cả là ẢNH MINH HOẠ, không phải hiện vật của nhà trưng bày. Ảnh Wikimedia Commons dùng theo giấy phép ghi kèm (phải ghi tác giả). Ảnh báo chí thuộc bản quyền của báo, chỉ dùng cho mục đích học tập, có ghi nguồn; cần xin phép trước khi dùng công khai. Chạy scripts/bo_sung_anh_web.py để tải ảnh và nạp vào kho.",
+  "images": [
+    {
+      "image_id": "WIMG01",
+      "targets": ["topic-1/thong-hanh"],
+      "download_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%C4%90%E1%BB%93n_c%E1%BA%A3nh_s%C3%A1t_b%E1%BB%9D_B%E1%BA%AFc_c%E1%BA%A7u_HL.JPG?width=1280",
+      "page_url": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93n_c%E1%BA%A3nh_s%C3%A1t_b%E1%BB%9D_B%E1%BA%AFc_c%E1%BA%A7u_HL.JPG",
+      "publisher": "Wikimedia Commons",
+      "author": "LÊ TẤN LỘC",
+      "license": "CC BY-SA 3.0",
+      "modern": true,
+      "title": {
+        "vi": "Mô hình trong đồn bờ Bắc cầu Hiền Lương: cán bộ hai bên gặp nhau làm việc",
+        "en": "Diorama inside the north-bank post at Hien Luong Bridge: officers of both sides at work",
+        "zh": "贤良桥北岸哨所内的场景模型：双方人员会面办公"
+      },
+      "visual_description": "Ảnh màu chụp trong một căn phòng tường xanh: mô hình người mặc đồng phục trắng (ngồi và đứng) và hai người mặc đồng phục vàng nhạt đứng quanh một chiếc bàn gỗ, một người giơ tay chỉ.",
+      "context": "Ảnh minh hoạ cho thẻ “Sổ thông hành, giấy phép qua giới tuyến”: việc kiểm soát người qua lại diễn ra ở các đồn hai đầu cầu. Trang Wikimedia Commons mô tả ảnh là “Đồn cảnh sát bờ Bắc cầu Hiền Lương”. Ảnh không cho thấy giấy thông hành.",
+      "location": "Đồn bờ Bắc cầu Hiền Lương (theo mô tả của ảnh trên Wikimedia Commons)",
+      "keywords": ["đồn bờ Bắc", "cầu Hiền Lương", "kiểm soát qua lại", "mô hình"]
+    },
+    {
+      "image_id": "WIMG02",
+      "targets": ["topic-2/dia-dao"],
+      "download_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Vinh_Moc_tunnels.jpg?width=1280",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vinh_Moc_tunnels.jpg",
+      "publisher": "Wikimedia Commons (ảnh gốc trên Flickr)",
+      "author": "Margrethe Store",
+      "license": "CC BY 2.0",
+      "modern": true,
+      "position": "50% 45%",
+      "title": {
+        "vi": "Một đoạn đường hầm trong địa đạo Vịnh Mốc, vách đất còn vết đào",
+        "en": "A passage in the Vinh Moc tunnels, the clay walls still showing dig marks",
+        "zh": "永莫地道中的一段通道，土壁上仍留有挖掘痕迹"
+      },
+      "visual_description": "Ảnh dọc chụp một đường hầm hẹp đào trong đất đỏ, vách và trần còn nhiều vết đào, cuối đường hầm tối.",
+      "context": "Ảnh minh hoạ cho thẻ “Dụng cụ đào địa đạo”: ảnh chụp đường hầm ngày nay, không phải dụng cụ đào. Trang Wikimedia Commons mô tả là một phần của địa đạo Vịnh Mốc.",
+      "location": "Địa đạo Vịnh Mốc, Quảng Trị (theo mô tả của ảnh)",
+      "keywords": ["địa đạo Vịnh Mốc", "đường hầm", "đất đỏ"]
+    },
+    {
+      "image_id": "WIMG03",
+      "targets": ["topic-3/do-du-kich"],
+      "download_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Benhairiver1.jpg?width=1280",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Benhairiver1.jpg",
+      "publisher": "Wikimedia Commons",
+      "author": "Rolf Müller",
+      "license": "CC BY-SA 3.0",
+      "modern": true,
+      "title": {
+        "vi": "Sông Bến Hải và cầu Hiền Lương ngày nay, xa xa có một chiếc thuyền nhỏ",
+        "en": "The Ben Hai River and Hien Luong Bridge today, with a small boat in the distance",
+        "zh": "今日的边海河与贤良桥，远处有一条小船"
+      },
+      "visual_description": "Ảnh màu chụp mặt sông rộng, cây cầu dàn thép chạy ngang khung hình; bên trái xa có một chiếc thuyền nhỏ, bờ bên kia có hàng cây và cụm tượng đài.",
+      "context": "Ảnh minh hoạ cho thẻ “Đò vượt sông và du kích bờ Nam”: dòng sông nơi các chuyến đò qua lại. Ảnh không chụp bến đò Tùng Luật.",
+      "location": "Sông Bến Hải, cầu Hiền Lương (theo mô tả của ảnh)",
+      "keywords": ["sông Bến Hải", "cầu Hiền Lương", "thuyền"]
+    },
+    {
+      "image_id": "WIMG04",
+      "targets": ["topic-4/doc-mieu", "topic-4/hoang-thi-cham"],
+      "download_url": "https://cdn.nhandan.vn/images/IvCZyovHroGqKo00FqhL-JA2sgeo6gdNKiM6DpbI2Mfsw20duiL-VH7MdfZui6PKQzVNfHupWh50oS_6NovtCQ/page1-grid202-img1.jpg.webp",
+      "referer": "https://nhandan.vn/",
+      "page_url": "https://nhandan.vn/can-som-phuc-dung-di-tich-can-cu-doc-mieu-con-tien-post988526.html",
+      "publisher": "Báo Nhân Dân (14/9/2026)",
+      "author": "Lam Giang",
+      "license": null,
+      "modern": true,
+      "title": {
+        "vi": "Vỏ xe tăng Mỹ và tấm bia di tích còn lại trên căn cứ Dốc Miếu",
+        "en": "A US tank hull and the relic plaque left at the former Doc Mieu base",
+        "zh": "道庙基地旧址残留的美军坦克车壳和遗址碑"
+      },
+      "visual_description": "Ảnh màu: phần tháp pháo xe tăng gỉ sét giữa cây cỏ, bên phải là tấm bia đá ghi chữ về căn cứ Dốc Miếu và hàng rào điện tử McNamara.",
+      "context": "Báo Nhân Dân chú thích: vỏ chiếc xe tăng Mỹ còn sót lại trên căn cứ Dốc Miếu trước đây. Dùng làm ảnh minh hoạ cho thẻ “Dốc Miếu và hàng rào McNamara sụp đổ” và thẻ về o du kích Hoàng Thị Chẩm (nơi bà cắm cờ năm 1972).",
+      "location": "Di tích căn cứ Dốc Miếu, Gio Linh, Quảng Trị (theo chú thích của báo)",
+      "keywords": ["Dốc Miếu", "hàng rào điện tử McNamara", "xe tăng", "di tích"]
+    },
+    {
+      "image_id": "WIMG05",
+      "targets": ["topic-4/tai-thiet"],
+      "download_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Left_unexploided_bombs_in_Vinh_Moc.JPG?width=1280",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Left_unexploided_bombs_in_Vinh_Moc.JPG",
+      "publisher": "Wikimedia Commons",
+      "author": "Bút Chiến",
+      "license": "CC BY-SA 3.0",
+      "modern": true,
+      "title": {
+        "vi": "Vỏ bom đạn chưa nổ được trưng bày ở Vịnh Mốc",
+        "en": "Shells of unexploded bombs and rounds displayed at Vinh Moc",
+        "zh": "永莫展示的未爆炸弹弹壳"
+      },
+      "visual_description": "Ảnh màu: nhiều quả đạn pháo, bom lớn sơn xanh đầu vàng dựng đứng trên một bệ bê tông có xích quây, phía sau là cây xanh và một ngôi nhà vàng.",
+      "context": "Ảnh minh hoạ cho thẻ “Gỡ bom mìn, khai hoang, tái thiết”. Trang Wikimedia Commons đặt tên ảnh là bom chưa nổ còn lại ở Vịnh Mốc; ảnh không chụp ở Gio Linh.",
+      "location": "Vịnh Mốc, Vĩnh Linh, Quảng Trị (theo tên ảnh)",
+      "keywords": ["bom chưa nổ", "vật liệu nổ", "Vịnh Mốc"]
+    },
+    {
+      "image_id": "WIMG06",
+      "targets": ["topic-4/sum-hop"],
+      "download_url": "https://image.sggp.org.vn/w1000/Uploaded/2026/qhjbuimsbvcobu/2021_04_30/hinh2_IVSI.jpg.webp",
+      "referer": "https://www.sggp.org.vn/",
+      "page_url": "https://www.sggp.org.vn/trang-trong-le-thuong-co-thong-nhat-non-song-o-doi-bo-hien-luong-ben-hai-post592361.html",
+      "publisher": "Báo Sài Gòn Giải Phóng (30/4/2021)",
+      "author": "Nguyễn Hoàng",
+      "license": null,
+      "modern": true,
+      "title": {
+        "vi": "Lễ thượng cờ “Thống nhất non sông” tại Kỳ đài Hiền Lương, 30-4-2021",
+        "en": "The “National Reunification” flag-raising at the Hien Luong flag tower, 30 April 2021",
+        "zh": "2021年4月30日在贤良旗台举行的“山河统一”升旗仪式"
+      },
+      "visual_description": "Ảnh màu: lá cờ đỏ sao vàng trên cột cờ cao, dưới chân là kỳ đài có sân khấu, phông “Ngày hội Thống nhất non sông”, hai bên nhiều cờ và pa-nô, phía trước là hàng ghế khách mời.",
+      "context": "Bài báo Sài Gòn Giải Phóng ngày 30-4-2021 về Lễ thượng cờ “Thống nhất non sông” ở Khu di tích Đôi bờ Hiền Lương – Bến Hải. Dùng làm ảnh minh hoạ cho thẻ “Đôi bờ sum họp”.",
+      "location": "Kỳ đài Hiền Lương, bờ Bắc sông Bến Hải (theo bài báo)",
+      "keywords": ["lễ thượng cờ", "Thống nhất non sông", "Kỳ đài Hiền Lương", "30-4"]
+    },
+    {
+      "image_id": "WIMG07",
+      "targets": ["topic-4/nhat-ky"],
+      "download_url": "https://media.vietnamplus.vn/images/c9GC4urXofT5RlZuNmgbSiYPJ08jiWydE3uoqLqSsYonqsNyPUwZc7_5Fq1tAWi5LYhhXejAnO1tBCfWnYTFLDrrKG5kIjZmsAQwci4o4icdF1BY2aWdTiEQDdtBxUxF/ttxvn-tu-cuon-nhat-ky-den-cau-chuyen-ve-mot-nguoi-linh-1.jpg",
+      "referer": "https://www.vietnamplus.vn/",
+      "page_url": "https://www.vietnamplus.vn/tu-cuon-nhat-ky-da-nga-mau-den-cau-chuyen-ve-mot-nguoi-linh-tre-post1126356.vnp",
+      "publisher": "TTXVN / VietnamPlus (26/7/2026)",
+      "author": "Thanh Thủy",
+      "license": null,
+      "modern": true,
+      "title": {
+        "vi": "Cuốn nhật ký nhỏ của liệt sĩ Hoàng Hữu Thảo, trang tháng 4-1972",
+        "en": "The small diary of the fallen soldier Hoang Huu Thao, pages from April 1972",
+        "zh": "烈士黄友草的小日记本，1972年4月的页面"
+      },
+      "visual_description": "Ảnh màu: hai bàn tay người cao tuổi cầm cuốn sổ nhỏ mở ra, trang giấy ngả vàng chép kín chữ mực xanh, đầu trang ghi “Tháng 4-1972”; góc dưới có dấu TTXVN.",
+      "context": "Theo bài của TTXVN/VietnamPlus, đây là nhật ký của liệt sĩ Hoàng Hữu Thảo, hy sinh ngày 15-4-1972 ở bờ Nam sông Thạch Hãn, Quảng Trị. Dùng làm ảnh minh hoạ cho thẻ “Sổ tay, nhật ký chiến trường”; đây không phải trang nhật ký về ngày đôi bờ gặp nhau.",
+      "location": "Ảnh chụp kỷ vật do gia đình gìn giữ (theo bài báo)",
+      "watermarks": ["TTXVN (góc dưới trái)"],
+      "keywords": ["nhật ký", "sổ tay", "liệt sĩ", "1972", "Quảng Trị"]
+    },
+    {
+      "image_id": "WIMG08",
+      "targets": ["hall/lien-lac"],
+      "download_url": "https://commons.wikimedia.org/wiki/Special:FilePath/TA-57.JPG?width=1280",
+      "page_url": "https://commons.wikimedia.org/wiki/File:TA-57.JPG",
+      "publisher": "Wikimedia Commons",
+      "author": "Sergeev Pavel",
+      "license": "CC0",
+      "modern": true,
+      "title": {
+        "vi": "Máy điện thoại dã chiến TA-57 (Liên Xô) mở nắp",
+        "en": "A Soviet TA-57 field telephone with its case open",
+        "zh": "打开机盒的苏联TA-57野战电话"
+      },
+      "visual_description": "Ảnh màu: hộp điện thoại dã chiến bằng nhựa nâu mở làm hai nửa, bên trái là bộ máy có tay quay và nhãn chữ Nga “TA-57”, bên phải là ống nghe đen.",
+      "context": "Ảnh minh hoạ cho thẻ “Thiết bị liên lạc dã chiến”. Sách không mô tả loại máy được dùng trong trận pháo kích Dốc Miếu; đây chỉ là một mẫu điện thoại dã chiến cùng thời.",
+      "location": "Không rõ (ảnh chụp hiện vật trên nền trơn)",
+      "keywords": ["điện thoại dã chiến", "TA-57", "liên lạc"]
+    },
+    {
+      "image_id": "WIMG09",
+      "targets": ["hall/huan-chuong"],
+      "download_url": "https://commons.wikimedia.org/wiki/Special:FilePath/HCCC1.png?width=1280",
+      "page_url": "https://commons.wikimedia.org/wiki/File:HCCC1.png",
+      "publisher": "Wikimedia Commons",
+      "author": "Hieunguyen.e4",
+      "license": "CC BY-SA 4.0",
+      "modern": true,
+      "position": "50% 70%",
+      "title": {
+        "vi": "Hình vẽ mẫu Huân chương Chiến công hạng Nhất",
+        "en": "Drawing of the Military Exploit Order, first class",
+        "zh": "一级战功勋章图样"
+      },
+      "visual_description": "Hình vẽ màu: dải băng đỏ sọc xanh lá có ba ngôi sao vàng, bên dưới là ngôi sao vàng lớn, giữa có vòng tròn đỏ ghi “Huân chương Chiến công – Việt Nam”.",
+      "context": "Hình vẽ lại mẫu huân chương do người dùng Wikimedia Commons thực hiện, dùng minh hoạ cho thẻ “Huân chương, huy chương”. Không phải huân chương trong tủ kính.",
+      "location": "Không áp dụng (hình vẽ)",
+      "keywords": ["Huân chương Chiến công", "huân chương", "khen thưởng"]
+    }
+  ]
+}

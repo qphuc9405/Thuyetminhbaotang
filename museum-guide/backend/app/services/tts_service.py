@@ -1,8 +1,9 @@
-"""Bộ điều hợp TTS (Piper/Kokoro cục bộ, Edge, Azure AI Speech, ElevenLabs) chọn giọng theo giới tính nhân vật."""
+"""Bộ điều hợp TTS (Piper/Kokoro/TinyVoca cục bộ, Edge, Azure AI Speech, ElevenLabs) chọn giọng theo giới tính nhân vật."""
 from __future__ import annotations
 
 import asyncio
 import hashlib
+import importlib
 import io
 import re
 import time
@@ -34,6 +35,11 @@ PROSODY_RATE = re.compile(r"[+-]?\d{1,3}%")
 # Không gửi định danh dự án/người dùng ra dịch vụ ngoài.
 AZURE_USER_AGENT = "museum-guide"
 PIPER_LOCK = Lock()
+TINYVOCA_LOCK = Lock()
+TINYVOCA_RATE = 24000
+# Khoảng lặng thêm sau câu kết thúc bằng . ! ? (bản demo TinyVoca dùng 0,25 s × pause / speed).
+TINYVOCA_SENTENCE_GAP_S = 0.25
+TINYVOCA_MAX_WORDS = 38
 
 
 @dataclass(frozen=True)
@@ -46,6 +52,18 @@ class Voice:
 
 class TTSProvider(Protocol):
     def resolve_voice(self, language: str, voice_id: str | None, provider: str | None = None) -> Voice: ...
+    def _tinyvoca_voice(self) -> Voice:
+        model, src = tinyvoca_paths(self.s)
+        try:
+            g2p_file = src / "tiny_voca_vi/g2p.py"
+            stamps = [(p.stat().st_size, p.stat().st_mtime_ns) for p in (model, g2p_file)]
+            revision = tinyvoca_revision(model, *stamps)
+        except OSError as exc:
+            raise TTSUnavailable("Chưa tìm thấy model hoặc mã nguồn TinyVoca (TINYVOCA_MODEL, TINYVOCA_SRC).",
+                                 code="tts_voice_unavailable") from exc
+        knobs = f"s{self.s.tinyvoca_speed:g}p{self.s.tinyvoca_pitch_shift:g}z{self.s.tinyvoca_pause:g}"
+        return Voice("tinyvoca", model.stem, f"tinyvoca-{self.s.tinyvoca_voice_id}", f"{revision}:{knobs}")
+
     async def synthesize(self, text: str, language: str, voice_id: str | None = None, *,
                          voice: Voice | None = None, pcm: bool = False) -> bytes: ...
 
@@ -96,6 +114,121 @@ def piper_wav(model: Path, revision: str, text: str) -> bytes:
         return buffer.getvalue()
 
 
+def tinyvoca_paths(settings: Settings) -> tuple[Path, Path]:
+    """(tệp ONNX, thư mục src chứa gói tiny_voca_vi)."""
+    model = Path(settings.tinyvoca_model).expanduser()
+    src = Path(settings.tinyvoca_src).expanduser() if settings.tinyvoca_src.strip() else model.parent.parent / "src"
+    return model, src
+
+
+@lru_cache(maxsize=4)
+def tinyvoca_g2p(src: str):
+    """Nạp bộ G2P của chính bản TinyVoca trên máy (phải khớp bảng phoneme với tệp ONNX)."""
+    import importlib.util
+    import sys
+
+    package = Path(src) / "tiny_voca_vi"
+    name = f"_tinyvoca_vi_{hashlib.sha1(str(package).encode()).hexdigest()[:8]}"
+    if name not in sys.modules:
+        # Nạp gói không chạy __init__.py (tránh kéo torch); g2p.py chỉ cần lexicon.py cùng thư mục.
+        spec = importlib.util.spec_from_file_location(name, package / "__init__.py", submodule_search_locations=[str(package)])
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+    return importlib.import_module(f"{name}.g2p")
+
+
+@lru_cache(maxsize=4)
+def tinyvoca_revision(model: Path, model_stat: tuple, g2p_stat: tuple) -> str:
+    digest = hashlib.sha256()
+    with model.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    digest.update(repr(g2p_stat).encode())
+    return f"tinyvoca:{digest.hexdigest()[:24]}"
+
+
+@lru_cache(maxsize=2)
+def load_tinyvoca(model: Path, revision: str):
+    import onnxruntime as ort
+
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 2
+    return ort.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"])
+
+
+DMY = re.compile(r"(?<![\d-])(\d{1,2})-(\d{1,2})-(\d{4})(?![\d-])")
+MY = re.compile(r"(?i)(tháng\s+)(\d{1,2})-(\d{4})(?![\d-])")
+
+
+def spell_dates(text: str) -> str:
+    """9-11-1958 → 9 tháng 11 năm 1958; tháng 9-1966 → tháng 9 năm 1966 (G2P đọc dấu gạch như phép trừ)."""
+    text = DMY.sub(lambda m: f"{m[1]} tháng {m[2]} năm {m[3]}" if 1 <= int(m[2]) <= 12 else m[0], text)
+    return MY.sub(lambda m: f"{m[1]}{m[2]} năm {m[3]}" if 1 <= int(m[2]) <= 12 else m[0], text)
+
+
+def tinyvoca_chunks(g2p, text: str, max_words: int = TINYVOCA_MAX_WORDS) -> list[str]:
+    """Chia theo câu, câu quá dài thì chia ở dấu phẩy/chấm phẩy (giống chunkText của bản web)."""
+    norm = g2p.normalize_text(spell_dates(text))
+    out: list[str] = []
+    for sent in re.split(r"(?<=[.!?])\s+", norm):
+        sent = sent.strip()
+        if not sent:
+            continue
+        if not re.search(r"[.!?]$", sent):
+            sent += "."
+        if len(sent.split()) <= max_words:
+            out.append(sent)
+            continue
+        buf: list[str] = []
+        for clause in re.split(r"(?<=[,;:—])\s+", sent):
+            words = clause.split()
+            if buf and len(buf) + len(words) > max_words:
+                out.append(" ".join(buf))
+                buf = []
+            while len(words) > max_words:  # mệnh đề rất dài không có dấu câu
+                out.append(" ".join(words[:max_words]))
+                words = words[max_words:]
+            buf += words
+        if buf:
+            out.append(" ".join(buf))
+    return out
+
+
+def tinyvoca_wav(model: Path, src: Path, revision: str, text: str, voice_id: int,
+                 speed: float, pitch_shift: float, pause: float) -> bytes:
+    import numpy as np
+
+    g2p = tinyvoca_g2p(str(src))
+    with TINYVOCA_LOCK:
+        session = load_tinyvoca(model, revision)
+        names = {i.name for i in session.get_inputs()}
+        chunks = tinyvoca_chunks(g2p, text)
+        pieces = []
+        for n, chunk in enumerate(chunks):
+            u = g2p.phonemize(chunk)
+            feed = {"phoneme_ids": np.array([u.phoneme_ids], np.int64), "tone_ids": np.array([u.tone_ids], np.int64),
+                    "syl_pos": np.array([u.syl_pos], np.int64), "voice_id": np.array([voice_id], np.int64),
+                    "speed": np.array([speed], np.float32), "pitch_shift": np.array([pitch_shift], np.float32),
+                    "pause": np.array([pause], np.float32)}
+            if "stress" in names:
+                feed["stress"] = np.array([g2p.stress_features(u)], np.float32)
+            audio = np.asarray(session.run(None, {k: v for k, v in feed.items() if k in names})[0], np.float32).reshape(-1)
+            peak = float(np.abs(audio).max()) if audio.size else 0.0
+            if peak > 0.98:
+                audio = audio * (0.98 / peak)
+            pieces.append(audio)
+            if n + 1 < len(chunks) and re.search(r"[.!?]$", chunk):
+                pieces.append(np.zeros(round(TINYVOCA_SENTENCE_GAP_S * pause / speed * TINYVOCA_RATE), np.float32))
+    pcm = (np.clip(np.concatenate(pieces) if pieces else np.zeros(1, np.float32), -1, 1) * 32767).astype("<i2")
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(TINYVOCA_RATE)
+        wav.writeframes(pcm.tobytes())
+    return buffer.getvalue()
+
+
 class TTSService:
     def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self.s = settings
@@ -124,6 +257,10 @@ class TTSService:
         gender = GENDER_ALIASES.get(voice_id or "")
         if gender and provider != "elevenlabs":
             voice_id = None  # Piper/Kokoro: chưa có giọng nam dùng được → giọng mặc định của ngôn ngữ
+        if provider == "tinyvoca":
+            if language == "vi" and gender != "male":
+                return self._tinyvoca_voice()
+            provider = "piper"  # giọng nam tiếng Việt, tiếng Anh, tiếng Trung
         if provider in {"edge", "azure"} and self.s.offline_mode:
             provider = "piper"
         if provider in {"edge", "azure"}:
@@ -158,6 +295,8 @@ class TTSService:
         else:
             provider, model = "piper", "piper-onnx"
             configured = getattr(self.s, f"tts_voice_{language}")
+            if language == "vi" and gender == "male" and self.s.tts_voice_vi_male.strip():
+                configured = self.s.tts_voice_vi_male.strip()
             revision = ""
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", configured) or (voice_id and voice_id not in LEGACY_VOICES | {configured}):
             raise TTSUnavailable("Voice không khả dụng cho ngôn ngữ này.", code="tts_voice_unavailable")
@@ -170,6 +309,18 @@ class TTSService:
                 raise TTSUnavailable(f"Chưa chuẩn bị giọng Piper {configured}.", code="tts_voice_unavailable") from exc
         return Voice(provider, model, configured, revision)
 
+    def _tinyvoca_voice(self) -> Voice:
+        model, src = tinyvoca_paths(self.s)
+        try:
+            g2p_file = src / "tiny_voca_vi/g2p.py"
+            stamps = [(p.stat().st_size, p.stat().st_mtime_ns) for p in (model, g2p_file)]
+            revision = tinyvoca_revision(model, *stamps)
+        except OSError as exc:
+            raise TTSUnavailable("Chưa tìm thấy model hoặc mã nguồn TinyVoca (TINYVOCA_MODEL, TINYVOCA_SRC).",
+                                 code="tts_voice_unavailable") from exc
+        knobs = f"s{self.s.tinyvoca_speed:g}p{self.s.tinyvoca_pitch_shift:g}z{self.s.tinyvoca_pause:g}"
+        return Voice("tinyvoca", model.stem, f"tinyvoca-{self.s.tinyvoca_voice_id}", f"{revision}:{knobs}")
+
     async def synthesize(self, text: str, language: str, voice_id: str | None = None, *,
                          voice: Voice | None = None, pcm: bool = False) -> bytes:
         voice = voice or self.resolve_voice(language, voice_id)
@@ -181,6 +332,16 @@ class TTSService:
                 raise TTSUnavailable("Piper quá thời gian chờ.", code="tts_timeout") from exc
             except Exception as exc:
                 raise TTSUnavailable("Piper không tạo được giọng nói.", code="tts_failed") from exc
+        if voice.provider == "tinyvoca":
+            model, src = tinyvoca_paths(self.s)
+            try:
+                return await asyncio.wait_for(asyncio.to_thread(
+                    tinyvoca_wav, model, src, voice.revision, text, self.s.tinyvoca_voice_id,
+                    self.s.tinyvoca_speed, self.s.tinyvoca_pitch_shift, self.s.tinyvoca_pause), self.s.tts_timeout_s)
+            except TimeoutError as exc:
+                raise TTSUnavailable("TinyVoca quá thời gian chờ.", code="tts_timeout") from exc
+            except Exception as exc:
+                raise TTSUnavailable("TinyVoca không tạo được giọng nói.", code="tts_failed") from exc
         if voice.provider == "kokoro":
             return await self._kokoro(text, voice)
         if voice.provider == "edge":
