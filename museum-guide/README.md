@@ -47,6 +47,22 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
 7. **Test:** `cd backend && python -m pytest` (72 test, mock LLM/TTS, không tốn quota) · `cd frontend && npm test` (18 test) · đánh giá retrieval: `python scripts/run_retrieval_eval.py`, chunking: `python scripts/eval_chunking.py`.
    Test tích hợp với dịch vụ thật: đặt khoá rồi gọi thủ công `curl -X POST localhost:8000/api/chat -H 'Content-Type: application/json' -d '{"message":"Cầu Hiền Lương bị chia đôi mỗi bên dài bao nhiêu?","language":"vi"}'` (đánh dấu `@pytest.mark.integration`, chưa có test tự động vì chưa có khoá).
 
+## Giọng đọc TinyVoca (tiếng Việt, giọng nữ)
+Đặt trong `backend/.env`:
+```bash
+TTS_PROVIDER=tinyvoca
+TINYVOCA_MODEL=~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-v0.2.2.onnx   # repo TinyVoca-Vi trên máy
+# TINYVOCA_SRC=~/tinyvoca_ws/tiny-voca-vi/src   # mặc định: thư mục src cạnh thư mục models
+# TINYVOCA_VOICE_ID=1                           # v0.2.2: 0 Mai Anh, 1 Quỳnh Anh, 2 Trúc Ly
+# TTS_VOICE_VI_MALE=                            # giọng Piper cho nhân vật nam (trống = TTS_VOICE_VI)
+```
+Nhân vật nữ đọc tiếng Việt bằng TinyVoca; nhân vật nam và tiếng Anh/Trung đọc bằng Piper. Thiếu model TinyVoca hoặc lỗi khi đọc thì tự chuyển sang Piper.
+
+## Ảnh minh hoạ bổ sung cho các thẻ hiện vật
+`knowledge_base/anh_bo_sung_web.json` liệt kê ảnh tìm trên Internet (Wikimedia Commons và báo chí) kèm tác giả, nguồn, giấy phép.
+Chạy `python scripts/bo_sung_anh_web.py` để tải ảnh về `data/images/web/`, nạp vào SQLite và gắn vào `knowledge_base/zones.json`
+(`--kiem-tra` để xem trước). Đây là ảnh minh hoạ, không phải hiện vật của nhà trưng bày; ảnh báo chí thuộc bản quyền của báo.
+
 ## Khắc phục lỗi thường gặp
 | Triệu chứng | Cách xử lý |
 |---|---|
