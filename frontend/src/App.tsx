@@ -127,7 +127,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     const zone = active.id;
     if (!onZoneVisited) { setVisited(cur => cur.includes(zone) ? cur : [...cur, zone]); return; }
     void onZoneVisited(zone).then(saved => setVisited(cur => [...new Set([...cur, ...saved])]), () => {
-      setNotice('Không lưu được tiến độ tham quan. Hãy kiểm tra kết nối và thử lại.');
+      setNotice(tr(langRef.current, 'progressFail'));
     });
   }, [active?.id, onZoneVisited]);
 
@@ -174,13 +174,18 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   }, []);
   const langRef = useRef(lang);
   langRef.current = lang;
+  const voiceReady = typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+  /** Hàm mới nhất cho ô hỏi ở panel người hướng dẫn (send/speechInput đổi theo mỗi lần render). */
+  const dockActions = useRef({ ask: (_: string) => {}, listen: () => {} });
   const assistant = useMemo<AssistantApi>(() => ({
+    ask: question => { setUnread(false); setChatOpen(true); dockActions.current.ask(question); },
+    listen: voiceReady ? () => { setUnread(false); setChatOpen(true); dockActions.current.listen(); } : undefined,
     register: cfg => {
       setChatCfg(cfg);
       changeChatScope(chatScope(cfg.context), placeName(cfg, langRef.current) || tr(langRef.current, 'wholeSite'));
     },
     open: () => { setUnread(false); setChatOpen(true); },
-  }), [changeChatScope, placeName]);
+  }), [changeChatScope, placeName, voiceReady]);
   /** P2.3: 👍/👎 cho một câu trả lời (gửi kèm câu hỏi, ngữ cảnh và phiên lúc trả lời). */
   const giveFeedback = (k: number, vote: 'up' | 'down') => {
     const talk = talks[k];
@@ -343,6 +348,11 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     try { rec.start(); recognition.current = rec; setListening(true); } catch { setNotice(t('noSpeechInput')); }
   };
 
+  dockActions.current = {
+    ask: question => { if (chatRequest.current) setQuery(question); else void send(question); },
+    listen: () => { if (!recognition.current) speechInput(); },
+  };
+
   // Tự đọc câu trả lời mới (lưu tm-autoread); chỉ đọc câu đến sau khi bật.
   const [autoRead, setAutoRead] = useState(() => { try { return localStorage.getItem('tm-autoread') === '1'; } catch { return false; } });
   const readUpTo = useRef(0);
@@ -368,7 +378,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
 
 
   const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
-    onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} />;
+    onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} showAccount={!!active} />;
 
   const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
@@ -382,7 +392,8 @@ export default function App({ initialVisited = [], onZoneVisited }: {
         suggestions={chatCfg.suggestions} placeholder={chatCfg.placeholder || t('askPlaceholder')} className="home-chat" />
     </Modal>
   );
-  const launcher = <AssistantLauncher onOpen={assistant.open} unread={unread} onMap={!active} />;
+  const launcher = <AssistantLauncher onOpen={assistant.open} unread={unread} onMap={!active}
+    label={active ? t(narrators[active.id].ask) : undefined} />;
 
   let page;
   if (!active) {
@@ -459,7 +470,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     page = (
       <>
         {active.id === 'museum' && <MuseumTopics key={active.id} {...common} />}
-        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView key={active.id} {...common} zoneId={active.id} background={active.image} />}
+        {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView key={active.id} {...common} zoneId={active.id} />}
         {(active.id === 'monument' || active.id === 'union') && <PlaceView key={active.id} {...common} zoneId={active.id} />}
       </>
     );
@@ -467,7 +478,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   return (
     <LangContext.Provider value={lang}>
       <AssistantContext.Provider value={assistant}><AutoPlayContext.Provider value={!holdAutoPlay}>
-        {active && !chatOpen && toast}{page}{launcher}{chatDrawer}
+        {page}{active && !chatOpen && toast}{launcher}{chatDrawer}
         {askLang && <LanguageDialog current={lang} onPick={pickFirstLang} />}
       </AutoPlayContext.Provider></AssistantContext.Provider>
     </LangContext.Provider>

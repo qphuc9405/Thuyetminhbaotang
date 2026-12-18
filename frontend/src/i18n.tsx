@@ -12,7 +12,6 @@ const D = {
   brand: { vi: 'VĨ TUYẾN 17 · DI SẢN SỐ', en: '17TH PARALLEL · DIGITAL HERITAGE', zh: '十七度线 · 数字遗产' },
   map: { vi: 'Bản đồ tổng quan', en: 'Site map', zh: '总览地图' },
   backMap: { vi: 'Quay lại bản đồ', en: 'Back to the map', zh: '返回地图' },
-  backHall: { vi: 'Quay lại gian trưng bày', en: 'Back to the hall', zh: '返回展厅' },
   crumbs: { vi: 'Vị trí', en: 'Location', zh: '位置' },
   tools: { vi: 'Công cụ tham quan', en: 'Visit tools', zh: '参观工具' },
   soundOn: { vi: 'Tắt âm thanh', en: 'Mute', zh: '静音' },
@@ -44,7 +43,6 @@ const D = {
   askPlaceholder: { vi: 'Hỏi tôi về di tích Vĩ tuyến 17…', en: 'Ask me about the 17th Parallel site…', zh: '向我提问十七度线遗址…' },
   askAbout: { vi: 'Hỏi về {x}…', en: 'Ask about {x}…', zh: '询问关于{x}…' },
   resources: { vi: 'Tư liệu tham quan', en: 'Visit resources', zh: '参观资料' },
-  roomArtifacts: { vi: 'Hiện vật nổi bật', en: 'Featured exhibits', zh: '精选展品' },
   askLabel: { vi: 'Câu hỏi tra cứu tư liệu', en: 'Question about the archive', zh: '资料查询问题' },
   chatInsufficient: { vi: 'Chưa đủ tư liệu để trả lời', en: 'Insufficient evidence', zh: '资料不足' },
   chatExcerpts: { vi: 'Đoạn tư liệu liên quan', en: 'Relevant archive excerpts', zh: '相关资料节选' },
@@ -61,6 +59,43 @@ const D = {
   clearChat: { vi: 'Xoá hội thoại', en: 'Clear conversation', zh: '清除对话' },
   imagesInAnswer: { vi: 'Ảnh tư liệu liên quan – chạm để xem lớn', en: 'Related archive photos – tap to enlarge', zh: '相关档案照片——点击放大' },
   askAssistant: { vi: 'Hỏi trợ lý', en: 'Ask the guide', zh: '问讲解员' },
+  askSoldier: { vi: 'Hỏi chú bộ đội', en: 'Ask the soldier guide', zh: '问战士讲解员' },
+  askWomanSoldier: { vi: 'Hỏi cô bộ đội', en: 'Ask the soldier guide', zh: '问女战士讲解员' },
+  askGuide: { vi: 'Hỏi người thuyết minh', en: 'Ask the guide', zh: '问讲解员' },
+  // khung trang khu vực
+  galleryChip: { vi: 'KHÔNG GIAN DI SẢN · QUAN SÁT · LẮNG NGHE · TÌM HIỂU', en: 'HERITAGE SPACE · OBSERVE · LISTEN · DISCOVER', zh: '遗产空间 · 观察 · 聆听 · 探索' },
+  highlights: { vi: 'Điểm nổi bật', en: 'Highlights', zh: '亮点' },
+  tabLookFor: { vi: 'Nên xem', en: 'What to see', zh: '看点' },
+  archiveTag: { vi: '(Ảnh tư liệu)', en: '(Archive photo)', zh: '（档案照片）' },
+  photoPending: { vi: 'Đang bổ sung tư liệu', en: 'Archive photo to be added', zh: '资料正在补充' },
+  photoYear: { vi: 'Năm chụp', en: 'Taken in', zh: '拍摄年份' },
+  photoAuthor: { vi: 'Tác giả', en: 'Photographer', zh: '作者' },
+  photoLicense: { vi: 'Giấy phép', en: 'Licence', zh: '许可' },
+  unknown: { vi: 'chưa rõ', en: 'unknown', zh: '不详' },
+  unverified: { vi: 'Chưa xác minh', en: 'Not yet verified', zh: '尚未核实' },
+  narrationSeek: { vi: 'Vị trí thuyết minh', en: 'Narration position', zh: '解说进度' },
+  // tài khoản
+  account: { vi: 'Tài khoản', en: 'Account', zh: '账户' },
+  accountTitle: { vi: 'Tài khoản của bạn', en: 'Your account', zh: '您的账户' },
+  accountClose: { vi: 'Đóng bảng tài khoản', en: 'Close the account panel', zh: '关闭账户面板' },
+  accountRunning: { vi: 'Lượt tham quan đang chạy', en: 'Visit in progress', zh: '正在参观' },
+  accountPersonal: { vi: 'Tài khoản cá nhân', en: 'Personal account', zh: '个人账户' },
+  replayIntro: { vi: 'Xem lại lời chào và video', en: 'Replay the welcome and video', zh: '重看欢迎页和视频' },
+  profileLink: { vi: 'Thông tin cá nhân', en: 'Personal details', zh: '个人信息' },
+  ticketsLink: { vi: 'Vé và lượt còn lại', en: 'Tickets and remaining visits', zh: '门票和剩余次数' },
+  adminLink: { vi: 'Bảng quản trị', en: 'Admin dashboard', zh: '管理后台' },
+  signOut: { vi: 'Đăng xuất', en: 'Sign out', zh: '退出登录' },
+  meterAdmin: { vi: 'Quyền quản trị · không giới hạn lượt', en: 'Administrator, unlimited visits', zh: '管理员，参观次数不限' },
+  meterIdle: { vi: 'Chưa bắt đầu lượt tham quan', en: 'No visit in progress', zh: '尚未开始参观' },
+  meterActive: { vi: 'Lượt đang sử dụng', en: 'Current visit', zh: '当前参观' },
+  meterLeft: { vi: 'Thời gian còn lại', en: 'Time left', zh: '剩余时间' },
+  meterPercent: { vi: 'Phần trăm thời gian còn lại', en: 'Share of time left', zh: '剩余时间百分比' },
+  meterSpare: { vi: '{p}% thời gian · Còn {x} lượt dự phòng hôm nay', en: '{p}% of the time · {x} more visits available today', zh: '剩余 {p}% 时间 · 今天还有 {x} 次可用' },
+  meterMinute: { vi: 'Bạn còn dưới một phút tham quan.', en: 'Less than a minute left.', zh: '参观时间不足一分钟。' },
+  meterEnding: { vi: 'Lượt tham quan sắp kết thúc.', en: 'This visit is about to end.', zh: '本次参观即将结束。' },
+  meterRenew: { vi: 'Lượt tiếp theo sẽ tự động được sử dụng.', en: 'The next visit starts automatically.', zh: '将自动使用下一次参观。' },
+  meterReturn: { vi: 'Bạn sẽ trở về trang vé khi hết giờ.', en: 'You will return to the tickets page when time runs out.', zh: '时间结束后将返回门票页面。' },
+  progressFail: { vi: 'Không lưu được tiến độ tham quan. Hãy kiểm tra kết nối và thử lại.', en: 'Could not save your progress. Check the connection and try again.', zh: '无法保存参观进度。请检查网络后重试。' },
   newAnswer: { vi: 'có câu trả lời mới', en: 'new answer', zh: '有新回答' },
   askingAbout: { vi: 'Đang hỏi về: {x}', en: 'Asking about: {x}', zh: '正在询问：{x}' },
   switchedTo: { vi: '— Bạn đã chuyển sang: {x} —', en: '— You moved to: {x} —', zh: '— 您已切换到：{x} —' },
@@ -97,12 +132,8 @@ const D = {
   ttsConnectionError: { vi: 'Không kết nối được dịch vụ giọng nói. Đang dùng giọng trình duyệt nếu có.', en: 'Cannot connect to the voice service. Using the browser voice if available.', zh: '无法连接语音服务，将使用可用的浏览器语音。' },
   retryVoice: { vi: 'Thử lại giọng đọc', en: 'Retry voice', zh: '重试语音' },
   tapToPlay: { vi: 'Chạm nút phát để nghe thuyết minh.', en: 'Tap play to hear the narration.', zh: '点击播放按钮收听解说。' },
-  noVoice: { vi: 'Trình duyệt chưa hỗ trợ đọc thuyết minh.', en: 'This browser cannot read the narration aloud.', zh: '此浏览器无法朗读解说。' },
   // guide
   guideSpeaking: { vi: 'đang thuyết minh', en: 'is speaking', zh: '正在讲解' },
-  hideBubble: { vi: 'Ẩn lời hướng dẫn', en: 'Hide the guide', zh: '隐藏讲解' },
-  showBubble: { vi: 'Hiện lời hướng dẫn', en: 'Show the guide', zh: '显示讲解' },
-  listenAgain: { vi: 'Nghe lại', en: 'Listen again', zh: '再听一遍' },
   // home
   homeKicker: { vi: 'DI TÍCH ĐÔI BỜ HIỀN LƯƠNG – BẾN HẢI', en: 'HIEN LUONG – BEN HAI RELIC SITE', zh: '贤良—边海两岸遗址' },
   homeTitle: { vi: 'Vĩ tuyến 17', en: 'The 17th Parallel', zh: '十七度线' },
@@ -110,7 +141,6 @@ const D = {
   mapArchive: { vi: 'Tư liệu', en: 'Archive', zh: '历史档案' },
   mapAssistant: { vi: 'Trợ lý AI', en: 'AI assistant', zh: 'AI 助手' },
   mapPlaces: { vi: 'Địa điểm', en: 'Places', zh: '地点' },
-  homeHello: { vi: 'Xin chào!', en: 'Hello!', zh: '您好！' },
   homeIntro: { vi: 'Nghe giới thiệu tổng quan khu di tích', en: 'Hear an introduction to the site', zh: '收听遗址总体介绍' },
   // = home.description trong docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md
   homeIntroText: {
@@ -120,8 +150,6 @@ const D = {
   },
   photos: { vi: 'Hình ảnh tư liệu', en: 'Archive photos', zh: '档案图片' },
   stories: { vi: 'Câu chuyện lịch sử', en: 'Historical stories', zh: '历史故事' },
-  seePhotos: { vi: 'Xem ảnh địa điểm', en: 'See photos', zh: '查看图片' },
-  hearStory: { vi: 'Nghe câu chuyện', en: 'Hear the story', zh: '收听故事' },
   chooseDestination: { vi: 'Chọn địa điểm tham quan', en: 'Choose a place to visit', zh: '选择参观地点' },
   explore: { vi: 'Khám phá {x}', en: 'Explore {x}', zh: '探索{x}' },
   // zones
@@ -134,32 +162,39 @@ const D = {
   flagIntro: { vi: 'Chọi cờ và những người may, vá cờ trên vĩ tuyến', en: 'The flag contest and the people who sewed and mended the flags', zh: '斗旗，以及缝补国旗的人们' },
   bookPage: { vi: 'Sách “Đôi bờ giới tuyến” tr.{x}', en: 'Book “Đôi bờ giới tuyến” p.{x}', zh: '《分界线两岸》第{x}页' },
   // hall
-  hallHint: { vi: 'Chạm vào một hiện vật để phóng to và nghe kể chuyện', en: 'Tap an exhibit to zoom in and hear its story', zh: '点击展品即可放大并收听故事' },
   exhibits: { vi: 'Hiện vật trưng bày', en: 'Exhibits', zh: '展品' },
-  relatedPhotos: { vi: 'Ảnh tư liệu liên quan', en: 'Related archive photos', zh: '相关档案照片' },
-  noArchivePhoto: { vi: 'Chưa có ảnh tư liệu riêng cho hiện vật này – hãy hỏi trợ lý ở thanh chat để tìm thêm.', en: 'No archive photo for this exhibit yet – ask the assistant in the chat bar to find more.', zh: '此展品暂无专门的档案照片——可在聊天栏向助手查询更多。' },
-  exhibitOf: { vi: 'Hiện vật {a}/{b}', en: 'Exhibit {a}/{b}', zh: '展品 {a}/{b}' },
   allPhotos: { vi: 'Tất cả ảnh tư liệu trong kho', en: 'All archive photos', zh: '资料库全部照片' },
   allStories: { vi: 'Những mẩu chuyện thú vị', en: 'Remarkable stories', zh: '趣味小故事' },
-  askThis: { vi: 'Hỏi thêm về hiện vật này', en: 'Ask more about this exhibit', zh: '进一步询问此展品' },
-  qWhy: { vi: '“{x}” gắn với sự kiện nào?', en: 'Which events is “{x}” linked to?', zh: '“{x}”与哪些事件有关？' },
   // nhà trưng bày theo chủ đề
-  topicNo: { vi: 'Chủ đề {x}', en: 'Topic {x}', zh: '主题{x}' },
   topicOverview: { vi: 'Giới thiệu chủ đề', en: 'Topic introduction', zh: '主题介绍' },
   relatedItems: { vi: 'Mục tham quan liên quan', en: 'Related exhibit entries', zh: '相关参观条目' },
   topicsNav: { vi: 'Hành trình tham quan', en: 'Visit journey', zh: '参观路线' },
-  roomHint: { vi: 'Chạm vào một chủ đề hoặc hiện vật để bắt đầu', en: 'Tap a topic or an exhibit to begin', zh: '点击一个主题或展品开始参观' },
-  roomGreeting: { vi: 'Chào mừng bạn đến Nhà trưng bày Vĩ tuyến 17! Phòng được chia thành bốn chủ đề theo dòng lịch sử, từ Hiệp định Genève năm 1954 đến ngày giải phóng Quảng Trị năm 1972. Hãy chạm vào một chủ đề để bắt đầu nhé.', en: 'Welcome to the 17th Parallel Exhibition Hall! The room is divided into four topics in historical order, from the 1954 Geneva Agreement to the liberation of Quang Tri in 1972. Tap a topic to begin.', zh: '欢迎来到十七度线展厅！展厅按历史顺序分为四个主题，从1954年日内瓦协定到1972年广治解放。请点击一个主题开始参观。' },
-  backRoom: { vi: 'Về phòng trưng bày', en: 'Back to the hall', zh: '返回展厅' },
   itemsOfTopic: { vi: 'Hiện vật trong chủ đề', en: 'Exhibits in this topic', zh: '本主题展品' },
   needsSource: { vi: 'Cần bổ sung nguồn', en: 'Source needed', zh: '需补充来源' },
   needsSourceLong: { vi: 'Hiện vật này có trong danh mục nhưng chưa có đủ tư liệu gốc. Nội dung dưới đây chỉ gồm phần đã có nguồn.', en: 'This exhibit is on the list but lacks original documentation. The text below includes only what is sourced.', zh: '此展品列在清单中，但原始资料不足。以下内容仅包含有来源的部分。' },
   archivePhotos: { vi: 'Hình ảnh tư liệu', en: 'Archive photos', zh: '档案图片' },
   photoAtSource: { vi: 'Xem ảnh tại bài báo nguồn', en: 'See photos in the source article', zh: '在来源文章中查看照片' },
-  illustration: { vi: 'Không gian và hiện vật vẽ trong ảnh là hình minh hoạ.', en: 'The room and objects in the picture are illustrations.', zh: '画面中的空间和展品为示意图。' },
-  enterTopic: { vi: 'Vào chủ đề', en: 'Enter topic', zh: '进入主题' },
-  itemOf: { vi: '{a}/{b}', en: '{a}/{b}', zh: '{a}/{b}' },
-  introTitle: { vi: 'Tượng Chủ tịch Hồ Chí Minh', en: 'Statue of President Ho Chi Minh', zh: '胡志明主席雕像' },
+  introTitle: { vi: 'Giới thiệu nhà trưng bày', en: 'About the exhibition hall', zh: '展厅介绍' },
+  introSubtitle: { vi: 'Trước khi vào bên trong', en: 'Before you go inside', zh: '入内之前' },
+  stepOverview: { vi: 'Tổng quan', en: 'Overview', zh: '总览' },
+  stepHall: { vi: 'Nhà trưng bày', en: 'Exhibition hall', zh: '展厅' },
+  roomNo: { vi: 'Gian {x}', en: 'Room {x}', zh: '第{x}展室' },
+  roomCount: { vi: '{x} gian', en: '{x} rooms', zh: '{x}个展室' },
+  itemCount: { vi: '{x} hiện vật', en: '{x} exhibits', zh: '{x}件展品' },
+  hallChip: { vi: 'BỜ BẮC · {x} GIAN · {y} HIỆN VẬT', en: 'NORTH BANK · {x} ROOMS · {y} EXHIBITS', zh: '北岸 · {x}个展室 · {y}件展品' },
+  hallChipRooms: { vi: '{x} GIAN TRƯNG BÀY · 1954 – 1975', en: '{x} EXHIBITION ROOMS · 1954 – 1975', zh: '{x}个展室 · 1954 – 1975' },
+  insideHall: { vi: 'Bên trong nhà trưng bày', en: 'Inside the exhibition hall', zh: '展厅内部' },
+  itemsInRoom: { vi: 'Hiện vật trong gian {x}', en: 'Exhibits in room {x}', zh: '第{x}展室展品' },
+  noItemPhoto: { vi: 'Chưa có ảnh hiện vật', en: 'No exhibit photo yet', zh: '暂无展品照片' },
+  factPlace: { vi: 'Vị trí', en: 'Location', zh: '位置' },
+  factPlaceValue: { vi: 'Bờ Bắc', en: 'North bank', zh: '北岸' },
+  factRooms: { vi: 'Số gian', en: 'Rooms', zh: '展室' },
+  enterRoom: { vi: 'Vào gian {x} · {y}', en: 'Enter room {x} · {y}', zh: '进入第{x}展室 · {y}' },
+  tabRooms: { vi: 'Gian trưng bày', en: 'Rooms', zh: '展室' },
+  tabItems: { vi: 'Hiện vật', en: 'Exhibits', zh: '展品' },
+  outsideNorth: { vi: 'Bên ngoài · bờ Bắc', en: 'Outside · north bank', zh: '室外 · 北岸' },
+  guideOverviewHint: { vi: 'Chào bạn! Mình đi một vòng bên ngoài trước, rồi vào {x} nhé.', en: 'Hello! Let’s take a look outside first, then go into {x}.', zh: '您好！我们先在外面看看，再进入{x}。' },
+  guideRoomHint: { vi: 'Gian {x} có {y}. Bấm vào ô để xem ảnh và nghe kể.', en: 'Room {x} has {y}. Choose an exhibit to see its photo and hear its story.', zh: '第{x}展室有{y}。点击展品即可看图、听讲解。' },
 } as const;
 
 export type Key = keyof typeof D;
@@ -213,9 +248,21 @@ export const ZONE_TEXT: Record<ZoneId, ZoneText> = {
   },
 };
 
+/** Tên rút gọn cho thanh trên của điện thoại. */
+export const ZONE_SHORT: Record<ZoneId, Record<Lang, string>> = {
+  bridge: ZONE_TEXT.bridge.title,
+  museum: { vi: 'Nhà trưng bày', en: 'Exhibition Hall', zh: '展厅' },
+  flag: { vi: 'Kỳ đài', en: 'Flag Tower', zh: '旗台' },
+  monument: { vi: 'Tượng đài', en: 'Monument', zh: '纪念碑' },
+  union: ZONE_TEXT.union.title,
+};
+
 export const LangContext = createContext<Lang>('vi');
 export function useLang() { return useContext(LangContext); }
 export function useT() {
   const lang = useLang();
   return (key: Key, vars?: Record<string, string | number>) => tr(lang, key, vars);
 }
+
+/** Khoảng thời gian từ dữ liệu chỉ có tiếng Việt ("1954 – nay"): dịch chữ "nay" khi đổi ngôn ngữ. */
+export const periodLabel = (period: string, lang: Lang) => period.replace(/\bnay\b/, { vi: 'nay', en: 'present', zh: '至今' }[lang]);

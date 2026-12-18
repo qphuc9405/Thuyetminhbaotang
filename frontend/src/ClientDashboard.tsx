@@ -1,15 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, Camera, CheckCircle2, Clock3, Plus, QrCode, Ticket as TicketIcon, Wallet } from 'lucide-react';
+import { ArrowRight, Camera, CheckCircle2, Clock3, Plus, QrCode, Ticket as TicketIcon, Wallet, X } from 'lucide-react';
 import { portal, type Ticket, type TicketType } from './visitPortalApi';
 import { MG } from './mg';
 import { type Access, money, ticketStates, useRevision } from './workspace';
 import VisitMeter from './VisitMeter';
 import QrCamera from './QrCamera';
 import VisitDialog from './VisitDialog';
+import Tabs, { useTabs } from './Tabs';
 
 export type ClientTicket = Ticket & { payment_path?: string | null; duration_seconds: number; web_remaining: number; web_consumed: number };
 type Offer = { today: string; last_date: string; duration_seconds: number; types: { id: TicketType; price_vnd: number }[] };
 const names: Record<TicketType, string> = { adult: 'Người lớn', student: 'Học sinh · sinh viên', senior: 'Người cao tuổi', child: 'Trẻ dưới 6 tuổi' };
+
+const filters = [{ id: 'all', label: 'Tất cả' }, { id: 'available', label: 'Còn lượt hôm nay' }, { id: 'pending', label: 'Chờ thanh toán' }, { id: 'cancelled', label: 'Đã hủy' }];
 
 export default function ClientDashboard({ access }: { access: Access }) {
   const revision = useRevision();
@@ -18,6 +21,7 @@ export default function ClientDashboard({ access }: { access: Access }) {
   const [counts, setCounts] = useState<Record<TicketType, number>>({ adult: 1, student: 0, senior: 0, child: 0 });
   const [date, setDate] = useState('');
   const [filter, setFilter] = useState('all');
+  const tabIds = useTabs();
   const [payment, setPayment] = useState<ClientTicket>();
   const [camera, setCamera] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,7 +72,8 @@ export default function ClientDashboard({ access }: { access: Access }) {
         <button className="primary" disabled={busy || quantity < 1 || quantity > 10}>{busy ? 'Đang tạo đơn…' : 'Tạo đơn & hiện QR'}<ArrowRight size={18} /></button><small>Giá và thanh toán mô phỏng · Không chuyển tiền thật.</small>
       </form>}
     </section><section className="ws-card ticket-history"><div className="card-heading"><div><h2>Vé của tôi</h2><p>Trạng thái tự cập nhật sau khi thanh toán.</p></div><span className="count-badge">{orders.length} đơn</span></div>
-      <div className="filter-tabs" aria-label="Lọc vé">{[['all', 'Tất cả'], ['available', 'Còn lượt hôm nay'], ['pending', 'Chờ trả'], ['cancelled', 'Đã hủy']].map(([id, text]) => <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{text}</button>)}</div>
+      <Tabs label="Lọc vé" ids={tabIds} value={filter} onChange={setFilter} items={filters} />
+      <div role="tabpanel" id={tabIds.panelId} aria-labelledby={tabIds.tabId(filter)}>
       {!shown.length && <div className="ws-empty"><TicketIcon /><h3>Chưa có vé phù hợp</h3><p>Tạo đơn mới để bắt đầu hành trình của bạn.</p></div>}
       {shown.map(row => <article className="digital-ticket" key={row.id}><div className="ticket-top"><span className={`status-pill ${row.status}`}>{access.active?.ticket_id === row.id ? 'Đang tham quan' : row.visit_date < (offer?.today ?? '') && row.status !== 'cancelled' ? 'Đã qua ngày sử dụng' : row.status !== 'pending' && row.status !== 'cancelled' && row.web_remaining === 0 ? 'Đã dùng hết lượt web' : ticketStates[row.status]}</span><strong>{money(row.total_vnd)}</strong></div>
         <h3>{new Date(row.visit_date + 'T00:00:00').toLocaleDateString('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' })}</h3>
@@ -77,8 +82,9 @@ export default function ClientDashboard({ access }: { access: Access }) {
         <div className="ticket-actions">{row.status === 'pending' && <><button className="primary small" disabled={busy || row.visit_date < (offer?.today ?? '')} onClick={() => setPayment(row)}>Hiện QR thanh toán</button><button className="text-button danger" disabled={busy} onClick={() => void act(async () => { await portal(`/tickets/${row.id}/cancel`, 'POST'); setNotice('Đã hủy đơn vé.'); })}>Hủy đơn</button></>}
           {row.status === 'paid' && <details><summary>QR soát vé tại cửa</summary><img width={150} height={150} src={`${MG}/api/tickets/${row.id}/qr`} alt="QR soát vé tại cửa" /><p>QR này dùng để nhân viên ghi nhận vào cửa, khác với QR thanh toán.</p></details>}
         </div></article>)}
+      </div>
     </section></div>
-    {payment && <VisitDialog title="Thanh toán QR mô phỏng" className="payment-dialog" onClose={() => setPayment(undefined)}><button className="icon-button close" aria-label="Đóng thanh toán" onClick={() => setPayment(undefined)}>×</button><span className="eyebrow">THANH TOÁN MÔ PHỎNG</span><h2>Quét mã. Nhận vé.</h2><p>Đơn …{payment.id.slice(-8)} · {payment.quantity} lượt tham quan</p>
+    {payment && <VisitDialog title="Thanh toán QR mô phỏng" className="payment-dialog" onClose={() => setPayment(undefined)}><button className="icon-button close" aria-label="Đóng thanh toán" onClick={() => setPayment(undefined)}><X size={18} aria-hidden="true" /></button><span className="eyebrow">THANH TOÁN MÔ PHỎNG</span><h2>Quét mã. Nhận vé.</h2><p>Đơn …{payment.id.slice(-8)} · {payment.quantity} lượt tham quan</p>
       <img className="payment-code" width={250} height={250} src={`${MG}/api/tickets/${payment.id}/payment-qr?origin=${encodeURIComponent(window.location.origin)}`} alt="QR thanh toán mô phỏng" /><strong className="payment-amount">{money(payment.total_vnd)}</strong><p>Dùng camera quét QR để xác nhận thanh toán giả. Nếu mở trên cùng điện thoại, dùng nút bên dưới.</p>
       {payment.payment_path && <a className="primary" href={payment.payment_path}>Mở thanh toán mô phỏng<ArrowRight size={18} /></a>}<button className="secondary" onClick={() => { setPayment(undefined); setCamera(true); }}><Camera size={18} />Mở camera quét mã</button><small>Không phải giao dịch ngân hàng. Không có tiền thật được chuyển.</small>
     </VisitDialog>}

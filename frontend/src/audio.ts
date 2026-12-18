@@ -173,6 +173,16 @@ export async function speak(key: string, text: string, lang: Lang, voiceId?: str
   else speakBrowser(my, key, clean, lang);
 }
 
+/** Tua tới vị trí 0..1 của lời thuyết minh có key này. Chỉ tua được tệp âm thanh đã biết thời lượng
+ *  (giọng trình duyệt không tua được); trả về false nếu không tua. Đang phát thì phát tiếp, đang dừng thì vẫn dừng. */
+export function seek(key: string, fraction: number): boolean {
+  if (state.key !== key || !el || !Number.isFinite(el.duration) || el.duration <= 0) return false;
+  const pos = Math.max(0, Math.min(1, fraction));
+  el.currentTime = pos * el.duration;
+  set({ pos, dur: el.duration });
+  return true;
+}
+
 /** Phát một tệp âm thanh có sẵn (vd. bài giới thiệu trang chủ). */
 export function playFile(key: string, url: string) {
   stopAll();

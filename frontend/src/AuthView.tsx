@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Landmark, LockKeyhole, Ticket } from 'lucide-react';
+import { ArrowRight, Clock3, Ticket } from 'lucide-react';
 import { portal } from './visitPortalApi';
 import { go, safeNext } from './navigation';
 
@@ -19,13 +19,13 @@ export default function AuthView({ register = false, admin = false }: { register
     } catch (err) { setError((err as Error).message); setBusy(false); }
   };
   return <main className="auth-scene">
-    <section className="auth-story"><a className="workspace-brand" href="/tickets"><Landmark /> Vĩ tuyến 17</a>
-      <span className="eyebrow">DI SẢN SỐ · HIỀN LƯƠNG – BẾN HẢI</span><h1>Một hành trình.<br />Những câu chuyện<br /><em>còn mãi.</em></h1>
+    <section className="panel auth-story"><a className="topbar-logo" href="/tickets">VĨ TUYẾN 17 · DI SẢN SỐ</a>
+      <span className="eyebrow">HIỀN LƯƠNG – BẾN HẢI</span><h1>Một hành trình.<br />Những câu chuyện <em>còn mãi.</em></h1>
       <p>Khám phá di tích, lắng nghe lịch sử và lưu giữ những phút giây của riêng bạn.</p>
-      <div className="auth-facts"><span><Ticket /> Vé điện tử</span><span><ClockBadge /> Mỗi lượt 5 phút</span></div><div className="auth-coordinate" aria-hidden="true">17°</div>
+      <div className="auth-facts"><span><Ticket /> Vé điện tử</span><span><Clock3 /> Mỗi lượt 5 phút</span></div>
     </section>
     <section className="auth-form-side"><a className="auth-admin-link" href={admin ? '/login' : '/admin'}>{admin ? 'Dành cho khách tham quan' : 'Cổng quản trị →'}</a>
-      <div className="auth-card"><span className="soft-icon"><LockKeyhole /></span><p className="eyebrow">{admin ? 'KHÔNG GIAN QUẢN TRỊ' : 'CHÀO MỪNG BẠN'}</p>
+      <div className="auth-card"><p className="eyebrow">{admin ? 'KHÔNG GIAN QUẢN TRỊ' : 'CHÀO MỪNG BẠN'}</p>
         <h2>{admin ? 'Đăng nhập quản trị' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</h2><p>{admin ? 'Quản lý khách hàng, vé và các phiên tham quan.' : 'Tài khoản của bạn kết nối vé và hành trình tham quan.'}</p>
         {error && <p className="ws-error" role="alert">{error}</p>}
         <form onSubmit={submit} className="ws-form">
@@ -41,4 +41,3 @@ export default function AuthView({ register = false, admin = false }: { register
     </section>
   </main>;
 }
-function ClockBadge() { return <span aria-hidden="true">◷</span>; }

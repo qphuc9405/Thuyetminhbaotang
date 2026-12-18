@@ -1,35 +1,46 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import VisitDialog from './VisitDialog';
-import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Home, Images, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Images, Maximize2, X } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
 import NarrationBar from './Narration';
 import { type Entry } from './visitPortalApi';
 import { stopAll } from './audio';
 import { cleanPeriod, cleanProvision, imgTitle, isDebug, mergeCites, mgGet, mgUrl, type Anecdote, type Citation, type MgImage } from './mg';
-import { pick, useLang, useT, ZONE_TEXT } from './i18n';
+import { periodLabel, pick, tr, useLang, useT, ZONE_SHORT, ZONE_TEXT, type Lang } from './i18n';
+import { archiveInfo } from './archiveImages';
 import { nextZoneId, tourOrder, zones, type ZoneId } from './data';
 
-export function Breadcrumb({ items, onHome }: { items: string[]; onHome: () => void }) {
+export type Crumb = { label: string; onClick?: () => void };
+
+/** Đường dẫn trong thẻ nội dung: mục đầu luôn là bản đồ, mục cuối là nơi đang xem. */
+export function Breadcrumb({ items, onHome }: { items: Crumb[]; onHome: () => void }) {
   const t = useT();
+  const all: Crumb[] = [{ label: t('map'), onClick: onHome }, ...items];
   return (
     <nav className="zone-crumb" aria-label={t('crumbs')}>
-      <button type="button" className="visit-action" onClick={onHome}><Home /> {t('map')}</button>
-      {items.map((x, i) => <span key={i}> / <span aria-current={i === items.length - 1 ? 'page' : undefined}>{x}</span></span>)}
+      <ol>
+        {all.map((x, i) => (
+          <li key={i}>{x.onClick && i < all.length - 1
+            ? <button type="button" onClick={x.onClick}>{x.label}</button>
+            : <span aria-current={i === all.length - 1 ? 'page' : undefined}>{x.label}</span>}</li>
+        ))}
+      </ol>
     </nav>
   );
 }
 
-export function VisitHeader({ items, onHome, tools, back }: {
-  items: string[]; onHome: () => void; tools: ReactNode; back?: { onClick: () => void; label: string };
+/** Thanh trên của các khu vực. Điện thoại (≤ 600px): ← | tên khu rút gọn | VI | ⋯ (CSS ẩn logo và chữ của nút quay lại). */
+export function VisitHeader({ zoneId, tools, back }: {
+  zoneId: ZoneId; tools: ReactNode; back: { onClick: () => void; label: string };
 }) {
   const t = useT();
-  // Điện thoại (≤ 600px): một dòng gồm ← | tên khu vực | ngôn ngữ | ⋯ (CSS ẩn logo, breadcrumb và chữ của nút quay lại).
+  const lang = useLang();
   return (
-    <header className={`zone-header${back ? ' has-back' : ''}`}>
-      <div className="zone-brand"><span className="zone-logo">{t('brand')}</span><Breadcrumb items={items} onHome={onHome} /></div>
-      {items[0] && <p className="zone-header-title" aria-hidden="true">{items[0]}</p>}
+    <header className="topbar">
+      <span className="topbar-logo">{t('brand')}</span>
+      <button type="button" className="topbar-back" onClick={back.onClick} aria-label={back.label} title={back.label}><ArrowLeft size={14} aria-hidden="true" /><span>{back.label}</span></button>
+      <p className="topbar-title" aria-hidden="true">{ZONE_SHORT[zoneId][lang]}</p>
       {tools}
-      {back && <div className="zone-header-back"><BackButton onClick={back.onClick} label={back.label} /></div>}
     </header>
   );
 }
@@ -116,10 +127,6 @@ export function EditorialNotice({ zone }: { zone: string }) {
   );
 }
 
-export function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
-  return <button type="button" className="zone-back visit-action" onClick={onClick} aria-label={label} title={label}><ArrowLeft size={18} aria-hidden="true" /> <span>{label}</span></button>;
-}
-
 /** Hộp thoại nổi dùng chung (hiện ra mềm, đóng bằng Esc / bấm nền). */
 export function Modal({ title, icon, onClose, children, wide = false, onMap = false, className = '' }: {
   title: string; icon?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean; onMap?: boolean; className?: string;
@@ -133,12 +140,21 @@ export function Modal({ title, icon, onClose, children, wide = false, onMap = fa
   );
 }
 
-/** Chú thích phụ của ảnh: chỉ niên đại; mã ảnh chỉ hiện ở chế độ ?debug=1. */
-export const imageMeta = (im: { image_id: string; time_period?: string | null }) =>
-  [cleanPeriod(im.time_period), isDebug() ? im.image_id : ''].filter(Boolean).join(' · ');
+/** Hồ sơ nguồn của một ảnh tư liệu; phần nào chưa có thì ghi "chưa rõ", không suy đoán. */
+export function photoCredit(imageId: string, lang: Lang) {
+  const info = archiveInfo[imageId];
+  if (!info) return '';
+  const row = (key: 'photoYear' | 'photoAuthor' | 'sources' | 'photoLicense', value: string | null) => `${tr(lang, key)}: ${value ?? tr(lang, 'unknown')}`;
+  return [row('photoYear', info.year), row('photoAuthor', info.author), row('sources', info.source), row('photoLicense', info.license),
+    info.verified ? '' : tr(lang, 'unverified')].filter(Boolean).join(' · ');
+}
+
+/** Chú thích phụ của ảnh: niên đại và hồ sơ nguồn; mã ảnh chỉ hiện ở chế độ ?debug=1. */
+export const imageMeta = (im: { image_id: string; time_period?: string | null }, lang: Lang) =>
+  [cleanPeriod(im.time_period), photoCredit(im.image_id, lang), isDebug() ? im.image_id : ''].filter(Boolean).join(' · ');
 
 export const toLb = (ims: MgImage[], lang: ReturnType<typeof useLang>): LbItem[] =>
-  ims.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im) }));
+  ims.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im, lang) }));
 
 /** Lưới ảnh có thể bấm xem lớn. */
 export function PhotoGrid({ images, className = '' }: { images: MgImage[]; className?: string }) {
@@ -184,7 +200,7 @@ export function StoriesModal({ onClose, voice, onMap }: { onClose: () => void; v
           {data.items.map((a, k) => (
             <button key={a.id} className="story-tile" onClick={() => setSel(a.id)} style={{ animationDelay: `${k * 40}ms` }}>
               {a.images?.[0] && <img src={mgUrl(a.images[0].thumb_url)} alt="" loading="lazy" />}
-              <span><small>{a.period}</small><strong>{pick(a.title, lang)}</strong><em>{pick(a.teaser, lang)}</em></span>
+              <span><small>{periodLabel(a.period, lang)}</small><strong>{pick(a.title, lang)}</strong><em>{pick(a.teaser, lang)}</em></span>
               <ChevronRight size={18} />
             </button>
           ))}
@@ -192,7 +208,7 @@ export function StoriesModal({ onClose, voice, onMap }: { onClose: () => void; v
       ) : (
         <article className="story-read">
           <button className="story-back" onClick={() => { stopAll(); setSel(null); }}><ArrowLeft size={16} /> {t('allStories')}</button>
-          <small>{cur.period}</small>
+          <small>{periodLabel(cur.period, lang)}</small>
           <h3>{pick(cur.title, lang)}</h3>
           <div className="exhibit-text">{(pick(cur.body, lang) ?? []).map((p, i) => <p key={i}>{p}</p>)}</div>
           {!!cur.images?.length && <PhotoGrid images={cur.images} className="small" />}

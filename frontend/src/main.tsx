@@ -1,14 +1,13 @@
 import { createRoot } from 'react-dom/client';
-import SiteEntry from './SiteEntry';
-import './style.css';
-import './responsive.css';
+import './fonts.css';
+import './design-tokens.css';
+import './base.css';
+import './ui.css';
 import './zones.css';
-import './hall.css';
-import './camera.css';
-import './guide.css';
-import './museum-topics.css';
-import './toolbar.css';
-import './curated-galleries.css';
+import './workspace.css';
+import './museum-intro.css';
+import './map.css';
+import SiteEntry from './SiteEntry';
 
 createRoot(document.getElementById('root')!).render(<SiteEntry />);
 

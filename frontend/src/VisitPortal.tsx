@@ -5,7 +5,6 @@ import { useLang } from './i18n';
 import { mgUrl } from './mg';
 import { portal, PortalError, type Account, type Ticket, type TicketType } from './visitPortalApi';
 import AdminPanel from './AdminPanel';
-import './visit-portal.css';
 
 export const portalLabels = {
   vi: { title: 'Vé và tài khoản', login: 'Đăng nhập', register: 'Đăng ký', logout: 'Đăng xuất', password: 'Mật khẩu',
