@@ -83,8 +83,24 @@ it('explains short passwords without sending a registration request', async () =
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: account.email } });
   fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: '123' } });
   fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Mật khẩu cần ít nhất 10 ký tự.');
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Vui lòng nhập họ và tên.');
+  fireEvent.change(screen.getByLabelText('Họ và tên'), { target: { value: 'Nguyễn Văn A' } });
+  fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
+  expect(await screen.findByText('Mật khẩu cần ít nhất 10 ký tự.')).toBeTruthy();
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it('sends the full name when registering', async () => {
+  const fetch = responses(() => account);
+  render(<AuthView register />);
+  fireEvent.change(screen.getByLabelText('Họ và tên'), { target: { value: '  Nguyễn   Văn A ' } });
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: account.email } });
+  fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'visitor-demo-123' } });
+  fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu'), { target: { value: 'visitor-demo-123' } });
+  fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
+  await waitFor(() => expect(go).toHaveBeenCalled());
+  const [, init] = fetch.mock.calls.find(([p]) => String(p).endsWith('/account/register'))!;
+  expect(JSON.parse(String(init?.body))).toEqual({ display_name: 'Nguyễn Văn A', email: account.email, password: 'visitor-demo-123' });
 });
 
 it('renders a five-minute countdown and percentage using the server deadline', async () => {

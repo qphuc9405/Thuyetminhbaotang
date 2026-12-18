@@ -72,7 +72,7 @@ it('panel chú bộ đội: chip và ô hỏi gửi vào khung trợ lý dùng c
 it('avatar ở thanh trên mở bảng tài khoản kèm đồng hồ lượt, Esc để đóng', () => {
   const props = { fullscreen: false, sharing: false, copied: false, onFullscreen: vi.fn(), onShare: vi.fn(), onCopy: vi.fn(), onLanguage: vi.fn() };
   const view = render(<AccountContext.Provider value={{ access }}><VisitToolbar {...props} showAccount /></AccountContext.Provider>);
-  const avatar = screen.getByRole('button', { name: 'Tài khoản: Lan Anh' });
+  const avatar = screen.getByRole('button', { name: 'Tài khoản: Lan Anh (Khách tham quan)' });
   fireEvent.click(avatar);
   const box = screen.getByRole('region', { name: 'Tài khoản của bạn' });
   expect(within(box).getByText('Chưa bắt đầu lượt tham quan')).toBeTruthy();

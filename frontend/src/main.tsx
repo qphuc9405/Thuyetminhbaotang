@@ -7,6 +7,7 @@ import './zones.css';
 import './workspace.css';
 import './museum-intro.css';
 import './map.css';
+import './home.css';
 import SiteEntry from './SiteEntry';
 
 createRoot(document.getElementById('root')!).render(<SiteEntry />);

@@ -62,9 +62,11 @@ def check(s: Settings) -> dict:
                     "chroma_file": (s.vector_db_path / "chroma.sqlite3").is_file(),
                     "reranker_file": (s.rerank_path / "onnx/model_quantized.onnx").is_file()}
     with httpx.Client(timeout=2, trust_env=False) as client:
-        if s.llm_provider == "groq":
-            result["ollama"] = "không dùng (Groq API)"
+        if s.openai_compatible_llm:
+            result["ollama"] = "không dùng (Groq/Gemini API)"
             result["groq"] = "API key đã cấu hình; hạn mức kiểm tra khi gọi LLM" if s.groq_api_key.get_secret_value() else "chưa có GROQ_API_KEY"
+            result["gemini"] = "API key đã cấu hình; hạn mức kiểm tra khi gọi LLM" if s.gemini_api_key.get_secret_value() else "chưa có GEMINI_API_KEY"
+            result["cloud_order"] = " → ".join(s.cloud_providers()) or "chưa có khoá"
         elif s.offline_ollama_allowed or (not s.offline_mode and s.local_llm):
             try:
                 r = client.get(s.ollama_host.rstrip("/") + "/api/tags")

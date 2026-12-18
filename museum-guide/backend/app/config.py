@@ -16,8 +16,21 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", str(ROOT / "backend/.env")), extra="ignore")
 
     ollama_api_key: SecretStr = Field(default=SecretStr(""))
-    llm_provider: Literal["ollama", "groq"] = "ollama"
+    llm_provider: Literal["ollama", "groq", "gemini"] = "ollama"
     groq_api_key: SecretStr = Field(default=SecretStr(""))
+    # Gemini qua endpoint tương thích OpenAI của Google AI Studio (cùng định dạng chat/completions như Groq).
+    gemini_api_key: SecretStr = Field(default=SecretStr(""))
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    gemini_model: str = "gemini-3.5-flash-lite"  # 12/2026: gemini-2.5-flash không còn cho tài khoản mới
+    gemini_fallback_models: str = ""  # cách nhau bằng dấu phẩy, vd. "gemini-2.5-flash-lite"
+    # Gemini dùng một mức suy luận cố định (không theo mức Groq của từng loại câu); "none" tắt suy luận.
+    gemini_reasoning_effort: Literal["none", "low", "medium", "high"] = "low"
+    # Khi nhà cung cấp chính (Groq hoặc Gemini) hết hạn mức (429): tự chuyển sang nhà cung cấp còn lại nếu có khoá.
+    # Model bị 429 được khoá tạm theo Retry-After (hoặc llm_rate_limit_cooldown_s), hết hạn thì tự quay lại.
+    llm_cloud_failover: bool = True
+    llm_rate_limit_cooldown_s: float = Field(default=60.0, ge=0)
+    # Model trả 5xx (503 quá tải...) khi còn model/nhà cung cấp khác: chuyển ngay và tạm tránh model đó chừng này giây.
+    llm_overload_cooldown_s: float = Field(default=30.0, ge=0)
     groq_base_url: str = "https://api.groq.com/openai/v1"
     groq_model: str = "openai/gpt-oss-120b"
     groq_reasoning_effort: Literal["low", "medium", "high"] = "medium"
@@ -113,6 +126,9 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{ROOT / 'data/museum.db'}"
     runtime_db_path: Path | None = ROOT / "data/runtime/state.db"
     account_secure_cookies: bool = False
+    # Email được làm quản trị, cách nhau bằng dấu phẩy. Để trống: không lọc theo email (vẫn tối đa 2 admin).
+    # Tài khoản role=admin có email ngoài danh sách chỉ được dùng như khách tham quan.
+    admin_emails: str = ""
     operations_backend: Literal["sqlite", "mongo"] = "sqlite"
     mongodb_uri: SecretStr = SecretStr("mongodb://127.0.0.1:27017")
     mongodb_database: str = "museum_guide_operations"
@@ -162,7 +178,7 @@ class Settings(BaseSettings):
 
     @property
     def cloud_llm(self) -> bool:
-        if self.llm_provider == "groq":
+        if self.llm_provider in ("groq", "gemini"):
             return True
         model = self.ollama_model.lower()
         host = urlparse(self.ollama_host).hostname or ""
@@ -170,16 +186,34 @@ class Settings(BaseSettings):
 
     @property
     def effective_llm_model(self) -> str:
+        if self.llm_provider == "gemini":
+            return self.gemini_model
         return self.groq_model if self.llm_provider == "groq" else self.effective_ollama_model
 
     @property
     def llm_host(self) -> str:
+        if self.llm_provider == "gemini":
+            return self.gemini_base_url
         return self.groq_base_url if self.llm_provider == "groq" else self.ollama_host
 
     @property
+    def openai_compatible_llm(self) -> bool:
+        """Groq hoặc Gemini: cùng API chat/completions, JSON mode, tool và reasoning_effort."""
+        return self.llm_provider in ("groq", "gemini")
+
+    def cloud_providers(self) -> list[str]:
+        """Thứ tự nhà cung cấp cloud có khoá: nhà cung cấp chính trước, nhà còn lại sau (nếu bật failover)."""
+        if not self.openai_compatible_llm or self.offline_mode:
+            return []
+        order = [self.llm_provider] + ([p for p in ("groq", "gemini") if p != self.llm_provider]
+                                       if self.llm_cloud_failover else [])
+        keys = {"groq": self.groq_api_key, "gemini": self.gemini_api_key}
+        return [p for p in order if keys[p].get_secret_value()]
+
+    @property
     def llm_configured(self) -> bool:
-        if self.llm_provider == "groq":
-            return not self.offline_mode and bool(self.groq_api_key.get_secret_value())
+        if self.openai_compatible_llm:
+            return bool(self.cloud_providers())
         return self.offline_ollama_allowed if self.offline_mode else bool(self.ollama_api_key.get_secret_value()) or self.local_llm
 
     @property

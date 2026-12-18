@@ -36,8 +36,37 @@ class Credentials(BaseModel):
         return value
 
 
-class AdminSetup(Credentials):
+class Registration(Credentials):
+    display_name: str = Field(min_length=2, max_length=80)
+
+    @field_validator("display_name", mode="before")
+    @classmethod
+    def clean_name(cls, value):
+        return " ".join(str(value or "").split())
+
+
+class AdminSetup(Registration):
     token: str = Field(min_length=32, max_length=200)
+
+
+MAX_ADMINS = 2
+
+
+def admin_emails(settings) -> set[str]:
+    return {e.strip().lower() for e in (getattr(settings, "admin_emails", "") or "").split(",") if e.strip()}
+
+
+def admin_allowed(email: str, settings) -> bool:
+    allowed = admin_emails(settings)
+    return not allowed or email.lower() in allowed
+
+
+def check_new_admin(email: str, admin_count: int, settings):
+    """Chỉ cho tạo admin khi email nằm trong ADMIN_EMAILS (nếu có khai báo) và chưa đủ MAX_ADMINS."""
+    if not admin_allowed(email, settings):
+        raise HTTPException(403, "Email này không nằm trong danh sách quản trị (ADMIN_EMAILS).")
+    if admin_count >= MAX_ADMINS:
+        raise HTTPException(409, f"Đã đủ {MAX_ADMINS} tài khoản quản trị.")
 
 
 class AccountLimits:
@@ -67,6 +96,7 @@ def check_password(password, stored):
 
 
 def add_account(db, credentials, role="visitor"):
+    # Bảng SQLite cũ chưa có cột họ tên; họ tên chỉ lưu khi chạy MongoDB.
     account = Account(id=uuid4().hex, email=credentials.email, password_hash=password_hash(credentials.password), role=role)
     db.add(account)
     try:
@@ -89,7 +119,17 @@ def _digest(token):
 
 
 def _public(account):
-    return {"id": account.id, "email": account.email, "role": account.role}
+    return {"id": account.id, "email": account.email, "role": account.role,
+            "display_name": getattr(account, "display_name", "") or ""}
+
+
+def _effective(account, request, db=None):
+    """Admin có email ngoài ADMIN_EMAILS bị hạ thành khách tham quan cho phiên này (không sửa dữ liệu gốc)."""
+    if account.role == "admin" and not admin_allowed(account.email, request.app.state.settings):
+        if db is not None:
+            db.expunge(account)
+        account.role = "visitor"
+    return account
 
 
 def active_account(request: Request, db: Session = Depends(get_runtime_session)):
@@ -99,12 +139,12 @@ def active_account(request: Request, db: Session = Depends(get_runtime_session))
         if getattr(request.app.state, 'mongo', None) is not None:
             account = request.app.state.mongo.session_account(digest)
             if account:
-                return account
+                return _effective(account, request)
             raise HTTPException(401, 'Vui lòng đăng nhập.')
         account = db.scalar(select(Account).join(AccountSession).where(
             AccountSession.digest == digest, AccountSession.expires_at > int(time())))
         if account:
-            return account
+            return _effective(account, request, db)
     raise HTTPException(401, "Vui lòng đăng nhập.")
 
 
@@ -141,7 +181,7 @@ def _session(request, response, db, account):
 
 
 @router.post("/register", status_code=201, dependencies=[Depends(check_write)])
-def register(body: Credentials, request: Request, response: Response, db: Session = Depends(get_runtime_session)):
+def register(body: Registration, request: Request, response: Response, db: Session = Depends(get_runtime_session)):
     request.app.state.account_limits.check(request.client.host if request.client else "local")
     mongo = getattr(request.app.state, 'mongo', None)
     account = mongo.add_account(body, password_hash(body.password)) if mongo is not None else add_account(db, body)
@@ -163,7 +203,7 @@ def login(body: Credentials, request: Request, response: Response, db: Session =
         raise HTTPException(401, "Email hoặc mật khẩu không đúng.")
     if getattr(account, 'disabled', False):
         raise HTTPException(403, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị.')
-    return _session(request, response, db, account)
+    return _session(request, response, db, _effective(account, request, None if mongo is not None else db))
 
 
 @router.post('/admin-setup', status_code=201, dependencies=[Depends(check_write)])
@@ -172,6 +212,7 @@ def admin_setup(body: AdminSetup, request: Request, response: Response, db: Sess
     store = getattr(request.app.state, 'mongo', None)
     if store is None or store.db.accounts.count_documents({'role': 'admin'}):
         raise HTTPException(403, 'Thiết lập admin đầu tiên không khả dụng.')
+    check_new_admin(body.email, 0, request.app.state.settings)
     claimed = store.db.admin_setup_tokens.find_one_and_update({'_id': _digest(body.token), 'used': False,
         'expires_at': {'$gt': datetime.now(timezone.utc)}}, {'$set': {'used': True}})
     if claimed is None:
@@ -215,11 +256,11 @@ def access_state(request, db):
     if account.role == 'admin':
         mongo = getattr(request.app.state, 'mongo', None)
         wallet = mongo.wallet.state(account.id) if mongo is not None else {}
-        return {**wallet, 'allowed': True, 'account': {**_public(account), 'display_name': getattr(account, 'display_name', '')}, 'reason': 'admin'}
+        return {**wallet, 'allowed': True, 'account': _public(account), 'reason': 'admin'}
     visit = today().isoformat()
     mongo = getattr(request.app.state, 'mongo', None)
     if mongo is not None:
-        return {**mongo.wallet.state(account.id), 'account': {**_public(account), 'display_name': account.display_name}}
+        return {**mongo.wallet.state(account.id), 'account': _public(account)}
     else:
         from ..database.visitor_models import Ticket
         ticket_id = db.scalar(select(Ticket.id).where(Ticket.account_id == account.id,
