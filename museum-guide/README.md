@@ -47,14 +47,23 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
 7. **Test:** `cd backend && python -m pytest` (72 test, mock LLM/TTS, không tốn quota) · `cd frontend && npm test` (18 test) · đánh giá retrieval: `python scripts/run_retrieval_eval.py`, chunking: `python scripts/eval_chunking.py`.
    Test tích hợp với dịch vụ thật: đặt khoá rồi gọi thủ công `curl -X POST localhost:8000/api/chat -H 'Content-Type: application/json' -d '{"message":"Cầu Hiền Lương bị chia đôi mỗi bên dài bao nhiêu?","language":"vi"}'` (đánh dấu `@pytest.mark.integration`, chưa có test tự động vì chưa có khoá).
 
-## Giọng đọc TinyVoca (tiếng Việt, giọng nữ)
+## Giọng đọc TinyVoca (tiếng Việt, giọng nữ và nam)
+Giọng mặc định của `backend/.env.example`. Model không nằm trong repo này (kể cả repo GitHub của TinyVoca), tải về trước:
+```bash
+git clone https://github.com/datmt/tiny-voca-vi.git ~/tinyvoca_ws/tiny-voca-vi   # mã nguồn, cần thư mục src (G2P)
+cd ~/tinyvoca_ws/tiny-voca-vi && mkdir -p models
+# model trên Hugging Face (Apache-2.0), mỗi file khoảng 14 MB
+curl -L -o models/tiny-voca-v0.2.2.onnx https://huggingface.co/datmt24/tiny-voca-vi/resolve/main/onnx/tiny-voca-vi-v0.2.2-hnvocos-fp16.onnx
+curl -L -o models/tiny-voca-vi-v0.2.4-hnvocos-fp16.onnx https://huggingface.co/datmt24/tiny-voca-vi/resolve/main/onnx/tiny-voca-vi-v0.2.4-hnvocos-fp16.onnx
+```
+Không có model thì app vẫn chạy, giọng đọc tự chuyển sang Piper.
 Đặt trong `backend/.env`:
 ```bash
 TTS_PROVIDER=tinyvoca
 TINYVOCA_MODEL=~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-v0.2.2.onnx   # repo TinyVoca-Vi trên máy
 # TINYVOCA_SRC=~/tinyvoca_ws/tiny-voca-vi/src   # mặc định: thư mục src cạnh thư mục models
 # TINYVOCA_VOICE_ID=0                           # v0.2.2: 0 Mai Anh (mặc định), 1 Quỳnh Anh, 2 Trúc Ly
-# TINYVOCA_MODEL_MALE=~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-vi-v0.2.4-hnvocos-fp16.onnx  # giọng nam (voice 0)
+TINYVOCA_MODEL_MALE=~/tinyvoca_ws/tiny-voca-vi/models/tiny-voca-vi-v0.2.4-hnvocos-fp16.onnx  # giọng nam (voice 0)
 # TTS_VOICE_VI_MALE=                            # giọng Piper cho nhân vật nam (trống = TTS_VOICE_VI)
 ```
 Nhân vật nữ đọc tiếng Việt bằng TinyVoca; nhân vật nam đọc bằng model TinyVoca giọng nam nếu đặt TINYVOCA_MODEL_MALE, không thì bằng Piper; tiếng Anh/Trung đọc bằng Piper. Thiếu model TinyVoca hoặc lỗi khi đọc thì tự chuyển sang Piper.
