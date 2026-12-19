@@ -3,19 +3,19 @@ import { ArrowRight, ChevronDown, ChevronRight, ChevronUp, ImageOff, Mic, Search
 import type { ZoneId } from './data';
 import type { Narrator } from './guides';
 import { NarratorGuide } from './Guide';
-import { useAssistantApi } from './Assistant';
+import { useAssistantApi, useInlineChat } from './Assistant';
 import { guideChips, type GuideChip } from './suggestedQuestions';
 import { useLang, useT } from './i18n';
 
 const roomNumber: Record<ZoneId, string> = { bridge: '01', museum: '02', flag: '03', monument: '04', union: '05' };
 
 /** Hàng tiêu đề của thẻ nội dung: tên khu, chip nhãn phẳng và số thứ tự. */
-export function ZoneHeading({ title, zoneId, count, chip }: { title: string; zoneId: ZoneId; count?: string; chip?: string }) {
+export function ZoneHeading({ title, zoneId, count, chip }: { title: string; zoneId: ZoneId; count?: string; chip?: string | null }) {
   const t = useT();
   return (
     <div className="zone-heading">
       <h1>{title}</h1>
-      <span className="label-chip">{chip ?? t('galleryChip')}</span>
+      {chip !== null && <span className="label-chip">{chip ?? t('galleryChip')}</span>}
       <span className="zone-count" aria-hidden="true">{count ?? `${roomNumber[zoneId]} / 05`}</span>
     </div>
   );
@@ -68,11 +68,14 @@ export function PanelRow({ no, year, title, note, current, onClick }: {
   );
 }
 
-/** Panel người hướng dẫn: nhân vật, chip gợi ý và ô hỏi; `message` là lời nhắn phía trên nhân vật. Mọi câu hỏi đi vào khung trợ lý dùng chung. */
+/** Panel người hướng dẫn: nhân vật, chip gợi ý và ô hỏi; `message` là lời nhắn phía trên nhân vật.
+ *  Máy tính: khung chat dùng chung nằm luôn trong panel (đang trò chuyện thì nhân vật nhường chỗ cho lịch sử chat);
+ *  màn hẹp: ô hỏi gửi câu hỏi sang hộp thoại chat. */
 export function GuidePanel({ narrator, zoneId, message, chips }: { narrator: Narrator; zoneId: ZoneId; message?: ReactNode; chips?: GuideChip[] }) {
   const t = useT();
   const lang = useLang();
   const assistant = useAssistantApi();
+  const inlineChat = useInlineChat();
   const [question, setQuestion] = useState('');
   const ask = t(narrator.ask);
   const submit = (event: FormEvent) => {
@@ -83,7 +86,7 @@ export function GuidePanel({ narrator, zoneId, message, chips }: { narrator: Nar
     assistant?.ask(clean);
   };
   return (
-    <section className="panel guide-panel" aria-label={ask}>
+    <section className={`panel guide-panel${inlineChat ? ' has-chat' : ''}`} aria-label={ask}>
       {message && <p className="guide-message">{message}</p>}
       <div className="guide-stage">
         <NarratorGuide narrator={narrator} />
@@ -94,12 +97,12 @@ export function GuidePanel({ narrator, zoneId, message, chips }: { narrator: Nar
           <button type="button" key={chip.label} className="panel-chip" title={chip.question} onClick={() => assistant?.ask(chip.question)}>{chip.label}</button>
         ))}
       </div>
-      <form className="ask-bar" onSubmit={submit}>
+      {inlineChat ?? <form className="ask-bar" onSubmit={submit}>
         <Search size={16} aria-hidden="true" />
         <input value={question} onChange={e => setQuestion(e.target.value)} placeholder={`${ask}…`} aria-label={ask} maxLength={800} />
         {assistant?.listen && <button type="button" className="mic" onClick={assistant.listen} aria-label={t('voiceInput')} title={t('voiceInput')}><Mic size={16} aria-hidden="true" /></button>}
         <button type="submit" className="send" disabled={!question.trim()} aria-label={t('send')} title={t('send')}><ArrowRight size={15} aria-hidden="true" /></button>
-      </form>
+      </form>}
     </section>
   );
 }

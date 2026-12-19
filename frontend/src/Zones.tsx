@@ -1,14 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { BookOpen, CalendarDays, Image as ImageIcon, Landmark, Maximize2 } from 'lucide-react';
 import NarrationBar from './Narration';
-import { Breadcrumb, EditorialNotice, Loading, NextStop, PhotoGrid, Sources, VisitHeader, imageMeta, photoCredit, useLoad } from './common';
+import { Breadcrumb, EditorialNotice, Loading, NextStop, PhotoGrid, Sources, VisitHeader, imageMeta, useLoad } from './common';
 import type { ZoneId } from './data';
 import { narrators } from './guides';
 import { pick, tr, useLang, useT, ZONE_TEXT, periodLabel } from './i18n';
 import { imgTitle, mgUrl, type Citation, type MgImage, type PlaceZone, type StoryZone } from './mg';
 import { useAssistant } from './Assistant';
 import { suggestedQuestions } from './suggestedQuestions';
-import { archiveInfo, flagPhotos, heroImage, placePhotos } from './archiveImages';
+import { archiveInfo, bridgePhotos, flagPhotos, heroImage, placePhotos } from './archiveImages';
 import { ArtFrame, GuidePanel, PanelRow, Paras, RowText, ZoneHeading } from './ZoneLayout';
 import Tabs, { useTabs } from './Tabs';
 import Lightbox, { type LbItem } from './Lightbox';
@@ -41,7 +41,7 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag' }) {
   const cur = [...stories, ...events].find(x => x.key === sel) ?? stories[0];
   const image = cur?.image;
   const info = image && archiveInfo[image.image_id];
-  const photos = useMemo(() => [...(p.zoneId === 'flag' ? flagPhotos : []), ...(data?.images ?? [])], [data, p.zoneId]);
+  const photos = useMemo(() => [...(p.zoneId === 'flag' ? flagPhotos : bridgePhotos), ...(data?.images ?? [])], [data, p.zoneId]);
   useAssistant({ placeholder: tr(lang, 'askAbout', { x: title }), context: { zone_id: p.zoneId, item_id: cur?.key }, label: cur?.title,
     suggestions: suggestedQuestions[p.zoneId][lang] });
 
@@ -53,7 +53,7 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag' }) {
           <div className="content-card">
             <Breadcrumb onHome={p.onBack} items={[{ label: title, onClick: () => { setTab('stories'); setSel(stories[0].key); } }, { label: cur.title }]} />
             <ZoneHeading title={title} zoneId={p.zoneId} />
-            <ArtFrame caption={image && `${imgTitle(image, lang)}${info?.modern ? '' : ` ${t('archiveTag')}`}${info?.license ? ` · ${info.author}, ${info.license}` : ''}`}>
+            <ArtFrame caption={image && `${imgTitle(image, lang)}${info?.modern ? '' : ` ${t('archiveTag')}`}${info?.license ? ` · ${info.author}, ${info.license}` : info?.press ? ` · ${info.source.split(' (')[0]}` : ''}`}>
               {image && <button type="button" className={`art-image${info?.tall ? ' tall' : ''}`} onClick={() => setEnlarged(true)} aria-label={t('enlarge')} title={t('enlarge')}>
                 {info?.tall && <img className="art-backdrop" src={mgUrl(image.image_url)} alt="" />}
                 <img key={image.image_id} src={mgUrl(image.medium_url ?? image.image_url)} alt={imgTitle(image, lang)} style={{ objectPosition: info?.position, scale: info?.trim }} />
@@ -68,8 +68,6 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag' }) {
               <Sources cites={cur.cites} />
             </article>
             <div className="card-foot">
-              {image && <p className="tr-note">{tr(lang, 'archivePhotos')}. {photoCredit(image.image_id, lang)}</p>}
-              {lang !== 'vi' && <p className="tr-note">{t('translationNote')}</p>}
               <EditorialNotice zone={p.zoneId} />
               <NextStop zoneId={p.zoneId} onGo={p.onNext} />
             </div>
@@ -142,7 +140,6 @@ export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
               <Sources cites={data.citations} />
             </article>
             <div className="card-foot">
-              <p className="tr-note">{t('placeNote')}{lang !== 'vi' ? ` ${t('translationNote')}` : ''}</p>
               <EditorialNotice zone={p.zoneId} />
               <NextStop zoneId={p.zoneId} onGo={p.onNext} />
             </div>

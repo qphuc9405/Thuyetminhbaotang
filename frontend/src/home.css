@@ -43,27 +43,27 @@
 .home-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
 .home-map-shade { position: absolute; inset: 0; background: linear-gradient(180deg, var(--map-shade) 0%, transparent 22%, transparent 80%, var(--map-shade) 100%); pointer-events: none; }
 .home-map-river { position: absolute; left: 61%; top: 29%; transform: rotate(-8deg); color: var(--map-river); font: 400 calc(13 * var(--px))/1 var(--font-serif); letter-spacing: .32em; text-transform: uppercase; text-shadow: var(--text-shadow-map); pointer-events: none; }
-.home-map-bank { position: absolute; left: 2.2%; padding: 2px calc(8 * var(--px)); border-radius: var(--radius-pill); background: var(--map-chip); color: var(--year); font-size: var(--fs-small); letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
+.home-map-bank { position: absolute; left: 2.2%; padding: 2px calc(8 * var(--px)); border-radius: var(--radius-pill); background: var(--map-chip); color: var(--on-map); font-size: var(--fs-small); letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
 .home-map-bank.south { top: 9%; }
 .home-map-bank.north { top: 84%; }
 .home-map-pins { position: absolute; inset: 0; }
 .home-map-pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: calc(44 * var(--px)); height: calc(44 * var(--px)); border-radius: 50%; }
-.home-map-pin-no { position: relative; display: grid; place-items: center; width: calc(34 * var(--px)); height: calc(34 * var(--px)); border: 2px solid var(--cream); border-radius: 50%; background: var(--topbar); color: var(--cream); font: 500 calc(16 * var(--px))/1 var(--font-serif); box-shadow: 0 0 0 4px var(--pin-ring), var(--pin-shadow); transition: var(--transition); }
+.home-map-pin-no { position: relative; display: grid; place-items: center; width: calc(34 * var(--px)); height: calc(34 * var(--px)); border: 2px solid var(--cream); border-radius: 50%; background: var(--map-label-strong); color: var(--cream); font: 500 calc(16 * var(--px))/1 var(--font-serif); box-shadow: 0 0 0 4px var(--pin-ring), var(--pin-shadow); transition: var(--transition); }
 .home-map-pin-no::after { content: ""; position: absolute; inset: -9px; border: 1.5px solid var(--pin-halo); border-radius: 50%; }
 .home-map-pin:active .home-map-pin-no { background: var(--brass-active); color: var(--on-brass); }
 .home-map-pin-check { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: calc(17 * var(--px)); height: calc(17 * var(--px)); border: 1.5px solid var(--cream); border-radius: 50%; background: var(--success); color: var(--on-recording); }
 .home-map-pin-check svg { width: 10px; height: 10px; }
-.home-map-pin-label { position: absolute; left: calc(100% + 4px); padding: calc(3 * var(--px)) calc(10 * var(--px)); border-radius: var(--radius-sm); background: var(--map-label); color: var(--on-panel); font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; white-space: nowrap; box-shadow: var(--shadow-card); pointer-events: none; }
+.home-map-pin-label { position: absolute; left: calc(100% + 4px); padding: calc(3 * var(--px)) calc(10 * var(--px)); border-radius: var(--radius-sm); background: var(--map-label); color: var(--on-map); font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; white-space: nowrap; box-shadow: var(--shadow-card); pointer-events: none; }
 .home-map-pin.label-left .home-map-pin-label { left: auto; right: calc(100% + 4px); }
 /* ghim ↔ dòng lộ trình: trỏ vào một bên thì bên kia cũng sáng */
 .home-map-pin.is-linked { z-index: 2; }
-.home-map-pin.is-linked .home-map-pin-no { background: var(--brass); color: var(--on-brass); transform: scale(1.12); }
-.home-map-pin.is-linked .home-map-pin-label { background: var(--topbar); box-shadow: 0 0 0 1px var(--brass), var(--shadow-card); }
+.home-map-pin.is-linked .home-map-pin-no { background: var(--brass-bar); color: var(--on-brass); transform: scale(1.12); }
+.home-map-pin.is-linked .home-map-pin-label { background: var(--map-label-strong); box-shadow: 0 0 0 1px var(--brass), var(--shadow-card); }
 .home-route-row[data-linked]::before { background: var(--panel-row-hover); box-shadow: inset 0 0 0 1px var(--panel-row-current-ring); }
-.home-route-row[data-linked] .home-route-no { border-color: var(--brass); background: var(--brass); color: var(--on-brass); }
+.home-route-row[data-linked] .home-route-no { border-color: var(--brass-bar); background: var(--brass-bar); color: var(--on-brass); }
 .home-map-pin:focus-visible { outline-color: var(--cream); outline-offset: 0; }
 /* bám mép khung nhìn thấy, không phải mép ảnh (ảnh có thể tràn khung tới 10%) */
-.home-compass { position: absolute; top: calc((100% - 100cqh) / 2 + 14 * var(--px)); right: calc((100% - 100cqw) / 2 + 14 * var(--px)); display: grid; place-items: center; width: calc(46 * var(--px)); height: calc(46 * var(--px)); border: 1px solid var(--on-panel-line); border-radius: 50%; background: var(--map-label); }
+.home-compass { position: absolute; top: calc((100% - 100cqh) / 2 + 14 * var(--px)); right: calc((100% - 100cqw) / 2 + 14 * var(--px)); display: grid; place-items: center; width: calc(46 * var(--px)); height: calc(46 * var(--px)); border: 1px solid var(--on-map-line); border-radius: 50%; background: var(--map-label); color: var(--on-map); }
 .home-compass svg { width: 66%; height: 66%; }
 /* ảnh chụp từ bờ Bắc nhìn sang bờ Nam: hướng Bắc chỉ về phía người xem */
 .home-compass svg { transform: rotate(180deg); }
@@ -105,7 +105,7 @@
 .home-ask { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: calc(42 * var(--px)); margin: auto 0 calc(6 * var(--px)); padding: 4px 4px 4px calc(16 * var(--px)); border: 1px solid var(--tabs-line); border-radius: var(--radius-md); background: var(--tabs-bg); color: var(--on-panel-dim); font-size: var(--fs-ui); text-align: left; transition: var(--transition); }
 .home-guide-chips + .home-ask { margin-top: auto; }
 .home-ask-hint { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.home-ask-go { flex: none; display: inline-flex; align-items: center; gap: 7px; height: calc(32 * var(--px)); padding: 0 calc(16 * var(--px)); border-radius: var(--radius-sm); background: var(--brass); color: var(--on-brass); font-weight: 600; transition: var(--transition); }
+.home-ask-go { flex: none; display: inline-flex; align-items: center; gap: 7px; height: calc(32 * var(--px)); padding: 0 calc(16 * var(--px)); border-radius: var(--radius-sm); background: var(--brass-bar); color: var(--on-brass); font-weight: 600; transition: var(--transition); }
 .home-ask-go svg { width: calc(17 * var(--px)); height: calc(17 * var(--px)); }
 .home-ask:active .home-ask-go { background: var(--brass-active); }
 .home-ask.has-unread::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border: 2px solid var(--panel-bottom); border-radius: 50%; background: var(--recording); }
@@ -125,7 +125,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .home-resource:hover:not(:active) { background: var(--pill-hover); }
-  .home-map-pin:hover .home-map-pin-no { background: var(--brass); color: var(--on-brass); }
+  .home-map-pin:hover .home-map-pin-no { background: var(--brass-bar); color: var(--on-brass); }
   .home-ask:hover .home-ask-go { background: var(--brass-hover); }
   .home-ask:hover { border-color: var(--panel-chip-hover-line); }
   .home-topbar .avatar.has-detail:hover { box-shadow: none; background: var(--on-panel-hover); }
@@ -170,4 +170,20 @@
 @media (prefers-reduced-motion: reduce) {
   .home-map-camera { transition: none; }
   .home-page::after { display: none !important; }
+}
+
+/* Khung chat nằm luôn trong panel "Trợ lý thuyết minh" (máy tính): lịch sử cuộn trong panel, ô hỏi ở đáy. */
+.home-guide > .guide-chat { flex: 1 1 auto; min-height: 0; margin-top: calc(10 * var(--px)); }
+.home-guide > .guide-chat .chat-history { min-height: 0; }
+.home-guide > .guide-chat .chat-suggest .panel-chip { text-align: left; }
+
+/* cùng lưới với các khu vực: bản đồ 1.65 phần, cột phải 1 phần; hai panel bên phải chia đôi, đang trò chuyện thì trợ lý được 2/3 */
+.home-grid { grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); }
+@media (min-width: 1000px) {
+  /* danh sách hành trình giữ đủ chiều cao, trợ lý lấy phần còn lại; đang trò chuyện thì danh sách thu lại và cuộn */
+  .home-side > .panel:not(.home-guide) { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .home-side > .home-guide { flex: 1 1 0; }
+  .home-side:has(.guide-chat .chat-panel) > .panel:not(.home-guide) { max-height: 36%; }
+  .home-guide > .guide-chat:not(:has(.chat-panel)) { flex: none; margin-top: auto; }
+  .home-route .home-route-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 }

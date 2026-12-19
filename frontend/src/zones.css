@@ -52,7 +52,7 @@
 .zone-sources:not(.map-panel *) strong { font-weight: 400; }
 :is(.zone-sources:not(.map-panel *), .source-links, .editorial-notice) a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: var(--transition); }
 .card-foot { display: grid; gap: calc(12 * var(--px)); margin-top: calc(18 * var(--px)); padding-top: calc(14 * var(--px)); border-top: 1px solid var(--line); }
-.tr-note:not(.map-panel *), .panel-empty { color: var(--ink-muted); font-size: var(--fs-small); line-height: 1.5; overflow-wrap: anywhere; }
+.panel-empty { color: var(--ink-muted); font-size: var(--fs-small); line-height: 1.5; overflow-wrap: anywhere; }
 .editorial-notice { font-size: var(--fs-ui); }
 .editorial-notice summary { font-weight: 600; }
 .editorial-notice article { margin-top: calc(10 * var(--px)); }
@@ -205,3 +205,23 @@
   .museum-zone .panel-row, .museum-zone .panel-list li:last-child .panel-row { min-height: 48px; }
   .enter-room { min-height: 44px; }
 }
+
+/* ---------- bố cục cân đối cho mọi tab (bản đồ và năm khu) ----------
+   Cùng một lưới: nội dung 1.65 phần, cột phải 1 phần (không hẹp hơn 360px); các khối vuông góc, cách nhau 6–10px
+   như màn chào. Máy tính: hai panel bên phải chia đôi chiều cao; đang trò chuyện thì panel trợ lý được 2/3. */
+.zone-page, .home-page { --zone-gap: clamp(6px, .55vw, 10px); padding: var(--zone-gap); }
+:is(.zone-page, .home-page) :is(.topbar, .panel, .content-card, .art-frame, .home-frame) { border-radius: 0; }
+.zone-grid { grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); }
+.guide-stage { justify-content: center; padding-left: 0; }
+@media (min-width: 1024px) and (min-height: 641px) {
+  .zone-page .side-column > .panel:not(.guide-panel) { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
+  .zone-page .side-column > .panel:not(.guide-panel) > .panel-body { flex: 1 1 0; height: auto; min-height: 0; }
+  .zone-page .side-column > .guide-panel { flex: 1 1 0; }
+  .zone-page .side-column:has(.guide-chat .chat-panel) > .panel:not(.guide-panel) { flex-grow: .5; }
+}
+@media (max-width: 1023px) {
+  .zone-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* nhà trưng bày: thanh bước ghi tên đầy đủ của chủ đề, cho xuống dòng thay vì cắt bớt */
+.museum-zone .step { height: auto; min-height: calc(43 * var(--px)); padding-top: calc(6 * var(--px)); padding-bottom: calc(6 * var(--px)); white-space: normal; }
+.museum-zone .step strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-height: 1.3; }

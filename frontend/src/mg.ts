@@ -140,8 +140,7 @@ export function mergeCites(cs: Citation[], lang: Lang = 'vi'): { label: string; 
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 export const sup = (n: number) => String(n).split('').map(d => SUP[Number(d)]).join('');
 
-/** "¹ Tên nguồn – tr.X": không hiện nhãn [S1] hay "dòng N" (nhãn vẫn giữ trong dữ liệu để làm key / debug). */
-export function chatSourceLabel(source: ChatSource, lang: Lang, index = 1): string {
+function chatSourceParts(source: ChatSource, lang: Lang): { name: string; page: string } {
   const range = (start: number, end?: number | null) => end && start !== end ? `${start}–${end}` : String(start);
   let page = '';
   if (source.printed_page != null) {
@@ -150,15 +149,37 @@ export function chatSourceLabel(source: ChatSource, lang: Lang, index = 1): stri
   } else if (source.pdf_page != null) {
     page = `PDF ${range(source.pdf_page, source.pdf_page_end)}`;
   }
-  const name = sourceName(source.source_type, source.source_title, source.provision, lang);
+  return { name: sourceName(source.source_type, source.source_title, source.provision, lang), page };
+}
+
+/** "¹ Tên nguồn – tr.X": không hiện nhãn [S1] hay "dòng N" (nhãn vẫn giữ trong dữ liệu để làm key / debug). */
+export function chatSourceLabel(source: ChatSource, lang: Lang, index = 1): string {
+  const { name, page } = chatSourceParts(source, lang);
   return `${sup(index)} ${[name, page].filter(Boolean).join(' – ')}`;
 }
 
+/** Gộp các đoạn trích cùng một tài liệu thành một mục nguồn: "¹ Đôi bờ giới tuyến – tr.114, tr.120".
+ *  `keys` giữ mọi nhãn [S#] của nhóm để số chú thích trong câu trả lời trỏ đúng mục. */
+export function groupChatSources(sources: ChatSource[], lang: Lang): { key: string; keys: string[]; text: string }[] {
+  const groups: { name: string; keys: string[]; pages: string[] }[] = [];
+  for (const s of sources) {
+    const { name, page } = chatSourceParts(s, lang);
+    let g = groups.find(x => x.name === name);
+    if (!g) groups.push(g = { name, keys: [], pages: [] });
+    g.keys.push(s.label);
+    if (page && !g.pages.includes(page)) g.pages.push(page);
+  }
+  return groups.map((g, i) => ({ key: g.keys[0], keys: g.keys,
+    text: `${sup(i + 1)} ${[g.name, g.pages.join(', ')].filter(Boolean).join(' – ')}` }));
+}
+
 /** Nhãn trích dẫn trong thân câu trả lời: "[S2][S3]" → "²˒³" theo thứ tự danh sách nguồn; nhãn không có trong danh sách thì bỏ.
+ *  Mỗi phần tử của `labels` là một mục nguồn (một nhãn hoặc nhóm nhãn đã gộp).
  *  Chỉ đổi cách hiển thị; dữ liệu gốc (và giọng đọc, vốn tự bỏ [S…]) giữ nguyên. */
-export function inlineCites(text: string, labels: string[]): string {
+export function inlineCites(text: string, labels: (string | string[])[]): string {
+  const num = (label: string) => labels.findIndex(l => Array.isArray(l) ? l.includes(label) : l === label) + 1;
   return text.replace(/(?:\s*\[S\d+\])+/g, group => {
-    const nums = [...group.matchAll(/\[(S\d+)\]/g)].map(m => labels.indexOf(m[1]) + 1).filter(n => n > 0);
+    const nums = [...group.matchAll(/\[(S\d+)\]/g)].map(m => num(m[1])).filter(n => n > 0);
     return nums.length ? [...new Set(nums)].map(sup).join('˒') : '';
   });
 }
@@ -181,6 +202,67 @@ export async function mgChat(message: string, language: Lang, sessionId: string,
   });
   if (!r.ok) throw new Error(`${r.status}`);
   return r.json() as Promise<ChatResult>;
+}
+
+export type ChatStreamHandlers = {
+  /** Toàn bộ bản nháp hiện có (chưa kiểm nguồn, đã bỏ nhãn [S#]); gọi lại mỗi khi model viết thêm. */
+  onDraft?: (text: string) => void;
+  /** Dòng trạng thái ngắn khi backend đang tìm tư liệu (pha tool). */
+  onStatus?: (text: string) => void;
+};
+
+/** Như mgChat nhưng đọc SSE từ /api/chat/stream để hiện câu trả lời dần theo từng token.
+ *  `delta` nối thêm vào bản nháp, `reset` thay cả bản nháp; `done` mang payload chính thức giống /api/chat.
+ *  Máy chủ trả JSON thường (bản backend cũ) thì đọc như mgChat; không có endpoint stream thì gọi mgChat. */
+export async function mgChatStream(message: string, language: Lang, sessionId: string, handlers: ChatStreamHandlers = {},
+  signal?: AbortSignal, context?: VisitContext): Promise<ChatResult> {
+  const r = await fetch(`${MG}/api/chat/stream`, {
+    method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+    body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }) }),
+  });
+  if (r.status === 404) return mgChat(message, language, sessionId, signal, context);
+  if (!r.ok) throw new Error(`${r.status}`);
+  if (!r.body || !(r.headers.get('content-type') ?? '').includes('text/event-stream')) return r.json() as Promise<ChatResult>;
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '', draft = '';
+  const handle = (block: string): ChatResult | undefined => {
+    let event = 'message';
+    const data: string[] = [];
+    for (const line of block.split('\n')) {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+    }
+    if (!data.length) return undefined;
+    const value = JSON.parse(data.join('\n'));
+    if (event === 'delta') { draft += value.text ?? ''; handlers.onDraft?.(draft); }
+    else if (event === 'reset') { draft = value.text ?? ''; handlers.onDraft?.(draft); }
+    else if (event === 'status') handlers.onStatus?.(value.text ?? '');
+    else if (event === 'error') throw new Error(value.error?.code ?? 'stream_error');
+    else if (event === 'done') return value as ChatResult;
+    return undefined;
+  };
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      buffer = buffer.replace(/\r\n?/g, '\n');
+      let cut: number;
+      while ((cut = buffer.indexOf('\n\n')) >= 0) {
+        const block = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        const result = handle(block);
+        if (result) return result;
+      }
+      if (done) {
+        const result = buffer.trim() ? handle(buffer) : undefined;
+        if (result) return result;
+        throw new Error('stream_incomplete');
+      }
+    }
+  } finally {
+    reader.cancel().catch(() => undefined);
+  }
 }
 
 /** Tên ảnh theo ngôn ngữ (thiếu bản dịch thì dùng tên tiếng Việt). */

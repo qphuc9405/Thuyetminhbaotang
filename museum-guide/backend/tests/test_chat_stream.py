@@ -86,30 +86,34 @@ def test_groq_stream_sends_stream_flag_and_reports_cumulative_text_without_reaso
     service = LLMService(groq_settings(), transport=httpx.MockTransport(handler))
     result = asyncio.run(service.chat([{"role": "user", "content": "Hỏi"}], output_schema={"type": "object"},
                                       on_progress=progress.append))
-    assert seen["body"]["stream"] is True and seen["body"]["response_format"] == {"type": "json_object"}
+    # JSON mode của Groq gom cả câu trả lời thành một mẩu khi stream → stream thì không gửi response_format.
+    assert seen["body"]["stream"] is True and "response_format" not in seen["body"]
     assert progress == ['{"answer":"Cầu', '{"answer":"Cầu dài [S1].', final]
     assert result.content == final
     assert not any("suy luận" in p or "bí mật" in p for p in progress)
     assert "bí mật" not in result.content
 
 
-def test_groq_stream_retries_once_without_json_mode_after_400():
+def test_groq_stream_broken_json_is_retried_once_without_stream_in_json_mode():
     bodies = []
 
     def handler(request):
         body = json.loads(request.content)
         bodies.append(body)
-        if "response_format" in body:
-            return httpx.Response(400, json={"error": {"message": "json mode not supported with streaming"}})
-        return httpx.Response(200, content=sse_body(groq_delta('{"answer":"ok"}')).encode(),
-                              headers={"content-type": "text/event-stream"})
+        if body["stream"]:
+            return httpx.Response(200, content=sse_body(groq_delta('{"answer":"Cầu dài'), groq_delta(' [S1]')).encode(),
+                                  headers={"content-type": "text/event-stream"})
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"answer":"ok"}'}}]})
 
+    progress = []
     service = LLMService(groq_settings(), transport=httpx.MockTransport(handler))
-    result = asyncio.run(service.chat([{"role": "user", "content": "Hỏi"}], on_progress=lambda _: None))
+    result = asyncio.run(service.chat([{"role": "user", "content": "Hỏi"}], on_progress=progress.append))
     assert result.content == '{"answer":"ok"}'
-    assert len(bodies) == 2 and "response_format" in bodies[0] and "response_format" not in bodies[1]
-    assert bodies[1]["stream"] is True
-    assert "Return only valid JSON" in bodies[1]["messages"][0]["content"]  # hợp đồng JSON vẫn trong prompt
+    assert len(bodies) == 2
+    assert bodies[0]["stream"] is True and "response_format" not in bodies[0]
+    assert "Return only valid JSON" in bodies[0]["messages"][0]["content"]  # hợp đồng JSON vẫn trong prompt
+    assert bodies[1]["stream"] is False and bodies[1]["response_format"] == {"type": "json_object"}
+    assert progress == ['{"answer":"Cầu dài', '{"answer":"Cầu dài [S1]']  # lần gọi lại không đẩy bản nháp
 
 
 def test_groq_stream_error_packet_is_retried():

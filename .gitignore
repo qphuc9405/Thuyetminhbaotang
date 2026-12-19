@@ -1,23 +1,41 @@
+# ---------------------------------------------------------------- Môi trường và thư viện
 node_modules/
 .venv/
 dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---------------------------------------------------------------- Bí mật (API key, mật khẩu)
 .env
 .env.*
 !.env.example
-__pycache__/
-*.pyc
+
+# ---------------------------------------------------------------- Dữ liệu sinh ra khi chạy
 museum-guide/data/audio_cache/
-.pytest_cache/
+museum-guide/data/acceptance/
+*.log
 rag-*.log
 
 # Bản đóng gói và báo cáo kiểm tra cục bộ
-*.log
-.DS_Store
 artifacts/
 BUNDLE_ENV.example
 BUNDLE_MANIFEST.json
-museum-guide/data/acceptance/
 
-# Cấu hình Claude Code cục bộ (agents, settings, CLAUDE.md) — không đẩy lên Git
+# ---------------------------------------------------------------- Bản sao lưu, file nén, file tạm
+*.bak
+museum-guide/data/raw/*.zip
+# File nghe thử giọng đọc (TTS)
+*.wav
+# Trang xem thử giao diện tạm thời
+zz-preview-harness*
+.DS_Store
+
+# ---------------------------------------------------------------- Tài liệu có bản quyền
+# Toàn văn sách/tài liệu gốc: giữ trên máy hoặc ổ chung của nhóm, không đăng công khai.
+museum-guide/research_sources/**/originals/*.pdf
+
+# ---------------------------------------------------------------- Cấu hình Claude Code cục bộ
+# (agents, settings, CLAUDE.md) — không đẩy lên Git
 .claude/
 CLAUDE.md

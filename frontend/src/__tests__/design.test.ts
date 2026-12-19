@@ -52,7 +52,7 @@ describe('Chuỗi hiển thị', () => {
     for (const key of KEYS) for (const { id } of LANGS) {
       const text = tr(id, key);
       expect(text.includes('...'), `${key}.${id}`).toBe(false);
-      if (key !== 'translationNote') expect(text, `${key}.${id}`).not.toBe('');
+      expect(text, `${key}.${id}`).not.toBe('');
     }
     for (const texts of [...Object.values(ZONE_TEXT).map(z => z.title), ...Object.values(ZONE_SHORT)]) for (const { id } of LANGS) expect(texts[id]).toBeTruthy();
   });

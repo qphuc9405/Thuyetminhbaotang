@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, ChevronDown, Copy, Languages, Maximize, Minimize, MoreHorizontal, Share2, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { Check, ChevronDown, Copy, Languages, Maximize, Minimize, MoreHorizontal, Share2, Speech, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { setMuted } from './audio';
 import { LANGS, useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
@@ -13,13 +13,16 @@ type Props = {
   onShare: () => void;
   onCopy: () => void;
   onLanguage: (lang: Lang) => void;
+  /** Tự đọc câu trả lời của trợ lý (không truyền thì không hiện nút). */
+  autoRead?: boolean;
+  onAutoRead?: () => void;
   /** Trong các khu vực: avatar mở bảng tài khoản và đồng hồ lượt (bản đồ có thẻ tài khoản riêng). */
   showAccount?: boolean;
   /** Bản đồ tổng quan: avatar kèm tên tài khoản và trạng thái lượt. */
   accountDetail?: boolean;
 };
 
-export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, showAccount = false, accountDetail = false }: Props) {
+export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen, onShare, onCopy, onLanguage, autoRead = false, onAutoRead, showAccount = false, accountDetail = false }: Props) {
   const lang = useLang();
   const t = useT();
   const { muted } = useAudio();
@@ -80,6 +83,9 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
   return (
     <div className="visit-tools" ref={root}>
       <div className="visit-toolbar" role="group" aria-label={t('tools')}>
+        {onAutoRead && <button type="button" data-secondary="" className="toolbar-autoread" onClick={onAutoRead} aria-pressed={autoRead} data-state={autoRead ? 'on' : 'off'} aria-label={t('autoRead')} title={t('autoRead')}>
+          <Speech /><span>{t('autoRead')}</span>
+        </button>}
         <button type="button" data-secondary="" onClick={() => setMuted(!muted)} aria-pressed={!muted} data-state={muted ? 'off' : 'on'} aria-label={sound} title={sound}>
           {muted ? <VolumeX /> : <Volume2 />}<span>{sound}</span>
         </button>
@@ -116,6 +122,9 @@ export default function VisitToolbar({ fullscreen, sharing, copied, onFullscreen
         </div>
       )}
       <div id={moreId} ref={moreMenu} className="toolbar-more-menu" role="menu" aria-label={t('moreTools')} hidden={open !== 'more'} onKeyDown={menuKeys}>
+        {onAutoRead && <button type="button" role="menuitemcheckbox" data-dup="" aria-checked={autoRead} tabIndex={-1} onClick={() => { close(); onAutoRead(); }}>
+          <Speech aria-hidden="true" /><span>{t('autoRead')}</span>
+        </button>}
         <button type="button" role="menuitemcheckbox" data-dup="" aria-checked={!muted} tabIndex={-1} onClick={() => { close(); setMuted(!muted); }}>
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}<span>{sound}</span>
         </button>

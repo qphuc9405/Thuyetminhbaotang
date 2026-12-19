@@ -118,7 +118,9 @@ details > summary { font-size: var(--fs-ui); font-weight: 600; text-underline-of
 .camera-guide { position: absolute; inset: 20%; border: 2px solid var(--cream); border-radius: var(--radius-md); }
 
 /* đăng nhập, đăng ký */
-.auth-scene { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 17px; width: 100%; max-width: 1360px; min-height: 100dvh; margin: 0 auto; padding: 17px var(--gutter); }
+/* Đăng nhập / đăng ký: phủ hết màn hình, hai khối vuông góc, khoảng cách hẹp như màn chào. */
+.auth-scene { --auth-gap: clamp(6px, .55vw, 10px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--auth-gap); width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: var(--auth-gap); }
+.auth-scene > :is(.auth-story, .auth-form-side) { border-radius: 0; }
 .auth-story { display: flex; flex-direction: column; align-items: start; padding: 22px 28px 28px; }
 .auth-story .eyebrow { margin-top: auto; color: var(--year); }
 .auth-story h1 { margin-top: 10px; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.3; }
@@ -215,7 +217,7 @@ details > summary { font-size: var(--fs-ui); font-weight: 600; text-underline-of
   .museum-entry-loading button:hover { background: var(--brass-hover); box-shadow: var(--shadow-hover); }
   .current-visit a:hover, details > summary:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   :is(.auth-admin-link, .auth-switch a, .qr-download):hover { text-decoration-thickness: 2px !important; }
-  :is(.workspace-header, .auth-story) .topbar-logo:hover { color: var(--brass-hover); }
+  :is(.workspace-header, .auth-story) .topbar-logo:hover { color: var(--brass); }
 }
 :is(.workspace-header, .auth-story) .topbar-logo { transition: var(--transition); }
 
@@ -243,7 +245,7 @@ details > summary { font-size: var(--fs-ui); font-weight: 600; text-underline-of
   .metric { gap: 10px; padding: 12px; }
   .current-visit { flex-direction: column; align-items: stretch; }
   .user-create { grid-template-columns: minmax(0, 1fr); }
-  .auth-scene { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 8px 12px 20px; }
+  .auth-scene { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .auth-story { padding: 14px 16px 18px; }
   .auth-story .topbar-logo { display: block; font-size: 15px; }
   .auth-story .eyebrow { margin-top: 18px; }

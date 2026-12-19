@@ -56,6 +56,27 @@ describe('placeLabels (P1.1)', () => {
   });
 });
 
+describe('groupChatSources', () => {
+  it('gộp các đoạn trích cùng tài liệu thành một mục, số chú thích trỏ đúng mục', async () => {
+    const { groupChatSources, inlineCites } = await import('../mg');
+    const base = { source_type: 'SECONDARY_ARTICLE', printed_page: null, printed_page_end: null, provision: null };
+    const srcs = [
+      { ...base, label: 'S1', source_title: 'Những màn chọi cờ, đấu loa' },
+      { ...base, label: 'S2', source_title: 'Hệ thống loa phóng thanh' },
+      { ...base, label: 'S3', source_title: 'Những màn chọi cờ, đấu loa' },
+      { ...base, label: 'S4', source_title: 'Di tích Đôi bờ Hiền Lương' },
+      { ...base, label: 'S5', source_title: 'Những màn chọi cờ, đấu loa' },
+      { ...base, label: 'S6', source_title: 'Di tích Đôi bờ Hiền Lương' },
+    ];
+    const g = groupChatSources(srcs, 'vi');
+    expect(g.map(x => x.text)).toEqual(['¹ Những màn chọi cờ, đấu loa', '² Hệ thống loa phóng thanh', '³ Di tích Đôi bờ Hiền Lương']);
+    expect(inlineCites('A [S5]. B [S2][S6][S4].', g.map(x => x.keys))).toBe('A¹. B²˒³.');
+    const book = { ...base, source_type: 'BOOK', source_title: 'Đôi bờ giới tuyến', label: 'S1', printed_page: 114, printed_page_end: 115 };
+    expect(groupChatSources([book, { ...book, label: 'S2', printed_page: 120, printed_page_end: null }], 'vi')[0].text)
+      .toBe('¹ Đôi bờ giới tuyến – tr.114–115, tr.120');
+  });
+});
+
 describe('inlineCites', () => {
   it('đổi [S2][S3] trong câu trả lời thành số mũ theo danh sách nguồn, bỏ nhãn lạ', async () => {
     const { inlineCites } = await import('../mg');

@@ -2,6 +2,7 @@
 // Giọng từ backend, với giọng cục bộ của trình duyệt khi ngôn ngữ còn khả dụng.
 // stopAll() được gọi ở MỌI lối thoát khu vực (về bản đồ, đổi khu, Back của trình duyệt, đóng tab).
 import { MG } from './mg';
+import { spellUnitsVi } from './speechText';
 import { LANGS, type Lang } from './i18n';
 
 export type Engine = 'local' | 'eleven' | 'browser' | 'file';
@@ -110,7 +111,7 @@ function speakBrowser(my: number, key: string, text: string, lang: Lang) {
   if (!voice) { set({ status: 'idle', key, engine: null, fallback: false, ttsError: state.ttsError ?? 'tts_network_error' }); return; }
   const paused = muted || state.status === 'paused';
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(lang === 'vi' ? spellUnitsVi(text) : text);
   u.lang = voice.lang;
   u.voice = voice;
   u.rate = 0.95;

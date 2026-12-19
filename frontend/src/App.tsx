@@ -7,8 +7,8 @@ import { MapCamera } from './MapCamera';
 import { useZoneNavigation } from './useZoneNavigation';
 import { isSmallTalk, remainingQuestions, suggestedQuestions } from './suggestedQuestions';
 import { PlaceView, StoryZoneView } from './Zones';
-import ChatDock, { type Talk } from './ChatDock';
-import { AssistantContext, AssistantLauncher, chatScope, type AssistantApi, type ChatCfg } from './Assistant';
+import ChatDock, { type ChatDraft, type Talk } from './ChatDock';
+import { AssistantContext, AssistantLauncher, InlineChatContext, chatScope, type AssistantApi, type ChatCfg } from './Assistant';
 import { AutoPlayContext, useAudio } from './Narration';
 import { Modal, PhotosModal, StoriesModal } from './common';
 import VisitToolbar from './VisitToolbar';
@@ -17,9 +17,12 @@ import { portalLabels } from './VisitPortal';
 import { go } from './navigation';
 import { portal } from './visitPortalApi';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
-import { chatSourceLabel, cleanExcerpt, isDebug, mgChat } from './mg';
+import { cleanExcerpt, groupChatSources, isDebug, mgChatStream } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
+const INLINE_CHAT_QUERY = '(min-width: 1024px)';
+/** Bật chat (mở, gõ, nói, gửi câu hỏi): dừng mọi giọng đang đọc để khách tập trung vào cuộc trò chuyện. */
+const stopNarration = () => { const { status } = getAudio(); if (status === 'playing' || status === 'loading' || status === 'paused') stopAll(); };
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
 const homeAudioSource = '/audio/home-introduction.mp3';
 type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | Zone | null;
@@ -100,6 +103,15 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   const [sharing, setSharing] = useState(false);
   const [talks, setTalks] = useState<Talk[]>([]);
   const [chatBusy, setChatBusy] = useState(false);
+  // Bản nháp đang stream (chưa kiểm nguồn): gộp cập nhật theo khung hình để không render lại App sau mỗi token.
+  const [chatDraft, setChatDraft] = useState<ChatDraft | null>(null);
+  const draftRef = useRef<ChatDraft | null>(null);
+  const draftFrame = useRef(0);
+  const pushDraft = useCallback((next: ChatDraft | null) => {
+    draftRef.current = next;
+    if (next === null) { cancelAnimationFrame(draftFrame.current); draftFrame.current = 0; setChatDraft(null); return; }
+    if (!draftFrame.current) draftFrame.current = requestAnimationFrame(() => { draftFrame.current = 0; setChatDraft(draftRef.current); });
+  }, []);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
   const [chatOpen, setChatOpen] = useState(false);
@@ -132,6 +144,25 @@ export default function App({ initialVisited = [], onZoneVisited }: {
       setNotice(tr(langRef.current, 'progressFail'));
     });
   }, [active?.id, onZoneVisited]);
+  // Máy tính (≥1024px): khung chat nằm luôn trong panel trợ lý của bản đồ và của từng khu vực, không mở hộp thoại.
+  const [wide, setWide] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia(INLINE_CHAT_QUERY).matches);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(INLINE_CHAT_QUERY);
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+  const inlineChat = wide;
+  const inlineChatRef = useRef(false);
+  inlineChatRef.current = inlineChat;
+  useEffect(() => { if (inlineChat) setChatOpen(false); }, [inlineChat]);
+  /** Mở khung chat: máy tính chỉ đưa con trỏ vào ô hỏi trong panel; màn hẹp mở hộp thoại. */
+  const showChat = useCallback((focus = false) => {
+    if (!inlineChatRef.current) { setChatOpen(true); return; }
+    if (focus) requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.guide-chat .chat-form input')?.focus());
+  }, []);
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang; }, [lang]);
 
@@ -141,7 +172,8 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     chatRequest.current = null;
     if (getAudio().key?.startsWith('chat:')) stopAll();
     setChatBusy(false);
-  }, []);
+    pushDraft(null);
+  }, [pushDraft]);
 
   const resetChat = useCallback(() => {
     abortChat();
@@ -180,14 +212,14 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   /** Hàm mới nhất cho ô hỏi ở panel người hướng dẫn (send/speechInput đổi theo mỗi lần render). */
   const dockActions = useRef({ ask: (_: string) => {}, listen: () => {} });
   const assistant = useMemo<AssistantApi>(() => ({
-    ask: question => { setUnread(false); setChatOpen(true); dockActions.current.ask(question); },
-    listen: voiceReady ? () => { setUnread(false); setChatOpen(true); dockActions.current.listen(); } : undefined,
+    ask: question => { stopNarration(); setUnread(false); showChat(); dockActions.current.ask(question); },
+    listen: voiceReady ? () => { stopNarration(); setUnread(false); showChat(); dockActions.current.listen(); } : undefined,
     register: cfg => {
       setChatCfg(cfg);
       changeChatScope(chatScope(cfg.context), placeName(cfg, langRef.current) || tr(langRef.current, 'wholeSite'));
     },
-    open: () => { setUnread(false); setChatOpen(true); },
-  }), [changeChatScope, placeName, voiceReady]);
+    open: () => { stopNarration(); setUnread(false); showChat(true); },
+  }), [changeChatScope, placeName, voiceReady, showChat]);
   /** P2.3: 👍/👎 cho một câu trả lời (gửi kèm câu hỏi, ngữ cảnh và phiên lúc trả lời). */
   const giveFeedback = (k: number, vote: 'up' | 'down') => {
     const talk = talks[k];
@@ -281,7 +313,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
         { role: 'assistant', text: tr(lang, 'smallTalkReply'), language: lang, followUps: nextQuestions(cur, 3) }]);
       return;
     }
-    if (getAudio().key?.startsWith('chat:')) stopAll(); // câu hỏi mới: dừng đọc câu trả lời trước
+    stopNarration(); // câu hỏi mới: dừng thuyết minh và giọng đọc câu trả lời trước
     stopListening();
     setTalks(cur => [...cur, { role: 'user', text: clean }]);
     setQuery('');
@@ -289,7 +321,12 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     const controller = new AbortController();
     chatRequest.current = controller;
     try {
-      const result = await mgChat(clean, lang, chatSession.current.id, controller.signal, context);
+      const draftOf = (patch: Partial<ChatDraft>) => {
+        if (!controller.signal.aborted) pushDraft({ text: '', ...draftRef.current, ...patch });
+      };
+      const result = await mgChatStream(clean, lang, chatSession.current.id, {
+        onDraft: text => draftOf({ text }), onStatus: status => draftOf({ status }),
+      }, controller.signal, context);
       if (controller.signal.aborted) return;
       // P2.2: LLM bận → câu thân thiện + nút "Thử lại" thay cho thông báo kỹ thuật của backend (dữ liệu nguồn giữ nguyên)
       const fallback = result.mode === 'extractive_fallback';
@@ -297,17 +334,17 @@ export default function App({ initialVisited = [], onZoneVisited }: {
         role: 'assistant', text: fallback ? tr(lang, 'assistantBusy') : result.answer, language: lang, insufficient: result.insufficient_evidence,
         retry: fallback ? clean : undefined, mode: result.mode, session: chatSession.current.id, context,
         followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
-        sources: result.sources.map((source, i) => ({ key: source.label, text: chatSourceLabel(source, lang, i + 1) })),
+        sources: groupChatSources(result.sources, lang),
         images: result.images,
         excerpts: result.mode === 'extractive_fallback'
           ? result.sources.flatMap(s => s.content ? [`${isDebug() ? `[${s.label}] ` : ''}${cleanExcerpt(s.content)}`] : []) : undefined,
       }]);
-      if (!chatOpenRef.current) setUnread(true);
+      if (!chatOpenRef.current && !inlineChatRef.current) setUnread(true);
     } catch {
       if (controller.signal.aborted) return;
       setTalks(cur => [...cur, { role: 'assistant', text: tr(lang, 'chatError'), error: true }]);
     } finally {
-      if (chatRequest.current === controller) { chatRequest.current = null; setChatBusy(false); }
+      if (chatRequest.current === controller) { chatRequest.current = null; setChatBusy(false); pushDraft(null); }
     }
   };
 
@@ -379,19 +416,22 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   }, [active, assistant, lang]);
 
 
-  const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied}
+  const tools = <VisitToolbar fullscreen={fullscreen} sharing={sharing} copied={copied} autoRead={autoRead} onAutoRead={toggleAutoRead}
     onFullscreen={toggleFullscreen} onShare={share} onCopy={copy} onLanguage={setLang} showAccount accountDetail={!active} />;
 
   const toast = notice && <div className="visit-notice" key={notice}><span role="status">{notice}</span><button type="button" className="visit-icon" onClick={() => setNotice('')} aria-label={t('close')}><X /></button></div>;
   const zt = (id: ZoneId) => ZONE_TEXT[id];
+  const dock = (className: string) => (
+    <ChatDock talks={talks} busy={chatBusy} draft={chatDraft} query={query} setQuery={setQuery} onSend={q => void send(q)} onMic={SpeechCtor ? () => speechInput() : undefined}
+      listening={listening} micNote={micNote} onFeedback={giveFeedback}
+      onClear={resetChat} scope={chatScope(chatCfg.context)}
+      suggestions={chatCfg.suggestions} placeholder={chatCfg.placeholder || t('askPlaceholder')} className={className} onActivate={stopNarration} />
+  );
   const chatDrawer = chatOpen && (
     <Modal title={t('mapAssistant')} icon={<MessageCircle />} onClose={closeChat} className="chat-drawer">
       {toast}
       {qrListen && active && <button type="button" className="qr-listen" onClick={listenFromQr}><Volume2 aria-hidden="true" />{t('listenNarration')}</button>}
-      <ChatDock talks={talks} busy={chatBusy} query={query} setQuery={setQuery} onSend={q => void send(q)} onMic={SpeechCtor ? () => speechInput() : undefined}
-        listening={listening} micNote={micNote} autoRead={autoRead} onAutoRead={toggleAutoRead} onFeedback={giveFeedback}
-        onClear={resetChat} scope={chatScope(chatCfg.context)} chip={placeName(chatCfg, lang) || undefined}
-        suggestions={chatCfg.suggestions} placeholder={chatCfg.placeholder || t('askPlaceholder')} className="home-chat" />
+      {dock('home-chat')}
     </Modal>
   );
   const launcher = <AssistantLauncher onOpen={assistant.open} unread={unread} onMap={!active}
@@ -488,14 +528,16 @@ export default function App({ initialVisited = [], onZoneVisited }: {
             </section>
             <section className="panel home-guide" aria-labelledby="home-guide-title">
               <h2 className="panel-title" id="home-guide-title">{t('guidePanelTitle')}</h2>
-              <p className="home-guide-message"><span className="home-guide-face" aria-hidden="true"><Sparkles /></span><span>{guideText}</span></p>
-              <div className="home-guide-chips" role="group" aria-label={t('suggestions')}>
+              {!(inlineChat && (talks.length || chatBusy)) && <p className="home-guide-message"><span className="home-guide-face" aria-hidden="true"><Sparkles /></span><span>{guideText}</span></p>}
+              {!(inlineChat && (talks.length || chatBusy)) && <div className="home-guide-chips" role="group" aria-label={t('suggestions')}>
                 {suggestedQuestions.home[lang].map(q => <button key={q} type="button" className="panel-chip" onClick={() => assistant.ask(q)}>{q}</button>)}
-              </div>
-              <button type="button" className={`home-ask${unread ? ' has-unread' : ''}`} onClick={assistant.open} aria-haspopup="dialog">
-                <span className="home-ask-hint">{t('askPlaceholder')}</span>
-                <span className="home-ask-go"><MessageCircle aria-hidden="true" />{t('askAssistant')}</span>
-              </button>
+              </div>}
+              {inlineChat ? dock('home-chat guide-chat') : <>
+                <button type="button" className={`home-ask${unread ? ' has-unread' : ''}`} onClick={assistant.open} aria-haspopup="dialog">
+                  <span className="home-ask-hint">{t('askPlaceholder')}</span>
+                  <span className="home-ask-go"><MessageCircle aria-hidden="true" />{t('askAssistant')}</span>
+                </button>
+              </>}
             </section>
           </aside>
         </div>
@@ -545,7 +587,7 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   return (
     <LangContext.Provider value={lang}>
       <AssistantContext.Provider value={assistant}><AutoPlayContext.Provider value={!holdAutoPlay}>
-        {page}{active && !chatOpen && toast}{launcher}{chatDrawer}
+        <InlineChatContext.Provider value={inlineChat && active ? dock('guide-chat') : null}>{page}</InlineChatContext.Provider>{active && !chatOpen && toast}{launcher}{chatDrawer}
         {askLang && <LanguageDialog current={lang} onPick={pickFirstLang} />}
       </AutoPlayContext.Provider></AssistantContext.Provider>
     </LangContext.Provider>

@@ -29,7 +29,7 @@ function PlaceQrSheet() {
     const base = zones.map(z => ({ path: z.href, name: ZONE_TEXT[z.id].title.vi, group: 'Khu vực' }));
     setRows(base);
     mgGet<MuseumZone>('/api/zones/museum').then(m => setRows([...base, ...m.topics.topics.flatMap(topic =>
-      topic.items.map(item => ({ path: `#museum/${topic.id}/${item.id}`, name: item.label.vi, group: `Chủ đề ${topic.no}: ${topic.short.vi}` })))]
+      topic.items.map(item => ({ path: `#museum/${topic.id}/${item.id}`, name: item.label.vi, group: topic.title.vi })))]
       .filter(r => QR_PATH.test(r.path))), err => { setLoaded(false); setError(`Không tải được danh sách hiện vật (${(err as Error).message}).`); });
   }, [open, loaded]);
   const print = () => {

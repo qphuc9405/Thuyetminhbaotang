@@ -213,7 +213,6 @@ export function StoriesModal({ onClose, voice, onMap }: { onClose: () => void; v
           <div className="exhibit-text">{(pick(cur.body, lang) ?? []).map((p, i) => <p key={i}>{p}</p>)}</div>
           {!!cur.images?.length && <PhotoGrid images={cur.images} className="small" />}
           <Sources cites={cur.citations} />
-          {lang !== 'vi' && <p className="tr-note">{t('translationNote')}</p>}
           <NarrationBar id={`story-${cur.id}`} text={`${pick(cur.title, lang)}. ${(pick(cur.body, lang) ?? []).join(' ')}`} voiceId={voice} />
         </article>
       )}

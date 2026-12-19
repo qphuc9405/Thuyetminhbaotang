@@ -468,3 +468,28 @@ def test_health_reports_azure(settings):
     with TestClient(create_app(azure_settings(settings))) as c:
         tts = c.get("/api/health").json()["tts"]
     assert tts["provider"] == "azure" and tts["model"] == "azure-speech" and tts["configured"] is True
+
+
+def test_narration_reads_unit_symbols_as_words(client, monkeypatch):
+    """Văn bản gửi tới giọng đọc tiếng Việt đã đổi m, m², % thành chữ; tiếng Anh giữ nguyên."""
+    import io
+    import wave
+    from app.services.tts_service import Voice
+
+    tts = client.app.state.tts
+    spoken = []
+    monkeypatch.setattr(tts, "resolve_voice", lambda language, voice_id, provider=None: Voice("piper", "piper-onnx", "vi_VN-test", "r-units"))
+
+    async def synthesize(text, language, voice_id=None, *, voice=None, pcm=False):
+        spoken.append(text)
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setparams((1, 2, 22050, 0, "NONE", "not compressed")); w.writeframes(b"\0\0" * 50)
+        return out.getvalue()
+
+    monkeypatch.setattr(tts, "synthesize", synthesize)
+    assert gen(client, "Cột cờ cao 32 m, lá cờ rộng 108 m², chiếm 19,5%.").status_code == 200
+    assert " ".join(spoken) == "Cột cờ cao 32 mét, lá cờ rộng 108 mét vuông, chiếm 19,5 phần trăm."
+    spoken.clear()
+    assert gen(client, "The flagpole is 32 m tall.", lang="en").status_code == 200
+    assert " ".join(spoken) == "The flagpole is 32 m tall."

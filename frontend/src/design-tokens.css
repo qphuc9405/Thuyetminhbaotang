@@ -1,106 +1,109 @@
-/* Hệ thiết kế "Vĩ tuyến 17 · Di sản số": nền xám giấy, panel xanh rêu dịu, nhấn đồng; bo góc nhỏ, đồng đều (thẻ 12 → khối trong 8 → ảnh, nhãn 6).
+/* Hệ thiết kế "Vĩ tuyến 17 · Di sản số" (soft light, gợi tư liệu lịch sử): nền giấy dó ngà, panel kaki giấy cũ, chữ nâu mực sepia, nhấn đồng thau; bo góc nhỏ, đồng đều (thẻ 12 → khối trong 8 → ảnh, nhãn 6).
    Mọi màu, bo góc, bóng và font của giao diện khai báo ở đây; CSS component chỉ dùng biến.
    Hộp thoại mở từ bản đồ (map.css) còn giữ bảng màu riêng. */
 :root {
-  /* nền và mặt sáng */
-  --bg-page: #d8d4cb;
-  --surface: #f6f4ef;
-  --surface-sunken: #e9e6df;
-  --surface-sunken-line: #d3cec3;
-  --surface-raised: #f3f3f2;
-  --surface-line: #dcd8cf;
-  --label-chip: #c2c4c7;
-  --on-label-chip: #3a4742;
-  --pill: #dcdedf;
-  --pill-line: #c4c6c7;
-  --pill-hover: #d2d5d6;
-  --pill-hover-line: #aeb1b2;
-  --pill-active: #c8cbcc;
-  --line: #d0d0ce;
+  /* nền và mặt sáng: giấy dó ngà, vân sepia nhạt */
+  --bg-page: #e7dfcf;
+  --surface: #faf6ee;
+  --surface-sunken: #f1ebde;
+  --surface-sunken-line: #ddd3c0;
+  --surface-raised: #fcf9f3;
+  --surface-line: #e1d7c4;
+  --label-chip: #e7dcc4;
+  --on-label-chip: #5b4426;
+  --pill: #efe7d6;
+  --pill-line: #dacdb3;
+  --pill-hover: #e9dfca;
+  --pill-hover-line: #c9b896;
+  --pill-active: #e2d5ba;
+  --line: #e0d6c3;
 
-  /* mặt tối */
-  --topbar: #0c282c;
-  --panel-top: #2d4845;
-  --panel-bottom: #2a4441;
+  /* mặt panel: kaki giấy cũ, cùng họ màu với nền (trước đây là xanh rêu tối) */
+  --topbar: #ebe2cf;
+  --panel-top: #f3ecdd;
+  --panel-bottom: #eee5d3;
   --panel: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
-  --panel-guide: #2b4643;
-  --panel-guide-line: #43605d;
-  --panel-row: #284240;
-  --panel-row-hover: #2b4643;
-  --panel-row-active: #2d4845;
-  --panel-line: #f3ead612;
-  --panel-row-current-ring: #d6a95566;
-  --panel-edge: #ffffff0f;
-  --tabs-bg: #253e3b;
-  --tabs-line: #45625f;
-  --panel-chip: #2b4643;
-  --panel-chip-line: #5e7c78;
-  --panel-chip-hover: #2f4b48;
-  --panel-chip-hover-line: #7d9a96;
-  --panel-chip-active: #33504d;
-  --panel-star: #5e7c78;
-  --send-hover: #284240;
-  --photo-well: #071d20;
+  --panel-guide: #efe7d6;
+  --panel-guide-line: #ddd0b6;
+  --panel-row: #f7f2e7;
+  --panel-row-hover: #f1e9d8;
+  --panel-row-active: #ebe1cc;
+  --panel-line: #5b442617;
+  --panel-row-current-ring: #9c6d2a59;
+  --panel-edge: #8b6b3d24;
+  --tabs-bg: #e9dfca;
+  --tabs-line: #d8c9ab;
+  --panel-chip: #f7f1e4;
+  --panel-chip-line: #d7c7a7;
+  --panel-chip-hover: #f1e8d5;
+  --panel-chip-hover-line: #bea984;
+  --panel-chip-active: #eadfc6;
+  --panel-star: #dccba7;
+  --send-hover: #f3ead8;
+  --photo-well: #d9cfbb;
 
-  /* chữ */
-  --ink: #14302b;
-  --ink-muted: #4d5a53;
-  --on-panel: #f3ead6;
-  --on-panel-faint: #f3ead614;
-  --on-panel-soft: #f3ead620;
-  --on-panel-hover: #f3ead624;
-  --on-panel-active: #f3ead638;
-  --on-panel-line: #f3ead655;
-  --on-panel-line-hover: #f3ead6aa;
-  --back-hover: #f3ead61a;
-  --back-active: #f3ead629;
-  --year: #c9b98f;
+  /* chữ: nâu mực sepia */
+  --ink: #2e2316;
+  --ink-muted: #66553f;
+  --on-panel: #2e2316;
+  --on-panel-faint: #5b44260f;
+  --on-panel-soft: #5b442619;
+  --on-panel-hover: #5b44261f;
+  --on-panel-active: #5b44262e;
+  --on-panel-line: #5b442647;
+  --on-panel-line-hover: #5b442699;
+  --back-hover: #5b442614;
+  --back-active: #5b442624;
+  --year: #74521f;
 
-  /* đồng */
-  --brass: #d6a955;
-  --brass-bar: #cd9849;
-  --brass-tab: #d8a352;
-  --brass-input: #d8a14f;
-  --brass-hover: #e2b462;
-  --brass-active: #c08b3e;
-  --cream: #f5e6bd;
-  --cream-hover: #fff1cc;
-  --cream-ring: #f5e6bd66;
-  --cream-soft: #f5e6bd33;
-  --cream-pressed: #f5e6bd4d;
-  --play-icon: #8a6420;
-  --wave: #f6d588;
-  --on-brass: #3d2b0c;
-  --on-brass-soft: #3d2b0c1a;
-  --on-brass-line: #3d2b0c4d;
+  /* đồng thau: --brass là màu chữ/biểu tượng nhấn (đủ tối trên giấy); các mặt tô vàng dùng --brass-bar/-tab/-input */
+  --brass: #7f5217;
+  --brass-bar: #d9b26c;
+  --brass-tab: #dfbb78;
+  --brass-input: #e6c88d;
+  --brass-hover: #e7c584;
+  --brass-active: #cfa25a;
+  --cream: #f4e5c2;
+  --cream-hover: #f8edd4;
+  --cream-ring: #9c6d2a4d;
+  --cream-soft: #f4e5c266;
+  --cream-pressed: #ebd8aa;
+  --play-icon: #7a5216;
+  --wave: #f7e3b4;
+  --on-brass: #33240d;
+  --on-brass-soft: #33240d1a;
+  --on-brass-line: #33240d4d;
 
   /* trạng thái */
   --danger: #8f3327;
-  --danger-bg: #f3dfda;
+  --danger-bg: #f4e0da;
   --danger-line: #d9aca3;
-  --danger-panel: #4a2420;
-  --success: #24553a;
-  --success-bg: #d9e6db;
-  --success-line: #afc8b4;
+  --danger-panel: #f3dcd5;
+  --success: #2f5a36;
+  --success-bg: #e1e9d7;
+  --success-line: #b7c9a8;
   --warn: #66490f;
-  --warn-bg: #f1e3c2;
+  --warn-bg: #f3e6c6;
   --warn-line: #d8c08a;
-  --recording: #b23a2c;
+  --recording: #a8392b;
   --on-recording: #ffffff;
 
-  /* lớp phủ trên ảnh flycam của bản đồ */
-  --map-label: #0c282cde;
-  --map-chip: #0c282ca6;
-  --map-shade: #0c282c59;
-  --map-river: #f5e6bdd9;
-  --pin-halo: #f5e6bd8c;
-  --pin-ring: #0c282c4d;
-  --pin-shadow: 0 4px 12px #00000059;
+  /* lớp phủ trên ảnh flycam của bản đồ: nâu mực trong suốt, chữ ngà */
+  --map-label: #2e2316d9;
+  --map-label-strong: #2e2316;
+  --map-chip: #2e2316a6;
+  --map-shade: #2e231647;
+  --map-river: #f4e5c2d9;
+  --on-map: #f7efdd;
+  --on-map-line: #f7efdd66;
+  --pin-halo: #f4e5c28c;
+  --pin-ring: #2e23164d;
+  --pin-shadow: 0 4px 12px #2e231659;
   --text-shadow-map: 0 1px 6px #00000099;
-  --meter-track: #24553a33;
-  --on-panel-dim: #f3ead6b8;
+  --meter-track: #2f5a3626;
+  --on-panel-dim: #2e2316b3;
 
-  --backdrop: #0c282cb3;
+  --backdrop: #2e231680;
   --focus-ring: var(--ink);
 
   --radius-xl: 12px;
@@ -109,9 +112,9 @@
   --radius-row: 8px;
   --radius-sm: 6px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 2px #0000000d, 0 10px 28px -14px #0000002e;
-  --shadow-hover: 0 3px 8px #0000001f;
-  --shadow-float: 0 6px 20px #00000033;
+  --shadow-card: 0 1px 2px #5b44260d, 0 10px 26px -16px #5b442640;
+  --shadow-hover: 0 3px 8px #5b442624;
+  --shadow-float: 0 6px 20px #5b442633;
 
   /* vân giấy: nhiễu mịn quanh màu nền, không thêm file ảnh */
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72 .6' numOctaves='3' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.1 0 0 0 .25 1.1 0 0 0 .25 1.1 0 0 0 .25 0 0 0 0 .14'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");

@@ -81,7 +81,9 @@ def credit(entry: dict) -> str:
 
 def row_for(entry: dict, rel_path: str, sha: str, width: int, height: int) -> dict:
     t = entry["title"]
-    caption = f"Ảnh minh hoạ, không phải hiện vật của nhà trưng bày. {credit(entry)}. {entry['page_url']}"
+    in_museum = bool(entry.get("in_museum"))  # ảnh báo chí chụp ngay trong Nhà trưng bày, không phải ảnh minh hoạ
+    lead = "Ảnh chụp tại Nhà trưng bày Vĩ tuyến 17." if in_museum else "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày."
+    caption = f"{lead} {credit(entry)}. {entry['page_url']}"
     keywords = entry.get("keywords", [])
     return {
         "image_id": entry["image_id"], "kind": "contemporary_photo" if entry.get("modern") else "archive_photo",
@@ -94,17 +96,18 @@ def row_for(entry: dict, rel_path: str, sha: str, width: int, height: int) -> di
         "estimated_date": "Chưa xác định", "main_objects": json.dumps(keywords, ensure_ascii=False),
         "visible_text": json.dumps([], ensure_ascii=False),
         "people_description": "Không xác định danh tính.",
-        "historical_significance": "Ảnh minh hoạ cho thẻ hiện vật chưa có ảnh; xem nguồn kèm theo.",
+        "historical_significance": ("Ảnh chụp nội dung đang trưng bày; xem nguồn kèm theo." if in_museum
+                                    else "Ảnh minh hoạ cho thẻ hiện vật chưa có ảnh; xem nguồn kèm theo."),
         "related_events": "[]", "related_book_topics": "[]", "related_book_pages": "[]",
         "keywords": json.dumps(keywords, ensure_ascii=False),
         "source": f"{entry['publisher']}; {entry['page_url']}" + (f"; tác giả {entry['author']}" if entry.get("author") else ""),
         "watermarks": json.dumps(entry.get("watermarks", []), ensure_ascii=False),
         "rights_status": entry.get("license") or "Bản quyền của báo, dùng cho học tập, có ghi nguồn",
         "confidence_level": "medium",
-        "verification_notes": "Ảnh minh hoạ tìm trên Internet ngày 18-12-2026; nội dung ảnh đã được xem lại, chú thích dựa trên trang nguồn.",
+        "verification_notes": (f"Ảnh tìm trên Internet ngày {entry.get('found', '18-12-2026')}; nội dung ảnh đã được xem lại, chú thích dựa trên trang nguồn."),
         "duplicate_group": None, "similar_scene_group": None, "sha256": sha, "phash": None,
         "width": width, "height": height, "file_format": "JPEG", "pdf_page": None, "printed_page": None, "bbox": None,
-        "caption": caption, "caption_status": "web_illustration", "in_gallery": 0,
+        "caption": caption, "caption_status": "web_museum_photo" if in_museum else "web_illustration", "in_gallery": 0,
         "search_text": fold(" ".join([t["vi"], t["en"], t["zh"], entry["visual_description"], entry["context"], " ".join(keywords)])),
     }
 
