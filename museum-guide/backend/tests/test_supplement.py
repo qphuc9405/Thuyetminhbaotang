@@ -320,13 +320,20 @@ def test_museum_topics_four_topics_sourced(client):
         assert k in ids
         assert next(i for tp in tops for i in tp["items"] if i["id"] == k)["needs_source"], k
     # 267 là tổng số cờ đã dùng, không phải số cờ bị xé
-    co = next(i for i in tops[2]["items"] if i["id"] == "choi-co")
+    co = next(i for i in tops[1]["items"] if i["id"] == "choi-co")
     assert "267" in " ".join(co["paragraphs"]["vi"]) and "không nói cả 267" in " ".join(co["paragraphs"]["vi"])
     # giấy thông hành: đúng thuật ngữ, trang 48
     th = next(i for i in tops[0]["items"] if i["id"] == "thong-hanh")
     assert any(c.get("printed_page") == 48 for c in th["citations"])
     assert tops[3]["overview"]["images"][0]["kind"] == "contemporary_photo"
     assert {a["topic"] for a in t["artifacts"]} <= {x["id"] for x in tops}
+    # bố cục 4 chủ đề theo tài liệu nhà trưng bày: cờ, loa, sơn ở đầu cầu Vĩnh Linh; bờ Nam; sau 1972
+    where = {i["id"]: tp["id"] for tp in tops for i in tp["items"]}
+    for k, tid in {"ngoi-sao": "topic-2", "me-va-co": "topic-2", "choi-loa": "topic-2", "choi-son": "topic-2",
+                   "cay-nhiet-doi": "topic-3", "thu-tu": "topic-3", "doc-mieu": "topic-4", "cot-moc": "topic-1"}.items():
+        assert where[k] == tid, k
+    for a in t["artifacts"]:
+        assert where[a["id"]] == a["topic"], a["id"]
 
     visits = client.app.state.visits
     topic = visits.resolve(VisitContext(zone_id="museum", topic_id="topic-1"), "vi")

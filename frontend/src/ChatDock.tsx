@@ -9,7 +9,7 @@ import { remainingQuestions } from './suggestedQuestions';
 import { toggle } from './audio';
 
 /** `system`: dòng phân cách khi khách chuyển khu vực / hiện vật (text = tên nơi mới). */
-export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; sources?: { key: string; text: string }[]; images?: ChatImage[]; error?: boolean;
+export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; sources?: { key: string; keys?: string[]; text: string }[]; images?: ChatImage[]; error?: boolean;
   language?: Lang; excerpts?: string[]; insufficient?: boolean;
   /** Câu hỏi tiếp theo gợi ý sau câu trả lời thành công. */
   followUps?: string[];
@@ -18,14 +18,19 @@ export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; source
   /** Trả lời từ backend (không phải câu xã giao): có nút 👍/👎. */
   mode?: string; vote?: 'up' | 'down'; session?: string; context?: VisitContext };
 
+/** Câu trả lời đang được model viết (bản nháp chưa kiểm nguồn) và dòng trạng thái của pha tìm tư liệu. */
+export type ChatDraft = { text: string; status?: string };
+
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
-export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, autoRead = false, onAutoRead, onFeedback,
-  scope, chip, suggestions = [], placeholder, className = '' }: {
-  talks: Talk[]; busy: boolean; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
+export default function ChatDock({ talks, busy, draft = null, query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, onFeedback,
+  scope, suggestions = [], placeholder, className = '', onActivate }: {
+  talks: Talk[]; busy: boolean; draft?: ChatDraft | null; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
   /** Không truyền khi trình duyệt không có SpeechRecognition → ẩn nút micro. */
-  onMic?: () => void; listening?: boolean; micNote?: boolean; autoRead?: boolean; onAutoRead?: () => void;
+  onMic?: () => void; listening?: boolean; micNote?: boolean;
   onFeedback?: (index: number, vote: 'up' | 'down') => void;
-  scope: string; chip?: string; suggestions?: string[]; placeholder: string; className?: string;
+  scope: string; suggestions?: string[]; placeholder: string; className?: string;
+  /** Khách bắt đầu dùng chat (đặt con trỏ vào ô hỏi, bấm micro): bên ngoài dừng giọng thuyết minh. */
+  onActivate?: () => void;
 }) {
   const t = useT();
   const lang = useLang();
@@ -57,6 +62,12 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
     const h = hist.current;
     if (h) h.scrollTo?.({ top: h.scrollHeight, behavior: 'smooth' });
   }, [talks.length, busy, expanded]);
+  // Bản nháp dài dần: bám đáy khung chat, trừ khi khách đã cuộn lên đọc phần trước.
+  const draftText = busy ? draft?.text ?? '' : '';
+  useEffect(() => {
+    const h = hist.current;
+    if (h && draftText && h.scrollHeight - h.scrollTop - h.clientHeight < 120) h.scrollTop = h.scrollHeight;
+  }, [draftText]);
 
   const openImages = (imgs: ChatImage[], i: number) => setLb({
     i, items: imgs.map(im => ({ src: mgUrl(im.image_url), title: imgTitle(im, lang), caption: im.caption, meta: imageMeta(im, lang) })),
@@ -78,14 +89,6 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
     <section className={`chat-dock ${className}`} aria-label={t('askLabel')}>
       {noteOpen && <div className="chat-note" role="note"><p>{t('chatDisclaimer')}</p>
         <button type="button" onClick={dismissNote}>{t('dismiss')}</button></div>}
-      <div className="chat-dock-top">
-        {chip && <p className="chat-context-chip">{t('askingAbout', { x: chip })}</p>}
-        {onAutoRead && (
-          <button type="button" role="switch" aria-checked={autoRead} className="chat-autoread" onClick={onAutoRead}>
-            <span className="chat-switch" aria-hidden="true"><i /></span>{t('autoRead')}
-          </button>
-        )}
-      </div>
       {expanded && (
         <div className="chat-panel">
           <div className="chat-panel-head">
@@ -102,7 +105,7 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
               const listeningLabel = t(loading || playing ? 'pause' : 'listenAnswer');
               return (
                 <div className={`chat-msg ${talk.role} ${talk.error ? 'error' : ''}`} key={k}>
-                  <p>{talk.role === 'assistant' && !debug ? inlineCites(talk.text, (talk.sources ?? []).map(s => s.key)) : talk.text}</p>
+                  <p>{talk.role === 'assistant' && !debug ? inlineCites(talk.text, (talk.sources ?? []).map(s => s.keys ?? s.key)) : talk.text}</p>
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
                   {talk.retry && <button type="button" className="chat-retry pill-button" disabled={busy} onClick={() => send(talk.retry)}>{t('tryAgain')}</button>}
                   {!!talk.excerpts?.length && <details className="chat-excerpts" open={!!talk.retry}>
@@ -123,7 +126,7 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
                     </div>
                   )}
                   {!!talk.sources?.length && <small className="chat-src"><BookOpen size={12} /> {t('sources')}: {talk.sources.map((src, i) => (
-                    <span key={src.key} title={debug ? src.key : undefined}>{i ? '; ' : ''}{src.text}{debug ? ` [${src.key}]` : ''}</span>
+                    <span key={src.key} title={debug ? (src.keys ?? [src.key]).join(', ') : undefined}>{i ? '; ' : ''}{src.text}{debug ? ` [${(src.keys ?? [src.key]).join(', ')}]` : ''}</span>
                   ))}</small>}
                   {talk.role === 'assistant' && !talk.error && (
                     <div className="chat-listen">
@@ -144,15 +147,17 @@ export default function ChatDock({ talks, busy, query, setQuery, onSend, onClear
               );
             })}
             {followUps.length > 0 && chips(t('followUps'), followUps)}
-            {busy && <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>}
+            {busy && (draftText
+              ? <div className="chat-msg assistant drafting" aria-busy="true" aria-live="off"><p>{draftText}<span className="draft-caret" aria-hidden="true" /></p></div>
+              : <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {draft?.status || t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>)}
           </div>
         </div>
       )}
       <form className="ask-bar chat-form" onSubmit={e => { e.preventDefault(); send(); }}>
         <Search size={16} aria-hidden="true" />
-        <input value={query} onChange={e => setQuery(e.target.value)} placeholder={placeholder} aria-label={t('askLabel')} maxLength={800} />
+        <input value={query} onChange={e => setQuery(e.target.value)} onFocus={onActivate} placeholder={placeholder} aria-label={t('askLabel')} maxLength={800} />
         {onMic && (
-          <button type="button" className={`mic${listening ? ' is-listening' : ''}`} onClick={onMic} aria-pressed={listening}
+          <button type="button" className={`mic${listening ? ' is-listening' : ''}`} onClick={() => { onActivate?.(); onMic(); }} aria-pressed={listening}
             aria-label={t(listening ? 'stopListening' : 'voiceInput')} title={t(listening ? 'stopListening' : 'voiceInput')}><Mic size={18} aria-hidden="true" /></button>
         )}
         <button type="submit" className="send" disabled={busy || !query.trim()} aria-label={t('send')} title={t('send')}><ArrowRight size={17} aria-hidden="true" /></button>

@@ -87,7 +87,10 @@ class LLMService:
         else:
             body["max_completion_tokens"] = min(max_tokens, 2048)
             body["reasoning_effort"] = reasoning_effort or self.s.groq_reasoning_effort
-        if json_mode:
+        if json_mode and not stream:
+            # Khi stream, JSON mode của Groq kiểm xong cả gói rồi mới gửi nội dung thành MỘT mẩu (đo 12/2026:
+            # 1 mẩu so với ~130 mẩu khi không có response_format), nên khách không thấy chữ hiện dần.
+            # Hợp đồng JSON vẫn nằm trong prompt; JSON hỏng thì chat() gọi lại một lần có JSON mode.
             body["response_format"] = {"type": "json_object"}
         return body
 
@@ -257,13 +260,8 @@ class LLMService:
                             body = {k: v for k, v in body.items() if k != "response_format"}
                             r = await client.post(url, headers=headers, json=body)
                     else:
+                        # Stream không kèm response_format (xem _cloud_body).
                         r, streamed = await self._stream(client, url, headers, body, on_progress)
-                        if (r.status_code == 400 and cloud and "response_format" in body):
-                            # Một số model Groq/Gemini không nhận JSON mode khi stream: gửi lại một lần không kèm
-                            # response_format. Hợp đồng JSON vẫn nằm trong system prompt và đầu ra vẫn qua
-                            # cùng bước kiểm tra của RAG.
-                            body = {k: v for k, v in body.items() if k != "response_format"}
-                            r, streamed = await self._stream(client, url, headers, body, on_progress)
                 except httpx.TimeoutException:
                     last_err = "timeout"
                 except httpx.HTTPError as e:
@@ -282,6 +280,16 @@ class LLMService:
                         else:
                             if cloud:
                                 self._note_limits(body["model"], r)
+                            if (cloud and streamed is not None and json_mode and "response_format" not in body
+                                    and isinstance(content, str) and content.strip() and parse_json_loose(content) is None):
+                                # Stream không kèm JSON mode mà model viết JSON hỏng: gọi lại một lần, không stream,
+                                # có response_format. Bản nháp đang hiện vẫn giữ tới khi có câu trả lời chính thức.
+                                log.info("%s:%s stream trả JSON hỏng → gọi lại không stream với JSON mode",
+                                         targets[ti].provider, targets[ti].model)
+                                body = {**body, "stream": False, "response_format": {"type": "json_object"}}
+                                on_progress = None
+                                last_err = "invalid_response"
+                                continue
                             if isinstance(content, str) and content.strip():
                                 return LLMResult(content=content.strip(), model=body.get("model") or self.model,
                                                  elapsed_ms=int((time.perf_counter() - t0) * 1000), attempts=attempt,

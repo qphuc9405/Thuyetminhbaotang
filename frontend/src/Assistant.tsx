@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect } from 'react';
+import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { useT } from './i18n';
 import type { VisitContext } from './mg';
@@ -24,6 +24,9 @@ export type AssistantApi = {
 };
 export const AssistantContext = createContext<AssistantApi | null>(null);
 export const useAssistantApi = () => useContext(AssistantContext);
+/** Máy tính: khung chat dùng chung, đặt luôn trong panel người hướng dẫn của trang (null = chat bằng hộp thoại). */
+export const InlineChatContext = createContext<ReactNode>(null);
+export const useInlineChat = () => useContext(InlineChatContext);
 
 /** Trang gọi hook này để báo cho khung trợ lý biết khách đang hỏi về đâu. */
 export function useAssistant(cfg: ChatCfg) {

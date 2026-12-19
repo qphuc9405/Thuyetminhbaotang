@@ -1,12 +1,15 @@
-/* Màn chào: nhân vật bên trái, lời chào và lộ trình bên phải, trên nền giấy chung. */
-.museum-intro { display: flex; flex-direction: column; width: 100%; max-width: 1360px; min-height: 100dvh; margin: 0 auto; padding: 17px var(--gutter) 20px; }
+/* Màn chào: nhân vật bên trái, lời chào và lộ trình bên phải, trên nền giấy chung.
+   Phủ hết màn hình như các trang khu vực; các khối vuông góc, cách nhau --intro-gap. */
+.museum-intro { --intro-gap: clamp(6px, .55vw, 10px); display: flex; flex-direction: column; width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: var(--intro-gap); }
+.museum-intro :is(.intro-topbar, .intro-guide, .intro-welcome, .intro-cinema, .intro-screen) { border-radius: 0; }
 .intro-topbar .topbar-logo { text-decoration: none; transition: var(--transition); }
+.intro-topbar .intro-tickets { text-decoration: none; }
 .intro-languages { display: flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--tabs-line); border-radius: var(--radius-md); background: var(--tabs-bg); }
 .intro-languages button { min-width: 34px; height: 24px; border-radius: var(--radius-row); color: var(--on-panel); font-size: var(--fs-small); font-weight: 500; text-align: center; transition: var(--transition); }
 .intro-languages button:active { background: var(--on-panel-soft); }
 .intro-languages button[aria-pressed="true"] { background: var(--brass-tab); color: var(--ink); }
 .intro-languages button[aria-pressed="true"]:active { background: var(--brass-active); }
-.intro-arrival { flex: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: stretch; gap: 17px; margin-top: 24px; }
+.intro-arrival { flex: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: stretch; gap: var(--intro-gap); margin-top: var(--intro-gap); }
 .intro-guide { position: relative; display: flex; flex-direction: column; justify-content: end; min-height: 420px; overflow: hidden; border-radius: var(--radius-xl); background: var(--panel); color: var(--on-panel); }
 .intro-guide img { display: block; width: 100%; max-width: 560px; margin: 24px auto 0; padding: 0 8px; object-fit: contain; object-position: bottom; }
 .intro-guide-label { padding: 14px 18px; border-top: 1px solid var(--panel-line); font: 400 20px/1.35 var(--font-serif); overflow-wrap: anywhere; }
@@ -24,34 +27,27 @@
 .intro-route li > span { display: none; }
 .intro-route img { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); object-fit: cover; }
 .intro-route strong { font-size: var(--fs-small); font-weight: 500; line-height: 1.4; }
-.intro-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 17px; padding: 10px 19px; border: 1px solid var(--surface-line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink-muted); font-size: var(--fs-small); }
-.intro-visit-meter { width: min(360px, 100%); }
-.intro-footer .visit-meter { padding: 0; border: 0; background: none; }
-.intro-footer .meter-title > strong { font-size: 16px; }
-.intro-footer .visit-meter progress { margin: 4px 0; height: 4px; }
-.intro-footer a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: nowrap; transition: var(--transition); }
-.intro-cinema { flex: 1; width: 100%; max-width: 1080px; margin: 24px auto 0; padding: 19px; border: 1px solid var(--surface-line); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-card); }
+.intro-cinema { flex: 1; width: 100%; max-width: none; margin: var(--intro-gap) 0 0; padding: 19px; border: 1px solid var(--surface-line); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-card); }
 .intro-cinema-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-bottom: 12px; }
 .intro-cinema-heading > span { display: flex; align-items: center; gap: 8px; font: 400 20px/1.35 var(--font-serif); }
-.intro-cinema-heading small, .intro-cinema-footer p { color: var(--ink-muted); font-size: var(--fs-small); }
+.intro-cinema-footer p { color: var(--ink-muted); font-size: var(--fs-small); }
 .intro-screen { padding: 9px; border: 1px solid var(--surface-sunken-line); border-radius: var(--radius-md); background: var(--surface-sunken); }
-.intro-screen video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); background: var(--photo-well); }
+/* Video vừa một màn hình: rộng tối đa theo chiều cao còn lại (trừ thanh trên, tiêu đề, nút bên dưới), không phải cuộn. */
+.intro-screen video { display: block; width: min(100%, calc((100dvh - 250px) * 16 / 9)); min-width: min(100%, 320px); margin-inline: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); background: var(--photo-well); }
 .intro-cinema-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 14px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .intro-topbar .topbar-logo:hover { color: var(--brass-hover); }
+  .intro-topbar .topbar-logo:hover { color: var(--brass); }
   .intro-topbar .intro-skip:hover svg { transform: translateX(2px); }
   .intro-languages button:hover:not([aria-pressed="true"], :active) { background: var(--on-panel-faint); }
   .intro-languages button[aria-pressed="true"]:hover:not(:active) { background: var(--brass-hover); }
-  .intro-footer a:hover { text-decoration-thickness: 2px; }
 }
 @media (max-width: 900px) {
-  .intro-arrival { grid-template-columns: minmax(0, 1fr); margin-top: 12px; gap: 12px; }
+  .intro-arrival { grid-template-columns: minmax(0, 1fr); }
   .intro-guide { min-height: 0; }
   .intro-guide img { width: auto; height: 220px; margin-top: 12px; }
 }
 @media (max-width: 600px) {
-  .museum-intro { padding: 8px 12px 16px; }
   .intro-topbar { gap: 8px; padding: 0 6px 0 10px; }
   .intro-topbar .topbar-logo { display: block; font-size: 14px; letter-spacing: .02em; }
   .intro-topbar .topbar-logo span { display: none; }
@@ -65,5 +61,4 @@
   .intro-route ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .intro-route li { grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 12px; }
   .intro-route strong { font-size: 14px; }
-  .intro-footer { flex-wrap: wrap; }
 }

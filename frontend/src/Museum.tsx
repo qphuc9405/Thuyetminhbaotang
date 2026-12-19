@@ -10,7 +10,7 @@ import { imgTitle, mgUrl, type L3, type MgImage, type MuseumZone, type Topic, ty
 import { useAssistant } from './Assistant';
 import { ArtFrame, GuidePanel, PanelRow, Paras, ZoneHeading } from './ZoneLayout';
 import { museumOverviewChips, questionsByTopic, suggestedQuestions, topicChips } from './suggestedQuestions';
-import { archiveInfo, museumOutside, periodImage } from './archiveImages';
+import { archiveInfo, museumOutside, periodImage, roomCovers } from './archiveImages';
 import Tabs, { useTabs } from './Tabs';
 import Lightbox, { type LbItem } from './Lightbox';
 
@@ -35,12 +35,12 @@ const OVERVIEW: Route = { topic: null, item: null, intro: false };
 const L = (m: L3 | null | undefined, lang: Lang) => (m ? pick(m, lang) ?? m.vi : '');
 
 /** Khoảng năm của từng gian; dữ liệu mg chưa có trường này. */
-const ROOM_YEARS: Record<string, string> = { 'topic-1': '1954', 'topic-2': '1954–1972', 'topic-3': '1954–1975', 'topic-4': '1972–1975' };
+const ROOM_YEARS: Record<string, string> = { 'topic-1': '1954', 'topic-2': '1954–1967', 'topic-3': '1954–1972', 'topic-4': '1972–1975' };
 const wide = (years: string) => years.replace('–', ' – ');
 
 /** Ảnh tư liệu đầu tiên của gian; gian chưa có ảnh hiện vật nào thì dùng ảnh bìa của gian. */
 const roomImage = (topic: Topic): MgImage | undefined =>
-  topic.items.map(it => periodImage(it.images)).find(Boolean) ?? topic.cover ?? undefined;
+  roomCovers[topic.id] ?? topic.items.map(it => periodImage(it.images)).find(Boolean) ?? topic.cover ?? undefined;
 
 export default function Museum(props: MuseumProps) {
   const lang = useLang();
@@ -117,24 +117,24 @@ function HallView({ onBack, tools, onNext, hall, topic, route, onOpen }: MuseumP
     return () => window.removeEventListener('keydown', k);
   });
 
-  const roomNo = topic && t('roomNo', { x: topic.no });
-  const [before, after] = t('guideRoomHint', { x: topic?.no ?? '', y: '|' }).split('|');
+  const roomTitle = topic && L(topic.title, lang);
+  const [before, after] = t('guideRoomHint', { y: '|' }).split('|');
   const [hi, there] = t('guideOverviewHint', { x: '|' }).split('|');
   return (
     <main className="zone-page museum-zone" data-lang={lang} data-topic={topic?.id}>
       <VisitHeader zoneId="museum" tools={tools} back={{ onClick: onBack, label: t('backMap') }} />
       <div className="zone-grid">
         <div className="content-card">
-          <Breadcrumb onHome={onBack} items={[{ label: title, onClick: topic ? () => onOpen(null) : undefined }, { label: roomNo ?? t('stepOverview') }]} />
+          <Breadcrumb onHome={onBack} items={[{ label: title, onClick: topic ? () => onOpen(null) : undefined }, { label: roomTitle ?? t('stepOverview') }]} />
           <ZoneHeading title={title} zoneId="museum" count={`0${(topic?.no ?? 0) + 1} / 0${hall.topics.length + 1}`}
-            chip={topic ? t('hallChipRooms', { x: hall.topics.length }) : t('hallChip', { x: hall.topics.length, y: total })} />
+            chip={topic ? null : t('hallChip', { x: hall.topics.length, y: total })} />
           <StepStrip hall={hall} current={topic?.id ?? null} onOpen={onOpen} />
           {topic
             ? <RoomStage key={cur.id} topic={topic} item={cur} picked={!!route.item} onOpen={onOpen} onNext={onNext} />
             : <OverviewStage hall={hall} total={total} onOpen={onOpen} onNext={onNext} />}
           {topic ? (
             <nav className="museum-row" aria-label={t('itemsOfTopic')}>
-              <h2 className="museum-row-title">{t('itemsInRoom', { x: topic.no })}</h2>
+              <h2 className="museum-row-title">{t('itemsOfTopic')}</h2>
               <div className={`tile-strip${items.length > 4 ? ' many' : ''}`}>{items.map(it => (
                 <Tile key={it.id} image={periodImage(it.images)} title={L(it.label, lang)} current={it === cur}
                   sub={it.images.length ? (pick(it.paragraphs, lang) ?? [])[0] ?? '' : t('noItemPhoto')} onClick={() => onOpen(topic.id, it.id)} />
@@ -144,7 +144,7 @@ function HallView({ onBack, tools, onNext, hall, topic, route, onOpen }: MuseumP
             <nav className="museum-row" aria-label={t('insideHall')}>
               <h2 className="museum-row-title">{t('insideHall')}</h2>
               <div className="tile-strip">{hall.topics.map(x => (
-                <Tile key={x.id} image={roomImage(x)} title={`${t('roomNo', { x: x.no })} · ${ROOM_YEARS[x.id] ?? ''}`} sub={t('itemCount', { x: x.items.length })} onClick={() => onOpen(x.id)} />
+                <Tile key={x.id} image={roomImage(x)} title={L(x.title, lang)} sub={`${ROOM_YEARS[x.id] ?? ''} · ${t('itemCount', { x: x.items.length })}`} onClick={() => onOpen(x.id)} />
               ))}</div>
             </nav>
           )}
@@ -152,7 +152,7 @@ function HallView({ onBack, tools, onNext, hall, topic, route, onOpen }: MuseumP
         <div className="side-column">
           <ResourcePanel hall={hall} topic={topic} itemId={cur?.id} total={total} onOpen={onOpen} />
           <GuidePanel narrator={narrator} zoneId="museum"
-            message={topic ? <>{before}<b>{t('itemCount', { x: items.length })}</b>{after}</> : <>{hi}<b>{t('roomNo', { x: 1 }).toLocaleLowerCase(lang)}</b>{there}</>}
+            message={topic ? <>{before}<b>{t('itemCount', { x: items.length })}</b>{after}</> : <>{hi}<b>{hall.topics[0] ? L(hall.topics[0].title, lang) : ''}</b>{there}</>}
             chips={topic ? topicChips(topic.id, lang) : museumOverviewChips[lang]} />
         </div>
       </div>
@@ -172,7 +172,7 @@ function StepStrip({ hall, current, onOpen }: { hall: TopicsHall; current: strin
   }, [current]);
   const steps = [
     { id: null as string | null, kicker: t('stepOverview'), name: t('stepHall') },
-    ...hall.topics.map(x => ({ id: x.id as string | null, kicker: `${t('roomNo', { x: x.no })} · ${ROOM_YEARS[x.id] ?? ''}`, name: L(x.short, lang) })),
+    ...hall.topics.map(x => ({ id: x.id as string | null, kicker: ROOM_YEARS[x.id] ?? '', name: L(x.title, lang) })),
   ];
   return (
     <nav aria-label={t('topicsNav')}>
@@ -252,9 +252,8 @@ function OverviewStage({ hall, total, onOpen, onNext }: { hall: TopicsHall; tota
             <div><dt>{t('factRooms')}</dt><dd>{t('roomCount', { x: hall.topics.length })}</dd></div>
             <div><dt>{t('tabItems')}</dt><dd>{total}</dd></div>
           </dl>
-          {first && <button type="button" className="enter-room" onClick={() => onOpen(first.id)}>{t('enterRoom', { x: first.no, y: L(first.short, lang) })}<ArrowRight size={15} aria-hidden="true" /></button>}
+          {first && <button type="button" className="enter-room" onClick={() => onOpen(first.id)}>{t('enterRoom', { y: L(first.title, lang) })}<ArrowRight size={15} aria-hidden="true" /></button>}
           <Sources cites={hall.intro.citations} />
-          {lang !== 'vi' && <p className="tr-note">{t('translationNote')}</p>}
           <EditorialNotice zone="museum" />
           <NextStop zoneId="museum" onGo={onNext} />
         </div>
@@ -273,13 +272,16 @@ function RoomStage({ topic, item, picked, onOpen, onNext }: { topic: Topic; item
   const paras = pick(item.paragraphs, lang) ?? [];
   // vào gian mà chưa chọn hiện vật: hiện vật đầu chưa có ảnh thì dùng ảnh của gian
   const own = periodImage(item.images);
-  const image = own ?? (picked ? undefined : roomImage(topic));
+  const cover = picked ? undefined : roomCovers[topic.id];
+  const image = cover ?? own ?? (picked ? undefined : roomImage(topic));
+  const gallery = cover ? [cover, ...item.images] : item.images;
   const info = image && archiveInfo[image.image_id];
   const tag = info?.illustration ? ` ${t('illustrationTag')}` : info?.modern ? '' : ` ${t('archiveTag')}`;
   const credit = info && [info.author, info.license].filter(Boolean).join(', ');
-  const caption = image && [`${imgTitle(image, lang)}${tag}`, info && `${t('sources')}: ${info.source.split(/[;(]/)[0].trim()}`,
-    info?.illustration ? credit : ''].filter(Boolean).join(' · ');
-  const zoom = image ? toLb([image, ...(own ? item.images.filter(x => x !== own) : [])], lang) : [];
+  // ảnh do nhóm dự án sưu tầm: chỉ ghi tên ảnh, không ghi dòng "Nguồn: Bộ ảnh nhóm dự án…"
+  const caption = image && [`${imgTitle(image, lang)}${tag}`, info && !/nhóm dự án/.test(info.source) && `${t('sources')}: ${info.source.split(/[;(]/)[0].trim()}`,
+    info?.illustration || info?.press ? credit : ''].filter(Boolean).join(' · ');
+  const zoom = image ? toLb([image, ...item.images.filter(x => x !== image)], lang) : [];
   const closeOverview = () => { stopAll(); setOverviewOpen(false); };
   return (
     <div className="museum-stage">
@@ -300,10 +302,9 @@ function RoomStage({ topic, item, picked, onOpen, onNext }: { topic: Topic; item
               <li key={l.source_id}><a href={l.url} target="_blank" rel="noreferrer"><ExternalLink size={14} aria-hidden="true" /> {t('photoAtSource')}: <span>{l.publisher}</span></a></li>
             ))}</ul>
           )}
-          {item.images.length > 1 && <PhotoGrid images={item.images} className="small" />}
+          {gallery.length > 1 && <PhotoGrid images={gallery} className="small" />}
           {overview && <button type="button" className="pill-button" aria-haspopup="dialog" onClick={() => { stopAll(); setOverviewOpen(true); }}>
             <BookOpen size={14} aria-hidden="true" />{t('topicOverview')}</button>}
-          {lang !== 'vi' && <p className="tr-note">{t('translationNote')}</p>}
           <NextStop zoneId="museum" onGo={onNext} />
         </div>
       </aside>
@@ -345,10 +346,10 @@ function ResourcePanel({ hall, topic, itemId, total, onOpen }: { hall: TopicsHal
       <div className="panel-body" role="tabpanel" id={ids.panelId} aria-labelledby={ids.tabId(tab)} tabIndex={-1} key={tab}>
         {tab === 'rooms' && <ol className="panel-list">
           <li><PanelRow no={0} year={t('outsideNorth')} title={t('introTitle')} current={!topic} onClick={() => onOpen(null)} /></li>
-          {hall.topics.map(x => <li key={x.id}><PanelRow no={x.no} year={wide(ROOM_YEARS[x.id] ?? '')} title={L(x.short, lang)} current={x === topic} onClick={() => onOpen(x.id)} /></li>)}
+          {hall.topics.map(x => <li key={x.id}><PanelRow year={wide(ROOM_YEARS[x.id] ?? '')} title={L(x.title, lang)} current={x === topic} onClick={() => onOpen(x.id)} /></li>)}
         </ol>}
         {tab === 'items' && <ol className="panel-list">{hall.topics.flatMap(x => x.items.map(it => ({ x, it }))).map(({ x, it }, i) => (
-          <li key={it.id}><PanelRow no={i + 1} year={t('roomNo', { x: x.no })} title={L(it.label, lang)} current={x === topic && it.id === itemId} onClick={() => onOpen(x.id, it.id)} /></li>
+          <li key={it.id}><PanelRow no={i + 1} year={ROOM_YEARS[x.id] ?? ''} title={L(it.label, lang)} current={x === topic && it.id === itemId} onClick={() => onOpen(x.id, it.id)} /></li>
         ))}</ol>}
         {tab === 'photos' && <PhotoGrid images={photos} className="small" />}
       </div>

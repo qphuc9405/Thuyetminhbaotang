@@ -17,6 +17,7 @@ from ..config import Settings
 from ..core.exceptions import AppError, NotFound, TTSUnavailable
 from ..core.security import safe_join
 from ..database import models as M
+from .speech_text import speech_text
 from .text_utils import split_sentences
 from .tts_service import TTSProvider, is_mp3
 
@@ -87,7 +88,7 @@ class NarrationService:
         Path(settings.audio_cache_dir).mkdir(parents=True, exist_ok=True)
 
     async def generate(self, db: Session, text: str, language: str, voice_id: str | None = None) -> dict:
-        text = clean_for_speech(text)
+        text = speech_text(clean_for_speech(text), language)
         if not text:
             err = AppError("Văn bản không có nội dung để đọc.", code="tts_empty_text")
             err.status_code = 422
