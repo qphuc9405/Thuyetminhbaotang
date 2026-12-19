@@ -28,7 +28,7 @@
 - Điều hướng: header tối, trong suốt trên hero, menu thu gọn trên mobile; toàn bộ chuỗi giao diện mới có vi/en/zh.
 
 ## 4. Danh sách file
-**Mới:** `backend/app/services/answer_profiles.py`, `backend/app/api/story.py`, `backend/tests/test_storytelling.py`, `frontend/src/components/{RichAnswer,EventModal}.tsx`, `frontend/src/lib/{useReveal,questions}.ts`, `knowledge_base/story.json` (sinh tự động), `scripts/run_llm_eval.py`, `scripts/eval_context_recall.py`, `docs/REDESIGN_REPORT.md`, `docs/screenshots/after/*`.
+**Mới:** `backend/app/services/answer_profiles.py`, `backend/app/api/story.py`, `backend/tests/test_storytelling.py`, `frontend/src/components/{RichAnswer,EventModal}.tsx`, `frontend/src/lib/{useReveal,questions}.ts`, `knowledge_base/story.json` (sinh tự động), `scripts/run_llm_eval.py`, `scripts/eval_context_recall.py`, `docs/REDESIGN_REPORT.md`.
 **Sửa:** `backend/app/services/{rag_service,retrieval_service,glossary}.py`, `backend/app/api/{timeline,images}.py`, `backend/app/main.py`, `scripts/{curation_kb,build_knowledge_base}.py`, `tests/evaluation/rag_test_dataset.json` (38 → 60 câu), `frontend/src/{index.css,api/client.ts,i18n/index.tsx}`, `frontend/tailwind.config.js`, `frontend/package.json` (+2 font), `frontend/src/components/Layout.tsx`, `frontend/src/pages/{Home,Chat,Timeline,Gallery,ImageDetail}.tsx`, `frontend/src/__tests__/*`.
 Không xoá dữ liệu lịch sử; API cũ giữ nguyên (chỉ thêm trường/endpoint).
 
@@ -43,10 +43,10 @@ Không xoá dữ liệu lịch sử; API cũ giữ nguyên (chỉ thêm trườn
 
 Phát hiện & sửa nhờ đo: lần đầu, mở rộng đoạn liền kề làm Context Recall nhóm entity **giảm** (0,784→0,745) vì đoạn chèn xen đẩy kết quả hạng 5–6 ra khỏi giới hạn ký tự; sau khi đặt đoạn bổ sung ở cuối: 0,922. Thử tăng trọng số "cụm từ" ×2: MRR +0,024 nhưng Recall@5 −0,010 → **đã hoàn tác** (không đủ bằng chứng).
 
-**CHƯA kiểm thử được (không có khoá Ollama/ElevenLabs):** LLM-01…LLM-18 với mô hình thật — chất lượng văn thuyết minh, độ dài thực tế, độ tự nhiên trong 3 ngôn ngữ, Faithfulness, Citation Accuracy trên đầu ra thật. Ảnh `*_chat_layout_MOCK.png` dùng **câu trả lời mẫu do nhóm soạn từ tr.183–186** chỉ để minh hoạ bố cục, *không phải đầu ra của mô hình*; ảnh `*_chat_real_fallback.png` là phản hồi thật khi chưa có khoá. Khi có khoá: `python scripts/run_llm_eval.py` → `docs/llm_eval/summary.json` + phiếu chấm tay `human_rating.csv` (Faithfulness, Naturalness, Readability, vi phạm must_not_guess).
+**CHƯA kiểm thử được (không có khoá Ollama/ElevenLabs):** LLM-01…LLM-18 với mô hình thật — chất lượng văn thuyết minh, độ dài thực tế, độ tự nhiên trong 3 ngôn ngữ, Faithfulness, Citation Accuracy trên đầu ra thật. Khi có khoá: `python scripts/run_llm_eval.py` → `docs/llm_eval/summary.json` + phiếu chấm tay `human_rating.csv` (Faithfulness, Naturalness, Readability, vi phạm must_not_guess).
 
 ## 6. Ảnh trước/sau
-`docs/screenshots/before/` (giao diện cũ) và `docs/screenshots/after/` (desktop & mobile: home_hero, home_full, timeline, timeline_event, gallery, image_detail, chat_real_fallback, chat_layout_MOCK). Ảnh full-page của trang chat có thanh header dính hiện ở giữa ảnh – đó là hiện tượng của chế độ chụp toàn trang, không xuất hiện khi dùng thật.
+Ảnh chụp trước/sau của đợt thiết kế lại này đã được gỡ khỏi repo ngày 19/12/2026 vì giao diện trong ảnh không còn được dùng.
 
 ## 7. Vấn đề còn tồn tại
 1. Chưa đo chất lượng thuyết minh thật (mục 5). Văn dẫn trong prompt chỉ *khuyến khích* mô hình viết dài & truyền cảm; độ dài thực tế phụ thuộc mô hình.

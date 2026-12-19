@@ -211,10 +211,10 @@ Các chỉ số khác:
   - "loudspeakers on the southern bank": IMG042 đứng hạng 3.
 - Ảnh mà pipeline chat thực sự chọn cho 5 câu có ảnh kỳ vọng: **5/5 đúng**.
 
-**6.5 Kiểm tra thủ công trên server thật** (ảnh chụp ở `docs/screenshots/supplement/`)
-- `image_detail_IMG043.png`, `image_detail_IMG037.png`, `image_detail_IMG046.png`: tiêu đề theo tên file, cảnh báo chưa xác minh, chú thích bài viết, đoạn tư liệu theo dòng.
-- `gallery_contemporary.png`: bộ lọc ảnh di tích/hiện vật ngày nay (6 ảnh).
-- `chat_fallback_loudspeakers.png`: chat ở chế độ dự phòng (không có LLM). Nguồn gồm sách tr.114 và SRC003 dòng 54–56; ảnh gồm IMG042, IMG041, IMG047.
+**6.5 Kiểm tra thủ công trên server thật** (ảnh chụp giao diện cũ đã gỡ khỏi repo ngày 19/12/2026)
+- Trang chi tiết ảnh IMG043, IMG037, IMG046: tiêu đề theo tên file, cảnh báo chưa xác minh, chú thích bài viết, đoạn tư liệu theo dòng.
+- Thư viện ảnh: bộ lọc ảnh di tích/hiện vật ngày nay (6 ảnh).
+- Câu hỏi về loa phát thanh: chat ở chế độ dự phòng (không có LLM). Nguồn gồm sách tr.114 và SRC003 dòng 54–56; ảnh gồm IMG042, IMG041, IMG047.
 
 ## 7. Hạn chế còn lại (trung thực)
 - **Nguồn chưa xác minh:**
@@ -287,7 +287,7 @@ cd backend && python -m pytest -q ; cd ../frontend && npx vitest run
 ### 9.4 Số đo sau cập nhật lần 2
 - **Kho:** 19 nguồn, 683 chunk (thêm 5 WX và 2 NOTE), 65 ảnh, 31 sự kiện, 1.586 quan hệ, 10 mẩu chuyện.
 - **Test:** pytest **107 passed** (+3: nguồn web, `/api/anecdotes` và mọi trích dẫn khớp neo, không còn "theo tên file"). vitest **25 passed** (+1: trang Chuyện kể). `tsc` sạch, build thành công.
-- **Kiểm tra trên trình duyệt (Playwright):** không có lỗi console; bản mobile 390 px không tràn ngang. Ảnh chụp: `docs/screenshots/supplement/home_anecdotes.png`, `stories_page.png`, `stories_loa500w.png`, `stories_mobile.png`, `image_detail_IMG043.png`.
+- **Kiểm tra trên trình duyệt (Playwright):** không có lỗi console; bản mobile 390 px không tràn ngang.
 - **Truy xuất 60 câu cũ:** Recall@5 0,787, Hit@5 0,837, Hit@10 0,878 (không đổi so với lần 1).
   - MRR theo nhãn chỉ trang sách giảm từ 0,636 xuống **0,609**, vì 5 bản ghi web thường đứng hạng đầu.
   - Ở chế độ có tính nguồn mới (bài viết và báo web chứa đủ từ khóa bắt buộc): P@5 0,306, Hit@5 0,857, MRR 0,634.

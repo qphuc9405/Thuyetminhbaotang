@@ -6,7 +6,7 @@
 | A. Kiểm tra đối chiếu dữ liệu | `python scripts/verify_extraction.py` | **OK** (130/130 trang, 15/15 hình, 34/34 ảnh) |
 | B. Đánh giá retrieval | `python scripts/run_retrieval_eval.py` | xem `RAG_EVALUATION_REPORT.md` và `SUPPLEMENT_INTEGRATION_REPORT.md` §6 |
 | B. Đánh giá truy xuất ảnh | `python scripts/run_image_eval.py` | Hit@1 1,0 · Hit@3 1,0 (16 truy vấn theo mô tả ảnh); pipeline chọn đúng ảnh 5/5 |
-| Duyệt UI thật | Playwright + Chromium, desktop 1280 & mobile 390 | không lỗi console, không tràn ngang; ảnh chụp ở `docs/screenshots/` |
+| Duyệt UI thật | Playwright + Chromium, desktop 1280 & mobile 390 | không lỗi console, không tràn ngang; ảnh chụp giao diện cũ đã gỡ khỏi repo ngày 19/12/2026 |
 
 ## Điều quan trọng cần đọc
 - Unit test dùng `httpx.MockTransport`: **không có lời gọi thật** tới Ollama/ElevenLabs. Vì vậy **TTS-01…03/08 (nghe đúng nội dung), LLM-01…15 với model thật, E2E-01…15 với LLM thật chưa được chạy**. Test mô phỏng chỉ chứng minh logic phía backend (retry, timeout, quota, xác thực citation, từ chối, fallback), không chứng minh chất lượng câu trả lời của model.
