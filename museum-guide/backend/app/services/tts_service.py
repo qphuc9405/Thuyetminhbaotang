@@ -247,6 +247,13 @@ class TTSService:
             try:
                 voice = self.resolve_voice(lang, None)
             except (ConfigError, TTSUnavailable):
+                if self.s.tts_provider == "tinyvoca":
+                    try:
+                        voice = self.resolve_voice(lang, None, provider="piper")
+                        out[lang] = bool(voice.voice_id)
+                        continue
+                    except (ConfigError, TTSUnavailable):
+                        pass
                 out[lang] = False
             else:
                 out[lang] = bool(voice.voice_id)

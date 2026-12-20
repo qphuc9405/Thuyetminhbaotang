@@ -285,3 +285,16 @@ def test_quote_with_one_inserted_word_still_matches_but_paraphrase_does_not():
     assert check_actor_quote(near, src) == []
     loose = {**near, "quote": "Pháp thua to trên chiến trường và chính trường rối loạn kéo dài nhiều năm liền"}
     assert check_actor_quote(loose, src)[0][0].startswith("quote_not_in_evidence")
+
+
+def test_guide_mode_llm_unavailable_returns_extractive_fallback_with_sources(client):
+    client.app.state.rag.s.rag_guide_mode = True
+    client.fake.llm_script.extend([lambda _: httpx.Response(503, json={"error": "down"})] * 4)
+    r = client.post("/api/chat", json={"session_id": uuid4().hex,
+        "message": "Vì sao cầu Hiền Lương có hai màu?", "language": "vi"})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["mode"] == "extractive_fallback"
+    assert not j["insufficient_evidence"]
+    assert j["sources"] and all(s.get("content") for s in j["sources"])
+    assert any(w.startswith("llm_error:") for w in j["warnings"])

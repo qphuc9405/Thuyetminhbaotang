@@ -105,8 +105,9 @@ it('sends the full name when registering', async () => {
 
 it('renders a five-minute countdown and percentage using the server deadline', async () => {
   vi.useFakeTimers(); vi.setSystemTime(1000 * 1000);
-  render(<VisitMeter access={active} />);
+  render(<VisitMeter access={{ ...active, consumed_units: 2 }} />);
   expect(screen.getByLabelText('Thời gian còn lại').textContent).toBe('5:00');
+  expect(screen.getByText(/Đã dùng 2 · Còn 1 lượt hôm nay/)).toBeTruthy();
   await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
   expect(screen.getByLabelText('Thời gian còn lại').textContent).toBe('4:00');
   expect((screen.getByRole('progressbar') as HTMLProgressElement).value).toBe(80);

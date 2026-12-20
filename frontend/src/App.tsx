@@ -182,12 +182,14 @@ export default function App({ initialVisited = [], onZoneVisited }: {
     setQuery('');
   }, [abortChat]);
 
-  /** Đổi khu vực / hiện vật: phiên backend mới (không trộn ngữ cảnh), lịch sử giữ lại kèm dòng phân cách. */
+  /** Đổi khu vực / hiện vật: giữ phiên backend trong cùng khu (để hiểu câu hỏi nối tiếp), đổi khu mới tạo phiên mới; lịch sử giữ lại kèm dòng phân cách. */
   const changeChatScope = useCallback((scope: string, place: string) => {
     if (chatSession.current.scope === scope) return;
+    const prevZone = chatSession.current.scope.split('/')[0];
+    const nextZone = scope.split('/')[0];
     chatSession.current.scope = scope;
     abortChat();
-    chatSession.current.id = newSession();
+    if (prevZone !== nextZone) chatSession.current.id = newSession();
     setTalks(cur => {
       if (!cur.some(x => x.role !== 'system')) return cur;
       const sep: Talk = { role: 'system', text: place };

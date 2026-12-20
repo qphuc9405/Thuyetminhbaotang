@@ -39,3 +39,9 @@ museum-guide/research_sources/**/originals/*.pdf
 # (agents, settings, CLAUDE.md) — không đẩy lên Git
 .claude/
 CLAUDE.md
+
+# graphify (đồ thị tri thức, chỉ dùng trên máy)
+graphify-out/
+
+# Prompt nội bộ làm việc với agent — không đẩy lên Git
+tai_lieu_bo_sung/01_yeu_cau_va_prompt/

@@ -1,8 +1,9 @@
-"""Inference ONNX cục bộ và chỉ mục Chroma trỏ về các chunk SQLite."""
+"""Inference ONNX cục bộ và chỉ mục vector numpy trỏ về các chunk SQLite."""
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from threading import Timer
 from typing import Sequence
@@ -12,6 +13,8 @@ import numpy as np
 from ..config import Settings
 
 COLLECTION = "museum-chunks-v1"
+META_FILE = "meta.json"
+VECTORS_FILE = "vectors.npy"
 
 
 def fingerprint(value) -> str:
@@ -127,23 +130,96 @@ def manifest(chunks: list[dict]) -> str:
     return fingerprint(sorted((c["chunk_id"], fingerprint(c)) for c in chunks))
 
 
-def chroma_client(path: Path):
-    import chromadb
-    from chromadb.config import Settings as ChromaSettings
+def _normalize_rows(matrix: np.ndarray) -> np.ndarray:
+    arr = np.asarray(matrix, dtype=np.float32)
+    if arr.size == 0:
+        return arr.reshape(0, 0)
+    if arr.ndim == 1:
+        arr = arr.reshape(1, -1)
+    norms = np.maximum(np.linalg.norm(arr, axis=1, keepdims=True), 1e-12)
+    return np.float32(arr / norms)
 
-    return chromadb.PersistentClient(path=str(path), settings=ChromaSettings(anonymized_telemetry=False))
+
+def vector_index_ready(path: Path) -> bool:
+    return (path / META_FILE).is_file() and (path / VECTORS_FILE).is_file()
+
+
+class VectorCollection:
+    """Chỉ mục vector numpy đọc từ `meta.json` + `vectors.npy` (tìm cosine chính xác)."""
+
+    def __init__(self, metadata: dict, ids: list[str], metadatas: list[dict], embeddings: np.ndarray):
+        self.metadata = metadata
+        self.ids = ids
+        self.metadatas = metadatas
+        self.embeddings = _normalize_rows(embeddings) if len(ids) else np.empty((0, 0), dtype=np.float32)
+        self._pos = {cid: idx for idx, cid in enumerate(ids)}
+
+    def count(self) -> int:
+        return len(self.ids)
+
+    def get(self, ids: list[str] | None = None, include: list[str] | None = None) -> dict:
+        if ids is None:
+            return {"ids": list(self.ids), "metadatas": list(self.metadatas)}
+        found_ids, found_metas = [], []
+        for cid in ids:
+            idx = self._pos.get(cid)
+            if idx is not None:
+                found_ids.append(cid)
+                found_metas.append(self.metadatas[idx])
+        return {"ids": found_ids, "metadatas": found_metas}
+
+    def query_scores(self, query_vec: np.ndarray, k: int, ids: list[str] | None) -> dict[str, float]:
+        if not self.ids or k <= 0:
+            return {}
+        q = _normalize_rows(query_vec)[0]
+        if ids is not None:
+            idxs = [self._pos[cid] for cid in ids if cid in self._pos]
+            if not idxs:
+                return {}
+            sims = self.embeddings[idxs] @ q
+            cand_ids = [self.ids[i] for i in idxs]
+        else:
+            sims = self.embeddings @ q
+            cand_ids = self.ids
+        top_n = min(k, len(cand_ids))
+        order = np.argsort(-sims)[:top_n]
+        return {cand_ids[int(i)]: float(sims[int(i)]) for i in order}
+
+
+def _load_raw_store(path: Path) -> tuple[dict, list[str], list[dict], np.ndarray]:
+    meta_path, vec_path = path / META_FILE, path / VECTORS_FILE
+    if not (meta_path.is_file() and vec_path.is_file()):
+        return {}, [], [], np.empty((0, 0), dtype=np.float32)
+    payload = json.loads(meta_path.read_text(encoding="utf-8"))
+    ids = list(payload.get("ids") or [])
+    metadatas = list(payload.get("metadatas") or [])
+    embeddings = np.load(vec_path, allow_pickle=False)
+    if len(ids) != len(metadatas) or (len(ids) and embeddings.shape[0] != len(ids)):
+        raise ValueError("Chỉ mục vector numpy bị lệch giữa meta.json và vectors.npy.")
+    return dict(payload.get("state") or {}), ids, metadatas, embeddings
+
+
+def _save_raw_store(path: Path, state: dict, ids: list[str], metadatas: list[dict], embeddings: np.ndarray) -> None:
+    vec_tmp = path / f"{VECTORS_FILE}.tmp"
+    meta_tmp = path / f"{META_FILE}.tmp"
+    with vec_tmp.open("wb") as fh:
+        np.save(fh, np.asarray(embeddings, dtype=np.float32), allow_pickle=False)
+    os.replace(vec_tmp, path / VECTORS_FILE)
+    meta_tmp.write_text(
+        json.dumps({"collection": COLLECTION, "state": state, "ids": ids, "metadatas": metadatas}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    os.replace(meta_tmp, path / META_FILE)
 
 
 def dense_collection(settings: Settings, chunks: list[dict]):
-    if not (settings.vector_db_path / "chroma.sqlite3").is_file():
-        raise FileNotFoundError("Chưa có Chroma. Chạy ./run.sh build-index.")
-    client = chroma_client(settings.vector_db_path)
-    collection = client.get_collection(COLLECTION, embedding_function=None)
-    state = collection.metadata or {}
+    if not vector_index_ready(settings.vector_db_path):
+        raise FileNotFoundError("Chưa có chỉ mục vector. Chạy ./run.sh build-index.")
+    state, ids, metadatas, embeddings = _load_raw_store(settings.vector_db_path)
     expected = {"model": settings.embedding_model, "corpus": manifest(chunks), "revision": model_revision(settings), "ready": True}
-    if any(state.get(key) != value for key, value in expected.items()) or collection.count() != len(chunks):
-        raise ValueError("Chroma lệch với SQLite hoặc model. Chạy ./run.sh build-index.")
-    return client, collection
+    if any(state.get(key) != value for key, value in expected.items()) or len(ids) != len(chunks):
+        raise ValueError("Chỉ mục vector lệch với SQLite hoặc model. Chạy ./run.sh build-index.")
+    return None, VectorCollection(state, ids, metadatas, embeddings)
 
 
 class DenseIndex:
@@ -153,13 +229,12 @@ class DenseIndex:
         self.name = self.embedder.name
 
     def scores(self, query: str, k: int, ids: list[str] | None) -> dict[str, float]:
-        result = self.collection.query(query_embeddings=self.embedder.encode([query], "query"), ids=ids,
-                                       n_results=min(k, len(ids)) if ids is not None else k, include=["distances"])
-        return {cid: 1.0 - d for cid, d in zip(result["ids"][0], result["distances"][0])}
+        q_vec = self.embedder.encode([query], "query")
+        return self.collection.query_scores(q_vec, k, ids)
 
 
-def update_chroma(settings: Settings, chunks: list[dict]) -> dict:
-    """Upsert chunk mới/đổi và xóa ID đã bỏ. Chỉ chạy khi backend đang dừng."""
+def update_vector_index(settings: Settings, chunks: list[dict]) -> dict:
+    """Upsert chunk mới/đổi và xóa ID đã bỏ trong chỉ mục vector numpy. Chỉ chạy khi backend đang dừng."""
     from fcntl import flock, LOCK_EX
 
     settings.vector_db_path.mkdir(parents=True, exist_ok=True)
@@ -167,40 +242,50 @@ def update_chroma(settings: Settings, chunks: list[dict]) -> dict:
         flock(lock, LOCK_EX)
         revision = model_revision(settings)
         state = {"model": settings.embedding_model, "revision": revision, "corpus": manifest(chunks), "ready": False}
-        client = chroma_client(settings.vector_db_path)
-        collection = client.get_or_create_collection(COLLECTION, embedding_function=None,
-                                                     configuration={"hnsw": {"space": "cosine"}})
-        if collection.count() and (collection.metadata or {}).get("revision") not in {revision, "building"}:
-            client.delete_collection(COLLECTION)
-            collection = client.create_collection(COLLECTION, embedding_function=None,
-                                                  configuration={"hnsw": {"space": "cosine"}})
-        old = collection.get(include=["metadatas"])
-        old_metadata = {cid: meta or {} for cid, meta in zip(old["ids"], old["metadatas"])}
-        model_changed = (collection.metadata or {}).get("revision") != revision
+        try:
+            old_state, old_ids, old_metas, old_vecs = _load_raw_store(settings.vector_db_path)
+        except Exception:
+            old_state, old_ids, old_metas, old_vecs = {}, [], [], np.empty((0, 0), dtype=np.float32)
+
+        model_changed = old_state.get("revision") != revision
+        old_pos = {} if model_changed else {cid: idx for idx, cid in enumerate(old_ids)}
+        old_metadata = {} if model_changed else {cid: meta or {} for cid, meta in zip(old_ids, old_metas)}
+
         records = [(c, record_metadata(c)) for c in chunks]
         changed, metadata_only = [], []
         for c, md in records:
-            previous = old_metadata.get(c["chunk_id"], {})
-            if model_changed or any(previous.get(key) != value for key, value in md.items()):
-                target = metadata_only if not model_changed and previous.get("text_hash") == md["text_hash"] else changed
+            cid = c["chunk_id"]
+            previous = old_metadata.get(cid, {})
+            if model_changed or cid not in old_pos or any(previous.get(key) != value for key, value in md.items()):
+                target = metadata_only if (not model_changed and cid in old_pos and previous.get("text_hash") == md["text_hash"]) else changed
                 target.append((c, md))
-        removed = sorted(old_metadata.keys() - {c["chunk_id"] for c in chunks})
-        if changed or metadata_only or removed or collection.metadata != {**state, "ready": True}:
-            collection.modify(metadata=state)
+
+        removed = sorted(set(old_ids) - {c["chunk_id"] for c in chunks})
+        ready_state = {**state, "ready": True}
+        if changed or metadata_only or removed or old_state != ready_state or not vector_index_ready(settings.vector_db_path):
+            encoded_map: dict[str, np.ndarray] = {}
             if changed:
                 embedder = E5Embedder(settings)
                 for start in range(0, len(changed), 16):
                     batch = changed[start:start + 16]
-                    collection.upsert(ids=[c["chunk_id"] for c, _ in batch],
-                                      embeddings=embedder.encode(
-                                          embedder.passage_texts([c for c, _ in batch], settings.embedding_strategy)
-                                          if settings.embedding_strategy != "body" else [c["content"] for c, _ in batch], "passage"),
-                                      metadatas=[md for _, md in batch])
-            for start in range(0, len(metadata_only), 512):
-                batch = metadata_only[start:start + 512]
-                collection.update(ids=[c["chunk_id"] for c, _ in batch], metadatas=[md for _, md in batch])
-            for start in range(0, len(removed), 512):
-                collection.delete(ids=removed[start:start + 512])
-            collection.modify(metadata={**state, "ready": True})
-        return {**state, "ready": True, "records": collection.count(), "upserted": len(changed),
+                    texts = (embedder.passage_texts([c for c, _ in batch], settings.embedding_strategy)
+                             if settings.embedding_strategy != "body" else [c["content"] for c, _ in batch])
+                    vecs = _normalize_rows(embedder.encode(texts, "passage"))
+                    for (c, _), vec in zip(batch, vecs):
+                        encoded_map[c["chunk_id"]] = vec
+
+            new_ids = [c["chunk_id"] for c, _ in records]
+            new_metas = [md for _, md in records]
+            if new_ids:
+                rows = [encoded_map[cid] if cid in encoded_map else old_vecs[old_pos[cid]] for cid in new_ids]
+                new_vecs = _normalize_rows(np.vstack(rows))
+            else:
+                new_vecs = np.empty((0, 0), dtype=np.float32)
+            _save_raw_store(settings.vector_db_path, ready_state, new_ids, new_metas, new_vecs)
+
+        return {**ready_state, "records": len(chunks), "upserted": len(changed),
                 "metadata_updated": len(metadata_only), "removed": len(removed)}
+
+
+# Giữ tên cũ để tương thích ngược với các script/test hiện có.
+update_chroma = update_vector_index

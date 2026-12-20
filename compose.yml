@@ -2,7 +2,7 @@
 #   docker compose up -d --build
 #   Mở http://localhost:8080 (đổi bằng WEB_PORT=...).
 # API key đọc từ museum-guide/backend/.env (tạo từ .env.example); không đưa vào image.
-# Xem docs/huong-dan/DOCKER.md.
+# Xem README.md (mục Cách 2: Docker).
 name: thuyetminhbaotang-app
 
 services:

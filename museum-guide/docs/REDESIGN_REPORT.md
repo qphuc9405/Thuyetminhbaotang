@@ -60,7 +60,7 @@ Phát hiện & sửa nhờ đo: lần đầu, mở rộng đoạn liền kề l�
 ```
 python scripts/build_knowledge_base.py          # sinh story.json + quan hệ ảnh–sự kiện mới
 cd frontend && npm install && npm run build     # thêm @fontsource
-cd ../backend && uvicorn app.main:app --port 8000
+cd ../backend && uvicorn app.main:app --port 8077
 python scripts/run_retrieval_eval.py && python scripts/eval_context_recall.py   # không tốn quota
 python scripts/run_llm_eval.py                  # cần OLLAMA_API_KEY, TỐN QUOTA
 ```

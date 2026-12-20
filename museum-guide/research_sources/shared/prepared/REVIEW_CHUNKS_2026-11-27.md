@@ -1,6 +1,6 @@
 # Chunk chờ duyệt (nhập ngày 27/11/2026)
 
-Đối chiếu với bản gốc trước khi duyệt. Lệnh duyệt nằm trong `docs/lo-trinh-nhat-ky/RAG_WORKLOG.md`.
+Đối chiếu với bản gốc trước khi duyệt. Xem lệnh `python -m app.knowledge_import review` trong [museum-guide/README.md](../../../README.md#nạp-và-duyệt-tư-liệu-vào-kho).
 
 ## IMP-1ee1a373f13086803a840a08c9c9 · SECONDARY_ARTICLE
 

@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 # Hai image từ một file:
 #   web: nginx phục vụ frontend/dist và chuyển /mg/* sang api (giống proxy của Vite khi chạy dev).
-#   api: FastAPI museum-guide + kho tư liệu đã làm sạch + model E5/Piper + chỉ mục Chroma dựng sẵn.
-# Dùng qua compose.yml; xem docs/huong-dan/DOCKER.md.
+#   api: FastAPI museum-guide + kho tư liệu đã làm sạch + model E5/Piper + chỉ mục vector numpy dựng sẵn.
+# Dùng qua compose.yml; xem README.md (mục Cách 2: Docker).
 
 # ---------- Frontend ----------
 FROM node:22-slim AS web-build
@@ -27,8 +27,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN useradd --create-home --uid 10001 museum
 WORKDIR /app
 
-COPY museum-guide/backend/requirements.txt backend/requirements.txt
-RUN pip install -r backend/requirements.txt
+COPY museum-guide/backend/requirements-runtime.txt backend/requirements-runtime.txt
+RUN pip install -r backend/requirements-runtime.txt
 
 # Model E5 (ONNX) và giọng Piper: tải khi build, khoảng 650 MB. Đặt trước lệnh chép code để
 # sửa code không phải tải lại. Cùng model/revision với `app.offline setup-models`.

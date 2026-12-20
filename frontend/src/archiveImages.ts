@@ -3,7 +3,7 @@ import type { L3, MgImage } from './mg';
 /**
  * Thông tin kiểm chứng của từng ảnh tư liệu, lấy từ hồ sơ ảnh của kho (/api/images/{id}), không suy đoán thêm:
  * `null` nghĩa là "chưa rõ". Chỉ ảnh có nguồn và giấy phép đối chiếu được mới đặt `verified: true`.
- * Danh sách để bảo tàng duyệt: docs/ui-mau/ANH_TU_LIEU.md.
+ * Danh sách để bảo tàng duyệt: docs/ANH_TU_LIEU.md.
  */
 export type ArchiveInfo = {
   year: string | null; author: string | null; source: string; license: string | null; verified: boolean;
@@ -208,7 +208,7 @@ export function periodImage(own: MgImage[]): MgImage | undefined {
   return period.find(im => !archiveInfo[im.image_id]?.watermark) ?? period[0] ?? own.find(im => archiveInfo[im.image_id]?.press) ?? own[0];
 }
 
-/** Ảnh mặt tiền ở bước Tổng quan của Nhà trưng bày; tác giả và giấy phép chưa rõ (docs/ui-mau/ANH_TU_LIEU.md). */
+/** Ảnh mặt tiền ở bước Tổng quan của Nhà trưng bày; tác giả và giấy phép chưa rõ (docs/ANH_TU_LIEU.md). */
 export const museumOutside = {
   src: '/museum/nha-trung-bay-mat-tien.jpg', position: '50% 50%',
   title: { vi: 'Nhà trưng bày Vĩ tuyến 17, bờ Bắc sông Bến Hải', en: '17th Parallel Exhibition Hall, north bank of the Ben Hai River', zh: '十七度线展厅，边海河北岸' } as L3,

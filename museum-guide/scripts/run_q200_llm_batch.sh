@@ -2,7 +2,7 @@
 # Đo Q200 chế độ llm theo đợt (Groq Free ~200K token/ngày, ~3,5K token/câu): bật backend riêng cổng 8078
 # với cấu hình đo (không cache, không prewarm, tắt dự phòng Ollama), chạy các id đã cho rồi tắt backend.
 #   scripts/run_q200_llm_batch.sh <thư_mục_kết_quả> <id...>
-#   Đợt 1 = 25 id đầu của llm_subset, đợt 2 = 25 id sau (xem lệnh trong docs/lo-trinh-nhat-ky/CHATBOT_WORKLOG.md).
+#   Đợt 1 = 25 id đầu của llm_subset, đợt 2 = 25 id sau (xem thêm tùy chọn trong scripts/run_q200_eval.py --help).
 set -euo pipefail
 OUT=${1:?thư mục kết quả}; shift
 HERE=$(cd "$(dirname "$0")/.." && pwd); PY="$HERE/../.venv/bin/python"

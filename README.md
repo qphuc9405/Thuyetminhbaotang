@@ -77,7 +77,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | NFR-08 | Hiệu năng | Câu trả lời hiển thị dần khi đang tạo; âm thanh đã tạo được lưu lại để dùng lần sau |
 | NFR-09 | Triển khai | Chạy được trực tiếp bằng `run.sh` hoặc bằng Docker Compose |
 
-Chưa đặt ngưỡng thời gian phản hồi và số người dùng đồng thời, nên phần hiệu năng chưa có số liệu nghiệm thu. Bản đặc tả ban đầu nằm ở [DAC_TA_YEU_CAU.md](DAC_TA_YEU_CAU.md) (11/11/2026); bản đó có trước phần tài khoản, vé và quản trị.
+Chưa đặt ngưỡng thời gian phản hồi và số người dùng đồng thời, nên phần hiệu năng chưa có số liệu nghiệm thu. Mô tả chi tiết, quy tắc nghiệp vụ và tiêu chí nghiệm thu nằm trong [DAC_TA_YEU_CAU.md](DAC_TA_YEU_CAU.md).
 
 ## Công nghệ
 
@@ -85,13 +85,13 @@ Chưa đặt ngưỡng thời gian phản hồi và số người dùng đồng 
 |---|---|
 | Giao diện | React, TypeScript, Vite |
 | Máy chủ | Python, FastAPI |
-| Dữ liệu | SQLite (kho tư liệu), MongoDB (tài khoản, vé, lượt tham quan), Chroma (tìm kiếm ngữ nghĩa) |
+| Dữ liệu | SQLite (kho tư liệu), MongoDB (tài khoản, vé, lượt tham quan), chỉ mục vector numpy (tìm kiếm ngữ nghĩa) |
 | Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; mô hình mặc định `openai/gpt-oss-120b` qua Groq |
 | Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng) |
 
 ```text
 Trình duyệt → frontend (React) → /mg/* → museum-guide/backend (FastAPI)
-                                           ├─ SQLite + Chroma: kho tư liệu
+                                           ├─ SQLite + chỉ mục vector (numpy): kho tư liệu
                                            ├─ MongoDB: tài khoản, vé, lượt tham quan
                                            ├─ Groq: sinh câu trả lời
                                            └─ TinyVoca / Piper: giọng đọc
@@ -189,7 +189,6 @@ docs/                            Tài liệu và ảnh giao diện
 tools/                           Công cụ đóng gói
 run.sh                           Cài đặt, chạy, kiểm thử
 compose.yml                      Chạy toàn bộ bằng Docker
-backend/                         Bản thử nghiệm cũ, không còn dùng
 ```
 
 ## Giới hạn

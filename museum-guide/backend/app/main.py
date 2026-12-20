@@ -41,7 +41,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
             event_links = R.event_chunk_links(db)
             events = R.load_events(db)
         if not chunks:
-            raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md.")
+            raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem museum-guide/README.md (mục Nạp và duyệt tư liệu vào kho).")
         app.state.settings = settings
         app.state.account_limits = accounts.AccountLimits()
         app.state.runtime_sessions = runtime_sessions(settings.runtime_db_path, source_engine)

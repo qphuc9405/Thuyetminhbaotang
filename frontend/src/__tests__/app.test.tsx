@@ -430,6 +430,30 @@ describe('Trợ lý nổi (P0.1)', () => {
     expect(within(chat).queryByText(/Bạn đã chuyển sang/)).toBeNull();
   });
 
+  it('giữ nguyên session_id khi đổi hiện vật trong cùng khu vực để hiểu câu hỏi nối tiếp', async () => {
+    const request = mockFetch();
+    window.location.hash = '#museum/topic-2/choi-loa';
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Cuộc chiến chọi loa' });
+    let chat = await openChat();
+    fireEvent.change(within(chat).getByRole('textbox'), { target: { value: 'Hệ thống loa ở đâu?' } });
+    fireEvent.submit(within(chat).getByRole('textbox').closest('form')!);
+    expect(await within(chat).findByText(CHAT.answer)).toBeTruthy();
+    fireEvent.click(within(chat).getByRole('button', { name: 'Đóng' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Dụng cụ đào địa đạo/ })[0]);
+    await screen.findByRole('heading', { name: 'Dụng cụ đào địa đạo' });
+    chat = await openChat();
+    fireEvent.change(within(chat).getByRole('textbox'), { target: { value: 'Còn dụng cụ này dùng ở đâu?' } });
+    fireEvent.submit(within(chat).getByRole('textbox').closest('form')!);
+    await waitFor(() => expect(within(chat).getAllByText(CHAT.answer)).toHaveLength(2));
+    const bodies = request.mock.calls.filter(([url]) => /\/api\/chat(\/stream)?$/.test(String(url))).map(([, o]) => JSON.parse(String(o?.body)));
+    expect(bodies[0].context.zone_id).toBe('museum');
+    expect(bodies[1].context.zone_id).toBe('museum');
+    expect(bodies[0].context.item_id).toBe('choi-loa');
+    expect(bodies[1].context.item_id).toBe('dia-dao');
+    expect(bodies[0].session_id).toBe(bodies[1].session_id);
+  });
+
   it('hiện chấm báo khi có câu trả lời mới lúc khung chat đang đóng', async () => {
     const request = mockFetch();
     const defaultFetch = request.getMockImplementation()!;
@@ -877,6 +901,7 @@ describe('Mã QR điểm tham quan (P1.4)', () => {
       return base(input, init);
     });
     const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    window.history.replaceState({}, '', '/admin');
     render(<AdminPanel />);
     const details = screen.getByText('In mã QR điểm tham quan').closest('details')!;
     details.open = true;
@@ -885,6 +910,9 @@ describe('Mã QR điểm tham quan (P1.4)', () => {
     await waitFor(() => expect(within(grid).getAllByRole('img')).toHaveLength(5 + 6));
     const loa = within(grid).getByRole('img', { name: 'Mã QR: Cuộc chiến chọi loa' }).getAttribute('src')!;
     expect(decodeURIComponent(loa)).toContain('/mg/api/qr/place?path=#museum/topic-2/choi-loa');
+    expect(decodeURIComponent(loa)).toContain(`origin=${window.location.origin}/`);
+    expect(decodeURIComponent(loa)).not.toContain('/admin');
+    window.history.replaceState({}, '', '/');
     expect(within(grid).getByRole('img', { name: 'Mã QR: Cầu Hiền Lương' }).getAttribute('src')).toContain(encodeURIComponent('#bridge'));
     expect(within(grid).getAllByRole('link', { name: 'Tải PNG' })[0].getAttribute('download')).toBe('qr-bridge.png');
     fireEvent.click(screen.getByRole('button', { name: 'In lưới mã QR' }));

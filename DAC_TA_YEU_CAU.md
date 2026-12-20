@@ -1,411 +1,481 @@
-# ĐẶC TẢ YÊU CẦU — THUYẾT MINH BẢO TÀNG VĨ TUYẾN 17
+# ĐẶC TẢ YÊU CẦU – VĨ TUYẾN 17 · DI SẢN SỐ
 
-**Phiên bản:** 1.0 · **Ngày rà soát:** 11/11/2026  
-**Tên mô tả đề tài:** Hệ thống tham quan bảo tàng số và trợ lý thuyết minh đa ngôn ngữ về di tích đôi bờ Hiền Lương – Bến Hải, Vĩ tuyến 17.
+**Phiên bản:** 2.1 · **Ngày cập nhật:** 20/12/2026 (bản 2.0: 19/12/2026; bản 1.0: 11/11/2026)
 
-## 1. Mục đích và căn cứ lập đặc tả
+**Tên đề tài:** Hệ thống tham quan bảo tàng số và trợ lý thuyết minh đa ngôn ngữ về di tích Đôi bờ Hiền Lương – Bến Hải, Vĩ tuyến 17.
 
-Tài liệu thống nhất phạm vi đề tài theo mã nguồn, dữ liệu và công việc đã có trong thư mục dự án. Đây là bản đặc tả được tái dựng từ sản phẩm hiện tại, **không phải bản sao đề bài gốc hoặc văn bản nghiệm thu đã được giảng viên/bảo tàng phê duyệt**; chưa tìm thấy các văn bản đó trong thư mục được rà soát.
+Mã US, FR, NFR dùng chung với [README.md](README.md). README trình bày ngắn gọn; tài liệu này mô tả chi tiết và nêu tiêu chí nghiệm thu.
 
-Căn cứ được ưu tiên theo thứ tự:
+## Mục lục
 
-1. Mã nguồn thực sự được ứng dụng chính sử dụng và dữ liệu hiện có.
-2. Cấu hình chạy, hợp đồng API và các tệp kiểm thử.
-3. Kết quả đánh giá JSON đã lưu; báo cáo có ghi rõ bộ dữ liệu và cách đo.
-4. README, PROJECT_STATUS và các báo cáo mô tả theo từng đợt phát triển.
+1. [Giới thiệu](#1-giới-thiệu)
+2. [Người dùng và user story](#2-người-dùng-và-user-story)
+3. [Phạm vi](#3-phạm-vi)
+4. [Yêu cầu chức năng](#4-yêu-cầu-chức-năng)
+5. [Quy tắc nghiệp vụ](#5-quy-tắc-nghiệp-vụ)
+6. [Luồng sử dụng chính](#6-luồng-sử-dụng-chính)
+7. [Yêu cầu phi chức năng](#7-yêu-cầu-phi-chức-năng)
+8. [Kiến trúc và công nghệ](#8-kiến-trúc-và-công-nghệ)
+9. [Yêu cầu dữ liệu](#9-yêu-cầu-dữ-liệu)
+10. [API chính](#10-api-chính)
+11. [Kiểm thử và nghiệm thu](#11-kiểm-thử-và-nghiệm-thu)
+12. [Giới hạn và việc còn lại](#12-giới-hạn-và-việc-còn-lại)
+13. [Lịch sử thay đổi](#13-lịch-sử-thay-đổi)
 
-Khi tài liệu cũ khác mã nguồn, bản này mô tả mã nguồn hiện tại và ghi riêng phần khác biệt. Không suy ra một chức năng đã hoạt động thực tế chỉ vì có mã nguồn hoặc có test mô phỏng.
+## 1. Giới thiệu
 
-### 1.1. Cách đọc trạng thái
+### 1.1. Bài toán
 
-| Ký hiệu | Ý nghĩa |
+Tư liệu về giới tuyến Hiền Lương – Bến Hải gồm sách scan, ảnh, bài viết và văn kiện, khó tra cứu và khó chuyển thành một chuyến tham quan có lời kể. Hệ thống tổ chức tư liệu đó thành bản đồ, địa điểm, câu chuyện và hiện vật để khách đọc, nghe, xem ảnh và hỏi đáp có dẫn nguồn.
+
+### 1.2. Mục tiêu
+
+- Cho khách khám phá 5 địa điểm của khu di tích từ một bản đồ.
+- Thuyết minh bằng chữ và giọng đọc, bằng tiếng Việt, Anh, Trung.
+- Trả lời câu hỏi dựa trên kho tư liệu, có nguồn để kiểm tra.
+- Mô phỏng quy trình đặt vé, vào tham quan và soát vé.
+- Cung cấp công cụ quản trị tài khoản, vé và nội dung.
+
+### 1.3. Căn cứ lập tài liệu
+
+Tài liệu mô tả sản phẩm theo mã nguồn và dữ liệu trong repo ngày 19/12/2026. Đây không phải đề bài gốc hay văn bản đã được giảng viên hoặc bảo tàng phê duyệt. Nếu có đề bài chính thức, đề bài đó được ưu tiên.
+
+### 1.4. Thuật ngữ
+
+| Thuật ngữ | Ý nghĩa |
 |---|---|
-| HT | Có trong mã nguồn hoặc dữ liệu hiện tại; chưa đồng nghĩa đã chạy kiểm thử lại trong lần rà soát này |
-| ĐK | Có triển khai nhưng phụ thuộc dịch vụ, cấu hình hoặc năng lực trình duyệt |
-| CX | Chưa đủ bằng chứng xác nhận chất lượng/hoạt động đầu cuối |
-| BS | Yêu cầu cần bổ sung hoặc hoàn thiện; không được tính là đã hoàn thành |
+| Khu, địa điểm | Một trong 5 điểm tham quan trên bản đồ |
+| Gian | Một chủ đề trong Nhà trưng bày |
+| Đơn vé | Một lần đặt vé, gồm từ 1 đến 10 vé |
+| Lượt tham quan | Quyền vào bảo tàng số trong một khoảng thời gian; mỗi vé đã thanh toán cho một lượt |
+| Hành trình | Danh sách khu khách đã mở kể từ lần vào hoặc tải lại trang gần nhất |
+| RAG | Tìm tư liệu liên quan trước, rồi đưa cho mô hình AI viết câu trả lời |
 
-Các câu “phải/cần” trong bảng yêu cầu là hành vi cần nghiệm thu. Cột trạng thái thể hiện mức đáp ứng đang có. Các đề xuất chưa có trong sản phẩm được ghi rõ BS hoặc “cần chốt”.
+## 2. Người dùng và user story
 
-### 1.2. Giới hạn của lần rà soát
-
-Đã đọc mã nguồn liên quan, kiểm kê JSON, mở SQLite ở chế độ chỉ đọc và đối chiếu tài liệu. Chưa khởi chạy ứng dụng, chưa chạy lại pytest/Vitest/build, chưa gọi Ollama/ElevenLabs. Máy hiện tại chưa có thư viện Python pytest/FastAPI/SQLAlchemy và chưa có `frontend/node_modules`; không cài thêm thư viện trong công việc lập đặc tả này. Kết quả kiểm thử lịch sử được trình bày riêng tại mục 10.
-
-## 2. Bài toán, mục tiêu và người sử dụng
-
-### 2.1. Bài toán
-
-Tư liệu về giới tuyến Hiền Lương – Bến Hải gồm sách scan, ảnh, bài viết và văn kiện, khó tra cứu và khó chuyển thành một hành trình tham quan có lời kể. Hệ thống tổ chức những tư liệu này thành bản đồ, khu tham quan, chủ đề và mục trưng bày; cung cấp nội dung đọc/nghe cùng chức năng hỏi đáp có nguồn.
-
-### 2.2. Mục tiêu
-
-- Cho khách tham quan khám phá năm địa điểm từ bản đồ minh họa.
-- Tổ chức Nhà trưng bày thành Gian khánh tiết và bốn chủ đề có nội dung, ảnh và nguồn.
-- Cung cấp trợ lý hỏi đáp dựa trên kho tư liệu; hỗ trợ câu hỏi tiếp nối và câu trả lời kèm ảnh.
-- Cung cấp giao diện và nội dung biên soạn bằng tiếng Việt, Anh, Trung; phát thuyết minh theo ngôn ngữ được chọn.
-- Giữ khả năng truy nguyên nội dung về nguồn, trang sách, dòng bài viết hoặc điều khoản phù hợp.
-- Có bằng chứng đánh giá chất lượng truy xuất và quy trình đánh giá câu trả lời; công khai giới hạn của dữ liệu và AI.
-
-### 2.3. Người sử dụng
-
-| Đối tượng | Nhu cầu và cách sử dụng hiện tại |
+| Vai trò | Quyền |
 |---|---|
-| Khách tham quan, học sinh, người tìm hiểu lịch sử | Xem bản đồ, mở khu/chủ đề, đọc/nghe, xem ảnh, hỏi đáp; không cần đăng nhập |
-| Người biên soạn nội dung | Cập nhật dữ liệu và script biên soạn, dựng lại kho tư liệu; chưa có trang quản trị riêng |
-| Người vận hành/nghiệm thu | Cấu hình dịch vụ, chạy hệ thống, kiểm tra API, chạy bộ đánh giá |
+| Chưa đăng nhập | Đăng ký, đăng nhập |
+| Khách tham quan | Đặt vé, xem hồ sơ; vào bảo tàng số khi có lượt hợp lệ |
+| Quản trị viên | Dùng trang quản trị; vào bảo tàng số không cần vé. Tối đa 2 tài khoản |
 
-## 3. Phạm vi nội dung và sản phẩm
-
-### 3.1. Phạm vi lịch sử
-
-Nguồn sách cốt lõi là *Đôi bờ giới tuyến (1954–1967)* của TS. Hoàng Chí Hiếu. Nội dung ứng dụng bao gồm bối cảnh trước 1954, giai đoạn giới tuyến 1954–1967, phần mở rộng về năm 1972 và quá trình hồi sinh/đoàn tụ, cùng giới thiệu di tích hiện nay.
-
-Vì vậy **không giới hạn toàn bộ sản phẩm ở giai đoạn 1954–1967**. Các nội dung ngoài phạm vi sách phải dẫn nguồn bổ sung phù hợp; không lấy tên sách làm bằng chứng cho sự kiện sau 1967. Đây là phạm vi quan sát được từ dữ liệu, cần đối chiếu với đề bài chính thức khi có.
-
-### 3.2. Năm địa điểm
-
-| Mã | Tên hiển thị tiếng Việt | Đường dẫn | Dạng nội dung |
+| Mã | Vai trò | Tôi muốn | Để |
 |---|---|---|---|
-| bridge | Cầu Hiền Lương | `#bridge` | Câu chuyện, dòng thời gian, ảnh, lời đọc |
-| museum | Nhà trưng bày Vĩ tuyến 17 | `#museum` | Gian khánh tiết, bốn chủ đề và các mục trưng bày |
-| flag | Kỳ đài Hiền Lương | `#flag` | Câu chuyện, dòng thời gian, ảnh, lời đọc |
-| monument | Tượng đài Khát vọng thống nhất | `#monument` | Giới thiệu địa điểm, ảnh và nguồn |
-| union | Nhà liên hợp | `#union` | Giới thiệu địa điểm, ảnh và nguồn |
+| US-01 | Khách tham quan | chọn địa điểm trên bản đồ | biết khu di tích có gì và tự chọn đường đi |
+| US-02 | Khách tham quan | đọc câu chuyện, xem dòng thời gian và ảnh tư liệu | hiểu bối cảnh lịch sử của từng nơi |
+| US-03 | Khách tham quan | nghe thuyết minh bằng giọng đọc | theo dõi nội dung mà không phải đọc hết chữ |
+| US-04 | Khách tham quan | đặt câu hỏi cho trợ lý bằng chữ hoặc giọng nói | được giải đáp ngay điều mình thắc mắc |
+| US-05 | Học sinh, người tìm hiểu lịch sử | xem nguồn của câu trả lời | kiểm tra lại và trích dẫn |
+| US-06 | Khách quốc tế | dùng giao diện tiếng Anh hoặc tiếng Trung | tham quan mà không cần biết tiếng Việt |
+| US-07 | Khách có tài khoản | đặt vé và thanh toán thử bằng QR | có lượt vào tham quan |
+| US-08 | Khách có tài khoản | xem thời gian và số lượt còn lại | chủ động sắp xếp chuyến tham quan |
+| US-09 | Quản trị viên | quản lý tài khoản, đơn vé và soát vé | vận hành việc đón khách |
+| US-10 | Quản trị viên | cập nhật nội dung và xem phản hồi về trợ lý | cải thiện chất lượng thuyết minh |
 
-### 3.3. Nhà trưng bày hiện hành
+## 3. Phạm vi
 
-Ứng dụng chính sử dụng `frontend/src/Museum.tsx` và dữ liệu `museum.topics` trong `knowledge_base/zones.json`.
+### 3.1. Trong phạm vi
 
-| Thành phần | Nội dung hiện có |
+| Địa điểm | Đường dẫn | Nội dung |
+|---|---|---|
+| Cầu Hiền Lương | `#bridge` | Câu chuyện, dòng thời gian, ảnh |
+| Nhà trưng bày Vĩ tuyến 17 | `#museum` | Tổng quan và 4 gian theo chủ đề |
+| Kỳ đài Hiền Lương | `#flag` | Câu chuyện, dòng thời gian, ảnh |
+| Tượng đài Khát vọng thống nhất | `#monument` | Giới thiệu, điểm nổi bật, ảnh |
+| Nhà Liên hợp | `#union` | Giới thiệu, điểm nổi bật, ảnh |
+
+Bốn gian của Nhà trưng bày:
+
+| Gian | Chủ đề | Số mục |
+|---|---|---:|
+| 1 | Hiệp định Giơ-ne-vơ và giới tuyến quân sự tạm thời | 5 |
+| 2 | Bảo vệ đầu cầu Vĩnh Linh và những cuộc đấu tranh không tiếng súng | 10 |
+| 3 | Cuộc đấu tranh kiên cường của nhân dân bờ Nam | 7 |
+| 4 | Vĩ tuyến 17 sau năm 1972 và ngày toàn thắng | 5 |
+
+Nguồn cốt lõi là sách *Đôi bờ giới tuyến (1954–1967)* của TS. Hoàng Chí Hiếu. Nội dung ngoài giai đoạn này phải dẫn nguồn bổ sung riêng.
+
+### 3.2. Ngoài phạm vi
+
+- Thu tiền thật hoặc kết nối cổng thanh toán.
+- Định vị GPS, thực tế ảo, mô hình 3D xoay được.
+- Nhận diện ảnh do khách gửi lên.
+- Danh mục hiện vật chính thức: các mục trong gian là đơn vị nội dung số, chưa được bảo tàng xác nhận.
+
+## 4. Yêu cầu chức năng
+
+Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ kiểm chứng được nêu ở [mục 11](#11-kiểm-thử-và-nghiệm-thu).
+
+### 4.1. Tham quan
+
+**FR-01. Bản đồ và điều hướng** (US-01)
+
+- FR-01.1: Bản đồ hiện 5 địa điểm; có danh sách lộ trình lọc theo Tất cả, Bờ Bắc, Bờ Nam.
+- FR-01.2: Chọn địa điểm trên bản đồ hoặc danh sách đều mở đúng trang.
+- FR-01.3: Mở trực tiếp bằng đường dẫn, nút Back/Forward và nút quay lại bản đồ đều đưa tới đúng nơi.
+- FR-01.4: Có nút toàn màn hình, chia sẻ, sao chép liên kết, bật/tắt tiếng và đổi ngôn ngữ.
+- FR-01.5: Trước khi vào bản đồ có màn chào và video giới thiệu; khách có thể bỏ qua và xem lại.
+
+**FR-02. Nội dung địa điểm** (US-02)
+
+- FR-02.1: Mỗi địa điểm có phần giới thiệu, ảnh và nguồn tham khảo.
+- FR-02.2: Cầu và Kỳ đài có ba mục: câu chuyện, dòng thời gian, ảnh. Chọn một mục thì nội dung và thuyết minh đổi theo.
+- FR-02.3: Bài dài hiển thị phần đầu, có nút đọc tiếp và thu gọn.
+- FR-02.4: Cuối trang gợi ý điểm tham quan tiếp theo.
+
+**FR-03. Nhà trưng bày** (US-02)
+
+- FR-03.1: Có bước Tổng quan và 4 gian; mỗi gian liệt kê các hiện vật của gian.
+- FR-03.2: Mỗi hiện vật có tên, lời kể, nguồn và ảnh nếu có; mục thiếu tư liệu hiện nhãn "Cần bổ sung nguồn".
+- FR-03.3: Dùng phím mũi tên trái/phải để đổi hiện vật, Esc để về Tổng quan.
+- FR-03.4: Mỗi gian và hiện vật có đường dẫn riêng, dạng `#museum/topic-2/choi-loa`.
+
+**FR-04. Xem ảnh** (US-02)
+
+- FR-04.1: Phóng to ảnh, chuyển ảnh trước/sau và đóng.
+- FR-04.2: Ảnh có chú thích; phân biệt ảnh tư liệu với ảnh hiện nay.
+
+**FR-05. Thuyết minh** (US-03)
+
+- FR-05.1: Phát, tạm dừng, tua và tắt tiếng.
+- FR-05.2: Mỗi thời điểm chỉ có một giọng đọc; đổi nội dung, đổi ngôn ngữ hoặc rời khu thì dừng giọng cũ.
+- FR-05.3: Mỗi khu có nhân vật hướng dẫn, giọng nam hoặc nữ theo nhân vật.
+- FR-05.4: Nếu trình duyệt chặn tự phát, hiện lời nhắc chạm để nghe.
+- FR-05.5: Nếu phải dùng giọng của trình duyệt hoặc không phát được, hiện thông báo và nút thử lại.
+
+### 4.2. Trợ lý AI
+
+**FR-06. Đặt câu hỏi** (US-04)
+
+- FR-06.1: Nhận câu hỏi bằng chữ, tối đa 800 ký tự trên giao diện.
+- FR-06.2: Nhận câu hỏi bằng micro nếu trình duyệt hỗ trợ nhận dạng giọng nói.
+- FR-06.3: Có câu hỏi gợi ý theo địa điểm hoặc gian đang xem.
+- FR-06.4: Câu hỏi được gửi kèm khu, gian và hiện vật đang mở để trợ lý hiểu "cái này", "ở đây".
+- FR-06.5: Trợ lý hiểu câu hỏi nối tiếp trong cùng một khu.
+
+**FR-07. Trả lời có nguồn** (US-04, US-05)
+
+- FR-07.1: Tìm tư liệu liên quan trước khi trả lời.
+- FR-07.2: Câu trả lời hiện dần, kèm nguồn và ảnh liên quan; nguồn sách có số trang khi tư liệu có.
+- FR-07.3: Khi không đủ căn cứ, trợ lý nói rõ là không đủ tư liệu thay vì suy đoán.
+- FR-07.4: Hệ thống kiểm tra nhãn nguồn và các con số trong câu trả lời so với tư liệu trước khi đưa ra bản chính thức.
+- FR-07.5: Khi mô hình AI lỗi hoặc hết hạn mức, hiện các đoạn tư liệu tìm được và nút thử lại.
+- FR-07.6: Có thể nghe câu trả lời hoặc bật tự đọc.
+
+**FR-08. Đa ngôn ngữ** (US-06)
+
+- FR-08.1: Lần đầu vào, khách chọn tiếng Việt, Anh hoặc Trung; lựa chọn được ghi nhớ.
+- FR-08.2: Ngôn ngữ áp dụng cho giao diện, nội dung, giọng đọc và câu trả lời của trợ lý.
+- FR-08.3: Nội dung chưa có bản dịch thì hiện tiếng Việt.
+- FR-08.4: Trang vé, hồ sơ và quản trị hiện chỉ có tiếng Việt.
+
+### 4.3. Tài khoản và vé
+
+**FR-09. Tài khoản** (US-07)
+
+- FR-09.1: Đăng ký bằng họ tên, email, mật khẩu từ 10 ký tự; email không trùng.
+- FR-09.2: Đăng nhập, đăng xuất; phiên đăng nhập kéo dài tối đa 12 giờ.
+- FR-09.3: Xem thông tin cá nhân và đổi tên hiển thị.
+
+**FR-10. Đặt vé và thanh toán mô phỏng** (US-07)
+
+- FR-10.1: Chọn ngày, loại vé (người lớn, học sinh – sinh viên, người cao tuổi, trẻ dưới 6 tuổi) và số lượng.
+- FR-10.2: Tạo mã QR thanh toán; quét bằng camera, hoặc mở trang thanh toán thử.
+- FR-10.3: Xem danh sách đơn và trạng thái; hủy đơn đang chờ thanh toán.
+- FR-10.4: Đơn đã thanh toán có mã QR soát vé, khác với mã QR thanh toán.
+
+**FR-11. Kiểm soát lượt tham quan** (US-07, US-08)
+
+- FR-11.1: Khách chỉ vào được bảo tàng số khi đã đăng nhập và có lượt hợp lệ trong ngày.
+- FR-11.2: Thời gian tính từ lúc vào bảo tàng, không tính từ lúc thanh toán.
+- FR-11.3: Máy chủ kiểm tra quyền này với cả API nội dung, trợ lý, ảnh và giọng đọc.
+
+**FR-12. Theo dõi lượt** (US-08)
+
+- FR-12.1: Hiện thời gian còn lại, số lượt đã dùng và số lượt còn trong ngày.
+- FR-12.2: Khách bật hoặc tắt tự dùng lượt kế tiếp (mặc định bật).
+- FR-12.3: Hết giờ thì dùng lượt kế tiếp nếu đang bật và còn lượt; nếu không thì chuyển về trang vé.
+- FR-12.4: Ghi nhận số khu đã mở trên tổng số 5 khu.
+
+### 4.4. Quản trị
+
+**FR-13. Vận hành** (US-09)
+
+- FR-13.1: Trang tổng quan có số tài khoản khách, đơn vé, lượt đang chạy, lượt soát tại cửa và tổng tiền mô phỏng.
+- FR-13.2: Tìm, tạo, khóa và mở khóa tài khoản khách; tạo tài khoản quản trị trong giới hạn 2 tài khoản.
+- FR-13.3: Lọc đơn theo ngày, trạng thái, mã đơn hoặc email; hủy đơn đang chờ thanh toán.
+- FR-13.4: Xem các lượt đang tham quan và kết thúc một lượt.
+- FR-13.5: Soát vé bằng cách nhập mã hoặc quét QR.
+
+**FR-14. Cấu hình và nhật ký** (US-09)
+
+- FR-14.1: Đổi giá từng loại vé và thời lượng mỗi lượt, từ 1 đến 60 phút.
+- FR-14.2: Ghi nhật ký khi tạo, khóa hoặc mở khóa tài khoản, kết thúc lượt, hủy đơn và đổi cấu hình.
+
+**FR-15. Nội dung và phản hồi** (US-10)
+
+- FR-15.1: Khách đánh giá câu trả lời là hữu ích hoặc chưa hữu ích.
+- FR-15.2: Quản trị viên xem các câu trả lời bị đánh giá chưa hữu ích.
+- FR-15.3: Thêm, sửa, xóa, xuất bản hoặc ẩn nội dung bổ sung theo khu.
+- FR-15.4: Nội dung lịch sử và hiện vật chỉ xuất bản được khi gắn với đoạn tư liệu đã xác minh và thuộc khu đó.
+- FR-15.5: In mã QR cho 5 địa điểm và từng hiện vật để đặt tại hiện trường, quét vào là mở đúng nơi.
+
+## 5. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
 |---|---|
-| Gian khánh tiết | Giới thiệu chung, nguồn, ảnh, thanh thuyết minh và liên kết bốn chủ đề |
-| Chủ đề 1 | Hiệp định Giơ-ne-vơ và giới tuyến quân sự tạm thời — 4 mục |
-| Chủ đề 2 | Tinh thần không khuất phục của người dân Vĩnh Linh và cuộc chiến đấu bảo vệ địa đầu giới tuyến — 4 mục |
-| Chủ đề 3 | Nhân dân vùng Nam vĩ tuyến 17 với cuộc đấu tranh vì khát vọng thống nhất đất nước — 6 mục |
-| Chủ đề 4 | Vĩ tuyến 17 sau giải phóng Quảng Trị năm 1972 — 5 mục |
+| BR-01 | Mỗi đơn có từ 1 đến 10 vé, đặt cho hôm nay hoặc tối đa 90 ngày tới |
+| BR-02 | Giá mặc định: người lớn 30.000 ₫; học sinh – sinh viên và người cao tuổi 15.000 ₫; trẻ dưới 6 tuổi miễn phí |
+| BR-03 | Mỗi vé đã thanh toán cho một lượt, mặc định 300 giây |
+| BR-04 | Lượt chưa dùng chỉ có giá trị trong ngày đã đặt, theo giờ Việt Nam |
+| BR-05 | Lượt đã bắt đầu được dùng hết thời gian, kể cả khi qua nửa đêm |
+| BR-06 | Tải lại trang hoặc mở nhiều tab không làm trừ thêm lượt hay gia hạn thời gian |
+| BR-07 | Chỉ hủy được đơn đang chờ thanh toán |
+| BR-08 | Mỗi đơn chỉ soát tại cửa được một lần, đúng ngày đã đặt; soát vé không trừ lượt tham quan trực tuyến |
+| BR-09 | Đổi giá hoặc thời lượng chỉ áp dụng cho đơn mới |
+| BR-10 | Khóa tài khoản sẽ kết thúc lượt đang chạy; không khóa được tài khoản quản trị |
+| BR-11 | Mọi khoản tiền đều là mô phỏng |
 
-Ba điểm bấm hiện vật lớn trong phòng là **Mẹ Vĩnh Linh vá cờ**, **Ngôi sao**, **Loa phát thanh**. Chúng dẫn tới mục đã có trong chủ đề 2/3, không phải ba bản ghi cộng thêm vào tổng 19 mục.
-
-Các mục trưng bày là đơn vị nội dung số, chưa phải danh mục hiện vật vật lý đã được bảo tàng xác nhận. Các bộ 15 mục `museum.hall`, 56 bản ghi `exhibits.json` và 19 mục theo chủ đề phục vụ những cấu trúc khác nhau, không cộng hoặc dùng thay thế nhau.
-
-### 3.4. Những chức năng ngoài phạm vi đã triển khai
-
-Chưa có tài khoản/đăng nhập, phân quyền biên tập, CMS trên web, bán vé, đặt lịch, thanh toán, định vị GPS trong di tích, AR/VR, mô hình 3D xoay được, tải ảnh lên để AI nhận diện, tìm ảnh bằng image embedding hoặc chế độ offline đầy đủ. Các cảnh có phối cảnh 3D hiện là ảnh nền minh họa 2D.
-
-## 4. Kiến trúc và thành phần hiện hành
+Trạng thái của đơn vé:
 
 ```text
-Trình duyệt → frontend/ (React + TypeScript + Vite)
-                └─ /mg/* → museum-guide/backend/ (FastAPI)
-                              ├─ SQLite: data/museum.db
-                              ├─ JSON biên soạn: knowledge_base/
-                              ├─ truy xuất văn bản/metadata ảnh
-                              ├─ Ollama Cloud: sinh câu trả lời
-                              └─ ElevenLabs: tạo âm thanh, lưu cache
-
-Tư liệu gốc → OCR/kiểm kê → script biên soạn → dựng SQLite + JSON
+Chờ thanh toán ──thanh toán──→ Đã thanh toán ──soát tại cửa──→ Đã soát
+       └─────────hủy─────────→ Đã hủy
 ```
 
-- `./run.sh` tại thư mục dự án khởi chạy frontend cổng 5173 và backend museum-guide cổng 8077 theo mặc định; script còn chạy backend mẫu cổng 8000 nếu cổng trống.
-- `frontend/vite.config.ts` chuyển `/mg/*` tới museum-guide và bỏ tiền tố `/mg` trước khi chuyển tiếp. Các API ở mục 8 ghi theo đường dẫn phía backend.
-- `backend/` ngoài cùng là backend mẫu. Luồng tham quan/chat/thuyết minh hiện hành sử dụng museum-guide; không dùng lệnh import của backend mẫu để cập nhật kho museum-guide.
-- `museum-guide/frontend/` là frontend riêng của phiên bản trước, không được `run.sh` khởi chạy. Báo cáo/test của frontend này không tự động chứng minh giao diện chính hoạt động đúng.
-- Cơ chế backend phục vụ `museum-guide/frontend/dist` không phải cấu hình xuất bản đã được chứng minh cho frontend chính. Khi triển khai frontend chính cần cấu hình static hosting và proxy `/mg` riêng, hoặc tích hợp tương đương rồi kiểm thử.
+## 6. Luồng sử dụng chính
 
-## 5. Yêu cầu chức năng và tiêu chí kiểm tra
+### 6.1. Đặt vé và vào tham quan (FR-09 đến FR-12)
 
-### 5.1. Bản đồ, điều hướng và công cụ
+1. Khách đăng ký hoặc đăng nhập.
+2. Khách chọn ngày, loại vé, số lượng; hệ thống tạo đơn chờ thanh toán.
+3. Khách quét QR thanh toán thử; đơn chuyển sang đã thanh toán.
+4. Khách vào bảo tàng; hệ thống trừ một lượt và bắt đầu đếm giờ.
+5. Khách xem màn chào, rồi chọn địa điểm trên bản đồ.
 
-| Mã | Yêu cầu và tiêu chí kiểm tra | Hiện trạng | Bằng chứng |
+Trường hợp khác:
+
+- Chưa đăng nhập: chuyển tới trang đăng nhập, xong thì quay lại trang đang mở.
+- Không có lượt hợp lệ: chuyển tới trang vé kèm lý do.
+- Hết giờ: xử lý theo FR-12.3.
+
+### 6.2. Hỏi trợ lý (FR-06, FR-07)
+
+1. Khách nhập câu hỏi hoặc chọn câu gợi ý.
+2. Hệ thống tìm tư liệu, ưu tiên phạm vi khu đang xem.
+3. Nếu đủ căn cứ, mô hình viết câu trả lời; khách thấy bản nháp hiện dần.
+4. Hệ thống kiểm tra nguồn và số liệu, rồi hiện bản chính thức kèm nguồn, ảnh và câu hỏi gợi ý tiếp.
+
+Trường hợp khác:
+
+- Không đủ căn cứ: trả lời rằng kho tư liệu chưa có thông tin.
+- Mô hình lỗi: hiện đoạn tư liệu và nút thử lại.
+
+### 6.3. Soát vé (FR-13)
+
+1. Quản trị viên nhập mã hoặc quét QR soát vé.
+2. Hệ thống hiện thông tin đơn nếu vé hợp lệ trong ngày.
+3. Quản trị viên xác nhận; đơn chuyển sang đã soát.
+
+Vé sai ngày, đã soát hoặc không tồn tại thì bị từ chối kèm lý do.
+
+## 7. Yêu cầu phi chức năng
+
+| Mã | Nhóm | Yêu cầu và cách đáp ứng | Tiêu chí kiểm tra |
 |---|---|---|---|
-| FR-01 | Trang chủ có đủ năm địa điểm; nút/thẻ/ghim mở đúng địa điểm | HT | `data.ts`, `App.tsx` |
-| FR-02 | Chọn địa điểm chạy chuyển cảnh camera khoảng 900 ms; khóa thao tác lặp trong chuyển cảnh; giảm chuyển động khi thiết bị yêu cầu | HT; cần duyệt trình duyệt thật | `MapCamera.tsx`, `useZoneNavigation.ts`, CSS |
-| FR-03 | Về bản đồ, Back/Forward và mở URL trực tiếp phục hồi đúng khu; kiểm tra riêng các URL con Nhà trưng bày | HT; cần kiểm thử đủ đường đi | `useZoneNavigation.ts`, `Museum.tsx` |
-| FR-04 | Có công cụ toàn màn hình, chọn ngôn ngữ, bật/tắt tiếng, chia sẻ và sao chép liên kết; phản ánh kết quả/thất bại phù hợp | HT/ĐK với Fullscreen, Share, Clipboard API | `App.tsx` |
-| FR-05 | Đổi kích thước cửa sổ không làm mất lựa chọn khu/ngôn ngữ; bố cục điện thoại không có cuộn ngang toàn trang | HT về CSS; CX về kiểm thử bản hiện tại | `responsive.css`, `museum-topics.css` và CSS khu vực |
+| NFR-01 | Tin cậy nội dung | Câu trả lời lịch sử bám kho tư liệu, có nguồn; kiểm tra nhãn nguồn, năm và số liệu bằng code | Mẫu câu trả lời khớp nguồn được dẫn; câu ngoài kho bị từ chối |
+| NFR-02 | Bảo mật tài khoản | Mật khẩu băm bằng scrypt; cookie phiên HttpOnly, SameSite=Strict; tối đa 20 lần đăng ký/đăng nhập mỗi 5 phút từ một địa chỉ IP | Vượt giới hạn trả mã 429; cơ sở dữ liệu không có mật khẩu gốc |
+| NFR-03 | Phân quyền | API quản trị kiểm tra vai trò ở máy chủ; khóa API chỉ nằm trong `.env`, không đưa ra trình duyệt hay lên Git | Tài khoản khách gọi API quản trị nhận mã 403 |
+| NFR-04 | Nhất quán dữ liệu | Trừ lượt bằng thao tác nguyên tử trong MongoDB | Nhiều yêu cầu cùng lúc chỉ trừ một lượt |
+| NFR-05 | Chịu lỗi | AI lỗi thì trả đoạn tư liệu; giọng chính lỗi thì chuyển sang Piper, sau đó tới giọng trình duyệt; MongoDB lỗi thì báo rõ | Tắt từng dịch vụ, phần đọc và xem còn lại vẫn dùng được (trừ khi MongoDB lỗi) |
+| NFR-06 | Tương thích | Dùng được trên máy tính và điện thoại; không cuộn ngang toàn trang | Kiểm tra ở 390×844, 768×1024, 1440×900, 1920×1080 |
+| NFR-07 | Dễ tiếp cận | Dùng được bằng bàn phím; nút có nhãn; tôn trọng thiết lập giảm chuyển động | Đi hết luồng chính chỉ bằng bàn phím |
+| NFR-08 | Hiệu năng | Câu trả lời hiện dần; lưu lại âm thanh đã tạo và câu trả lời gần đây | Chưa chốt ngưỡng, xem mục 12 |
+| NFR-09 | Triển khai | Chạy bằng `run.sh` hoặc Docker Compose | Cài được trên máy mới theo README |
 
-Ảnh bản đồ chính hiện là `/home-map-clean-toolbar.png`. Tọa độ ghim và camera là phần trăm trên ảnh, không phải tọa độ địa lý đo đạc.
+Giới hạn kích thước yêu cầu: 20.000 byte cho API thông thường, 65.536 byte cho API tạo giọng đọc, 2 MB cho ảnh QR soát vé.
 
-### 5.2. Nội dung tham quan và trưng bày
+Khi triển khai công khai cần HTTPS và bật `ACCOUNT_SECURE_COOKIES=true`; camera trên điện thoại cũng yêu cầu HTTPS.
 
-| Mã | Yêu cầu và tiêu chí kiểm tra | Hiện trạng | Bằng chứng |
-|---|---|---|---|
-| FR-06 | Cầu và Kỳ đài có câu chuyện, sự kiện theo thời gian, ảnh và nguồn; lựa chọn nội dung cập nhật panel và thuyết minh | HT | `Zones.tsx`, `zones.json` |
-| FR-07 | Tượng đài/Nhà liên hợp có đoạn giới thiệu, ảnh và nguồn; dùng nội dung backend thay vì chỉ văn bản mẫu trên bản đồ | HT | `PlaceView` trong `Zones.tsx`, `zones.json` |
-| FR-08 | Phòng trưng bày có bốn ghim chủ đề, Gian khánh tiết, ba ghim hiện vật lớn và thanh hành trình gồm năm mục | HT | `Museum.tsx`, `museum.topics` |
-| FR-09 | Vào chủ đề thấy danh sách mục trưng bày, tiêu đề, lời kể, ảnh nếu có, nguồn và thanh đọc; hỗ trợ Đọc tiếp/Thu gọn | HT | `TopicView` trong `Museum.tsx` |
-| FR-10 | Hiện vật thiếu tư liệu riêng phải hiện “Cần bổ sung nguồn” cùng ghi chú; không trình bày ảnh minh họa như ảnh gốc của hiện vật | HT về nhãn; việc đủ nguồn còn BS | `needs_source`, `needs_note`, `documented` |
-| FR-11 | Có thư viện ảnh và câu chuyện; ảnh mở được trong lightbox, có điều khiển phóng/thu, kéo, trước/sau và đóng | HT; thao tác cảm ứng cần kiểm tra thực tế | `common.tsx`, `Lightbox.tsx` |
+## 8. Kiến trúc và công nghệ
 
-URL hiện hành: `#museum`, `#museum/gioi-thieu`, `#museum/topic-1` đến `#museum/topic-4`, `#museum/topic-N/<id-mục>`. Ví dụ `#museum/topic-2/choi-loa`.
+```text
+Trình duyệt → frontend (React + TypeScript + Vite)
+                └─ /mg/* → museum-guide/backend (FastAPI)
+                             ├─ SQLite (kho tư liệu) + chỉ mục vector (numpy)
+                             ├─ SQLite runtime: hội thoại, phản hồi, nội dung biên tập
+                             ├─ MongoDB: tài khoản, phiên, đơn vé, lượt, hành trình, nhật ký
+                             ├─ Groq (mặc định): sinh câu trả lời
+                             └─ TinyVoca, Piper: giọng đọc
+```
 
-Chọn mục trong một chủ đề dùng `history.replaceState`, nên Back không bắt buộc đi qua từng mục đã xem. Không lấy đường dẫn hiện vật độc lập của giao diện cũ như `#museum/mother-and-flag` làm URL chuẩn của phiên bản hiện tại.
-
-### 5.3. Hỏi đáp AI
-
-| Mã | Yêu cầu và tiêu chí kiểm tra | Hiện trạng | Bằng chứng |
-|---|---|---|---|
-| FR-12 | Nhận câu hỏi văn bản, hiện trạng thái chờ, câu trả lời, nguồn và ảnh liên quan; có gợi ý câu hỏi theo khu/mục | HT; chất lượng với LLM thật CX | `App.tsx`, `ChatDock.tsx`, `rag_service.py` |
-| FR-13 | Truy xuất nội dung từ kho tư liệu trước khi sinh câu trả lời; đưa metadata nguồn vào context và phản hồi | HT | `retrieval_service.py`, `context_builder.py` |
-| FR-14 | Câu trả lời lịch sử phải bám nguồn; thiếu bằng chứng phải từ chối; nguồn mâu thuẫn cần được trình bày có phân biệt | Có cổng bằng chứng, prompt và ghi chú; chất lượng đầu ra CX | `rag_service.py`, `curation_supplement.py` |
-| FR-15 | Khi LLM lỗi/thiếu khóa, hệ thống trả chế độ trích xuất từ tư liệu thay vì làm hỏng toàn bộ chat | HT/ĐK với backend | `extractive_fallback` trong `rag_service.py` |
-| FR-16 | Kiểm tra nhãn trích dẫn, loại nhãn không có trong context; cảnh báo một số năm không có căn cứ | HT, không phải kiểm chứng ngữ nghĩa toàn bộ câu trả lời | `validate_llm_output` |
-| FR-17 | Lưu hội thoại theo `session_id`, sử dụng ngữ cảnh gần đây cho câu hỏi tiếp nối | HT | `api/chat.py`, `repository.py`, `is_followup` |
-| FR-18 | Nhập câu hỏi bằng micro khi trình duyệt hỗ trợ; ngôn ngữ nhận dạng theo lựa chọn vi/en/zh | ĐK; là nhận dạng tiếng nói của trình duyệt | `speechInput` trong `App.tsx` |
-
-**Giới hạn cần ghi rõ:**
-
-- Yêu cầu chat hiện chỉ nhận `message`, `language`, `session_id`; chưa có `zone_id`, `topic_id` hoặc `item_id`. Gợi ý theo khu và placeholder không đồng nghĩa truy xuất đã được lọc theo khu.
-- “Hiện vật này”, “ở đây” chưa có cơ chế ràng buộc chắc chắn với hiện vật đang mở. Nếu nghiệm thu yêu cầu hiểu ngữ cảnh màn hình thì đây là việc BS.
-- Chuyển khu xóa hội thoại hiển thị và hủy yêu cầu đang chờ ở frontend, nhưng `session_id` vẫn giữ trong vòng đời App; backend vẫn lưu lịch sử. Xóa khung chat chưa phải xóa lịch sử server. Cần hoàn thiện nếu yêu cầu tách phiên theo khu hoặc xóa dữ liệu hội thoại.
-- Frontend lấy nội dung trả lời/nguồn/ảnh nhưng chưa hiển thị rõ `mode`, `warnings`, `confidence` hay `insufficient_evidence` như các trạng thái riêng. Phân biệt trích xuất dự phòng với câu trả lời sinh bởi LLM trên giao diện là việc BS.
-- Bộ kiểm tra citation xác nhận nhãn tồn tại, không chứng minh mọi khẳng định được nguồn hỗ trợ; câu không có citation hợp lệ hoặc có năm đáng ngờ hiện chủ yếu bị hạ độ tin cậy/cảnh báo, không luôn bị chặn.
-- Nhập micro không phải hội thoại giọng nói liên tục, và chưa có xử lý ảnh người dùng gửi lên.
-
-### 5.4. Thuyết minh và nhân vật hướng dẫn
-
-| Mã | Yêu cầu và tiêu chí kiểm tra | Hiện trạng | Bằng chứng |
-|---|---|---|---|
-| FR-19 | Phát/tạm dừng/tiếp tục, bật/tắt tiếng; tại một thời điểm chỉ có một nguồn đọc trong ứng dụng | HT; cần nghe thử thực tế | `audio.ts`, `Narration.tsx` |
-| FR-20 | Ưu tiên ElevenLabs cho văn bản thuyết minh; chia đoạn và cache phía server; lỗi dịch vụ thì chuyển sang speechSynthesis nếu có | HT/ĐK; chất lượng dịch vụ thật CX | `narration_service.py`, `tts_service.py`, `audio.ts` |
-| FR-21 | Dừng âm thanh khi rời khu/chủ đề hoặc đổi ngôn ngữ; chuyển mục đang đọc phải dừng lời cũ; không tiếp tục phát yêu cầu đã hủy | Có cơ chế; cần kiểm tra đủ Back/Forward/breadcrumb/Esc/đổi mục | `stopAll`, `speak`, các luồng điều hướng |
-| FR-22 | Người hướng dẫn xuất hiện theo khu, có bong bóng lời và chuyển động miệng khi đọc | HT; chuyển động là mô phỏng theo trạng thái | `Guide.tsx`, `guides.ts`, `audio.ts` |
-| FR-23 | Nếu trình duyệt chặn tự phát phải có thao tác phát thủ công; nếu giọng dự phòng đang dùng phải có thông báo tương ứng | HT/ĐK | `blocked`, `fallback`, `Narration.tsx` |
-
-Lời giới thiệu trang chủ tiếng Việt dùng tệp `/audio/home-introduction.mp3`; Anh/Trung gọi luồng đọc văn bản. Các thanh `NarrationBar` mặc định thử tự đọc khi đổi nội dung nếu chưa tắt tiếng, nhưng trình duyệt có thể chặn autoplay. Thời lượng giọng trình duyệt là ước tính; sóng âm và khẩu hình là hiệu ứng mô phỏng, chưa phải phân tích âm thanh/lip-sync theo âm vị. Chưa có thanh tua âm thanh tương tác trong `NarrationBar`.
-
-### 5.5. Đa ngôn ngữ
-
-| Mã | Yêu cầu và tiêu chí kiểm tra | Hiện trạng | Bằng chứng |
-|---|---|---|---|
-| FR-24 | Có vi/en/zh; lưu lựa chọn trong localStorage; cập nhật chữ giao diện và thuộc tính ngôn ngữ trang | HT | `i18n.tsx`, `App.tsx` |
-| FR-25 | Nội dung biên soạn của khu/chủ đề/mục có bản dịch; thiếu bản dịch thì có quy tắc dùng tiếng Việt dự phòng | HT về cấu trúc và nội dung; chất lượng dịch CX | `L3`, `pick`, `imgTitle`, `zones.json` |
-| FR-26 | Câu hỏi gửi đúng lựa chọn ngôn ngữ; chatbot và giọng đọc hướng tới ngôn ngữ đó | HT/ĐK; độ chính xác đa ngôn ngữ CX | `mgChat`, `rag_service.py`, `audio.ts` |
-
-Không đồng nhất giao diện ba ngôn ngữ với toàn bộ kho gốc đã dịch. Nội dung sách OCR và nhiều caption vẫn bằng tiếng Việt; retrieval Anh/Trung hiện dựa nhiều vào glossary ánh xạ thuật ngữ. Chất lượng giọng dự phòng phụ thuộc giọng cài sẵn của trình duyệt/hệ điều hành.
-
-## 6. Yêu cầu dữ liệu và tính truy nguyên
-
-### 6.1. Kiểm kê trực tiếp tại ngày rà soát
-
-| Đối tượng | Số lượng | Cách xác nhận |
-|---|---:|---|
-| Nguồn | 35 | `sources.json`, bảng `sources` |
-| Trang sách | 260 | Bảng `pages`; báo cáo nguồn ghi PDF scan 130 trang chứa các trang sách |
-| Đoạn tư liệu | 683 | `chunks.json`, bảng `chunks` |
-| Ảnh trong kho | 65 | `images.json`, bảng `images`; không tính mọi ảnh nền/static frontend |
-| Sự kiện | 31 | `events.json`, bảng `events` |
-| Quan hệ | 1.586 | `relations.json`, bảng `relations` |
-| Chủ đề trong CSDL | 13 | Bảng `topics`; khác bốn chủ đề tham quan Nhà trưng bày |
-| Bản ghi danh mục trưng bày riêng | 56 | `exhibits.json`; không phải tổng mục của giao diện bốn chủ đề |
-| Mục trong bốn chủ đề đang dùng | 19 | `zones.json`: 4 + 4 + 6 + 5 |
-| Mục gắn `needs_source=true` | 9 | Theo chủ đề: 2 + 2 + 2 + 3 |
-
-Kho 35 nguồn gồm 1 BOOK, 20 WEB_ARTICLE, 6 HISTORICAL_DOCUMENT, 3 SECONDARY_ARTICLE, 2 ARCHIVAL_PHOTO, 2 REFERENCE_WORK và 1 CURATOR_NOTE. Đây là số bản ghi đăng ký nguồn, không phải 35 tài liệu đều đã được kiểm chứng đầy đủ.
-
-Cầu hiện có 4 chuyện, 10 mốc và 13 ảnh; Kỳ đài có 4 chuyện, 7 mốc và 9 ảnh trong dữ liệu khu. Các số liệu là ảnh chụp trạng thái dữ liệu, không phải hạn mức cố định khi phát triển tiếp.
-
-### 6.2. Quy tắc dữ liệu
-
-| Mã | Yêu cầu | Hiện trạng |
+| Thành phần | Mặc định | Có thể thay bằng |
 |---|---|---|
-| DR-01 | Giữ tư liệu gốc, OCR và metadata để đối chiếu; phân biệt trang PDF với trang sách in | Có pipeline/dữ liệu; OCR còn cần người duyệt |
-| DR-02 | Đoạn tư liệu có ID, nguồn, nội dung và vị trí tham chiếu phù hợp; không biến diễn giải của nhóm thành nguyên văn sách | Có schema/pipeline; cần kiểm duyệt nội dung |
-| DR-03 | Lời kể biên soạn có citation; trích dẫn sách có anchor để kiểm tra khi dựng dữ liệu | Có trong script biên soạn; anchor khớp OCR chưa đảm bảo OCR đúng |
-| DR-04 | Ảnh có metadata và quan hệ với sự kiện/chủ đề/đoạn; giữ thông tin chưa xác định thay vì suy đoán | Có cấu trúc dữ liệu; xuất xứ, năm chụp và quyền dùng một số ảnh còn CX |
-| DR-05 | Nội dung từ nguồn khác nhau phải được giữ riêng; ghi chú rõ số liệu/niên đại bất đồng | Có CURATOR_NOTE và ghi chú đối chiếu; đầu ra LLM thật cần kiểm tra |
-| DR-06 | Phân biệt ảnh cảnh minh họa, ảnh hiện trạng và ảnh tư liệu; ghi nhãn mục chưa có ảnh hiện vật riêng | Có một phần nhãn/ghi chú; cần duyệt toàn bộ nội dung khi nghiệm thu |
-| DR-07 | Cập nhật qua script nguồn rồi dựng lại SQLite/JSON; thay đổi dữ liệu phải kiểm tra liên kết và citation | Có `build_knowledge_base.py`; JSON khu được cache ở backend, cần khởi động lại backend để bảo đảm đọc bản mới |
+| Mô hình AI | Groq, `openai/gpt-oss-120b` | Gemini, Ollama |
+| Tìm kiếm | BM25 + TF-IDF ký tự + embedding `multilingual-e5-small`, gộp hạng bằng RRF | Bật thêm bước xếp hạng lại |
+| Giọng đọc | TinyVoca cho tiếng Việt, Piper cho Anh/Trung và dự phòng | Edge, Azure, Kokoro, ElevenLabs |
 
-Không yêu cầu xóa mục thiếu nguồn khỏi bản nghiên cứu hiện tại, nhưng các mục đó phải có nhãn. Trước khi coi là danh mục bảo tàng chính thức cần xác nhận hiện vật, tư liệu gốc và quyền sử dụng nội dung.
+Môi trường chạy trực tiếp: Python 3.10+, Node.js 18+, MongoDB. Docker Compose dựng sẵn ba dịch vụ: web (nginx), api và MongoDB.
 
-## 7. Cơ chế AI thực tế và giới hạn năng lực
+## 9. Yêu cầu dữ liệu
 
-### 7.1. Luồng hỏi đáp
+### 9.1. Kho tư liệu
 
-1. Kiểm tra câu hỏi, ngôn ngữ, mã phiên; lấy lịch sử gần đây.
-2. Xử lý câu hỏi tiếp nối, mở rộng thuật ngữ bằng glossary và phân loại nhu cầu trả lời.
-3. Truy xuất BM25 + TF-IDF n-gram ký tự, hợp nhất thứ hạng RRF và điều chỉnh theo cụm từ/metadata; có adapter dense tùy chọn.
-4. Qua cổng bằng chứng sơ bộ; có thể từ chối trước LLM.
-5. Mở rộng context bằng các đoạn lân cận theo hồ sơ câu hỏi; chọn ảnh qua metadata/quan hệ.
-6. Gửi context và yêu cầu ngôn ngữ tới Ollama; khi lỗi trả nội dung trích xuất dự phòng.
-7. Kiểm tra nhãn nguồn/ảnh và năm, tạo payload có nguồn, ảnh, cảnh báo, chế độ trả lời.
+Đếm từ `museum-guide/data/published/museum-guide.db` ngày 19/12/2026:
 
-Mặc định `EMBEDDING_BACKEND=tfidf`; không mô tả cấu hình này là embedding ngữ nghĩa đa ngôn ngữ. Adapter `sbert` dùng model cấu hình `intfloat/multilingual-e5-small` cần thư viện/model bổ sung và chưa có bằng chứng chạy thực tế trong tài liệu hiện có. Không dùng FAISS/Chroma trong luồng mặc định; chỉ mục được dựng trong bộ nhớ từ SQLite.
+| Đối tượng | Số lượng |
+|---|---:|
+| Nguồn | 64 |
+| Trang sách | 260 |
+| Đoạn tư liệu | 1.007 |
+| Ảnh | 87 |
+| Sự kiện | 31 |
+| Quan hệ giữa các đối tượng | 1.586 |
 
-### 7.2. Dịch vụ ngoài
+Trong 64 bản ghi nguồn, 31 có trạng thái đã duyệt (`reviewed_verified`); số còn lại đang chờ duyệt hoặc mới xác minh một phần. Số đoạn mà máy chủ báo ở `/api/health` có thể khác nếu máy đó dùng kho riêng qua `DATABASE_URL`.
 
-- Ollama mặc định host `https://ollama.com`, cấu hình model `gpt-oss:120b-cloud`; code đổi thành `gpt-oss:120b` khi gọi host này. Đây là cấu hình repo, không phải xác nhận tính sẵn có của dịch vụ tại ngày nghiệm thu.
-- ElevenLabs mặc định model `eleven_flash_v2_5`; giọng có thể được chọn theo nhân vật hoặc cấu hình backend.
-- Không đưa khóa dịch vụ vào frontend/tài liệu. Có khóa cấu hình chưa đủ chứng minh model/voice/quota hoạt động.
-- Tính “đa phương thức” hiện tại là phối hợp văn bản, ảnh và âm thanh ở đầu ra/trải nghiệm; chưa có nhận dạng ảnh đầu vào hay image embedding.
+Nội dung hiển thị lấy từ `museum-guide/knowledge_base/zones.json`: Cầu có 4 câu chuyện và 10 mốc, Kỳ đài có 4 câu chuyện và 7 mốc, Nhà trưng bày có 27 mục. Trong 27 mục đó, 9 mục còn được đánh dấu cần bổ sung nguồn.
 
-## 8. Hợp đồng API phục vụ đặc tả
+### 9.2. Dữ liệu nghiệp vụ (MongoDB)
 
-### 8.1. Các API chính
+| Bộ sưu tập | Nội dung |
+|---|---|
+| `accounts` | Email, họ tên, mật khẩu đã băm, vai trò, trạng thái khóa |
+| `sessions` | Phiên đăng nhập, tự xóa khi hết hạn |
+| `tickets` | Đơn vé, loại vé, số tiền, trạng thái, mã QR, lịch sử |
+| `visit_wallets` | Lượt đã mua, đã dùng, lượt đang chạy |
+| `journeys` | Các khu đã mở trong một hành trình |
+| `settings` | Giá vé và thời lượng |
+| `admin_audit` | Nhật ký quản trị |
+| `admin_setup_tokens` | Mã thiết lập quản trị viên đầu tiên, dùng một lần |
 
-| Phương thức | Đường dẫn backend | Vai trò |
+### 9.3. Quy tắc dữ liệu
+
+| Mã | Quy tắc |
+|---|---|
+| DR-01 | Giữ tư liệu gốc và bản OCR để đối chiếu; phân biệt số trang PDF với số trang in |
+| DR-02 | Mỗi đoạn tư liệu có mã, nguồn và vị trí tham chiếu |
+| DR-03 | Số liệu hoặc niên đại khác nhau giữa các nguồn phải được giữ riêng và ghi chú |
+| DR-04 | Không ghi nhận điều chưa xác định như sự thật; mốc thiếu căn cứ ghi "vào khoảng" |
+| DR-05 | Phân biệt ảnh tư liệu, ảnh hiện nay và hình minh họa |
+| DR-06 | Không lưu dữ liệu tài khoản, vé trong kho tư liệu lịch sử |
+| DR-07 | Sau khi đổi tư liệu phải dựng lại chỉ mục và khởi động lại máy chủ |
+
+## 10. API chính
+
+Đường dẫn tính từ máy chủ; từ trình duyệt thêm tiền tố `/mg`. Trừ `/api/health`, nhóm tài khoản, vé và quản trị (có kiểm tra quyền riêng), các API còn lại cần lượt tham quan hợp lệ khi `REQUIRE_TICKET_ACCESS=true`.
+
+| Nhóm | API | FR |
 |---|---|---|
-| GET | `/api/health` | Số lượng dữ liệu, backend retrieval, trạng thái cấu hình LLM/TTS |
-| GET | `/api/zones/{zone_id}` | Dữ liệu năm khu; museum trả cả cấu trúc topics và hall |
-| GET | `/api/images` | Danh sách ảnh và bộ lọc/phân trang |
-| GET | `/api/images/{id}` | Metadata ảnh |
-| GET | `/api/images/{id}/file?size=thumb\|medium` | Nội dung ảnh/thumbnail; không có size thì lấy ảnh gốc theo API |
-| GET | `/api/anecdotes` | Bộ câu chuyện biên soạn |
-| POST | `/api/chat` | Hỏi đáp |
-| POST | `/api/narration/generate` | Tạo hoặc lấy âm thanh đã cache |
-| GET | `/api/narration/{audio_id}` | Tệp MP3 |
-| GET | `/api/search` | Truy xuất văn bản để kiểm tra/đánh giá |
-| GET | `/api/topics`, `/api/topics/{id}`, `/api/timeline` | API chủ đề/sự kiện của kho; không đồng nghĩa là trang riêng trong frontend chính |
-| GET | `/api/documents`, `/api/documents/SRC001/pages/{trang_in}` | Tài liệu và OCR theo trang sách |
-| GET | `/api/sources`, `/api/sources/{id}` | Tra cứu registry nguồn |
-| GET | `/api/story`, `/api/exhibits` | API nội dung còn được giữ từ các đợt trước; không phải màn hình mặc định thay cho bản đồ/bốn chủ đề |
+| Hệ thống | `GET /api/health` | – |
+| Nội dung | `GET /api/zones/{zone_id}`, `/api/images`, `/api/anecdotes`, `/api/timeline`, `/api/sources` | FR-02 đến FR-04 |
+| Nội dung biên tập | `GET /api/editorial/{zone_id}` | FR-15 |
+| Giọng đọc | `POST /api/narration/generate`, `GET /api/narration/{audio_id}` | FR-05 |
+| Trợ lý | `POST /api/chat`, `POST /api/chat/stream`, `POST /api/chat/feedback` | FR-06, FR-07, FR-15 |
+| Tài khoản | `POST /api/account/register`, `/login`, `/logout`; `GET /api/account/access`; `GET`, `PATCH /api/account/profile` | FR-09 |
+| Lượt tham quan | `POST /api/account/visit/start`, `/visit/heartbeat`, `/journeys`; `PATCH /api/account/preferences`; `GET /api/account/events` | FR-11, FR-12 |
+| Vé | `GET /api/tickets/offer`; `GET`, `POST /api/tickets`; `POST /api/tickets/payment/scan`; `POST /api/tickets/{id}/pay-demo`, `/{id}/cancel`; `GET /api/tickets/{id}/qr` | FR-10 |
+| Soát vé | `POST /api/tickets/check`, `/scan`; `GET /api/tickets/day`, `/orders` | FR-13 |
+| Quản trị | `/api/admin/stats`, `/users`, `/visits`, `/orders/{id}/cancel`, `/settings`, `/audit`, `/entries`, `/feedback` | FR-13 đến FR-15 |
 
-### 8.2. Chat
+Ví dụ gửi câu hỏi:
 
 ```json
-{"message":"Cầu Hiền Lương có hai màu sơn như thế nào?","language":"vi","session_id":"thamquan-01"}
+{
+  "message": "Vì sao cầu Hiền Lương có hai màu?",
+  "language": "vi",
+  "session_id": "thamquan-01",
+  "context": { "zone_id": "bridge" }
+}
 ```
 
-- `message`: sau khi bỏ khoảng trắng hai đầu phải không rỗng, tối đa 2.000 ký tự theo schema hiện tại.
-- `language`: `vi`, `en`, `zh`, `auto`; frontend chính gửi ngôn ngữ đang chọn.
-- `session_id`: 1–64 ký tự, gồm chữ/số/`_`/`-`; mặc định backend là `default`, frontend tạo mã phiên riêng trong bộ nhớ.
-- Phản hồi có `answer`, `language`, `sources`, `images`, `confidence`, `insufficient_evidence`, `mode`, `warnings`, `retrieval`.
-- `mode`: `llm`, `abstain`, `extractive_fallback`. Không chấm phản hồi fallback như chất lượng mô hình sinh.
-- Cấu hình còn biến `max_message_chars=800`, nhưng schema endpoint hiện dùng giới hạn 2.000; không lấy giá trị 800 làm giới hạn API đã thực thi.
+- `message`: từ 1 đến 2.000 ký tự ở API (giao diện giới hạn 800).
+- `language`: `vi`, `en`, `zh` hoặc `auto`.
+- `context`: không bắt buộc, gồm `zone_id`, `topic_id`, `item_id`.
+- Kết quả có `answer`, `sources`, `images`, `confidence`, `insufficient_evidence`, `mode` và `warnings`.
+- `/api/chat/stream` trả lần lượt các sự kiện `status`, `delta`, `reset`, `done` hoặc `error`; chỉ nội dung trong `done` là câu trả lời chính thức.
 
-### 8.3. Tạo giọng đọc
+## 11. Kiểm thử và nghiệm thu
 
-Body gồm `text` (1–8.000 ký tự), `language` (`vi|en|zh`), `voice_id` tùy chọn. Frontend hiện chuẩn hóa văn bản và cắt ở 7.900 ký tự trước khi gửi. Backend loại nhãn citation khỏi lời đọc, chia đoạn mặc định khoảng 900 ký tự và cache theo model/giọng/ngôn ngữ/văn bản. Thay đổi các thành phần này làm thay khóa cache.
+### 11.1. Kết quả kiểm thử tự động (20/12/2026)
 
-Lỗi ứng dụng có dạng `{"error":{"code":"...","message":"..."}}`; một số lỗi route sử dụng `HTTPException` mặc định của FastAPI và có thể trả `detail`. Chưa được coi toàn bộ API có một định dạng lỗi thống nhất tuyệt đối.
-
-## 9. Yêu cầu phi chức năng
-
-| Mã | Yêu cầu/tiêu chí | Hiện trạng |
-|---|---|---|
-| NFR-01 | Bố cục dùng được trên desktop, tablet, điện thoại; kiểm tra 320×740, 390×844, 768×1024, 1024×768, 1440×900, 1920×1080 và 844×390 | Các cỡ này là checklist đã ghi trong README; chưa duyệt lại bản hiện hành |
-| NFR-02 | Thao tác bằng bàn phím, có tên truy cập cho nút, focus phù hợp, Esc đóng/quay lại theo ngữ cảnh; tôn trọng reduced motion | Có code/ARIA/CSS; chưa có đánh giá đầy đủ theo chuẩn accessibility |
-| NFR-03 | Mất kết nối/tải dữ liệu lỗi có thông báo và tải lại; LLM/TTS lỗi không làm mất toàn bộ phần đọc/xem | Có xử lý dự phòng; cần E2E |
-| NFR-04 | Không lộ khóa API; kiểm tra đầu vào và đường dẫn file; dữ liệu nguồn được coi là context không tin cậy | Có SecretStr, schema, safe path và prompt; chưa phải kiểm toán bảo mật |
-| NFR-05 | Middleware kiểm tra Content-Length vượt 20.000 byte trả 413 | Có code; chưa khẳng định giới hạn body tuyệt đối cho yêu cầu không khai báo Content-Length |
-| NFR-06 | Lưu hội thoại phía server cần được mô tả rõ cho vận hành; nếu triển khai công khai cần chốt thời gian lưu, xóa và cách tách phiên | Có SQLite chat_messages; chính sách lưu/xóa là BS |
-| NFR-07 | Có quy trình dựng lại kho từ nguồn và chạy hệ thống; ghi rõ môi trường phụ thuộc | Có script; cài mới hoàn toàn và Docker còn CX |
-| NFR-08 | Đo thời gian tải, phản hồi chat và tạo giọng trên môi trường nghiệm thu; chốt ngưỡng P95 và số người dùng đồng thời | BS; chưa có SLO hay tải mục tiêu được thống nhất |
-
-`run.sh` kiểm tra Python ≥3.10 và Node ≥18; README riêng của museum-guide hướng dẫn Python ≥3.11, Node ≥20. Chưa có bằng chứng kiểm thử toàn bộ ma trận phiên bản tối thiểu. Nên dùng một môi trường nghiệm thu cố định, ghi đúng phiên bản thực chạy cùng lockfile/thư viện, rồi mới công bố mức tương thích.
-
-## 10. Bằng chứng kiểm thử và chất lượng
-
-### 10.1. Những gì có thể xác nhận từ tệp hiện có
-
-- Frontend chính có **9 ca `it(...)`** trong `frontend/src/__tests__/app.test.tsx`: chuỗi đa ngôn ngữ, fallback âm thanh, điều khiển một nguồn đọc, phòng bốn chủ đề, hiện vật lớn/thanh hành trình, Back trong phòng, đổi tiếng Trung, chat có ảnh/lightbox, khu Cầu. API/Audio được mô phỏng trong các ca này; không phải 9 ca gọi dịch vụ thật.
-- PROJECT_STATUS cập nhật 08/11 ghi **111 backend test pass**. TEST_REPORT cũ ghi **107 backend + 25 frontend test pass**; số frontend đó thuộc `museum-guide/frontend` trong ngữ cảnh báo cáo, không dùng thay cho frontend chính.
-- Báo cáo ảnh chụp/Playwright và các kết quả pass là bằng chứng lịch sử theo bản được kiểm tra khi đó, chưa chứng minh bản gộp hiện tại đã chạy lại toàn bộ.
-- Có bộ đánh giá chính 60 câu (49 có đáp án, 11 không có đáp án) và bộ bổ sung 16 câu có đáp án. Chưa thấy báo cáo kết quả LLM/TTS thật đủ để kết luận chất lượng đã đạt.
-
-### 10.2. Số liệu truy xuất đã lưu
-
-Đọc trực tiếp trường `aggregate` của các tệp JSON dưới đây; **không phải số đo chạy mới ngày 11/11**. Cấu hình kết quả ghi 683 chunk và backend `hybrid(bm25+char-tfidf)`.
-
-| Bộ/cách chấm | Recall@5 | Precision@5 | Hit@5 | MRR | Tỷ lệ từ chối trước LLM trên câu không đáp được |
-|---|---:|---:|---:|---:|---:|
-| 60 câu, nhãn chuẩn hiện có | 0,787 | 0,278 | 0,837 | 0,609 | 0,545 |
-| 60 câu, có xét nguồn bổ sung (`source_aware_relevance=true`) | 0,787 | 0,306 | 0,857 | 0,634 | 0,545 |
-| 16 câu bổ sung | 0,819 | 0,300 | 0,938 | 0,674 | Không áp dụng: không có câu ngoài đáp án |
-
-Nguồn số liệu: `retrieval_eval_results.json`, `retrieval_eval_results_source_aware.json`, `retrieval_eval_results_supplement.json`. Không trộn kết quả 38 câu cũ với 60 câu hoặc chọn điểm cao nhất của các lần đo khác nhau để báo cáo một kết quả chung.
-
-Các mục tiêu lịch sử trong báo cáo là Recall@5 ≥0,85; Precision@5 ≥0,70; Hit@5 ≥0,90; Abstention ≥0,90. Bộ 60 câu trong bảng chưa đạt các mức đó. Tỷ lệ từ chối trước LLM không đại diện tỷ lệ từ chối đúng của toàn hệ thống sau LLM.
-
-Ngưỡng Precision@5 cần chốt lại cùng quy tắc gán nhãn: nếu một câu chỉ có tối đa 1–3 đoạn được gán đúng, Precision@5 không thể đạt 0,70 cho riêng câu đó. Không tự giảm ngưỡng để coi là đạt; cần làm rõ thước đo, nhãn liên quan và tập kiểm độc lập.
-
-### 10.3. Quy trình xác nhận trước nghiệm thu
-
-| Mã | Nhóm kiểm tra | Điều kiện đạt cần có | Trạng thái bằng chứng |
-|---|---|---|---|
-| AC-01 | Khởi chạy và build | Cài/chạy trên môi trường ghi nhận; API health có dữ liệu; build frontend chính thành công | Chưa chạy lại |
-| AC-02 | Bản đồ và URL | Mở đủ năm khu; mở URL con; Back/Forward và về bản đồ đúng; không kẹt chuyển cảnh | Có test một phần, cần E2E |
-| AC-03 | Nhà trưng bày | Đủ Gian khánh tiết, bốn chủ đề, 19 mục theo snapshot; ba ghim mở đúng mục; nhãn thiếu nguồn hiện đúng | Đối chiếu dữ liệu/mã; chưa duyệt UI thật |
-| AC-04 | Âm thanh | Nghe được vi/en/zh; chỉ một nguồn đọc; dừng ở mọi đường thoát; xác nhận fallback và autoplay bị chặn | Có test mô phỏng; dịch vụ thật CX |
-| AC-05 | Chat có nguồn | Lưu trace câu hỏi–retrieval–context–đầu ra–citation; phân biệt llm/fallback; chấm câu ngoài kho và nguồn mâu thuẫn | Có script/quy trình; đầu ra thật CX |
-| AC-06 | Đa ngôn ngữ | Kiểm tra giao diện, nội dung, câu trả lời và giọng; người biết ngôn ngữ duyệt các bản dịch mẫu | Có chuỗi/bản dịch; chất lượng CX |
-| AC-07 | Dữ liệu | Kiểm tra ID/link, số trang, anchor, ảnh; có danh sách OCR/nguồn/hiện vật chưa xác minh | Có dữ liệu/báo cáo; còn nội dung cần duyệt |
-| AC-08 | Responsive và lỗi | Kiểm tra các kích thước mục 9; tải lại khi lỗi; không tràn ngang; thao tác cảm ứng/bàn phím | Cần kiểm tra bản gộp |
-| AC-09 | Đánh giá truy xuất | Chạy lại cùng tập kiểm/cách chấm, lưu JSON và phiên bản dữ liệu; đối chiếu mục tiêu đã thống nhất | Có kết quả cũ; ngưỡng chưa đạt |
-
-Lệnh tham khảo, chạy từ thư mục phù hợp sau khi đã cài phụ thuộc:
-
-```bash
-# Tại thư mục Thuyetminhbaotang/
-./run.sh
-./run.sh --build  # dựng lại kho rồi chạy; không cần làm cho mỗi lần chỉ xem
-
-# Frontend chính: tại frontend/
-npm test
-npm run build
-
-# Backend: tại museum-guide/backend/
-python -m pytest
-
-# Đánh giá: tại museum-guide/
-python scripts/run_retrieval_eval.py
-python scripts/run_image_eval.py
-python scripts/eval_chunking.py
-python scripts/run_llm_eval.py --base http://localhost:8077
-```
-
-Lệnh LLM evaluation cần backend đã cấu hình, có thể tiêu tốn quota và tạo tệp kết quả. Các chỉ số tự động trong `run_llm_eval.py` là proxy; faithfulness, tự nhiên, dễ đọc và vi phạm `must_not_guess` còn cần chấm tay. Không coi tên ngôn ngữ trả về hay nhãn citation tồn tại là đủ chứng minh câu trả lời đúng.
-
-## 11. Những điểm cần hoàn thiện/chốt với đề bài chính thức
-
-| Ưu tiên | Việc cần xử lý | Lý do |
-|---|---|---|
-| P0 | Đối chiếu tên/phạm vi đề tài với văn bản gốc; xác nhận phần sau 1972 nằm trong phạm vi | Tránh dùng giới hạn 1954–1967 để nghiệm thu nội dung rộng hơn |
-| P0 | Chạy LLM/TTS thật, lưu bằng chứng và chấm chất lượng trên vi/en/zh | Có tích hợp chưa chứng minh chất lượng sử dụng |
-| P0 | Duyệt nguồn lịch sử, OCR quan trọng, 9 mục thiếu nguồn và ảnh | Bảo đảm nội dung không bị hiểu là hồ sơ hiện vật đã xác nhận |
-| P1 | Chốt chat toàn kho hay có ngữ cảnh khu/hiện vật; nếu theo khu thì bổ sung tham số, retrieval và quản lý phiên | Hiện frontend chưa truyền ngữ cảnh khu; lịch sử server vẫn dùng chung phiên |
-| P1 | Hiển thị chế độ fallback/cảnh báo phù hợp; kiểm tra hành vi khi câu trả lời không có nguồn hợp lệ | Hiện frontend chưa thể hiện hết trạng thái backend |
-| P1 | Chốt bộ kiểm độc lập, nhãn và ngưỡng nghiệm thu retrieval/abstention/chất lượng sinh | Số liệu hiện tại chưa đạt ngưỡng lịch sử; cách chấm còn cần thống nhất |
-| P1 | Chạy build, test và duyệt giao diện chính sau gộp trên desktop/mobile | Báo cáo cũ và frontend cũ không thay thế kiểm thử bản hiện hành |
-| P2 | Chốt triển khai frontend chính, cấu hình proxy, phiên bản runtime, lưu/xóa hội thoại và mức tải | Chưa có cấu hình production được xác nhận đầy đủ |
-| P2 | Thử adapter dense đa ngôn ngữ hoặc image embedding nếu đề bài thật sự yêu cầu | Không tự tính adapter chưa chạy hoặc metadata ảnh là năng lực embedding đã đạt |
-
-## 12. Hồ sơ bàn giao và truy vết
-
-Các tệp sau là căn cứ để cập nhật đặc tả khi sản phẩm thay đổi. Liên kết tính từ vị trí tài liệu này.
-
-| Nhóm yêu cầu | Tệp căn cứ |
+| Hạng mục | Kết quả |
 |---|---|
-| Phạm vi giao diện hiện hành | [App.tsx](frontend/src/App.tsx), [Museum.tsx](frontend/src/Museum.tsx), [Zones.tsx](frontend/src/Zones.tsx), [data.ts](frontend/src/data.ts) |
-| Bản đồ/điều hướng | [MapCamera.tsx](frontend/src/MapCamera.tsx), [useZoneNavigation.ts](frontend/src/useZoneNavigation.ts) |
-| Nội dung bốn chủ đề | [curation_topics.py](museum-guide/scripts/curation_topics.py), [zones.json](museum-guide/knowledge_base/zones.json) |
-| API và kiểu dữ liệu frontend | [mg.ts](frontend/src/mg.ts), [schemas](museum-guide/backend/app/schemas/__init__.py), [story API](museum-guide/backend/app/api/story.py), [chat API](museum-guide/backend/app/api/chat.py) |
-| AI và nguồn | [rag_service.py](museum-guide/backend/app/services/rag_service.py), [retrieval_service.py](museum-guide/backend/app/services/retrieval_service.py), [context_builder.py](museum-guide/backend/app/services/context_builder.py) |
-| Giọng đọc/nhân vật/ngôn ngữ | [audio.ts](frontend/src/audio.ts), [Narration.tsx](frontend/src/Narration.tsx), [Guide.tsx](frontend/src/Guide.tsx), [i18n.tsx](frontend/src/i18n.tsx), [narration_service.py](museum-guide/backend/app/services/narration_service.py) |
-| Dữ liệu nguồn và dựng kho | [knowledge_base](museum-guide/knowledge_base/), [build_knowledge_base.py](museum-guide/scripts/build_knowledge_base.py), [DATASET_DOCUMENTATION](museum-guide/docs/DATASET_DOCUMENTATION.md) |
-| Chạy và cấu hình | [run.sh](run.sh), [vite.config.ts](frontend/vite.config.ts), [config.py](museum-guide/backend/app/config.py), [requirements.txt](museum-guide/backend/requirements.txt), [package.json](frontend/package.json) |
-| Kiểm thử frontend hiện hành | [app.test.tsx](frontend/src/__tests__/app.test.tsx) |
-| Đánh giá đã lưu | [kết quả 60 câu](museum-guide/docs/retrieval_eval_results.json), [kết quả xét nguồn bổ sung](museum-guide/docs/retrieval_eval_results_source_aware.json), [kết quả 16 câu](museum-guide/docs/retrieval_eval_results_supplement.json) |
-| Quy trình đánh giá LLM | [run_llm_eval.py](museum-guide/scripts/run_llm_eval.py), [bộ 60 câu](museum-guide/tests/evaluation/rag_test_dataset.json) |
-| Lịch sử phát triển/giới hạn | [README](README.md), [museum-guide README](museum-guide/README.md), [PROJECT_STATUS](museum-guide/PROJECT_STATUS.md), [TEST_REPORT](museum-guide/docs/TEST_REPORT.md), [RAG_EVALUATION_REPORT](museum-guide/docs/RAG_EVALUATION_REPORT.md) |
+| Test frontend (Vitest) | 144 đạt |
+| Test backend (pytest) | 391 đạt, 14 bỏ qua (+2 test hồi quy cho AC-08 và fallback TTS tiếng Việt) |
+| Build frontend (`npm run build`) | Thành công (đã kiểm tra ngày 19/12/2026, mã frontend không đổi) |
 
-### 12.1. Quy tắc cập nhật và xử lý tài liệu cũ
+Ngày 19/12/2026, test `test_booking_demo_payment_qr_scan_and_atomic_admission` từng lỗi một lần, các lần chạy sau đều đạt; vẫn nên theo dõi nguyên nhân gây không ổn định.
 
-- Dùng tài liệu này làm bản tổng hợp hiện trạng và tiêu chí đề xuất; không ghi đè đề bài chính thức nếu sau này được cung cấp.
-- Các mô tả README cũ như “không phát giọng”, “chỉ tiếng Việt”, “7 mục”, “15 hiện vật”, “không cần khóa API” không còn đại diện đầy đủ cho phiên bản hiện hành. Không cần khóa để sử dụng chế độ dự phòng khác với có đủ dịch vụ AI/TTS.
-- Số lượng test và dữ liệu phải gắn với phiên bản/bộ kiểm và ngày đo; không cập nhật bằng cách cộng dồn các bản ghi theo lịch sử.
-- Thay đổi chức năng cần cập nhật mã FR/DR/NFR liên quan, tiêu chí AC và bằng chứng. Thay đổi dữ liệu cần cập nhật snapshot ở mục 6 và chạy lại đánh giá bị ảnh hưởng.
-- Đặc tả này chỉ thêm tài liệu; không sửa mã nguồn, dữ liệu gốc, README hoặc các báo cáo lịch sử trong lần lập bản 1.0.
+Phần lớn unit test mô phỏng dịch vụ AI và giọng đọc, nên chất lượng trả lời và giọng nói được kiểm chứng thêm ở mục 11.2 và 11.3.
 
-## 13. Bổ sung vận hành sau khi lập bản 1.0 — 11/11/2026
+### 11.2. Chất lượng tìm kiếm (đo lại ngày 20/12/2026 trên kho 1.007 đoạn)
 
-Sau lần rà soát ở mục 1, đã cài phụ thuộc, chạy ứng dụng và cài Ollama cục bộ `0.40.16` với `qwen2.5:3b`. Backend đã đổi sang host `http://127.0.0.1:11434`; một câu hỏi tiếng Việt qua frontend proxy đã trả HTTP 200, `mode=llm`, 8 phần tử nguồn và 3 ảnh trong 94,7 giây. Có cảnh báo `ungrounded_years:1954`. Xem [bằng chứng kiểm tra local](museum-guide/docs/OLLAMA_LOCAL_VERIFICATION.md).
+Kho xuất bản `museum-guide/data/published/museum-guide.db` có **1.007 đoạn** (64 nguồn, 260 trang, 87 ảnh, 31 sự kiện), trong đó **847 đoạn** đủ điều kiện nạp vào chỉ mục truy xuất (160 đoạn `pending_review` thuộc 15 nguồn chưa duyệt tự động bị loại). Chỉ mục vector dựng mới bằng `intfloat/multilingual-e5-small`.
 
-Điều này bổ sung bằng chứng tích hợp LLM thật cho cấu hình local, không xác nhận toàn bộ chất lượng LLM, các ngưỡng nghiệm thu hoặc cấu hình Ollama Cloud trước đây. ElevenLabs vẫn chưa được kiểm tra thật; các kết quả test/build và đánh giá đa ngôn ngữ trong các mục trước không tự động đổi thành đã đạt. Các phát biểu “chưa khởi chạy/chưa có phụ thuộc/chưa gọi LLM thật” ở phần rà soát ban đầu được hiểu theo thời điểm lập bản 1.0.
+**Bộ 60 câu và 16 câu bổ sung (đối chiếu với kho cũ 683 đoạn):**
 
-### 13.1. Tối ưu độ trễ local cùng ngày
+| Bộ câu hỏi | Chế độ truy xuất | Kho dữ liệu | Recall@5 | Precision@5 | Hit@5 | Recall@10 | Hit@10 | MRR | Cổng từ chối | Độ trễ trung vị |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 60 câu | Sparse *(cũ)* | 683 đoạn | 0,787 | 0,278 | 0,837 | 0,838 | 0,878 | 0,609 | 0,545 | ~6 ms |
+| 60 câu | Sparse | 1.007 (847 nạp) | 0,685 | 0,245 | 0,755 | 0,791 | 0,837 | 0,545 | 0,545 (6/11) | 22,7 ms |
+| 60 câu | Hybrid (BM25 + TF-IDF + E5) | 1.007 (847 nạp) | 0,726 | 0,261 | 0,796 | 0,818 | 0,857 | 0,578 | 0,636 (7/11) | 14,1 ms |
+| 60 câu | Hybrid + Reranker (BGE-v2-m3) | 1.007 (847 nạp) | **0,767** | **0,306** | **0,837** | **0,818** | **0,857** | **0,624** | 0,545 (6/11) | 2.469 ms |
+| 16 câu bổ sung | Sparse *(cũ)* | 683 đoạn | 0,819 | 0,300 | 0,938 | – | – | 0,674 | – | – |
+| 16 câu bổ sung | Sparse | 1.007 (847 nạp) | 0,819 | 0,300 | 0,938 | 0,912 | 1,000 | 0,696 | – | 9,4 ms |
+| 16 câu bổ sung | Hybrid (BM25 + TF-IDF + E5) | 1.007 (847 nạp) | 0,850 | 0,325 | 0,938 | 0,988 | 1,000 | 0,638 | – | 72,3 ms |
+| 16 câu bổ sung | Hybrid + Reranker (BGE-v2-m3) | 1.007 (847 nạp) | **0,931** | **0,325** | **1,000** | **0,988** | **1,000** | **0,781** | – | 2.225 ms |
 
-Đã thêm ngân sách prompt/context/đầu ra ngắn cho câu hỏi thường trên Ollama local; giữ ngân sách lớn hơn cho yêu cầu chi tiết. Câu độc lập có nguồn và không có cảnh báo được cache trong RAM tối đa 10 phút, 128 mục; tách ngôn ngữ và không dùng cache chung cho câu hỏi tiếp nối. Cache mất khi backend khởi động lại. Khi đổi kho tư liệu cần khởi động lại để xóa cache. Model được giữ trong RAM 30 phút; timeout backend local đổi từ 300 xuống 90 giây.
+**Các bộ đo bổ sung trên kho 1.007 đoạn (847 đoạn nạp):**
 
-Đo lại câu hỏi tổng quan trên bản cuối: 15,55 giây cho lần mới, 0,01 giây cho lần lặp qua cache; câu hỏi mới về chiều cao cột cờ đầu tiên mất 13,13 giây. Vẫn truy xuất đủ ứng viên trước khi chọn đoạn gọn theo nội dung và giữ ghi chú nguồn mâu thuẫn. Đã chạy 118 backend test, 9 frontend test và build frontend thành công. Đây là bằng chứng hiệu năng theo các mẫu đã thử, không thay cho đánh giá chất lượng lịch sử hay ngưỡng latency P95. Chi tiết và điều kiện kiểm thử ở báo cáo local được liên kết trên.
+- **Context Recall (49 câu, ngữ cảnh thực gửi LLM):** Sparse `0,716 → 0,786` · Hybrid **`0,777 → 0,820`** · Hybrid + Reranker **`0,798 → 0,810`** (kho 683 cũ: `0,777 → 0,850`).
+- **Bộ 200 câu thuyết minh (`rag_q200_dataset.json`, chế độ Hybrid):** truy xuất theo phạm vi khu/gian/hiện vật (`pipeline`) đạt **Recall@5 = 0,854** (đạt ngưỡng ≥ 0,85), **Recall@10 = 0,941**, **Hit@5 = 0,881**, **Hit@10 = 0,946**, **MRR = 0,658** (cao hơn rõ rệt so với tìm toàn kho `global`: Recall@5 = 0,765, Hit@5 = 0,778). Theo ngôn ngữ (`pipeline` Recall@5 / Hit@5): VI `0,884 / 0,915`, ZH `0,821 / 0,821`, EN `0,750 / 0,786`.
+- **Full Pipeline Gate trên bộ 200 câu (`/api/chat`, Hybrid):** **Retrieved Recall@5 = 0,914**, **Retrieved MRR = 0,739**, câu trả lời được qua cổng tới LLM `184/185` (99,5%), ngữ cảnh chứa đoạn kỳ vọng `166/185` (89,7%), chứa đủ từ khóa `171/185` (92,4%), câu ngoài kho bị chặn trước LLM `9/15` (60%).
+- **Truy xuất ảnh (87 ảnh):** `ImageIndex` đạt **Hit@1 = 1,000**, **Hit@3 = 1,000**, **MRR@5 = 1,000** (16/16); pipeline chọn ảnh chat đạt **5/5 (1,000)**.
+
+Mục tiêu từng đặt là Recall@5 ≥ 0,85 và Hit@5 ≥ 0,90: bộ 16 câu bổ sung đạt cả hai ở Hybrid + Reranker, bộ 200 câu đạt Recall@5, còn bộ 60 câu vẫn dưới ngưỡng do các đoạn nguồn mới bổ sung cạnh tranh từ khóa với sách `SRC001`. Chi tiết xem [RAG_EVALUATION_REPORT.md](museum-guide/docs/RAG_EVALUATION_REPORT.md).
+
+### 11.3. Tiêu chí và kết quả nghiệm thu thủ công (ngày 20/12/2026)
+
+Thực hiện trên trình duyệt thật (Chromium) nối FastAPI (kho 1.007 đoạn), Vite proxy, MongoDB cô lập, TTS thật (TinyVoca + Piper) và LLM thật (Groq + Gemini failover). **Tổng hợp: 11 Đạt · 2 Đạt có lưu ý (AC-01, AC-07) · 0 Không đạt** *(AC-08 không đạt ở lần chạy đầu do lỗi nhánh `rag_guide_mode`, đã sửa và nghiệm thu lại Đạt)*.
+
+| Mã | Kịch bản | Điều kiện đạt | FR | Kết quả | Ghi chú kiểm chứng (20/12/2026) |
+|---|---|---|---|---|---|
+| AC-01 | Cài trên máy mới theo README | Mở được trang đăng nhập, `/api/health` báo có dữ liệu | – | **Đạt có lưu ý** | Mở được `/login`, `/api/health` báo `1007` đoạn, `260` trang, `87` ảnh, `31` sự kiện; đã sửa báo cáo trạng thái `tts.vi` tự nhận fallback Piper khi thiếu TinyVoca (như trong Docker). Chưa `git clone` trên máy trống hoàn toàn. |
+| AC-02 | Đặt vé, thanh toán thử, vào bảo tàng | Đơn đổi trạng thái đúng, đồng hồ bắt đầu khi vào | FR-09 đến FR-11 | **Đạt** | Đơn đổi `pending → paid` (`60.000 ₫`/2 vé), QR thanh toán khác QR soát vé; đồng hồ chưa chạy sau khi thanh toán (`active=null`), chỉ trừ 1 lượt và đếm `300s` khi vào bảo tàng. |
+| AC-03 | Vào bảo tàng khi không có lượt | Bị chuyển về trang vé; API nội dung trả mã 403 | FR-11 | **Đạt** | Vào `/#bridge` khi chưa có vé bị chuyển về `/tickets?reason=no-pass`; `/api/zones/bridge`, `/sources`, `/images`, `/chat` đều trả `403`. |
+| AC-04 | Để hết giờ, có và không có lượt kế tiếp | Dùng lượt mới hoặc về trang vé đúng theo thiết lập | FR-12 | **Đạt** | Chạy hết giờ thật (`60s/lượt`): bật tự gia hạn + còn lượt → tự trừ lượt 2 và ở lại bảo tàng; hết lượt cuối → về `/tickets?reason=expired` + API `403`; tắt tự gia hạn + còn 1 lượt → về `/tickets?reason=expired`, giữ nguyên lượt dư + API `403`. |
+| AC-05 | Mở đủ 5 khu và 4 gian, dùng Back/Forward | Đúng nội dung, đúng đường dẫn | FR-01 đến FR-04 | **Đạt** | Mở đủ 5/5 khu, 4/4 gian, phím mũi tên chuyển hiện vật ở `#museum/topic-2/choi-loa` và `Back/Forward` khớp đúng đường dẫn và nội dung. |
+| AC-06 | Nghe thuyết minh bằng 3 ngôn ngữ | Nghe được; không có hai giọng cùng lúc; dừng khi rời khu | FR-05, FR-08 | **Đạt** | Sinh/tải WAV hợp lệ cả 3 ngôn ngữ (VI nữ/nam: TinyVoca, EN/ZH: Piper); tối đa 1 giọng chạy cùng lúc; đổi ngôn ngữ và rời khu dừng ngay giọng cũ. |
+| AC-07 | Hỏi câu có trong kho, ngoài kho và câu nối tiếp | Có nguồn đúng; từ chối câu ngoài kho; hiểu ngữ cảnh | FR-06, FR-07 | **Đạt có lưu ý** | LLM thật trả lời đúng có trích nguồn & ảnh cho câu sự kiện và câu giải thích *"Vì sao cầu Hiền Lương có hai màu?"*, hiểu ngữ cảnh câu nối tiếp *"Cây cầu đó bị đánh sập vào năm nào?"* (nêu đủ 2 mốc `1967` và `9/1966`), từ chối câu ngoài kho. Lưu ý: đôi lúc khi model chính bị 429 chuyển sang `gpt-oss-20b`, bước `rag_actor_check` có thể từ chối nhầm câu giải thích. |
+| AC-08 | Tắt kết nối AI rồi hỏi | Hiện đoạn tư liệu và nút thử lại | FR-07 | **Đạt** *(sau khi sửa)* | Lần chạy đầu không đạt do `rag_guide_mode=true` trả `mode="abstain"` không kèm nguồn. Sau khi sửa [rag_service.py](museum-guide/backend/app/services/rag_service.py), nghiệm thu lại hiện đủ 3 đoạn trích tư liệu mở sẵn kèm nguồn và nút *"Thử lại"* hoạt động đúng. |
+| AC-09 | Soát cùng một vé hai lần | Lần hai bị từ chối | FR-13 | **Đạt** | Lần 1 ghi nhận vào cửa thành công; lần 2 bị từ chối trên UI và cả `/api/tickets/check`, `/api/tickets/scan` trả `409`. |
+| AC-10 | Khách thường mở trang và gọi API quản trị | Bị từ chối | FR-13, FR-14 | **Đạt** | Mở `/admin` bị chặn quyền; 6/6 API quản trị đều trả `403`. |
+| AC-11 | Đổi giá vé khi đã có đơn cũ | Đơn cũ giữ nguyên, đơn mới dùng giá mới | FR-14 | **Đạt** | Đổi giá người lớn `30.000 ₫ → 45.000 ₫`: đơn cũ giữ `30.000 ₫`, đơn mới áp dụng `45.000 ₫`. |
+| AC-12 | Xuất bản nội dung lịch sử không có tư liệu đã xác minh | Bị từ chối | FR-15 | **Đạt** | Từ chối (`422` + thông báo UI) khi thiếu chunk, dùng chunk chưa duyệt hoặc chunk sai khu vực; đối chứng chunk đã xác minh đúng khu trả `201`. |
+| AC-13 | Dùng trên điện thoại và bằng bàn phím | Không cuộn ngang, đi hết luồng chính | NFR-06, NFR-07 | **Đạt** | `0` lỗi cuộn ngang trên 21 tổ hợp màn hình (`390×844`, `768×1024`, `1440×900`, `1920×1080`); `Tab`/`Esc` hoạt động đầy đủ; `0` nút hiển thị thiếu nhãn. |
+
+## 12. Giới hạn và việc còn lại
+
+| Ưu tiên | Việc | Lý do |
+|---|---|---|
+| Cao | Đối chiếu tài liệu này với đề bài chính thức | Chưa có văn bản đề bài trong repo |
+| Cao | Bổ sung nguồn cho 9 mục trưng bày và duyệt 15 nguồn đang chờ (160 đoạn `pending_review`) | Nội dung chưa được xác minh đầy đủ và chưa được nạp vào chỉ mục RAG |
+| Vừa | Cài thử từ đầu trên một máy trống hoàn toàn (AC-01) và dựng lại image Docker sau bản sửa AC-08/TTS | Lần nghiệm thu 20/12/2026 chạy trên môi trường đã cài sẵn |
+| Vừa | Chấm chất lượng câu trả lời LLM thật (faithfulness, citation accuracy) trên tập mẫu Q200 và giảm tỷ lệ từ chối nhầm của `rag_actor_check` trên model dự phòng | Đã đo xong retrieval/gate trên kho 1.007 đoạn, chưa có điểm chấm người trên bộ LLM lớn |
+| Vừa | Chốt ngưỡng thời gian phản hồi và số người dùng đồng thời | Chưa có mục tiêu hiệu năng |
+| Vừa | Chốt thời gian lưu và cách xóa lịch sử hội thoại | Hội thoại đang lưu ở máy chủ, chưa có chính sách xóa |
+| Vừa | Nhờ người thạo tiếng Anh, tiếng Trung duyệt bản dịch | Chất lượng dịch chưa được kiểm tra độc lập |
+| Thấp | Dịch trang vé và hồ sơ sang tiếng Anh, Trung | Khách quốc tế cần dùng các trang này để vào tham quan |
+
+Trợ lý AI vẫn có thể trả lời sai. Kiểm tra bằng code phát hiện được nhãn nguồn sai và một số số liệu thiếu căn cứ, nhưng không bảo đảm mọi ý trong câu trả lời đều đúng.
+
+## 13. Lịch sử thay đổi
+
+| Phiên bản | Ngày | Nội dung |
+|---|---|---|
+| 1.0 | 11/11/2026 | Bản đầu: bản đồ, nội dung 5 khu, trợ lý AI, thuyết minh, đa ngôn ngữ |
+| 2.0 | 19/12/2026 | Thêm tài khoản, vé, lượt tham quan, quản trị, user story, quy tắc nghiệp vụ và luồng sử dụng; cập nhật kiến trúc, dữ liệu, API và kết quả kiểm thử; đánh lại mã FR, NFR cho khớp README |
+| 2.1 | 20/12/2026 | Ghi nhận kết quả nghiệm thu thủ công AC-01 đến AC-13 (đã sửa lỗi AC-08 và fallback trạng thái TTS tiếng Việt); cập nhật số liệu đo lại RAG trên kho 1.007 đoạn (847 đoạn nạp chỉ mục) |
+
+Mã FR, NFR, DR và AC của bản 2.0 không tương ứng với bản 1.0.

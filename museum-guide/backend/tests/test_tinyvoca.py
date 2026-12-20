@@ -186,3 +186,8 @@ def test_male_vi_uses_tinyvoca_male_model_when_set(settings, tmp_path):
     bad = TTSService(s.model_copy(update={"tinyvoca_model_male": str(tmp_path / "khong-co.onnx")}))
     with pytest.raises(TTSUnavailable):
         bad.resolve_voice("vi", "male")
+
+
+def test_languages_reports_vi_ready_via_piper_fallback_when_tinyvoca_missing(settings, tmp_path):
+    s = tiny_settings(settings, tmp_path, tinyvoca_model=tmp_path / "khong-co.onnx")
+    assert TTSService(s).languages == {"vi": True, "en": True, "zh": True}

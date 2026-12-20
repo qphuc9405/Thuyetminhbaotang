@@ -42,7 +42,7 @@ def create_retrieval(settings: Settings, chunks: list[dict]) -> RetrievalIndex:
         try:
             dense = DenseIndex(settings, chunks)
         except Exception as exc:
-            log.warning("Chroma/E5 chưa sẵn sàng (%s). Chạy ./run.sh build-index. Đang dùng lexical.", exc)
+            log.warning("Chỉ mục vector/E5 chưa sẵn sàng (%s). Chạy ./run.sh build-index. Đang dùng lexical.", exc)
     if settings.rag_rerank_enabled:
         try:
             neural = BgeReranker(settings)
@@ -90,7 +90,7 @@ class BM25:
 
 
 class RetrievalIndex:
-    """Xếp hạng lexical và truy xuất Chroma dùng cùng ID nguồn SQLite."""
+    """Xếp hạng lexical và truy xuất vector numpy dùng cùng ID nguồn SQLite."""
 
     def __init__(self, chunks: list[dict], dense: DenseIndex | None = None, *, settings: Settings | None = None,
                  neural: BgeReranker | None = None):
@@ -111,7 +111,7 @@ class RetrievalIndex:
         self.dense_top_k = settings.rag_dense_top_k if settings is not None else 20
         self.rrf_k = settings.rag_rrf_k if settings is not None else 60
         self.rerank_top_k = settings.rag_rerank_top_k if settings is not None else 12
-        self.backend = "hybrid(bm25+char-tfidf)" if dense is None else f"{self.mode}(chroma:{dense.name})"
+        self.backend = "hybrid(bm25+char-tfidf)" if dense is None else f"{self.mode}(numpy:{dense.name})"
 
     # ---- query processing
     def process_query(self, query: str) -> dict:
@@ -218,11 +218,11 @@ class RetrievalIndex:
                 allowed = [self.chunks[i]["chunk_id"] for i in np.flatnonzero(mask)] if flt or restrict_ids is not None else None
                 t_embed = time.perf_counter()
                 scores = self.dense.scores(query, max(k, self.dense_top_k), allowed)
-                # Thời gian mã hoá câu hỏi bằng E5 + truy vấn Chroma, ghi riêng để thấy phần dense trong retrieval_ms.
+                # Thời gian mã hoá câu hỏi bằng E5 + truy vấn vector numpy, ghi riêng để thấy phần dense trong retrieval_ms.
                 qp["dense_ms"] = round((time.perf_counter() - t_embed) * 1000, 2)
                 comps["dense"] = np.array([scores.get(c["chunk_id"], 0.0) for c in self.chunks], dtype=np.float32)
             except Exception as exc:
-                log.warning("Chroma/E5 truy xuất lỗi (%s). Đang dùng lexical.", type(exc).__name__)
+                log.warning("Chỉ mục vector/E5 truy xuất lỗi (%s). Đang dùng lexical.", type(exc).__name__)
         qp["mode"] = self.mode if "dense" in comps else "sparse"
         names_in_fusion = ("dense",) if qp["mode"] == "dense" else tuple(comps)
         # RRF

@@ -15,7 +15,7 @@ export default function VisitMeter({ access }: { access: Access }) {
   return <div className={`visit-meter ${seconds <= 15 ? 'urgent' : seconds <= 60 ? 'warning' : ''}`}>
     <div className="meter-title"><span><Clock3 size={18} aria-hidden="true" /> {t('meterActive')}</span><strong aria-label={t('meterLeft')}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</strong></div>
     <progress aria-label={t('meterPercent')} value={percent} max={100} />
-    <small>{t('meterSpare', { p: Math.round(percent), x: access.available_today ?? 0 })}</small>
+    <small>{t('meterSpare', { p: Math.round(percent), u: access.consumed_units ?? 0, x: access.available_today ?? 0 })}</small>
     {seconds > 0 && seconds <= 60 && <p role="status">{t(seconds <= 15 ? 'meterEnding' : 'meterMinute')} {t(access.auto_renew && (access.available_today ?? 0) > 0 ? 'meterRenew' : 'meterReturn')}</p>}
   </div>;
 }

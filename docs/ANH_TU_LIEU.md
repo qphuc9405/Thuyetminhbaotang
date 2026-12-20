@@ -1,0 +1,100 @@
+# Ảnh tư liệu trên giao diện
+
+Bảng này để bảo tàng duyệt. Thông tin lấy từ hồ sơ ảnh của kho (`/api/images`) và chú thích trong sách; phần không có trong hồ sơ ghi "chưa rõ", không suy đoán. Dữ liệu dùng trên giao diện nằm ở `frontend/src/archiveImages.ts`. Có hai ảnh tải từ Wikimedia Commons (Kỳ đài, 2016 và 2010); các ảnh còn lại có sẵn trong dự án.
+
+Tóm tắt: ngoài hai ảnh Commons nói trên, kho có 63 ảnh, 1 ảnh có nguồn và giấy phép đối chiếu được (CC BY 3.0), còn lại chưa xác minh quyền sử dụng.
+
+## Ảnh đầu trang
+
+| Ảnh | Nội dung theo hồ sơ | Trang dùng | Năm | Tác giả | Nguồn | Giấy phép | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| BKFIG10 | Một bưu thiếp trao đổi giữa nhân dân hai miền Nam – Bắc trong những năm 1955 – 1965 | Cầu Hiền Lương: ảnh đầu trang chuyện bưu thiếp; Chủ đề 3: Thư từ, bưu thiếp qua giới tuyến; Chủ đề 3: giới thiệu | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.153 (sách ghi nguồn: Tư liệu của Nhà sưu tập tem Trần Trọng Khải, ở Thành phố Hồ Chí Minh gửi cho tác giả) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG11 | Cây cầu Hiền Lương có hai màu | Cầu Hiền Lương: ảnh đầu trang “Cây cầu hai màu sơn”, mốc 16-1-1959; Cầu Hiền Lương (tab Ảnh); Chủ đề 2: Cuộc chiến “chọi màu sơn” | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.187 (sách ghi nguồn: http://s1150.photobucket.com) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG12 | Đón tiếp ba nhân sĩ trí thức tham gia phong trào hòa bình, bị chính quyền Sài Gòn … | Cầu Hiền Lương: mốc 19-3-1965; Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.197 | chưa rõ | **CHƯA XÁC MINH** |
+| IMG035 | Hội nghị Genève 1954 – phòng họp các phái đoàn | Cầu Hiền Lương: mốc Hội nghị Genève; Nhà trưng bày: tượng Chủ tịch Hồ Chí Minh; Chủ đề 1: Văn bản Hiệp định Giơ-ne-vơ (1954); Chủ đề 1: giới thiệu | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH** |
+| IMG037 | Cầu Hiền Lương bị bom Mỹ đánh sập (1967) | Cầu Hiền Lương (tab Ảnh); Chủ đề 2: Mảnh bom, vỏ đạn | chưa rõ (bài viết kèm ảnh ghi 1967) | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH** |
+| IMG038 | Cầu Hiền Lương do người Pháp xây dựng năm 1952 | Cầu Hiền Lương: ảnh đầu trang “450 tấm ván và 444 tấm ván”, mốc 1952; Cầu Hiền Lương (tab Ảnh); Chủ đề 2: Cuộc chiến “chọi màu sơn” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH** |
+| IMG039 | Cầu Hiền Lương nhìn từ phía Nam (1964) | Cầu Hiền Lương: “Đổi bờ ngày chẵn, ngày lẻ”; Cầu Hiền Lương (tab Ảnh); Chủ đề 3: giới thiệu | chưa rõ (bài viết kèm ảnh ghi 1964) | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH** |
+| KYDAI2016 (`/archive/ky-dai-2016.webp`) | Kỳ đài Hiền Lương ngày nay | Kỳ đài: ảnh đầu trang “122 mét vuông vải đỏ cho một lá cờ”; Kỳ đài (tab Ảnh) | 30-9-2016 | Linhcandng | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_c%E1%BB%9D_c%E1%BA%A7u_Hi%E1%BB%81n_L%C6%B0%C6%A1ng,_V%C4%A9nh_Linh,_Qu%E1%BA%A3ng_Tr%E1%BB%8B.jpeg) (đã thu nhỏ, đổi sang webp) | CC BY-SA 3.0 | Đã đối chiếu nguồn và giấy phép |
+| KYDAI2010 (`/archive/ky-dai-2010.webp`) | Kỳ đài Hiền Lương ngày nay | Kỳ đài: ảnh đầu trang “Cuộc chọi cờ”, “Đêm cột cờ gãy”; Kỳ đài (tab Ảnh) | 18-11-2010 | ChieuTimViet | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_c%E1%BB%9D_Hi%E1%BB%81n_L%C6%B0%C6%A1ng_-_panoramio.jpg) (đổi sang webp) | CC BY 3.0 | Đã đối chiếu nguồn và giấy phép |
+| IMG050 | Mẹ Diệm vá cờ Tổ quốc | Kỳ đài: ảnh đầu trang chuyện mẹ Diệm; Kỳ đài (tab Ảnh); Chủ đề 3: Mẹ Vĩnh Linh vá cờ | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH** |
+
+Ảnh cục bộ:
+
+| Ảnh | Nội dung | Trang dùng | Năm | Tác giả | Nguồn | Giấy phép | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| `/monument-reference.png` (kèm `.webp`) | Tượng đài Khát vọng thống nhất, ảnh thời nay | Tượng đài: ảnh đầu trang | chưa rõ | chưa rõ | Ảnh do nhóm cung cấp, nguồn gốc chưa ghi | chưa rõ | **CHƯA XÁC MINH** |
+| `/union-reference.png` (kèm `.webp`) | Nhà Liên hợp và Kỳ đài, ảnh thời nay | Nhà Liên hợp: ảnh đầu trang và tab Ảnh | chưa rõ | chưa rõ | Ảnh do nhóm cung cấp, nguồn gốc chưa ghi | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm TITC; tạm làm ảnh đầu trang vì kho chưa có ảnh khác, chú thích trên trang có ghi rõ |
+| `/monument-3d.png` | Hình dựng máy | Không hiện ở trang Tượng đài | – | – | Minh hoạ của dự án | – | Không phải tư liệu |
+| `/museum/nha-trung-bay-mat-tien.jpg` (thu nhỏ từ ảnh gốc do nhóm cung cấp) | Mặt tiền Nhà trưng bày Vĩ tuyến 17 | Nhà trưng bày: ảnh bước Tổng quan | 6-11-2009 (theo thông tin máy ảnh trong file) | chưa rõ | Ảnh do nhóm cung cấp; ảnh không có logo VOV5 | chưa rõ | **CHƯA XÁC MINH**; nếu lấy từ VOV5 thì cần xin phép VOV |
+| `/museum-room.webp`, `/museum/topic-1-geneva.webp` | Phòng trưng bày vẽ minh hoạ | Không còn ở Nhà trưng bày; `museum-room.webp` vẫn là ảnh chờ của phim chào | – | – | Minh hoạ của dự án | – | Không phải tư liệu, giao diện có ghi chú |
+
+## Chỗ đang thiếu ảnh
+
+Các chỗ sau hiện khung "Đang bổ sung tư liệu" vì kho chưa có ảnh đúng nội dung, đúng thời kỳ và không có dấu chìm:
+
+- Các mốc trong Dòng thời gian của Cầu Hiền Lương và Kỳ đài chưa gắn ảnh, trừ các mốc 1952, 20-7-1954, 16-1-1959 và 19-3-1965.
+
+## Ảnh khác trong kho
+
+Các ảnh còn dấu chìm LIFE, TikTok hoặc VOV vẫn nằm trong tab Ảnh và kho ảnh có sẵn của dự án, nhưng không được chọn làm ảnh đầu trang. Cần bảo tàng quyết định giữ, thay hay gỡ.
+
+| Ảnh | Nội dung theo hồ sơ | Trang dùng | Năm | Tác giả | Nguồn | Giấy phép | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| BKFIG02 | Toàn cảnh Hội nghị Genève 1954 | Chủ đề 1: Văn bản Hiệp định Giơ-ne-vơ (1954) | 1954 | Freddy Bertrand | Sách “Đôi bờ giới tuyến”, tr.19 | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG03 | Ngã ba sông Hiền Lương nhìn từ không ảnh bờ Nam | Chủ đề 1: Bản đồ giới tuyến và khu phi quân sự | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.37 (sách ghi nguồn: www.panoramio.com) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG04 | Bản đồ khu phi quân sự – Vĩ tuyến 17 năm 1957 | Chủ đề 1: Bản đồ giới tuyến và khu phi quân sự; Chủ đề 1: giới thiệu | 1957 | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.53 (sách ghi nguồn: Trung tâm Lưu trữ Quốc gia II, Tp. Hồ Chí Minh) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG05 | Kiểm soát liên hợp tại Cửa Tùng | Chủ đề 1: Trang phục, phù hiệu lực lượng làm nhiệm vụ | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.61 (sách ghi nguồn: dulichquangtri.gov.vn) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG06 | Âm mưu chia cắt đất nước của Ngô Đình Diệm | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.81 (sách ghi nguồn: http://s1150.photobucket.com) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG07 | Nhân dân Vĩnh Linh gửi kiến nghị cho Tổ Quốc tế 76 | Chủ đề 3: Thư từ, bưu thiếp qua giới tuyến | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.87 (sách ghi nguồn: Tư liệu của ông Huỳnh) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG08 | Sơ đồ hệ thống loa phát thanh ở đôi bờ Hiền Lương | Chủ đề 2: Cuộc chiến “chọi loa” – loa 500W; Chủ đề 2: giới thiệu | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.112 (sách ghi nguồn: Trung tâm Lưu trữ Quốc gia) | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG09 | Đoàn quân nhạc hướng về bờ Nam biểu diễn nhân dịp kỷ niệm 10 năm ngày ký kết Hiệp định Genève (20-7-1964). Nguồn: tuoitre.vn | Kho ảnh “Tất cả ảnh tư liệu” | 20-7-1964 | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.135 | chưa rõ | **CHƯA XÁC MINH** |
+| BKFIG13 | Nhân dân Vĩnh Linh đón học sinh được sơ tán theo kế hoạch K.8 trở về quê hương | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Sách “Đôi bờ giới tuyến”, tr.241 | chưa rõ | **CHƯA XÁC MINH** |
+| IMG001 | Đoàn người đi trên cầu, nhìn từ bờ cao xuống | Cầu Hiền Lương (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG002 | Ba người bước xuống dốc cầu, cạnh biển 'Giới tuyến quân sự tạm thời' | Cầu Hiền Lương (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG003 | Thanh chắn và biển giới tuyến ở đầu cầu | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy, Chữ corbis |
+| IMG004 | Toàn cảnh cầu bắc qua sông, xe jeep và đoàn người ở đầu cầu | Cầu Hiền Lương (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG005 | Nhịp cầu gỗ bờ Bắc, nhà mái ngói và băng-rôn 'Toàn dân chống Mỹ cứu nước' | Cầu Hiền Lương (tab Ảnh); Chủ đề 2: Mảnh bom, vỏ đạn | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG006 | Cảnh sát tại thanh chắn, băng-rôn và panô 'Hai miền hai chế độ' | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG007 | Băng-rôn 'Muốn thống nhất lãnh thổ phải có Tổng thống Ngô Đình Diệm' ở đầu cầu | Chủ đề 3: Khẩu hiệu “Nam Bắc là một nhà” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG008 | Cổng chào có huy hiệu và băng-rôn bên bờ đối diện | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG009 | Cảnh sát và hai người đội mũ cối/mũ rơm gần cổng chào (góc thấp) | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG010 | Nhóm cảnh sát đứng cạnh thanh chắn, biển 12T và panô | Chủ đề 1: Trang phục, phù hiệu lực lượng làm nhiệm vụ | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG011 | Hàng xe jeep và người dân gần đầu cầu | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG012 | Khẩu hiệu 'Nam Bắc một nhà' bên kia sông, người mặc cảnh phục trên cầu thép | Chủ đề 3: Khẩu hiệu “Nam Bắc là một nhà” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG013 | Cột cờ cao nhìn dưới mái hiên | Kỳ đài (tab Ảnh); Chủ đề 3: Cuộc chiến “chọi cờ” và 267 lá cờ; Chủ đề 3: Mẹ Vĩnh Linh vá cờ | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG014 | Cổng chào có huy hiệu và dòng chữ 'Việt Nam hòa bình thống nhất…' | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG015 | Hai cột cờ trên đồng ruộng: cờ đỏ sao vàng và cột cờ cao hơn | Kỳ đài (tab Ảnh); Chủ đề 3: Cuộc chiến “chọi cờ” và 267 lá cờ; Chủ đề 3: Ngôi sao trên đỉnh cột cờ | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG016 | Hai cột cờ phía xa, ruộng và trâu | Kỳ đài (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG017 | Hai cột cờ và trạm nhỏ bên đường | Kỳ đài (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG018 | Hai cột cờ cận hơn, tháp canh bên phải | Kỳ đài (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG019 | Hai cột cờ phía sau đàn trâu | Kỳ đài (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG020 | Cận cảnh hai lá cờ và cột cờ cao (khổ dọc) | Kỳ đài (tab Ảnh); Chủ đề 3: Cuộc chiến “chọi cờ” và 267 lá cờ; Chủ đề 3: Ngôi sao trên đỉnh cột cờ | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG021 | Khẩu hiệu 'Nam Bắc một nhà' trên tường, người kéo xe và đàn trâu | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG022 | Khẩu hiệu 'Để Quốc Mỹ cút khỏi miền Nam Việt Nam' bên bờ sông | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG023 | Tranh tường 'Hãy vì mùa xuân của con em chúng ta' bên bờ sông | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG024 | Biển 'Nam Bắc là một nhà…' cùng cụm loa trên cột, cầu thép phía trước | Nhà trưng bày: tượng Chủ tịch Hồ Chí Minh; Chủ đề 3: Khẩu hiệu “Nam Bắc là một nhà” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG025 | Người đội mũ cối đứng trên dàn cầu thép | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG026 | Cổng chào có huy hiệu (bản độ phân giải khác) | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG027 | Cảnh sát và hai người gần cổng chào (bản khác) | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG028 | Cầu gỗ bờ Bắc và băng-rôn 'Toàn dân chống Mỹ cứu nước' (bản khác) | Chủ đề 2: Mảnh bom, vỏ đạn | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG029 | Toàn cảnh cây cầu dài bắc qua sông tới cổng chào và cột cờ | Cầu Hiền Lương (tab Ảnh) | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG030 | Tháp mái ngói và cột giàn nhiều loa phóng thanh giữa đồng cỏ | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @tt1252hkdthuy |
+| IMG031 | Băng-rôn và cổng chào có huy hiệu (bản khác) | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG032 | Băng-rôn 'Muốn thống nhất lãnh thổ…' (bản khác) | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG033 | Nhóm cảnh sát đứng cạnh thanh chắn (bản khác) | Chủ đề 1: Trang phục, phù hiệu lực lượng làm nhiệm vụ | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG034 | Toàn cảnh cầu, xe jeep và đoàn người ở đầu cầu; chòi nhỏ bên phải | Cầu Hiền Lương (tab Ảnh); Chủ đề 2: Cuộc chiến “chọi màu sơn” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE, TikTok @lyngochungg |
+| IMG036 | Cầu Hiền Lương phía bờ Bắc với khẩu hiệu 'Nam Bắc là một nhà' (1956–1964) | Cầu Hiền Lương (tab Ảnh); Chủ đề 3: Khẩu hiệu “Nam Bắc là một nhà” | chưa rõ (bài viết kèm ảnh ghi 1956–1964) | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: LIFE |
+| IMG040 | Cột cờ tại cầu Hiền Lương ngày nay | Kỳ đài (tab Ảnh); Chủ đề 3: Cuộc chiến “chọi cờ” và 267 lá cờ; Chủ đề 3: Ngôi sao trên đỉnh cột cờ | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH**; ảnh thời nay |
+| IMG041 | Cụm loa phát thanh bên bờ Bắc | Chủ đề 2: Cuộc chiến “chọi loa” – loa 500W; Chủ đề 2: giới thiệu | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH** |
+| IMG042 | Cụm loa phát thanh bên bờ Nam | Chủ đề 2: Cuộc chiến “chọi loa” – loa 500W | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH** |
+| IMG043 | O Nhạn – phát thanh viên chính của Đài Truyền thanh Vĩnh Linh thời đấu loa | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH** |
+| IMG044 | Toàn cảnh cầu Hiền Lương ngày 2-9-1959 | Cầu Hiền Lương (tab Ảnh) | chưa rõ (bài viết kèm ảnh ghi 2-9-1959) | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh | chưa rõ | **CHƯA XÁC MINH** |
+| IMG045 | Cầu Hiền Lương hai màu nhìn từ trên cao (ảnh hiện đại) | Cầu Hiền Lương (tab Ảnh); Chủ đề 2: Cuộc chiến “chọi màu sơn”; Chủ đề 4: giới thiệu | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; ảnh thời nay |
+| IMG046 | Chiếc loa ở giới tuyến Hiền Lương – Bến Hải trưng bày tại gian VOV, Trung tâm Triển lãm Quốc gia | Chủ đề 2: Cuộc chiến “chọi loa” – loa 500W | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; ảnh thời nay |
+| IMG047 | Cụm loa phóng thanh của Đài Truyền thanh Vĩnh Linh ở bờ Bắc sông Bến Hải | Chủ đề 2: Cuộc chiến “chọi loa” – loa 500W | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; ảnh thời nay |
+| IMG048 | Cụm loa phóng thanh phục dựng phía bờ Nam, khu di tích Đôi bờ Hiền Lương – Bến Hải | Kho ảnh “Tất cả ảnh tư liệu” | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; ảnh thời nay |
+| IMG049 | Cụm loa phóng thanh ở bờ Bắc sông Bến Hải | Chủ đề 2: Cuộc chiến “chọi loa” – loa 500W | chưa rõ | chưa rõ | Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ | chưa rõ | **CHƯA XÁC MINH**; còn dấu chìm: Logo/watermark VOV; ảnh thời nay |
+| IMG_FIVE_BRIDGE_2010 | Cổng cầu Hiền Lương bờ Bắc | Kho ảnh “Tất cả ảnh tư liệu” | 18-11-2010 | ChieuTimViet | Wikimedia Commons | CC BY 3.0 | Đã kiểm chứng; ảnh thời nay |
+
+Ảnh thay thế còn cần: ảnh Nhà Liên hợp có giấy phép rõ (bảo tàng tự chụp là tốt nhất); ảnh hai cột cờ thời chia cắt bản sạch. Kho có IMG015–IMG020 đúng nội dung nhưng mang dấu LIFE và TikTok.

@@ -169,7 +169,7 @@ class Settings(BaseSettings):
     rag_rerank_timeout_s: float = Field(default=15, gt=0, le=120)
     rag_final_top_k: int = Field(default=5, ge=1, le=20)
     # Cổng bằng chứng, nhánh không có khái niệm đặc thù: cho qua khi một đoạn top-3 có độ phủ >= dense_cov
-    # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem docs/lo-trinh-nhat-ky/RAG_WORKLOG.md).
+    # và cosine E5 >= dense_min. Chọn bằng grid search trên tests/evaluation/*.json (xem museum-guide/docs/RAG_EVALUATION_REPORT.md).
     # Bước 7: câu cause/historical_explanation/comparison ghi actor + quote cho mỗi statement, kiểm bằng code.
     rag_actor_check: bool = True
     rag_gate_dense_min: float = Field(default=0.85, ge=0, le=1)

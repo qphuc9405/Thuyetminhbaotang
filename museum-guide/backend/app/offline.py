@@ -15,6 +15,7 @@ import httpx
 
 from .config import ROOT, Settings
 from .knowledge_import import reindex
+from .services.embedding_service import vector_index_ready
 from .services.tts_service import TTSService
 
 LANGUAGES = ("vi", "en", "zh")
@@ -59,7 +60,7 @@ def build_index(s: Settings) -> None:
 def check(s: Settings) -> dict:
     result: dict = {"ollama": "cấu hình cần loopback/model local", "tts": TTSService(s).languages,
                     "embedding_files": all((s.embedding_path / name).is_file() for name in ("onnx/model.onnx", "tokenizer.json")),
-                    "chroma_file": (s.vector_db_path / "chroma.sqlite3").is_file(),
+                    "vector_index_ready": vector_index_ready(s.vector_db_path),
                     "reranker_file": (s.rerank_path / "onnx/model_quantized.onnx").is_file()}
     with httpx.Client(timeout=2, trust_env=False) as client:
         if s.openai_compatible_llm:

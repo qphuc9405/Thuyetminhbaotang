@@ -196,7 +196,10 @@ _FOLLOWUP = re.compile(r"^(?:(?:còn|thế|vậy|và|then|and|what about|how abo
                        r"|lúc nãy|khi nãy|ban nãy|vừa rồi|so với (?:lúc nãy|vừa rồi|câu trước|trên))\b"
                        r"|\b(?:it|its|he|she|him|they|them|their|there|at that time|back then)\b|它|他们|她们|他|她|那里|那儿|当时|那时", re.I)
 # Câu trả lời cũ không phải là lời hướng dẫn thật (từ chối, báo lỗi model) – không đưa vào lịch sử gửi model.
-_NOT_ANSWER_PREFIXES = ("Tôi chưa thể soạn câu trả lời", "I cannot compose an answer", "模型暂时不可用", "Ollama Cloud")
+_NOT_ANSWER_PREFIXES = (
+    "Tôi chưa thể soạn câu trả lời", "I cannot compose an answer", "模型暂时不可用", "Ollama Cloud",
+    "Dịch vụ mô hình AI hiện không khả dụng", "The AI model service is currently unavailable", "AI模型服务暂时不可用",
+)
 _LABELS = re.compile(r"\s*\[(?:[SI]\d+)(?:\s*[,;]\s*[SI]?\d+)*\]")
 _QUESTION_WORDS = {"how", "when", "what", "why", "who", "where", "which", "whose", "is", "are", "was", "were", "did", "do",
                    "does", "can", "could", "tell", "please", "and", "then", "so"}
@@ -1199,19 +1202,13 @@ class RagService:
             res = await self.llm.chat(messages, max_tokens=max_tokens, temperature=0 if fast or self.s.rag_guide_mode else 0.35,
                                       output_schema=schema, reasoning_effort=effort, **stream)
         except AppError as e:
-            if self.s.rag_guide_mode:
-                trace.update(mode="abstain", reason="guide_model_unavailable", llm_error=e.code)
-                text = {"vi": "Tôi chưa thể soạn câu trả lời lúc này vì model đang không khả dụng. Bạn thử lại giúp tôi nhé.",
-                        "en": "I cannot compose an answer while the model is unavailable. Please try again.",
-                        "zh": "模型暂时不可用，我还无法组织回答，请稍后再试。"}[lang]
-                if e.code == "llm_quota_exceeded":
-                    text = {"vi": "Ollama Cloud đang thiếu hạn mức sử dụng. Cần bổ sung usage credits hoặc hạn mức tài khoản trước khi tôi có thể trả lời.",
-                            "en": "Ollama Cloud requires additional usage credits or account quota before I can answer.",
-                            "zh": "Ollama Cloud 的使用额度不足，需要补充额度后才能回答。"}[lang]
-                return RagResult(self._payload(text, lang, [], [], "low", True, "abstain",
-                    [f"llm_error:{e.code}"], retrieval_meta, []), trace)
-            trace.update(mode="extractive_fallback", llm_error=e.code)
-            return RagResult(self._fallback(lang, ctx, retrieval_meta, e.code), trace)
+            trace.update(mode="extractive_fallback", reason="guide_model_unavailable" if self.s.rag_guide_mode else None, llm_error=e.code)
+            text = None
+            if e.code == "llm_quota_exceeded":
+                text = {"vi": "Ollama Cloud đang thiếu hạn mức sử dụng. Cần bổ sung usage credits hoặc hạn mức tài khoản trước khi tôi có thể trả lời.",
+                        "en": "Ollama Cloud requires additional usage credits or account quota before I can answer.",
+                        "zh": "Ollama Cloud 的使用额度不足，需要补充额度后才能回答。"}[lang]
+            return RagResult(self._fallback(lang, ctx, retrieval_meta, e.code, text=text), trace)
         trace.update(raw_llm_response=res.content, llm_model=res.model, llm_attempts=res.attempts, generation_ms=res.elapsed_ms, mode="llm",
                      llm_usage=res.usage)
         retrieval_meta["llm_model"] = res.model  # model thực dùng (có thể là model dự phòng sau 429)
@@ -1729,9 +1726,9 @@ class RagService:
                         "content": c["content"][:700], "verification_status": c.get("verification_status"), "cited": is_cited})
         return res
 
-    def _fallback(self, lang: str, ctx: BuiltContext, meta: dict, code: str) -> dict:
+    def _fallback(self, lang: str, ctx: BuiltContext, meta: dict, code: str, text: str | None = None) -> dict:
         srcs = self._sources(ctx, list(ctx.source_map)[:3], include_uncited=False)
-        return self._payload(MSG["llm_down"][lang], lang, srcs, list(ctx.image_map.values())[:3], "low", False, "extractive_fallback", [f"llm_error:{code}"], meta, [])
+        return self._payload(text or MSG["llm_down"][lang], lang, srcs, list(ctx.image_map.values())[:3], "low", False, "extractive_fallback", [f"llm_error:{code}"], meta, [])
 
     def _payload(self, answer, lang, sources, images, confidence, insufficient, mode, warnings, meta, inj):
         imgs = [{"image_id": im["image_id"], "title": im["title"], "title_en": im.get("title_en"), "title_zh": im.get("title_zh"),

@@ -4,7 +4,7 @@ Trợ lý ảo & thuyết minh đa ngôn ngữ (vi/en/zh): hỏi đáp dựa tr�
 
 **Kiến trúc:** OCR/ingestion → Knowledge Base (SQLite) → hybrid retrieval (BM25 + char-TF-IDF, RRF) → context builder → Ollama Cloud (`gpt-oss:120b`) → **xác thực citation bằng code** → UI React + ElevenLabs TTS (`eleven_flash_v2_5`).
 
-> **Trung thực về năng lực:** retrieval ảnh là *metadata-based* (KHÔNG có image embedding); retrieval văn bản mặc định là từ khoá/n-gram + glossary đa ngôn ngữ (dense embedding đã cài adapter nhưng *chưa chạy/kiểm thử* ở môi trường phát triển). Xem [PROJECT_STATUS.md](../docs/bao-cao/trien-khai/PROJECT_STATUS.md).
+> **Trung thực về năng lực:** retrieval ảnh là *metadata-based* (KHÔNG có image embedding); trạng thái kho tư liệu, kiến trúc hiện hành và kết quả kiểm thử xem [DAC_TA_YEU_CAU.md](../DAC_TA_YEU_CAU.md).
 
 > **Cập nhật 31/10/2026:** đã bổ sung 3 bài viết lịch sử và 16 ảnh từ Archive_4.zip vào kho tư liệu và pipeline RAG. Xem `docs/SUPPLEMENT_INTEGRATION_REPORT.md`.
 
@@ -36,16 +36,16 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
    python scripts/build_knowledge_base.py --output data/rebuilds/kho-goc-kiem-tra
    python scripts/verify_extraction.py --write-doc
    ```
-   Lệnh dựng xuất SQLite và JSON vào một thư mục mới. Để bổ sung tài liệu vào kho đang dùng hoặc đồng bộ Chroma, xem [Hướng dẫn Import Knowledge Base](../docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md).
+   Lệnh dựng xuất SQLite và JSON vào một thư mục mới. Để bổ sung tài liệu vào kho đang dùng hoặc đồng bộ chỉ mục vector, xem [Nạp và duyệt tư liệu vào kho](#nạp-và-duyệt-tư-liệu-vào-kho).
 6. **Chạy:**
    ```bash
    cd frontend && npm install && npm run build      # backend sẽ phục vụ frontend/dist
-   cd ../backend && uvicorn app.main:app --port 8000  # mở http://localhost:8000
-   # dev: terminal 2: cd frontend && npm run dev  (http://localhost:5173, proxy /api → :8000)
+   cd ../backend && uvicorn app.main:app --port 8077  # mở http://localhost:8077
+   # dev: terminal 2: cd frontend && npm run dev  (http://localhost:5173, proxy /mg → :8077)
    ```
    Docker: `docker compose up --build` (cần `backend/.env`). *Chưa được build thử trong môi trường phát triển.*
 7. **Test:** `cd backend && python -m pytest` (72 test, mock LLM/TTS, không tốn quota) · `cd frontend && npm test` (18 test) · đánh giá retrieval: `python scripts/run_retrieval_eval.py`, chunking: `python scripts/eval_chunking.py`.
-   Test tích hợp với dịch vụ thật: đặt khoá rồi gọi thủ công `curl -X POST localhost:8000/api/chat -H 'Content-Type: application/json' -d '{"message":"Cầu Hiền Lương bị chia đôi mỗi bên dài bao nhiêu?","language":"vi"}'` (đánh dấu `@pytest.mark.integration`, chưa có test tự động vì chưa có khoá).
+   Test tích hợp với dịch vụ thật: đặt khoá rồi gọi thủ công `curl -X POST localhost:8077/api/chat -H 'Content-Type: application/json' -d '{"message":"Cầu Hiền Lương bị chia đôi mỗi bên dài bao nhiêu?","language":"vi"}'` (đánh dấu `@pytest.mark.integration`, chưa có test tự động vì chưa có khoá).
 
 ## Giọng đọc TinyVoca (tiếng Việt, giọng nữ và nam)
 Giọng mặc định của `backend/.env.example`. Model không nằm trong repo này (kể cả repo GitHub của TinyVoca), tải về trước:
@@ -72,6 +72,16 @@ Nhân vật nữ đọc tiếng Việt bằng TinyVoca; nhân vật nam đọc b
 `knowledge_base/anh_bo_sung_web.json` liệt kê ảnh tìm trên Internet (Wikimedia Commons và báo chí) kèm tác giả, nguồn, giấy phép.
 Chạy `python scripts/bo_sung_anh_web.py` để tải ảnh về `data/images/web/`, nạp vào SQLite và gắn vào `knowledge_base/zones.json`
 (`--kiem-tra` để xem trước). Đây là ảnh minh hoạ, không phải hiện vật của nhà trưng bày; ảnh báo chí thuộc bản quyền của báo.
+
+## Nạp và duyệt tư liệu vào kho
+Dùng công cụ `app.knowledge_import` (chạy từ `museum-guide/backend`, xem đủ tùy chọn bằng `../../.venv/bin/python -m app.knowledge_import --help`):
+- **Kiểm tra & nạp tệp mới** (cần tệp `.meta.json` đi kèm trong `research_sources/`; PDF bản scan cần cài `tesseract-ocr` và gói ngôn ngữ `vie`/`eng`/`chi_sim`):
+  ```bash
+  ../../.venv/bin/python -m app.knowledge_import check <tệp_hoặc_thư_mục>
+  ../../.venv/bin/python -m app.knowledge_import import <tệp_hoặc_thư_mục>
+  ```
+- **Duyệt nguồn, xem trạng thái hoặc rút nguồn:** dùng các lệnh con `review`, `status`, `withdraw`, `rollback`. Chỉ các đoạn không ở trạng thái `pending_review` mới được nạp vào chỉ mục truy xuất.
+- **Đồng bộ chỉ mục vector** (dừng backend trước): chạy `./run.sh build-index` ở thư mục gốc hoặc `../../.venv/bin/python -m app.knowledge_import reindex`, sau đó khởi động lại backend.
 
 ## Khắc phục lỗi thường gặp
 | Triệu chứng | Cách xử lý |

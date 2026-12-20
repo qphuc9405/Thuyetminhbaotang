@@ -4,7 +4,7 @@
 #   ./run.sh [run]                      chạy FastAPI và Vite theo .env
 #   ./run.sh run-online                 dùng model cloud đã cấu hình
 #   ./run.sh run-offline                chỉ dùng model cục bộ
-#   ./run.sh build-index                cập nhật Chroma khi backend đã dừng
+#   ./run.sh build-index                cập nhật chỉ mục vector khi backend đã dừng
 #   ./run.sh precompute-audio [--languages vi en zh] [--manifest FILE]  tạo trước thuyết minh (không cần backend chạy, cần frontend/node_modules)
 #   ./run.sh check                       kiểm tra tài nguyên cục bộ
 #   ./run.sh run-tests                   kiểm thử backend và frontend
@@ -107,10 +107,10 @@ if [[ "$COMMAND" == run-tests ]]; then
 fi
 if [[ "$COMMAND" == --setup ]]; then exit; fi
 
-[[ -f "$MG/knowledge_base/zones.json" ]] || die "Thiếu dữ liệu kho gốc. Xem docs/huong-dan/KNOWLEDGE_IMPORT_GUIDE.md để tạo bản dựng riêng hoặc phục hồi."
+[[ -f "$MG/knowledge_base/zones.json" ]] || die "Thiếu dữ liệu kho gốc. Xem museum-guide/README.md (mục Nạp và duyệt tư liệu vào kho) để tạo bản dựng riêng hoặc phục hồi."
 if [[ "$COMMAND" != setup-online ]] && port_busy "$MG_PORT"; then die "Cổng $MG_PORT đang bận. Dừng backend hoặc đổi MG_PORT."; fi
 if [[ "$COMMAND" == --build ]]; then
-  mg build-index || printf '%s\n' "Chưa cập nhật được Chroma. Backend sẽ dùng truy xuất lexical." >&2
+  mg build-index || printf '%s\n' "Chưa cập nhật được chỉ mục vector. Backend sẽ dùng truy xuất lexical." >&2
 fi
 
 PIDS=()

@@ -13,7 +13,7 @@ from sqlalchemy.engine import URL
 from .config import Settings
 from .database import import_store as store, models as M
 from .database.repository import load_chunks
-from .services.embedding_service import dense_collection, fingerprint, update_chroma
+from .services.embedding_service import dense_collection, fingerprint, update_vector_index
 from .services.retrieval_service import create_retrieval
 
 
@@ -25,7 +25,7 @@ def reindex(settings: Settings) -> dict:
             return {"sqlite_chunks": len(chunks), "dense": "disabled", "restart_backend": True}
         if not chunks:
             raise ValueError("SQLite chưa có đoạn tư liệu đủ điều kiện truy xuất.")
-        return {**update_chroma(settings, chunks), "restart_backend": True}
+        return {**update_vector_index(settings, chunks), "restart_backend": True}
 
 
 def status(db, source_id: str | None, batch_id: str | None, limit: int) -> dict:
@@ -106,7 +106,7 @@ def indexed(db, settings: Settings, source_id: str, query: str | None) -> tuple[
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--db", type=Path, help="Tệp SQLite (mặc định DATABASE_URL).")
-    p.add_argument("--vector-db", type=Path, help="Thư mục Chroma (mặc định VECTOR_DB_PATH).")
+    p.add_argument("--vector-db", type=Path, help="Thư mục chỉ mục vector numpy (mặc định VECTOR_DB_PATH).")
     p.add_argument("--backup-dir", type=Path, help="Mặc định: thư mục <tên-db>.kb-backups cạnh SQLite.")
     sub = p.add_subparsers(dest="command", required=True)
     for name in ("check", "import"):
@@ -124,7 +124,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--source")
     s.add_argument("--batch")
     s.add_argument("--limit", type=int, default=15)
-    sub.add_parser("reindex", help="Đồng bộ tăng dần Chroma từ SQLite khi backend đã dừng.")
+    sub.add_parser("reindex", help="Đồng bộ tăng dần chỉ mục vector numpy từ SQLite khi backend đã dừng.")
     i = sub.add_parser("indexed", help="Đối chiếu ID của nguồn trong SQLite và chỉ mục.")
     i.add_argument("source_id")
     i.add_argument("--query")

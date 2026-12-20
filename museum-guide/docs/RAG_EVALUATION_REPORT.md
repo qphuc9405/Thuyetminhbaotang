@@ -51,3 +51,29 @@ So sánh trên cùng code cuối (gồm điểm thưởng cụm tên riêng), ch
 
 Gold mới (16 câu, `rag_test_dataset_supplement.json`): Recall@5 0,787, Hit@5 0,938, MRR 0,674.
 
+## 5. Đo lại trên kho xuất bản 1.007 đoạn (20/12/2026)
+
+Đo trên `data/published/museum-guide.db` (**1.007 đoạn** trong bảng `chunks`, **847 đoạn** đủ điều kiện nạp chỉ mục do 160 đoạn `pending_review` bị loại theo `IMPORT_EXCLUDED`; 64 nguồn, 260 trang, 87 ảnh). Chỉ mục vector dựng bằng `intfloat/multilingual-e5-small`.
+
+### 5.1. Bộ 60 câu và 16 câu bổ sung
+
+| Bộ câu hỏi | Chế độ | Recall@3 | Recall@5 | P@5 | Hit@5 | Recall@10 | Hit@10 | MRR | Abstention | Độ trễ trung vị |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 60 câu | Sparse | 0,617 | 0,685 | 0,245 | 0,755 | 0,791 | 0,837 | 0,545 | 0,545 (6/11) | 22,7 ms |
+| 60 câu | Sparse (`--source-aware`) | 0,617 | 0,685 | 0,278 | 0,796 | 0,791 | 0,837 | 0,566 | 0,545 (6/11) | 13,8 ms |
+| 60 câu | Hybrid (BM25 + TF-IDF + E5) | 0,645 | 0,726 | 0,261 | 0,796 | 0,818 | 0,857 | 0,578 | 0,636 (7/11) | 14,1 ms |
+| 60 câu | **Hybrid + Reranker (BGE-v2-m3)** | **0,662** | **0,767** | **0,306** | **0,837** | **0,818** | **0,857** | **0,624** | 0,545 (6/11) | 2.469 ms |
+| 16 câu bổ sung | Sparse | 0,704 | 0,819 | 0,300 | 0,938 | 0,912 | 1,000 | 0,696 | – | 9,4 ms |
+| 16 câu bổ sung | Hybrid (BM25 + TF-IDF + E5) | 0,598 | 0,850 | 0,325 | 0,938 | 0,988 | 1,000 | 0,638 | – | 72,3 ms |
+| 16 câu bổ sung | **Hybrid + Reranker (BGE-v2-m3)** | **0,856** | **0,931** | **0,325** | **1,000** | **0,988** | **1,000** | **0,781** | – | 2.225 ms |
+
+### 5.2. Context Recall, bộ 200 câu (`rag_q200_dataset.json`) và truy xuất ảnh
+
+| Hạng mục | Cấu hình | Kết quả |
+|---|---|---|
+| Context Recall (49 câu) | Sparse / Hybrid / Hybrid + Reranker | `0,716 → 0,786` / **`0,777 → 0,820`** / **`0,798 → 0,810`** |
+| Q200 Retrieval (`pipeline` theo ngữ cảnh khu/gian/hiện vật) | Hybrid | Recall@1 `0,500` · Recall@3 `0,722` · **Recall@5 `0,854`** · Recall@10 `0,941` · **Hit@5 `0,881`** · Hit@10 `0,946` · **MRR `0,658`** *(global không scope: Recall@5 `0,765`, Hit@5 `0,778`, MRR `0,558`)* |
+| Q200 Retrieval theo ngôn ngữ (`pipeline` Recall@5 / Hit@5) | Hybrid | VI (n=129): `0,884 / 0,915` · ZH (n=28): `0,821 / 0,821` · EN (n=28): `0,750 / 0,786` |
+| Q200 Full Pipeline Gate (`/api/chat`) | Hybrid | **Retrieved Recall@5 `0,914`** · **Retrieved MRR `0,739`** · Qua cổng: `184/185` (99,5%) · Ngữ cảnh có đoạn kỳ vọng: `166/185` (89,7%) · Đủ từ khóa: `171/185` (92,4%) · Chặn câu ngoài kho trước LLM: `9/15` (60%) |
+| Truy xuất ảnh (87 ảnh) | Metadata `ImageIndex` + chat pipeline | `ImageIndex`: **Hit@1 `1,000` · Hit@3 `1,000` · MRR@5 `1,000`** (16/16); pipeline chọn ảnh chat: **5/5 (`1,000`)** |
+

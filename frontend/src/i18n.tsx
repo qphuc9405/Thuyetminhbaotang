@@ -92,7 +92,7 @@ const D = {
   meterActive: { vi: 'Lượt đang sử dụng', en: 'Current visit', zh: '当前参观' },
   meterLeft: { vi: 'Thời gian còn lại', en: 'Time left', zh: '剩余时间' },
   meterPercent: { vi: 'Phần trăm thời gian còn lại', en: 'Share of time left', zh: '剩余时间百分比' },
-  meterSpare: { vi: '{p}% thời gian · Còn {x} lượt dự phòng hôm nay', en: '{p}% of the time · {x} more visits available today', zh: '剩余 {p}% 时间 · 今天还有 {x} 次可用' },
+  meterSpare: { vi: '{p}% thời gian · Đã dùng {u} · Còn {x} lượt hôm nay', en: '{p}% of the time · {u} used · {x} left today', zh: '剩余 {p}% 时间 · 已用 {u} 次 · 今天还剩 {x} 次' },
   meterMinute: { vi: 'Bạn còn dưới một phút tham quan.', en: 'Less than a minute left.', zh: '参观时间不足一分钟。' },
   meterEnding: { vi: 'Lượt tham quan sắp kết thúc.', en: 'This visit is about to end.', zh: '本次参观即将结束。' },
   meterRenew: { vi: 'Lượt tiếp theo sẽ tự động được sử dụng.', en: 'The next visit starts automatically.', zh: '将自动使用下一次参观。' },
