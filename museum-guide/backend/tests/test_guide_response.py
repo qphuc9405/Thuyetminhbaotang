@@ -287,6 +287,37 @@ def test_quote_with_one_inserted_word_still_matches_but_paraphrase_does_not():
     assert check_actor_quote(loose, src)[0][0].startswith("quote_not_in_evidence")
 
 
+def test_actor_check_accepts_same_side_alias_and_multisentence_quote():
+    """Giảm từ chối nhầm trên model dự phòng: đồng nghĩa cùng một phía và quote trải 2 câu liền nhau."""
+    from app.services.guide_response import check_actor_quote
+    src = {"S1": {"content": "Cuối năm 1958, phía Bắc đề nghị sơn cầu cùng một màu nhưng không được đáp lại. "
+                             "Ngày 16-1-1959, chính quyền miền Nam sơn nửa cầu màu xanh."}}
+    # "bờ Bắc" đồng nghĩa "phía Bắc" cùng một phía
+    alias_ok = {"evidence": ["S1"], "actor": "bờ Bắc",
+                "quote": "Cuối năm 1958, phía Bắc đề nghị sơn cầu cùng một màu",
+                "text": "Bờ Bắc đề nghị sơn cầu cùng một màu."}
+    assert check_actor_quote(alias_ok, src) == []
+    # Nhưng không bao giờ nhầm Bắc với Nam
+    cross_side = {"evidence": ["S1"], "actor": "bờ Nam",
+                  "quote": "Cuối năm 1958, phía Bắc đề nghị sơn cầu cùng một màu",
+                  "text": "Bờ Nam đề nghị sơn cầu cùng một màu."}
+    assert check_actor_quote(cross_side, src)[0][0].startswith("actor_not_in_quote")
+    # Quote nguyên văn trải 2 câu, actor nằm ở câu thứ hai của quote
+    multi = {"evidence": ["S1"], "actor": "chính quyền miền Nam",
+             "quote": "Cuối năm 1958, phía Bắc đề nghị sơn cầu cùng một màu nhưng không được đáp lại. "
+                      "Ngày 16-1-1959, chính quyền miền Nam sơn nửa cầu màu xanh.",
+             "text": "Chính quyền miền Nam sơn nửa cầu màu xanh vào ngày 16-1-1959."}
+    assert check_actor_quote(multi, src) == []
+    # Câu tiếp nối không có ngôi thứ nhất ("Mục đích sơn cầu..."), chủ thể ("Quảng Trị") nằm ở câu đầu đoạn
+    cont_src = {"S1": {"content": "Tỉnh Quảng Trị đã phục dựng cầu Hiền Lương hai màu xanh vàng. "
+                                  "Cây cầu là chứng tích lịch sử của một thời chia cắt. "
+                                  "Mục đích sơn cầu thành hai màu nhằm nhắc nhớ ý nghĩa lịch sử."}}
+    cont_ok = {"evidence": ["S1"], "actor": "Quảng Trị",
+               "quote": "Mục đích sơn cầu thành hai màu nhằm nhắc nhớ ý nghĩa lịch sử",
+               "text": "Quảng Trị sơn phục dựng cầu hai màu nhằm nhắc nhớ ý nghĩa lịch sử."}
+    assert check_actor_quote(cont_ok, cont_src) == []
+
+
 def test_guide_mode_llm_unavailable_returns_extractive_fallback_with_sources(client):
     client.app.state.rag.s.rag_guide_mode = True
     client.fake.llm_script.extend([lambda _: httpx.Response(503, json={"error": "down"})] * 4)

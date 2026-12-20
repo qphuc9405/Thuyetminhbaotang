@@ -315,10 +315,11 @@ def test_museum_topics_four_topics_sourced(client):
             for w in it["citations"]:
                 if w["source_type"] == "WEB_ARTICLE":
                     assert w["url"].startswith("https://"), it["id"]
-    # các hiện vật chưa có tư liệu phải gắn nhãn
+    # tất cả 9 mục trưng bày từng thiếu nguồn nay đã có nguồn xác minh và documented=True
     for k in ("thong-hanh", "luc-luong", "dia-dao", "choi-son", "thu-tu", "do-du-kich", "hoang-thi-cham", "tai-thiet", "nhat-ky"):
         assert k in ids
-        assert next(i for tp in tops for i in tp["items"] if i["id"] == k)["needs_source"], k
+        it = next(i for tp in tops for i in tp["items"] if i["id"] == k)
+        assert it["citations"] and it["documented"] and not it["needs_source"], k
     # 267 là tổng số cờ đã dùng, không phải số cờ bị xé
     co = next(i for i in tops[1]["items"] if i["id"] == "choi-co")
     assert "267" in " ".join(co["paragraphs"]["vi"]) and "không nói cả 267" in " ".join(co["paragraphs"]["vi"])

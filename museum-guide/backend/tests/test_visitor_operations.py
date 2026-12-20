@@ -58,6 +58,29 @@ def test_registration_login_logout_and_role_isolation(settings, tmp_path):
         assert client.get("/api/account/me").status_code == 401
 
 
+def test_change_password_validates_current_and_rotates_sessions(settings, tmp_path):
+    app = app_for(settings, tmp_path)
+    with TestClient(app) as client, TestClient(app) as other:
+        assert client.post("/api/account/password", json={"current_password": "visitor-demo-123", "new_password": "new-secure-pass-99"}, headers=ACTION).status_code == 401
+        assert client.post("/api/account/register", json=VISITOR, headers=ACTION).status_code == 201
+        assert other.post("/api/account/login", json=VISITOR, headers=ACTION).status_code == 200
+        assert other.get("/api/account/me").status_code == 200
+        # Mật khẩu hiện tại sai -> 401
+        assert client.post("/api/account/password", json={"current_password": "wrong-pass-123", "new_password": "new-secure-pass-99"}, headers=ACTION).status_code == 401
+        # Trùng mật khẩu cũ -> 400
+        assert client.post("/api/account/password", json={"current_password": VISITOR["password"], "new_password": VISITOR["password"]}, headers=ACTION).status_code == 400
+        # Mật khẩu mới quá ngắn -> 422
+        assert client.post("/api/account/password", json={"current_password": VISITOR["password"], "new_password": "short"}, headers=ACTION).status_code == 422
+        # Đổi mật khẩu thành công -> giữ phiên hiện tại, thu hồi phiên khác
+        changed = client.post("/api/account/password", json={"current_password": VISITOR["password"], "new_password": "new-secure-pass-99"}, headers=ACTION)
+        assert changed.status_code == 200 and changed.json()["email"] == VISITOR["email"]
+        assert client.get("/api/account/me").status_code == 200
+        assert other.get("/api/account/me").status_code == 401
+        # Mật khẩu cũ không đăng nhập được nữa, mật khẩu mới đăng nhập được
+        assert other.post("/api/account/login", json=VISITOR, headers=ACTION).status_code == 401
+        assert other.post("/api/account/login", json={**VISITOR, "password": "new-secure-pass-99"}, headers=ACTION).status_code == 200
+
+
 def test_booking_demo_payment_qr_scan_and_atomic_admission(settings, tmp_path):
     app = app_for(settings, tmp_path)
     with TestClient(app) as user:

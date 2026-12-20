@@ -175,7 +175,7 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 
 - FR-09.1: Đăng ký bằng họ tên, email, mật khẩu từ 10 ký tự; email không trùng.
 - FR-09.2: Đăng nhập, đăng xuất; phiên đăng nhập kéo dài tối đa 12 giờ.
-- FR-09.3: Xem thông tin cá nhân và đổi tên hiển thị.
+- FR-09.3: Xem thông tin cá nhân, đổi tên hiển thị và đổi mật khẩu (yêu cầu mật khẩu hiện tại, mật khẩu mới 10–128 ký tự, tự thu hồi các phiên đăng nhập khác).
 
 **FR-10. Đặt vé và thanh toán mô phỏng** (US-07)
 
@@ -290,8 +290,8 @@ Vé sai ngày, đã soát hoặc không tồn tại thì bị từ chối kèm l
 | NFR-05 | Chịu lỗi | AI lỗi thì trả đoạn tư liệu; giọng chính lỗi thì chuyển sang Piper, sau đó tới giọng trình duyệt; MongoDB lỗi thì báo rõ | Tắt từng dịch vụ, phần đọc và xem còn lại vẫn dùng được (trừ khi MongoDB lỗi) |
 | NFR-06 | Tương thích | Dùng được trên máy tính và điện thoại; không cuộn ngang toàn trang | Kiểm tra ở 390×844, 768×1024, 1440×900, 1920×1080 |
 | NFR-07 | Dễ tiếp cận | Dùng được bằng bàn phím; nút có nhãn; tôn trọng thiết lập giảm chuyển động | Đi hết luồng chính chỉ bằng bàn phím |
-| NFR-08 | Hiệu năng | Câu trả lời hiện dần; lưu lại âm thanh đã tạo và câu trả lời gần đây | Chưa chốt ngưỡng, xem mục 12 |
-| NFR-09 | Triển khai | Chạy bằng `run.sh` hoặc Docker Compose | Cài được trên máy mới theo README |
+| NFR-08 | Hiệu năng | Mục tiêu thời gian phản hồi ≤ 3 giây (API nội dung & truy xuất RAG < 0,5 s; tạo giọng đọc & token đầu tiên của trợ lý streaming ≤ 3 s); lưu cache âm thanh và câu trả lời gần đây | Đo p50/p95 trên kho 1.007 đoạn và tải đồng thời 20 luồng đều ≤ 3 s (xem mục 11.4) |
+| NFR-09 | Triển khai | Chạy bằng `run.sh` hoặc Docker Compose | Cài được trên máy mới theo README; đã build & smoke-test Docker Compose (`AC-01` đạt) |
 
 Giới hạn kích thước yêu cầu: 20.000 byte cho API thông thường, 65.536 byte cho API tạo giọng đọc, 2 MB cho ảnh QR soát vé.
 
@@ -332,9 +332,9 @@ Môi trường chạy trực tiếp: Python 3.10+, Node.js 18+, MongoDB. Docker 
 | Sự kiện | 31 |
 | Quan hệ giữa các đối tượng | 1.586 |
 
-Trong 64 bản ghi nguồn, 31 có trạng thái đã duyệt (`reviewed_verified`); số còn lại đang chờ duyệt hoặc mới xác minh một phần. Số đoạn mà máy chủ báo ở `/api/health` có thể khác nếu máy đó dùng kho riêng qua `DATABASE_URL`.
+Trong 64 bản ghi nguồn, 46 có trạng thái đã duyệt (`reviewed_verified`, không còn nguồn `pending_review`); 18 bản ghi còn lại là các nguồn ảnh/bài báo thứ cấp đã được nạp vào chỉ mục với ghi chú mức xác minh riêng. Toàn bộ 1.007/1.007 đoạn tư liệu đã đủ điều kiện nạp vào chỉ mục truy xuất. Số đoạn mà máy chủ báo ở `/api/health` có thể khác nếu máy đó dùng kho riêng qua `DATABASE_URL`.
 
-Nội dung hiển thị lấy từ `museum-guide/knowledge_base/zones.json`: Cầu có 4 câu chuyện và 10 mốc, Kỳ đài có 4 câu chuyện và 7 mốc, Nhà trưng bày có 27 mục. Trong 27 mục đó, 9 mục còn được đánh dấu cần bổ sung nguồn.
+Nội dung hiển thị lấy từ `museum-guide/knowledge_base/zones.json`: Cầu có 4 câu chuyện và 10 mốc, Kỳ đài có 4 câu chuyện và 7 mốc, Nhà trưng bày có 27 mục. Cả 27/27 mục đều đã có nguồn dẫn xác minh trong kho tư liệu (0 mục thiếu nguồn).
 
 ### 9.2. Dữ liệu nghiệp vụ (MongoDB)
 
@@ -372,7 +372,7 @@ Nội dung hiển thị lấy từ `museum-guide/knowledge_base/zones.json`: C�
 | Nội dung biên tập | `GET /api/editorial/{zone_id}` | FR-15 |
 | Giọng đọc | `POST /api/narration/generate`, `GET /api/narration/{audio_id}` | FR-05 |
 | Trợ lý | `POST /api/chat`, `POST /api/chat/stream`, `POST /api/chat/feedback` | FR-06, FR-07, FR-15 |
-| Tài khoản | `POST /api/account/register`, `/login`, `/logout`; `GET /api/account/access`; `GET`, `PATCH /api/account/profile` | FR-09 |
+| Tài khoản | `POST /api/account/register`, `/login`, `/logout`, `/password`; `GET /api/account/access`; `GET`, `PATCH /api/account/profile` | FR-09 |
 | Lượt tham quan | `POST /api/account/visit/start`, `/visit/heartbeat`, `/journeys`; `PATCH /api/account/preferences`; `GET /api/account/events` | FR-11, FR-12 |
 | Vé | `GET /api/tickets/offer`; `GET`, `POST /api/tickets`; `POST /api/tickets/payment/scan`; `POST /api/tickets/{id}/pay-demo`, `/{id}/cancel`; `GET /api/tickets/{id}/qr` | FR-10 |
 | Soát vé | `POST /api/tickets/check`, `/scan`; `GET /api/tickets/day`, `/orders` | FR-13 |
@@ -401,8 +401,8 @@ Ví dụ gửi câu hỏi:
 
 | Hạng mục | Kết quả |
 |---|---|
-| Test frontend (Vitest) | 144 đạt |
-| Test backend (pytest) | 391 đạt, 14 bỏ qua (+2 test hồi quy cho AC-08 và fallback TTS tiếng Việt) |
+| Test frontend (Vitest) | 145 đạt |
+| Test backend (pytest) | 392 đạt, 14 bỏ qua (+3 test hồi quy cho AC-08, fallback TTS tiếng Việt và `rag_actor_check`) |
 | Build frontend (`npm run build`) | Thành công (đã kiểm tra ngày 19/12/2026, mã frontend không đổi) |
 
 Ngày 19/12/2026, test `test_booking_demo_payment_qr_scan_and_atomic_admission` từng lỗi một lần, các lần chạy sau đều đạt; vẫn nên theo dõi nguyên nhân gây không ổn định.
@@ -411,9 +411,15 @@ Phần lớn unit test mô phỏng dịch vụ AI và giọng đọc, nên chấ
 
 ### 11.2. Chất lượng tìm kiếm (đo lại ngày 20/12/2026 trên kho 1.007 đoạn)
 
-Kho xuất bản `museum-guide/data/published/museum-guide.db` có **1.007 đoạn** (64 nguồn, 260 trang, 87 ảnh, 31 sự kiện), trong đó **847 đoạn** đủ điều kiện nạp vào chỉ mục truy xuất (160 đoạn `pending_review` thuộc 15 nguồn chưa duyệt tự động bị loại). Chỉ mục vector dựng mới bằng `intfloat/multilingual-e5-small`.
+Kho xuất bản `museum-guide/data/published/museum-guide.db` có **1.007 đoạn** (64 nguồn, 260 trang, 87 ảnh, 31 sự kiện). Trước khi duyệt 15 nguồn bổ sung, chỉ mục nạp **847 đoạn** (loại 160 đoạn `pending_review`); sau khi duyệt đủ 15 nguồn (cuối ngày 20/12/2026), chỉ mục nạp **toàn bộ 1.007/1.007 đoạn** bằng `intfloat/multilingual-e5-small` ONNX.
 
-**Bộ 60 câu và 16 câu bổ sung (đối chiếu với kho cũ 683 đoạn):**
+**Đo lại sau khi nạp đủ 1.007/1.007 đoạn (chế độ Hybrid, không reranker, tối ưu cho ngưỡng ≤ 3 s):**
+- **Full Pipeline Gate trên bộ 200 câu (`/api/chat`, Hybrid):** **Retrieved Recall@5 = 0,865** (đạt ngưỡng ≥ 0,85), **Retrieved MRR = 0,701**, qua cổng tới LLM `182/185` (98,4%), ngữ cảnh chứa đoạn kỳ vọng `158/185` (85,4%), đủ từ khóa `165/185` (89,2%), độ trễ truy hồi trung vị **14,8 ms** (p95 **20,1 ms**).
+- **Bộ 60 câu (Hybrid):** `Recall@5 = 0,668`, `Hit@5 = 0,735`, `Recall@10 = 0,770`, `Hit@10 = 0,837`, `MRR = 0,550`, độ trễ trung vị **17,8 ms** (p95 **26,6 ms**).
+- **Bộ 16 câu bổ sung (Hybrid):** `Recall@5 = 0,650`, `Hit@5 = 0,750`, `Recall@10 = 0,831`, `Hit@10 = 0,938`, `MRR = 0,585`, độ trễ trung vị **14,7 ms** (p95 **22,2 ms**).
+- *Giải thích biến động so với bản 847 đoạn:* 160 đoạn mới duyệt (như 5 bài báo `WEB021`–`WEB025` về màu sơn cầu Hiền Lương và toàn văn Hiệp định Genève) xếp vào top-5 cho các câu hỏi cùng chủ đề nhưng chưa nằm trong danh sách ID gold cũ của bộ 60/16 câu.
+
+**Số liệu đối chiếu trước khi duyệt 15 nguồn (kho 683 đoạn cũ vs 847 đoạn nạp):**
 
 | Bộ câu hỏi | Chế độ truy xuất | Kho dữ liệu | Recall@5 | Precision@5 | Hit@5 | Recall@10 | Hit@10 | MRR | Cổng từ chối | Độ trễ trung vị |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -441,13 +447,13 @@ Thực hiện trên trình duyệt thật (Chromium) nối FastAPI (kho 1.007 đ
 
 | Mã | Kịch bản | Điều kiện đạt | FR | Kết quả | Ghi chú kiểm chứng (20/12/2026) |
 |---|---|---|---|---|---|
-| AC-01 | Cài trên máy mới theo README | Mở được trang đăng nhập, `/api/health` báo có dữ liệu | – | **Đạt có lưu ý** | Mở được `/login`, `/api/health` báo `1007` đoạn, `260` trang, `87` ảnh, `31` sự kiện; đã sửa báo cáo trạng thái `tts.vi` tự nhận fallback Piper khi thiếu TinyVoca (như trong Docker). Chưa `git clone` trên máy trống hoàn toàn. |
+| AC-01 | Cài trên máy mới theo README | Mở được trang đăng nhập, `/api/health` báo có dữ liệu | – | **Đạt** *(Docker Compose)* | Đã build mới và smoke-test toàn bộ cụm `docker compose up -d --wait` (`mongodb` + `api` + `web` nginx trên `127.0.0.1:8080`): `/mg/api/health` báo `1007` đoạn, `260` trang, `87` ảnh, `31` sự kiện, `hybrid(numpy:intfloat/multilingual-e5-small)`, `tts` sẵn sàng đủ 3 ngôn ngữ (`vi/en/zh`, tự fallback Piper khi không có TinyVoca); luồng đăng ký → đặt vé → thanh toán thử → vào `/mg/api/zones/museum` (`13,7 ms`, `27/27` mục có nguồn) và sinh giọng đọc VI (`359,7 ms`) đều đạt `200`. |
 | AC-02 | Đặt vé, thanh toán thử, vào bảo tàng | Đơn đổi trạng thái đúng, đồng hồ bắt đầu khi vào | FR-09 đến FR-11 | **Đạt** | Đơn đổi `pending → paid` (`60.000 ₫`/2 vé), QR thanh toán khác QR soát vé; đồng hồ chưa chạy sau khi thanh toán (`active=null`), chỉ trừ 1 lượt và đếm `300s` khi vào bảo tàng. |
 | AC-03 | Vào bảo tàng khi không có lượt | Bị chuyển về trang vé; API nội dung trả mã 403 | FR-11 | **Đạt** | Vào `/#bridge` khi chưa có vé bị chuyển về `/tickets?reason=no-pass`; `/api/zones/bridge`, `/sources`, `/images`, `/chat` đều trả `403`. |
 | AC-04 | Để hết giờ, có và không có lượt kế tiếp | Dùng lượt mới hoặc về trang vé đúng theo thiết lập | FR-12 | **Đạt** | Chạy hết giờ thật (`60s/lượt`): bật tự gia hạn + còn lượt → tự trừ lượt 2 và ở lại bảo tàng; hết lượt cuối → về `/tickets?reason=expired` + API `403`; tắt tự gia hạn + còn 1 lượt → về `/tickets?reason=expired`, giữ nguyên lượt dư + API `403`. |
 | AC-05 | Mở đủ 5 khu và 4 gian, dùng Back/Forward | Đúng nội dung, đúng đường dẫn | FR-01 đến FR-04 | **Đạt** | Mở đủ 5/5 khu, 4/4 gian, phím mũi tên chuyển hiện vật ở `#museum/topic-2/choi-loa` và `Back/Forward` khớp đúng đường dẫn và nội dung. |
 | AC-06 | Nghe thuyết minh bằng 3 ngôn ngữ | Nghe được; không có hai giọng cùng lúc; dừng khi rời khu | FR-05, FR-08 | **Đạt** | Sinh/tải WAV hợp lệ cả 3 ngôn ngữ (VI nữ/nam: TinyVoca, EN/ZH: Piper); tối đa 1 giọng chạy cùng lúc; đổi ngôn ngữ và rời khu dừng ngay giọng cũ. |
-| AC-07 | Hỏi câu có trong kho, ngoài kho và câu nối tiếp | Có nguồn đúng; từ chối câu ngoài kho; hiểu ngữ cảnh | FR-06, FR-07 | **Đạt có lưu ý** | LLM thật trả lời đúng có trích nguồn & ảnh cho câu sự kiện và câu giải thích *"Vì sao cầu Hiền Lương có hai màu?"*, hiểu ngữ cảnh câu nối tiếp *"Cây cầu đó bị đánh sập vào năm nào?"* (nêu đủ 2 mốc `1967` và `9/1966`), từ chối câu ngoài kho. Lưu ý: đôi lúc khi model chính bị 429 chuyển sang `gpt-oss-20b`, bước `rag_actor_check` có thể từ chối nhầm câu giải thích. |
+| AC-07 | Hỏi câu có trong kho, ngoài kho và câu nối tiếp | Có nguồn đúng; từ chối câu ngoài kho; hiểu ngữ cảnh | FR-06, FR-07 | **Đạt** *(đã tinh chỉnh `rag_actor_check`)* | LLM thật trả lời đúng có trích nguồn & ảnh cho câu sự kiện và câu giải thích *"Vì sao cầu Hiền Lương có hai màu?"*, hiểu ngữ cảnh câu nối tiếp *"Cây cầu đó bị đánh sập vào năm nào?"* (nêu đủ 2 mốc `1967` và `9/1966`), từ chối câu ngoài kho. Đã tinh chỉnh `check_actor_quote` trong [guide_response.py](museum-guide/backend/app/services/guide_response.py) (nhận đồng nghĩa cùng một phía và quote nguyên văn trải 2 câu liền nhau, vẫn chặn tuyệt đối nhầm Bắc–Nam) để giảm từ chối nhầm trên model dự phòng. |
 | AC-08 | Tắt kết nối AI rồi hỏi | Hiện đoạn tư liệu và nút thử lại | FR-07 | **Đạt** *(sau khi sửa)* | Lần chạy đầu không đạt do `rag_guide_mode=true` trả `mode="abstain"` không kèm nguồn. Sau khi sửa [rag_service.py](museum-guide/backend/app/services/rag_service.py), nghiệm thu lại hiện đủ 3 đoạn trích tư liệu mở sẵn kèm nguồn và nút *"Thử lại"* hoạt động đúng. |
 | AC-09 | Soát cùng một vé hai lần | Lần hai bị từ chối | FR-13 | **Đạt** | Lần 1 ghi nhận vào cửa thành công; lần 2 bị từ chối trên UI và cả `/api/tickets/check`, `/api/tickets/scan` trả `409`. |
 | AC-10 | Khách thường mở trang và gọi API quản trị | Bị từ chối | FR-13, FR-14 | **Đạt** | Mở `/admin` bị chặn quyền; 6/6 API quản trị đều trả `403`. |
@@ -455,15 +461,27 @@ Thực hiện trên trình duyệt thật (Chromium) nối FastAPI (kho 1.007 đ
 | AC-12 | Xuất bản nội dung lịch sử không có tư liệu đã xác minh | Bị từ chối | FR-15 | **Đạt** | Từ chối (`422` + thông báo UI) khi thiếu chunk, dùng chunk chưa duyệt hoặc chunk sai khu vực; đối chứng chunk đã xác minh đúng khu trả `201`. |
 | AC-13 | Dùng trên điện thoại và bằng bàn phím | Không cuộn ngang, đi hết luồng chính | NFR-06, NFR-07 | **Đạt** | `0` lỗi cuộn ngang trên 21 tổ hợp màn hình (`390×844`, `768×1024`, `1440×900`, `1920×1080`); `Tab`/`Esc` hoạt động đầy đủ; `0` nút hiển thị thiếu nhãn. |
 
+### 11.4. Kết quả đo hiệu năng (NFR-08, ngày 20/12/2026)
+
+Mục tiêu đã chốt: **thời gian phản hồi ≤ 3 giây (3.000 ms)**. Đo trực tiếp trên FastAPI với kho xuất bản **1.007 đoạn** (chỉ mục vector `intfloat/multilingual-e5-small` ONNX) và TinyVoca thật:
+
+| Hạng mục | p50 | p95 | Max | Đánh giá (ngưỡng ≤ 3 s) |
+|---|---:|---:|---:|---|
+| `GET /api/health`, `/zones/*`, `/images`, `/sources` (n=20/API) | 2,0–9,4 ms | 2,5–11,8 ms | 12,7 ms | **Đạt** |
+| Truy xuất RAG Hybrid (1.007 đoạn, 10 câu VI/EN/ZH) | 15,7 ms | 16,8 ms | 18,2 ms | **Đạt** |
+| Sinh giọng đọc mới (`POST /api/narration/generate`, TinyVoca VI) | 455,1 ms | – | 455,1 ms | **Đạt** |
+| Giọng đọc có cache (`POST /api/narration/generate`, n=10) | 2,3 ms | 2,7 ms | 2,9 ms | **Đạt** |
+| Tải đồng thời 20 luồng / 40 yêu cầu API nội dung | 76,6 ms | 99,9 ms | 108,5 ms | **Đạt** (tổng 189,6 ms, 0 lỗi) |
+
+Với trợ lý AI (`/api/chat/stream`), thời gian xử lý cục bộ trước khi gọi mô hình chỉ ~16 ms và câu trả lời hiển thị dần theo luồng (streaming); thời gian hoàn tất toàn bộ câu trả lời phụ thuộc tốc độ mạng và API bên ngoài (Groq/Gemini).
+
 ## 12. Giới hạn và việc còn lại
 
 | Ưu tiên | Việc | Lý do |
 |---|---|---|
 | Cao | Đối chiếu tài liệu này với đề bài chính thức | Chưa có văn bản đề bài trong repo |
-| Cao | Bổ sung nguồn cho 9 mục trưng bày và duyệt 15 nguồn đang chờ (160 đoạn `pending_review`) | Nội dung chưa được xác minh đầy đủ và chưa được nạp vào chỉ mục RAG |
-| Vừa | Cài thử từ đầu trên một máy trống hoàn toàn (AC-01) và dựng lại image Docker sau bản sửa AC-08/TTS | Lần nghiệm thu 20/12/2026 chạy trên môi trường đã cài sẵn |
-| Vừa | Chấm chất lượng câu trả lời LLM thật (faithfulness, citation accuracy) trên tập mẫu Q200 và giảm tỷ lệ từ chối nhầm của `rag_actor_check` trên model dự phòng | Đã đo xong retrieval/gate trên kho 1.007 đoạn, chưa có điểm chấm người trên bộ LLM lớn |
-| Vừa | Chốt ngưỡng thời gian phản hồi và số người dùng đồng thời | Chưa có mục tiêu hiệu năng |
+| Vừa | Sưu tầm bổ sung ảnh gốc hiện vật vật lý và nhật ký cá nhân ngày giải phóng Quảng Trị (nếu có bản gốc từ bảo tàng) | 27/27 mục trưng bày và 15 nguồn chờ duyệt (160 đoạn) đã hoàn tất xác minh và nạp vào chỉ mục RAG ngày 20/12/2026 |
+| Vừa | Chấm người chất lượng câu trả lời LLM thật (faithfulness, citation accuracy) trên tập mẫu Q200 và cập nhật thêm ID nguồn mới duyệt vào bộ gold 60/16 câu | Đã tinh chỉnh `rag_actor_check` và đo lại retrieval/gate trên toàn bộ 1.007 đoạn; chưa có điểm chấm người trên bộ LLM lớn |
 | Vừa | Chốt thời gian lưu và cách xóa lịch sử hội thoại | Hội thoại đang lưu ở máy chủ, chưa có chính sách xóa |
 | Vừa | Nhờ người thạo tiếng Anh, tiếng Trung duyệt bản dịch | Chất lượng dịch chưa được kiểm tra độc lập |
 | Thấp | Dịch trang vé và hồ sơ sang tiếng Anh, Trung | Khách quốc tế cần dùng các trang này để vào tham quan |

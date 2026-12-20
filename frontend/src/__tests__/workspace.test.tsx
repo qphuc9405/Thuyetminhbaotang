@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import ClientDashboard from '../ClientDashboard';
 import AdminWorkspace from '../AdminWorkspace';
+import ProfilePanel from '../ProfilePanel';
 import type { Access } from '../workspace';
 
 vi.mock('../QrCamera', () => ({ default: ({ onCode }: { onCode: (code: string) => Promise<void> }) => <section role="dialog" aria-label="Camera thử"><button onClick={() => void onCode('museum-payment:test-token')}>QR đã đọc</button></section> }));
@@ -59,4 +60,32 @@ it('converts the admin duration editor from minutes to server seconds', async ()
   await waitFor(() => expect(fetch.mock.calls.some(([p, init]) => String(p).endsWith('/admin/settings') && init?.method === 'PATCH')).toBe(true));
   const call = fetch.mock.calls.find(([p, init]) => String(p).endsWith('/admin/settings') && init?.method === 'PATCH')!;
   expect(JSON.parse(String(call[1]?.body)).duration_seconds).toBe(300);
+});
+
+it('validates and submits password change in ProfilePanel', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const path = String(input);
+    if (path.endsWith('/account/profile')) return json({ display_name: 'Nguyễn Văn Khách' });
+    if (path.endsWith('/account/password') && init?.method === 'POST') return json({ id: 'u', email: 'visitor@example.test', role: 'visitor' });
+    return json({});
+  });
+  render(<ProfilePanel access={access} />);
+  const cur = await screen.findByLabelText('Mật khẩu hiện tại');
+  const next = screen.getByLabelText('Mật khẩu mới');
+  const confirm = screen.getByLabelText('Nhập lại mật khẩu mới');
+  fireEvent.change(cur, { target: { value: 'old-password-123' } });
+  fireEvent.change(next, { target: { value: 'new-password-456' } });
+  fireEvent.change(confirm, { target: { value: 'mismatch-pass-789' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+  expect(await screen.findByText(/Hai mật khẩu mới không trùng nhau/)).toBeTruthy();
+  expect(fetch.mock.calls.some(([p]) => String(p).endsWith('/account/password'))).toBe(false);
+
+  fireEvent.change(confirm, { target: { value: 'new-password-456' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+  expect(await screen.findByText(/Đã đổi mật khẩu thành công/)).toBeTruthy();
+  const call = fetch.mock.calls.find(([p]) => String(p).endsWith('/account/password'))!;
+  expect(JSON.parse(String(call[1]?.body))).toEqual({ current_password: 'old-password-123', new_password: 'new-password-456' });
+  expect((cur as HTMLInputElement).value).toBe('');
+  expect((next as HTMLInputElement).value).toBe('');
+  expect((confirm as HTMLInputElement).value).toBe('');
 });

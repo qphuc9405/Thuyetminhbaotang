@@ -130,14 +130,26 @@ _PURPOSE = re.compile(r"(?<!\w)(?:để|nhằm|in order to|so as to|aimed? to|to
 # Câu dẫn lời ("…", bà X kể lại): tên ở đây là người kể, không phải bên đối lập.
 _SPEECH = re.compile(r"\b(?:ke lai|ke|chia se|cho biet|nho lai|tam su|noi|said|says|recalled|recalls|told)\b|说|回忆")
 _ACTOR_STOP = {"cua", "va", "cac", "nhung", "the", "of", "and", "phia", "ben", "side"}
+# Nhóm đồng nghĩa cùng một phía (không bao giờ trộn Bắc với Nam) để giảm từ chối nhầm trên model dự phòng.
+_ACTOR_ALIAS_GROUPS = (
+    ("bo bac", "phia bac", "mien bac", "bac viet nam", "viet nam dan chu cong hoa", "north bank", "the north", "north vietnam", "北岸", "北方"),
+    ("bo nam", "phia nam", "mien nam", "nam viet nam", "chinh quyen sai gon", "chinh quyen mien nam", "nguy quyen sai gon", "south bank", "the south", "south vietnam", "南岸", "南方"),
+)
+
+
+def _has_phrase(phrase, sentence_norm):
+    return bool(re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", sentence_norm))
 
 
 def _actor_in(actor, sentence_norm):
-    """Chủ thể có trong câu: nguyên cụm, hoặc >= 60% từ có nghĩa của cụm (vd 'chính quyền miền Nam Việt Nam')."""
+    """Chủ thể có trong câu: nguyên cụm, cùng nhóm đồng nghĩa một phía, hoặc >= 60% từ có nghĩa của cụm."""
     if not actor:
         return False
-    if re.search(r"(?<!\w)" + re.escape(actor) + r"(?!\w)", sentence_norm):
+    if _has_phrase(actor, sentence_norm):
         return True
+    for group in _ACTOR_ALIAS_GROUPS:
+        if any(_has_phrase(alias, actor) for alias in group) and any(_has_phrase(alias, sentence_norm) for alias in group):
+            return True
     words = [w for w in actor.split() if len(w) > 1 and w not in _ACTOR_STOP]
     have = set(sentence_norm.split())
     return bool(words) and sum(w in have for w in words) >= max(2, -(-len(words) * 6 // 10))
@@ -174,10 +186,13 @@ def _moved_purpose(text, content, idx, quote):
 
 def _near_sentence(parts, sentences):
     words = " ".join(parts).split()
-    for i, sentence in enumerate(sentences):
+    candidates = [(i, s) for i, s in enumerate(sentences)] + [
+        (i, f"{sentences[i]} {sentences[i + 1]}") for i in range(len(sentences) - 1)
+    ]
+    for i, sentence in candidates:
         have = sentence.split()
         matched = sum(b.size for b in SequenceMatcher(None, words, have, autojunk=False).get_matching_blocks())
-        if matched >= 0.9 * len(words):
+        if matched >= 0.88 * len(words):
             return i
     return None
 
@@ -232,6 +247,9 @@ def check_actor_quote(statement, source_map):
                      "chính câu đó; nếu nguồn không nêu mục đích này cho chủ thể của đoạn thì bỏ mục đích.")]
         if _actor_in(a, sentence):
             return []
+        quote_norm = " ".join(parts)
+        if not _FIRST_PERSON.search(quote_norm) and _actor_in(a, quote_norm):
+            return []
         first_person = _FIRST_PERSON.search(sentence)
         elsewhere = any(_actor_in(a, x) and not _SPEECH.search(x) for i, x in enumerate(sentences) if i != idx)
         if first_person and elsewhere:
@@ -241,6 +259,17 @@ def check_actor_quote(statement, source_map):
                      f"và phía của họ, không thuộc '{actor}'.")]
         if not first_person and _actor_in(a, prev):
             return []
+        if not first_person and idx > 0:
+            # Câu không có đại từ ngôi thứ nhất (vd câu nêu mục đích/bối cảnh tiếp nối chủ đề đoạn):
+            # chấp nhận nếu chủ thể đã xuất hiện ở các câu trước trong cùng đoạn và câu trích không nêu phe đối lập.
+            prior_text = " ".join(sentences[:idx])
+            opposing = any(
+                any(_has_phrase(alias, a) for alias in _ACTOR_ALIAS_GROUPS[g])
+                and any(_has_phrase(alias, sentence) for alias in _ACTOR_ALIAS_GROUPS[1 - g])
+                for g in (0, 1)
+            )
+            if not opposing and _actor_in(a, prior_text):
+                return []
         if first_person:
             return []  # actor là tên phía người kể, đoạn không nhắc tên này ở chỗ khác: không tự kiểm được.
         return [(f"actor_not_in_quote:{label}",

@@ -55,7 +55,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | FR-06 | Nhận câu hỏi bằng chữ, hoặc bằng micro nếu trình duyệt hỗ trợ; có câu hỏi gợi ý theo địa điểm | US-04 |
 | FR-07 | Tìm tư liệu liên quan trước khi trả lời, hiển thị nguồn, và từ chối khi không đủ căn cứ | US-04, US-05 |
 | FR-08 | Chuyển giao diện, nội dung và giọng đọc giữa tiếng Việt, Anh, Trung | US-06 |
-| FR-09 | Đăng ký, đăng nhập, đăng xuất và sửa thông tin cá nhân | US-07 |
+| FR-09 | Đăng ký, đăng nhập, đăng xuất, đổi mật khẩu và sửa thông tin cá nhân | US-07 |
 | FR-10 | Đặt vé theo ngày, loại vé và số lượng; thanh toán mô phỏng bằng QR; hủy đơn | US-07 |
 | FR-11 | Chỉ cho vào tham quan khi có lượt hợp lệ; bắt đầu tính giờ khi vào, không phải khi thanh toán | US-07, US-08 |
 | FR-12 | Hiển thị thời gian còn lại; hết giờ thì dùng lượt kế tiếp nếu khách đã bật, nếu không thì về trang vé | US-08 |
@@ -74,10 +74,10 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | NFR-05 | Chịu lỗi | Khi mô hình AI lỗi, trả về đoạn tư liệu tìm được; khi giọng đọc chính lỗi, chuyển sang giọng dự phòng |
 | NFR-06 | Tương thích | Bố cục dùng được trên máy tính và điện thoại, không phải cuộn ngang |
 | NFR-07 | Dễ tiếp cận | Thao tác được bằng bàn phím, nút có nhãn cho trình đọc màn hình, tôn trọng thiết lập giảm chuyển động |
-| NFR-08 | Hiệu năng | Câu trả lời hiển thị dần khi đang tạo; âm thanh đã tạo được lưu lại để dùng lần sau |
+| NFR-08 | Hiệu năng | Mục tiêu phản hồi ≤ 3 giây; câu trả lời hiển thị dần khi đang tạo; âm thanh và câu trả lời gần đây được lưu cache |
 | NFR-09 | Triển khai | Chạy được trực tiếp bằng `run.sh` hoặc bằng Docker Compose |
 
-Chưa đặt ngưỡng thời gian phản hồi và số người dùng đồng thời, nên phần hiệu năng chưa có số liệu nghiệm thu. Mô tả chi tiết, quy tắc nghiệp vụ và tiêu chí nghiệm thu nằm trong [DAC_TA_YEU_CAU.md](DAC_TA_YEU_CAU.md).
+Mô tả chi tiết, quy tắc nghiệp vụ, số liệu đo hiệu năng (mục 11.4) và tiêu chí nghiệm thu nằm trong [DAC_TA_YEU_CAU.md](DAC_TA_YEU_CAU.md).
 
 ## Công nghệ
 

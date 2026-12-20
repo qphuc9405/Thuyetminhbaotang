@@ -49,6 +49,11 @@ class AdminSetup(Registration):
     token: str = Field(min_length=32, max_length=200)
 
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)
+
+
 MAX_ADMINS = 2
 
 
@@ -229,6 +234,35 @@ def admin_setup(body: AdminSetup, request: Request, response: Response, db: Sess
 def me(response: Response, account: Account = Depends(active_account)):
     response.headers["Cache-Control"] = "no-store"
     return _public(account)
+
+
+@router.post("/password", dependencies=[Depends(check_write)])
+def change_password(
+    body: PasswordChange,
+    request: Request,
+    response: Response,
+    account: Account = Depends(active_account),
+    db: Session = Depends(get_runtime_session),
+):
+    request.app.state.account_limits.check(request.client.host if request.client else "local")
+    if not check_password(body.current_password, account.password_hash):
+        raise HTTPException(401, "Mật khẩu hiện tại không đúng.")
+    if body.new_password == body.current_password:
+        raise HTTPException(400, "Mật khẩu mới cần khác mật khẩu hiện tại.")
+    new_hash = password_hash(body.new_password)
+    mongo = getattr(request.app.state, "mongo", None)
+    if mongo is not None:
+        mongo.db.accounts.update_one({"_id": account.id}, {"$set": {"password_hash": new_hash}})
+        mongo.db.sessions.delete_many({"account_id": account.id})
+    else:
+        row = db.get(Account, account.id)
+        if row is None:
+            raise HTTPException(404, "Không tìm thấy tài khoản.")
+        row.password_hash = new_hash
+        db.execute(delete(AccountSession).where(AccountSession.account_id == account.id))
+        db.commit()
+    account.password_hash = new_hash
+    return _session(request, response, db, account)
 
 
 @router.post("/logout", status_code=204, dependencies=[Depends(check_write)])
