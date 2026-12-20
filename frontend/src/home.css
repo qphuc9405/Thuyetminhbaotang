@@ -51,8 +51,6 @@
 .home-map-pin-no { position: relative; display: grid; place-items: center; width: calc(34 * var(--px)); height: calc(34 * var(--px)); border: 2px solid var(--cream); border-radius: 50%; background: var(--map-label-strong); color: var(--cream); font: 500 calc(16 * var(--px))/1 var(--font-serif); box-shadow: 0 0 0 4px var(--pin-ring), var(--pin-shadow); transition: var(--transition); }
 .home-map-pin-no::after { content: ""; position: absolute; inset: -9px; border: 1.5px solid var(--pin-halo); border-radius: 50%; }
 .home-map-pin:active .home-map-pin-no { background: var(--brass-active); color: var(--on-brass); }
-.home-map-pin-check { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: calc(17 * var(--px)); height: calc(17 * var(--px)); border: 1.5px solid var(--cream); border-radius: 50%; background: var(--success); color: var(--on-recording); }
-.home-map-pin-check svg { width: 10px; height: 10px; }
 .home-map-pin-label { position: absolute; left: calc(100% + 4px); padding: calc(3 * var(--px)) calc(10 * var(--px)); border-radius: var(--radius-sm); background: var(--map-label); color: var(--on-map); font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; white-space: nowrap; box-shadow: var(--shadow-card); pointer-events: none; }
 .home-map-pin.label-left .home-map-pin-label { left: auto; right: calc(100% + 4px); }
 /* ghim ↔ dòng lộ trình: trỏ vào một bên thì bên kia cũng sáng */
@@ -92,8 +90,6 @@
 .home-route-text { flex: 1; display: grid; min-width: 0; }
 .home-route-text strong { font-size: calc(14 * var(--px)); font-weight: 600; line-height: 1.35; }
 .home-route-text small { overflow: hidden; color: var(--on-panel-dim); font-size: var(--fs-small); line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
-.home-route-seen { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 1px calc(8 * var(--px)); border-radius: var(--radius-pill); background: var(--success); color: var(--success-bg); font-size: var(--fs-small); font-weight: 600; }
-.home-route-seen svg { width: 12px; height: 12px; stroke-width: 3; }
 .home-route-go { flex: none; width: calc(18 * var(--px)); color: var(--brass); }
 
 .home-guide-message { display: flex; gap: calc(12 * var(--px)); margin-top: calc(10 * var(--px)); padding: calc(10 * var(--px)) calc(12 * var(--px)); border: 1px solid var(--panel-chip-line); border-radius: var(--radius-md); background: var(--panel-chip); font-size: var(--fs-ui); line-height: 1.55; }

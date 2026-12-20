@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Landmark, LogOut, Ticket, UserRound } from 'lucide-react';
 import App from './App';
 import MuseumIntro from './MuseumIntro';
-import type { ZoneId } from './data';
 import AdminSetup from './AdminSetup';
 import AdminWorkspace from './AdminWorkspace';
 import AuthView from './AuthView';
@@ -20,7 +19,7 @@ export default function SiteEntry() {
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const [renewing, setRenewing] = useState(false);
-  const [journey, setJourney] = useState<{ id: string; owner: string; visited: ZoneId[] }>();
+  const [journey, setJourney] = useState<{ id: string; owner: string }>();
   const [journeyError, setJourneyError] = useState('');
   const [journeyRetry, setJourneyRetry] = useState(0);
   const [introOpen, setIntroOpen] = useState(true);
@@ -98,17 +97,11 @@ export default function SiteEntry() {
     if (!museum || !access?.allowed || !access.account || journey?.owner === access.account.id) return;
     const ctrl = new AbortController(); const owner = access.account.id;
     setJourneyError('');
-    void portal<{ id: string; visited: ZoneId[] }>('/account/journeys', 'POST', undefined, ctrl.signal).then(value => {
+    void portal<{ id: string }>('/account/journeys', 'POST', undefined, ctrl.signal).then(value => {
       if (!ctrl.signal.aborted) { setJourney({ ...value, owner }); setIntroOpen(true); setIntroduced(false); }
     }, err => { if (!ctrl.signal.aborted) setJourneyError((err as Error).message); });
     return () => ctrl.abort();
   }, [museum, access?.allowed, access?.account?.id, journeyRetry]);
-  const markVisited = useCallback(async (zone: ZoneId) => {
-    if (!journey) return [];
-    const saved = await portal<{ visited: ZoneId[] }>(`/account/journeys/${journey.id}/visited`, 'POST', { zone_id: zone });
-    setJourney(current => current?.id === journey.id ? { ...current, visited: [...new Set([...current.visited, ...saved.visited])] } : current);
-    return saved.visited;
-  }, [journey?.id]);
   useEffect(() => {
     const returned = (event: PageTransitionEvent) => {
       if (!museum || !event.persisted) return;
@@ -122,7 +115,7 @@ export default function SiteEntry() {
   if (admin && access && !access.account) return <AuthView admin />;
   if (museum && access?.allowed && access.account) {
     if (!journey || journey.owner !== access.account.id) return <main className="museum-entry-loading"><Landmark /><h1>Đang chuẩn bị hành trình của bạn…</h1>{journeyError && <><p role="alert">{journeyError}</p><button onClick={() => setJourneyRetry(v => v + 1)}>Thử lại</button></>}</main>;
-    return <>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><AccountContext.Provider value={{ access, onReplayIntro: replayIntro }}><App key={access.account.id + ':' + journey.id} initialVisited={journey.visited} onZoneVisited={markVisited} /></AccountContext.Provider></div>}
+    return <>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><AccountContext.Provider value={{ access, onReplayIntro: replayIntro }}><App key={access.account.id + ':' + journey.id} /></AccountContext.Provider></div>}
       {!introOpen && <MuseumAccount access={access} onReplayIntro={replayIntro} />}
       {renewing && <div className="renew-overlay" role="status">Đang xác nhận lượt tiếp theo…</div>}</>;
   }

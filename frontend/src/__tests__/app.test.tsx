@@ -120,6 +120,23 @@ it('mở các bảng chức năng và xem trước địa điểm ngay trên b�
   expect(window.location.hash).toBe('');
 });
 
+it('mục Địa điểm và chi tiết từng điểm đều có địa chỉ, nút mở và bản đồ nhúng Google Maps', () => {
+  mockFetch();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Địa điểm' }));
+  const directory = screen.getByRole('dialog', { name: 'Chọn địa điểm tham quan' });
+  expect(within(directory).getByText(/Quốc lộ 1A, đôi bờ sông Bến Hải/)).toBeTruthy();
+  expect(within(directory).getByRole('link', { name: 'Mở trên Google Maps' }).getAttribute('href')).toBe('https://maps.app.goo.gl/1YeKp6mfEVfQsDbz5');
+  expect(within(directory).getByRole('link', { name: 'Chỉ đường' }).getAttribute('href')).toContain('google.com/maps/dir');
+  expect(directory.querySelector('iframe')?.getAttribute('src')).toContain('17.0040463');
+
+  fireEvent.click(within(directory).getByRole('button', { name: /Cầu Hiền Lương/ }));
+  const preview = screen.getByRole('dialog', { name: 'Cầu Hiền Lương' });
+  expect(within(preview).getByText(/Quốc lộ 1A, bắc qua sông Bến Hải/)).toBeTruthy();
+  expect(within(preview).getByRole('link', { name: 'Mở trên Google Maps' }).getAttribute('href')).toBe('https://maps.app.goo.gl/E6j8EGNfM1o2KvpZ6');
+  expect(preview.querySelector('iframe')?.getAttribute('src')).toContain('17.0044375');
+});
+
 it('gửi ID hiện vật và bỏ phản hồi cũ khi khách đổi hiện vật', async () => {
   const request = mockFetch();
   const defaultFetch = request.getMockImplementation()!;
@@ -797,12 +814,6 @@ describe('Micro và tự đọc câu trả lời (P1.2)', () => {
   });
 });
 
-// số khu đã xem trên bản đồ: đếm nhãn "Đã xem" trong danh sách lộ trình
-const seenCount = async () => {
-  const list = await screen.findByRole('list', { name: 'Chọn địa điểm tham quan' });
-  return within(list).queryAllByText('Đã xem').length;
-};
-
 describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
   it('trỏ vào dòng lộ trình thì ghim cùng khu trên bản đồ sáng lên, và ngược lại', async () => {
     mockFetch(); window.location.hash = '';
@@ -818,19 +829,8 @@ describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
     fireEvent.blur(pin);
     expect(row.hasAttribute('data-linked')).toBe(false);
   });
-  it('bắt đầu từ 0/5 ở mỗi lần vào, không đọc số đã xem của người trước', async () => {
-    mockFetch(); localStorage.setItem('tm-visited', JSON.stringify(['museum', 'flag', 'bridge', 'union', 'monument']));
-    window.location.hash = '';
-    const first = render(<App />);
-    await waitFor(async () => expect(await seenCount()).toBe(0));
-    first.unmount();
-    const previousEntry = render(<App initialVisited={['bridge', 'flag']} />);
-    await waitFor(async () => expect(await seenCount()).toBe(2));
-    previousEntry.unmount();
-    render(<App />);
-    await waitFor(async () => expect(await seenCount()).toBe(0));
-  });
-  it('thẻ "Điểm tiếp theo" theo lộ trình museum → flag → bridge → union → monument; ghi lại khu đã xem', async () => {
+
+  it('thẻ "Điểm tiếp theo" theo lộ trình museum → flag → bridge → union → monument và không hiện nhãn "Đã xem" hay bộ đếm tiến độ', async () => {
     mockFetch();
     window.location.hash = '#museum';
     render(<App />);
@@ -838,14 +838,13 @@ describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
     await waitFor(() => expect(window.location.hash).toBe('#flag'));
     fireEvent.click(await screen.findByRole('button', { name: /Điểm tiếp theo: Cầu Hiền Lương/ }));
     await waitFor(() => expect(window.location.hash).toBe('#bridge'));
-    expect(localStorage.getItem('tm-visited')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Quay lại bản đồ/ }));
-    await waitFor(async () => expect(await seenCount()).toBe(3));
+    const routeList = await screen.findByRole('list', { name: 'Chọn địa điểm tham quan' });
+    expect(within(routeList).queryByText('Đã xem')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/đã tham quan \d+\/5/i);
     fireEvent.click(screen.getByRole('button', { name: 'Địa điểm' }));
     const list = screen.getByRole('dialog', { name: 'Chọn địa điểm tham quan' });
-    expect(within(list).getByRole('button', { name: /Kỳ đài Hiền Lương ✓ \(đã tham quan\)/ })).toBeTruthy();
-    expect(within(list).getByRole('button', { name: /^Nhà trưng bày/ }).textContent).toContain('✓');
-    expect(within(list).getByRole('button', { name: /Nhà Liên hợp/ }).textContent).not.toContain('✓');
+    expect(within(list).getByRole('button', { name: /Kỳ đài Hiền Lương/ }).textContent).not.toContain('✓');
   });
 
   it('điểm cuối lộ trình (Tượng đài) không có thẻ "Điểm tiếp theo"', async () => {

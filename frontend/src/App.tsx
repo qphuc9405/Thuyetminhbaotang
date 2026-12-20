@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronRight, Image as ImageIcon, MapPin, MessageCircle, Pause, Sparkles, Ticket, Volume2, X } from 'lucide-react';
-import { tourOrder, zones, type Zone, type ZoneId } from './data';
+import { BookOpen, ChevronRight, ExternalLink, Image as ImageIcon, MapPin, MessageCircle, Navigation, Pause, Sparkles, Ticket, Volume2, X } from 'lucide-react';
+import { SITE_LOCATION, googleMapsDirectionsUrl, googleMapsEmbedUrl, googleMapsUrl, tourOrder, zones, type Zone, type ZoneId } from './data';
 import { narrators } from './guides';
 import MuseumTopics from './Museum';
 import { MapCamera } from './MapCamera';
@@ -89,9 +89,7 @@ function HomeNarrationButton({ lang }: { lang: Lang }) {
   );
 }
 
-export default function App({ initialVisited = [], onZoneVisited }: {
-  initialVisited?: ZoneId[]; onZoneVisited?: (zone: ZoneId) => Promise<ZoneId[]>;
-} = {}) {
+export default function App() {
   const [homePanel, setHomePanel] = useState<HomePanel>(null);
   const [routeTab, setRouteTab] = useState<'all' | 'north' | 'south'>('all');
   // điểm đang được trỏ tới ở ghim bản đồ hoặc dòng lộ trình: hai nơi sáng lên cùng lúc
@@ -119,7 +117,6 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   const [fromQr] = useState(() => new URLSearchParams(window.location.search).get('from') === 'qr');
   const [qrListen, setQrListen] = useState(false);
   const [holdAutoPlay, setHoldAutoPlay] = useState(fromQr);
-  const [visited, setVisited] = useState<ZoneId[]>(() => initialVisited.filter(id => zones.some(z => z.id === id)));
   const [unread, setUnread] = useState(false);
   const [chatCfg, setChatCfg] = useState<ChatCfg>({ placeholder: '' });
   const chatOpenRef = useRef(false);
@@ -135,15 +132,6 @@ export default function App({ initialVisited = [], onZoneVisited }: {
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((k: Parameters<typeof tr>[1], v?: Record<string, string | number>) => tr(lang, k, v), [lang]);
 
-  // Progress belongs to this entry and account, never browser-wide storage.
-  useEffect(() => {
-    if (!active || visited.includes(active.id)) return;
-    const zone = active.id;
-    if (!onZoneVisited) { setVisited(cur => cur.includes(zone) ? cur : [...cur, zone]); return; }
-    void onZoneVisited(zone).then(saved => setVisited(cur => [...new Set([...cur, ...saved])]), () => {
-      setNotice(tr(langRef.current, 'progressFail'));
-    });
-  }, [active?.id, onZoneVisited]);
   // Máy tính (≥1024px): khung chat nằm luôn trong panel trợ lý của bản đồ và của từng khu vực, không mở hộp thoại.
   const [wide, setWide] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia(INLINE_CHAT_QUERY).matches);
   useEffect(() => {
@@ -449,13 +437,11 @@ export default function App({ initialVisited = [], onZoneVisited }: {
       { id: 'places', label: t('mapPlaces'), Icon: MapPin },
       { id: 'portal', label: portalLabels[lang].title, Icon: Ticket },
     ] as const;
-    const nextId = tourOrder.find(id => !visited.includes(id)) ?? null;
-    const nextZone = zones.find(z => z.id === nextId);
+    const startZone = zones.find(z => z.id === tourOrder[0]);
     const routeZones = zones.filter(z => routeTab === 'all' || z.bank === 'both' || z.bank === routeTab);
     const guideText = (() => {
-      const key = !visited.length ? 'guideStart' : nextZone ? 'guideNextStop' : 'guideAllDone';
-      const [before, after = ''] = t(key, { a: visited.length, b: zones.length, x: '\u0000' }).split('\u0000');
-      return <>{before}{nextZone && <b>{zt(nextZone.id).title[lang]}</b>}{after}</>;
+      const [before, after = ''] = t('guideStart', { x: '\u0000' }).split('\u0000');
+      return <>{before}{startZone && <b>{zt(startZone.id).title[lang]}</b>}{after}</>;
     })();
     page = (
       <main className={`home-page ${lang !== 'vi' ? 'tr' : ''} ${busy ? 'camera-busy' : ''}`} data-phase={navigation.phase} aria-busy={busy} {...(busy ? { inert: '' } : {})}>
@@ -481,7 +467,6 @@ export default function App({ initialVisited = [], onZoneVisited }: {
                 </>}
                 markers={zones.map((zone, i) => ({
                   id: zone.id, number: i + 1, ...zone.hotspot, label: zt(zone.id).title[lang],
-                  visited: visited.includes(zone.id), visitedLabel: t('visited'), current: zone.id === nextId,
                   onPreview: () => setHomePanel(zone), linked: zone.id === linkedZone,
                   onLink: (on: boolean) => setLinkedZone(on ? zone.id : null),
                 }))} />
@@ -510,18 +495,17 @@ export default function App({ initialVisited = [], onZoneVisited }: {
               <div id="home-route-panel" role="tabpanel" className="panel-body home-route-body"><ul className="panel-list home-route-list" aria-label={t('chooseDestination')}>
                 {routeZones.map(zone => {
                   const label = zt(zone.id).title[lang];
-                  const seen = visited.includes(zone.id);
                   return (
                     <li key={zone.id}>
-                      <button type="button" className="panel-row home-route-row" data-zone={zone.id} aria-current={zone.id === nextId ? 'step' : undefined}
+                      <button type="button" className="panel-row home-route-row" data-zone={zone.id}
                         data-linked={zone.id === linkedZone || undefined}
                         onMouseEnter={() => setLinkedZone(zone.id)} onMouseLeave={() => setLinkedZone(null)}
                         onFocus={() => setLinkedZone(zone.id)} onBlur={() => setLinkedZone(null)}
-                        onClick={() => openZone(zone)} aria-label={t('explore', { x: label }) + (seen ? ` (${t('visited')})` : '')}>
+                        onClick={() => openZone(zone)} aria-label={t('explore', { x: label })}>
                         <span className="home-route-no" aria-hidden="true">{zones.indexOf(zone) + 1}</span>
                         <img src={zone.thumb} alt="" loading="lazy" />
                         <span className="home-route-text"><strong>{label}</strong><small>{zt(zone.id).short[lang]}</small></span>
-                        {seen ? <span className="home-route-seen"><Check aria-hidden="true" />{t('seen')}</span> : <ChevronRight className="home-route-go" aria-hidden="true" />}
+                        <ChevronRight className="home-route-go" aria-hidden="true" />
                       </button>
                     </li>
                   );
@@ -552,20 +536,70 @@ export default function App({ initialVisited = [], onZoneVisited }: {
         {(homePanel === 'places' || (homePanel && typeof homePanel === 'object')) && (
           <Modal title={homePanel === 'places' ? t('chooseDestination') : zt(homePanel.id).title[lang]} icon={<MapPin />} onClose={closePanel} onMap>
             {homePanel === 'places' ? (
-              <div className="map-place-list">
-                {zones.map((zone, i) => (
-                  <button key={zone.id} type="button" className="home-place-card" onClick={() => setHomePanel(zone)}>
-                    <span className="home-place-no" aria-hidden="true">{i + 1}</span><img src={zone.thumb} alt="" />
-                    <span><strong>{zt(zone.id).title[lang]}{visited.includes(zone.id) && <span className="place-visited"> ✓<span className="sr-only"> ({t('visited')})</span></span>}</strong><small>{zt(zone.id).short[lang]}</small></span>
-                    <ChevronRight aria-hidden="true" />
-                  </button>
-                ))}
+              <div className="map-places-body">
+                <div className="map-place-list">
+                  {zones.map((zone, i) => (
+                    <button key={zone.id} type="button" className="home-place-card" onClick={() => setHomePanel(zone)}>
+                      <span className="home-place-no" aria-hidden="true">{i + 1}</span><img src={zone.thumb} alt="" />
+                      <span><strong>{zt(zone.id).title[lang]}</strong><small>{zt(zone.id).short[lang]}</small></span>
+                      <ChevronRight aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <section className="map-gmaps-card" aria-label={t('siteAddressLabel')}>
+                  <div className="map-gmaps-head">
+                    <MapPin aria-hidden="true" />
+                    <div>
+                      <strong>{t('siteAddressLabel')}</strong>
+                      <p>{t('siteAddress')}</p>
+                    </div>
+                  </div>
+                  <iframe
+                    className="map-gmaps-embed"
+                    src={googleMapsEmbedUrl(SITE_LOCATION.query, lang, 16)}
+                    title={t('googleMapsEmbedTitle', { x: t('homeKicker') })}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                  <div className="map-gmaps-actions">
+                    <a className="visit-action map-gmaps-link" href={SITE_LOCATION.shareUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink aria-hidden="true" />{t('openGoogleMaps')}
+                    </a>
+                    <a className="visit-action map-gmaps-link" href={googleMapsDirectionsUrl(SITE_LOCATION.query)} target="_blank" rel="noopener noreferrer">
+                      <Navigation aria-hidden="true" />{t('directionsGoogleMaps')}
+                    </a>
+                  </div>
+                </section>
               </div>
             ) : (
               <div className="map-panel-copy">
                 <img className="map-place-image" src={homePanel.image} alt={zt(homePanel.id).title[lang]} />
                 <p>{zt(homePanel.id).description[lang]}</p>
                 <ul className="map-place-highlights">{zt(homePanel.id).highlights[lang].map(h => <li key={h}>{h}</li>)}</ul>
+                <section className="map-gmaps-card" aria-label={t('siteAddressLabel')}>
+                  <div className="map-gmaps-head">
+                    <MapPin aria-hidden="true" />
+                    <div>
+                      <strong>{t('siteAddressLabel')}</strong>
+                      <p>{zt(homePanel.id).address[lang]}</p>
+                    </div>
+                  </div>
+                  <iframe
+                    className="map-gmaps-embed"
+                    src={googleMapsEmbedUrl(homePanel.mapsQuery, lang, 17)}
+                    title={t('googleMapsEmbedTitle', { x: zt(homePanel.id).title[lang] })}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                  <div className="map-gmaps-actions">
+                    <a className="visit-action map-gmaps-link" href={homePanel.mapsUrl ?? googleMapsUrl(homePanel.mapsQuery)} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink aria-hidden="true" />{t('openGoogleMaps')}
+                    </a>
+                    <a className="visit-action map-gmaps-link" href={googleMapsDirectionsUrl(homePanel.mapsQuery)} target="_blank" rel="noopener noreferrer">
+                      <Navigation aria-hidden="true" />{t('directionsGoogleMaps')}
+                    </a>
+                  </div>
+                </section>
                 <button type="button" className="visit-action" onClick={() => { closePanel(); openZone(homePanel); }}>
                   {t('explore', { x: zt(homePanel.id).title[lang] })}<ChevronRight aria-hidden="true" />
                 </button>

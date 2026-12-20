@@ -16,6 +16,10 @@ export type Zone = {
   thumb: string;
   /** Bờ sông: cầu nối cả hai bờ. */
   bank: 'north' | 'south' | 'both';
+  /** Từ khóa hoặc tọa độ tìm kiếm trên Google Maps. */
+  mapsQuery: string;
+  /** Link chia sẻ Google Maps trực tiếp (nếu có). */
+  mapsUrl?: string;
   hotspot: {
     // Toạ độ % trên ảnh flycam 1790 × 1029 (public/map/flycam.webp); tâm ghim đặt tại đây.
     x: number;
@@ -24,6 +28,22 @@ export type Zone = {
     side?: 'left' | 'right';
   };
 };
+
+export const SITE_LOCATION = {
+  query: '17.0040463,107.0531657',
+  shareUrl: 'https://maps.app.goo.gl/1YeKp6mfEVfQsDbz5',
+  lat: 17.0040463,
+  lng: 107.0531657,
+} as const;
+
+export const googleMapsUrl = (query: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+export const googleMapsDirectionsUrl = (query: string) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
+
+export const googleMapsEmbedUrl = (query: string, lang: 'vi' | 'en' | 'zh', zoom = 16) =>
+  `https://maps.google.com/maps?q=${encodeURIComponent(query)}&hl=${lang}&z=${zoom}&output=embed`;
 
 export const zones: Zone[] = [
   {
@@ -37,6 +57,8 @@ export const zones: Zone[] = [
     image: '/bridge-3d.png',
     thumb: '/map/bridge.webp',
     bank: 'both',
+    mapsQuery: '17.0044375,107.0516875',
+    mapsUrl: 'https://maps.app.goo.gl/E6j8EGNfM1o2KvpZ6',
     hotspot: { x: 32.4, y: 44.7 },
   },
   {
@@ -50,6 +72,8 @@ export const zones: Zone[] = [
     image: '/museum-3d.png',
     thumb: '/map/museum.webp',
     bank: 'north',
+    mapsQuery: '17.0060286,107.0514071',
+    mapsUrl: 'https://maps.app.goo.gl/kQWTmYmgonWv1x6fA',
     hotspot: { x: 32.7, y: 88.9 },
   },
   {
@@ -63,6 +87,8 @@ export const zones: Zone[] = [
     image: '/flag-3d.png',
     thumb: '/map/flag.webp',
     bank: 'north',
+    mapsQuery: '17.0057048,107.0502674',
+    mapsUrl: 'https://maps.app.goo.gl/qngHra2p8ZkommL86',
     hotspot: { x: 81.8, y: 74.3, side: 'left' },
   },
   {
@@ -76,6 +102,8 @@ export const zones: Zone[] = [
     image: '/monument-3d.png',
     thumb: '/map/monument.webp',
     bank: 'south',
+    mapsQuery: '17.0022268,107.0533967',
+    mapsUrl: 'https://maps.app.goo.gl/ZJwvkLXbnGUSmduB8',
     hotspot: { x: 8.7, y: 24.8 },
   },
   {
@@ -89,6 +117,8 @@ export const zones: Zone[] = [
     image: '/union-reference.png',
     thumb: '/map/union.webp',
     bank: 'north',
+    mapsQuery: '17.0051891,107.0505756',
+    mapsUrl: 'https://maps.app.goo.gl/tT2Zrin5VqX3uUHs7',
     hotspot: { x: 67, y: 59.3 },
   },
 ];

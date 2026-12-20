@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { Check } from 'lucide-react';
 import { CAMERA_MOTION, type CameraZone } from './useZoneNavigation';
 
 type Marker = {
   /** Số thứ tự khớp với danh sách "Địa điểm" (①–⑤). */
-  number: number; visited?: boolean; visitedLabel?: string; current?: boolean;
+  number: number;
   id: string; x: number; y: number; side?: 'left' | 'right'; label: string;
   onPreview: () => void;
   /** Ghim đang được nối với dòng lộ trình cùng khu (rê chuột hoặc focus ở một trong hai nơi). */
@@ -130,13 +129,12 @@ export function MapCamera({ zone, phase, stageRef, markers, alt, overlay, compas
         {phase === 'idle' && <div className="home-map-pins">
           {markers.map(marker => (
             <button key={marker.id} type="button" style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
-              className={`home-map-pin${marker.visited ? ' is-visited' : ''}${marker.current ? ' is-current' : ''}${marker.side === 'left' ? ' label-left' : ''}${marker.linked ? ' is-linked' : ''}`}
+              className={`home-map-pin${marker.side === 'left' ? ' label-left' : ''}${marker.linked ? ' is-linked' : ''}`}
               data-map-pin={marker.id} data-zone={marker.id} aria-haspopup="dialog" onClick={marker.onPreview}
               onMouseEnter={() => marker.onLink?.(true)} onMouseLeave={() => marker.onLink?.(false)}
               onFocus={() => marker.onLink?.(true)} onBlur={() => marker.onLink?.(false)}
-              aria-label={marker.visited && marker.visitedLabel ? `${marker.label} (${marker.visitedLabel})` : marker.label} title={marker.label}>
-              <span className="home-map-pin-no" aria-hidden="true">{marker.number}
-                {marker.visited && <span className="home-map-pin-check"><Check strokeWidth={3} /></span>}</span>
+              aria-label={marker.label} title={marker.label}>
+              <span className="home-map-pin-no" aria-hidden="true">{marker.number}</span>
               <span className="home-map-pin-label" aria-hidden="true">{marker.label}</span>
             </button>
           ))}

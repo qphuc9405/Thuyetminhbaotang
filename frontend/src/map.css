@@ -64,7 +64,17 @@
   &.map-panel-copy { display: grid; justify-items: start; gap: 12px; }
   &.map-panel-copy p { margin: 0; line-height: 1.6; }
   .map-place-image { display: block; width: 100%; max-height: 24dvh; object-fit: cover; border-radius: 10px; }
+  .map-places-body { display: grid; gap: 14px; }
   .map-place-list { display: grid; gap: 8px; }
+  .map-gmaps-card { width: 100%; display: grid; gap: 10px; padding: 12px; border: 1px solid var(--panel-chip-line); border-radius: 12px; background: var(--panel-chip); color: var(--ink); box-sizing: border-box; }
+  .map-gmaps-head { display: flex; align-items: flex-start; gap: 8px; }
+  .map-gmaps-head > svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--gold); }
+  .map-gmaps-head strong { display: block; font-size: 13px; color: var(--brass); }
+  .map-gmaps-head p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
+  .map-gmaps-embed { display: block; width: 100%; height: 190px; border: 1px solid var(--surface-line); border-radius: 10px; background: var(--surface-sunken); }
+  .map-gmaps-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .map-gmaps-link { flex: 1 1 auto; text-decoration: none; font-size: 13px; font-weight: 600; }
+  .map-gmaps-link svg { width: 16px; height: 16px; flex: none; color: var(--gold); }
   &.map-panel .visit-notice { margin: 0 0 8px; }
   @media (max-width: 760px) {
     &.modal-card, &.modal-card.wide { inset: auto var(--map-panel-gap) calc(var(--map-toolbar) + var(--map-panel-gap)); width: auto; border-radius: 18px 18px 12px 12px; }
@@ -72,7 +82,6 @@
   .map-place-highlights { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; line-height: 1.5; color: var(--ink); }
   .map-place-highlights li::marker { color: var(--gold); }
   .map-place-list .home-place-card { grid-template-columns: 26px 48px minmax(0, 1fr) 18px; }
-  .place-visited { color: var(--success); }
   button, a, input { -webkit-tap-highlight-color: transparent; }
   button { touch-action: manipulation; }
   @media (max-width: 600px) {
