@@ -246,6 +246,18 @@ def test_numbers_normalize_decimal_comma_units_and_dates():
     assert bad["warnings"] == ["ungrounded_numbers:183.65km,21/7/1954"]
 
 
+def test_dash_dates_in_source_ground_slash_dates_in_answer():
+    # Sách SRC001 viết ngày dạng d-m-yyyy; câu trả lời viết d/m/yyyy vẫn phải khớp.
+    ctx = _ctx("Từ 19-5-1956 đến 8-10-1967, ta sử dụng tổng cộng 267 lá cờ các loại.")
+    ok = _validate("Từ 19/5/1956 đến 8/10/1967, đồn đã dùng 267 lá cờ [S1].", ctx)
+    assert not any(w.startswith("ungrounded_numbers") for w in ok["warnings"])
+    bad = _validate("Từ 19/5/1956 đến 9/10/1967, đồn đã dùng 267 lá cờ [S1].", ctx)
+    assert "ungrounded_numbers:9/10/1967" in bad["warnings"]
+    # Khoảng năm "1954-1959" không phải ngày.
+    from app.services.rag_service import numeric_facts
+    assert numeric_facts("giai đoạn 1954-1959") == set()
+
+
 def test_br30_template_echo_is_invalid_and_prompt_has_real_example(client):
     from app.services.rag_service import LOCAL_SYSTEM_PROMPT
     assert "text with [S#]" not in LOCAL_SYSTEM_PROMPT and "[S1]." in LOCAL_SYSTEM_PROMPT

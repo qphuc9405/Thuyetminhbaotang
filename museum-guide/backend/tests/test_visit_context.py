@@ -62,3 +62,12 @@ def test_context_manager_anchors_web_article_only_in_cited_item(tmp_path):
     assert not letters.anchor_ids
     union = visits.resolve(VisitContext(zone_id="union"), "vi")
     assert "own" not in union.anchor_ids and "other-src" not in union.anchor_ids
+
+
+def test_mentioned_zones_recognizes_donbienphong():
+    from app.services.visit_context import mentioned_zones
+    assert mentioned_zones("Đồn Công an Hiền Lương làm nhiệm vụ gì?", comparison=False) == ("donbienphong",)
+    assert mentioned_zones("Đổi bờ ngày chẵn, ngày lẻ là gì?", comparison=False) == ("donbienphong",)
+    assert mentioned_zones("Đồn Xuân Hòa nằm ở đâu?", comparison=False) == ("donbienphong",)
+    assert mentioned_zones("What did the border police post do?", comparison=False) == ("donbienphong",)
+    assert mentioned_zones("贤良公安边防站承担什么任务？", comparison=False) == ("donbienphong",)

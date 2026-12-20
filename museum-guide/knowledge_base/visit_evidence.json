@@ -12,5 +12,30 @@
       "source_id": "IMP-eee79b723c9d85d75dbd1bbb1b11",
       "section": "Đồn công an giới tuyến · Luân phiên giao ban qua cầu"
     }
+  ],
+  "donbienphong": [
+    {
+      "source_id": "IMP-eee79b723c9d85d75dbd1bbb1b11",
+      "section": "Đồn công an giới tuyến · Luân phiên giao ban qua cầu"
+    },
+    {
+      "source_id": "IMP-520ba97ba7498633720e38c201d8",
+      "section": "Cuộc chọi cờ · Kỳ đài bờ Bắc từ năm 1954 đến năm 1957"
+    },
+    { "source_id": "SRC001", "printed_page": 98 },
+    { "source_id": "SRC001", "printed_page": 99 },
+    { "source_id": "SRC001", "printed_page": 100 },
+    { "source_id": "SRC001", "printed_page": 101 },
+    { "source_id": "SRC001", "printed_page": 102 },
+    { "source_id": "SRC001", "printed_page": 103 },
+    { "source_id": "SRC001", "printed_page": 104 },
+    { "source_id": "SRC001", "printed_page": 105 },
+    { "source_id": "SRC001", "printed_page": 106 },
+    { "source_id": "SRC001", "printed_page": 107 },
+    { "source_id": "SRC001", "printed_page": 177 },
+    { "source_id": "SRC001", "printed_page": 189 },
+    { "source_id": "SRC001", "printed_page": 190 },
+    { "source_id": "SRC001", "printed_page": 191 },
+    { "source_id": "SRC001", "printed_page": 192 }
   ]
 }

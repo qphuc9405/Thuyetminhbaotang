@@ -148,6 +148,14 @@ PLACES = {
                          "Nhà liên hợp ngày nay được xây theo nguyên mẫu nhà Liên hợp trước đây: kiểu nhà sàn bốn mái, mặt tiền hướng ra Quốc lộ 1A. Không gian bên trong chia ba phân khu; khu chính giữa gồm bốn gian liên thông là phòng họp giao ban cũ, nội thất tái hiện một cuộc họp giữa Ủy ban Liên hợp hai miền Bắc – Nam có sự giám sát của Tổ Quốc tế 76.",
                          "Năm 2025, Nhà liên hợp được hạ giải từ mái tới sàn để đánh giá, thay một số cấu kiện gỗ, lan can, tay vịn trong dự án tu bổ Công viên Thống nhất."],
                   cites=["SRC001:49:Ban Liên hiệp khu phi quân sự gồm có", "SRC001:90:Tổ Quốc tế 76", "WEB006", "WEB005"]),
+    "donbienphong": dict(title="Đồn Công an Hiền Lương", subtitle="Nơi công an giới tuyến làm việc 'mặt đối mặt' với cảnh sát bờ Nam (1954–1967)",
+                         images=[("/donbienphong/don-mat-tien.jpg", "Đồn Công an Hiền Lương", "Ảnh do nhóm cung cấp (nguồn gốc chưa ghi)"),
+                                 ("/donbienphong/don-ben-cong-dau-cau.jpg", "Đồn Công an Hiền Lương bên cổng đầu cầu Hiền Lương", "Ảnh do nhóm cung cấp (nguồn gốc chưa ghi)"),
+                                 ("/donbienphong/don-tai-hien-giao-ban.jpg", "Cảnh giao ban giữa hai đồn trong trụ sở Đồn Công an Hiền Lương", "Ảnh do nhóm cung cấp (nguồn gốc chưa ghi)")],
+                         paras=["Sau Hiệp định Genève 1954, mỗi bên giới tuyến đặt hai đồn: bờ Bắc có Hiền Lương và Cửa Tùng, bờ Nam có Xuân Hòa và Cát Sơn; mỗi đồn không quá 20 người. Đồn công an Hiền Lương nằm trên Quốc lộ 1, ngay đầu cầu. Đồn làm việc với cảnh sát Sài Gòn ở đồn Xuân Hòa để kiểm soát người qua lại, trao đổi thư từ, bưu phẩm, và đưa đón Tổ Quốc tế 76 qua cầu.",
+                                "Ngày chẵn, tổ của đồn Hiền Lương mang sổ trực sang Đồn Xuân Hòa; ngày lẻ, cảnh sát bờ Nam sang bờ Bắc giao ban, ký sổ. Trong trụ sở đồn hiện có cảnh tái hiện cuộc giao ban này.",
+                                "Đồn còn là nơi giữ lá cờ trên cột cờ giới tuyến. Năm 1967, đồn bị bom Mỹ đánh phá, hư hỏng nặng. Năm 2004, trụ sở được phục dựng theo kiến trúc nguyên mẫu những năm 1955–1967."],
+                         cites=["SRC003", "SRC001:62:Đồn công an", "IMP-eee79b723c9d85d75dbd1bbb1b11", "SRC005", "WEB008"]),
 }
 
 # Nội dung khu vực Cầu và Kỳ đài: chọn từ dòng thời gian + mẩu chuyện đã có

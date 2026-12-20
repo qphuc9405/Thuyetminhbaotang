@@ -168,6 +168,7 @@ _ZONE_NAMES = {key: re.compile(pattern) for key, pattern in {
     "museum": r"\b(?:nha trung bay|gian khanh tiet)\b|\bexhibition (?:hall|house)\b|展馆|展览馆",
     "monument": r"\b(?:cum )?tuong dai\b|\b(?:unification|reunification) monument\b|统一纪念碑|统一愿望纪念碑|渴望统一纪念碑",
     "union": r"\b(?:nha lien hop|to (?:quoc te )?76)\b|\bjoint commission house\b|联合委员会会所",
+    "donbienphong": r"\b(?:don (?:cong an |bien phong )?hien luong|don xuan hoa|doi bo ngay chan|border (?:police )?post)\b|边防站",
 }.items()}
 
 

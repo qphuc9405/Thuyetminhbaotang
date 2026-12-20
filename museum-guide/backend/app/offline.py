@@ -89,7 +89,7 @@ def check(s: Settings) -> dict:
     return result
 
 
-ZONE_IDS = ("bridge", "flag", "museum", "monument", "union")
+ZONE_IDS = ("bridge", "flag", "museum", "monument", "union", "donbienphong")
 NARRATOR_VOICES = {"male", "female"}
 MAX_NARRATION_CHARS = 8000  # bằng giới hạn NarrationRequest.text: văn bản dài hơn frontend cũng không gửi được
 FRONTEND_DIR = ROOT.parent / "frontend"

@@ -13,10 +13,10 @@ type Feedback = { id: string; created_at: number | null; language: string | null
 type Stats = { visitors: number; admissions: number; demo_total_vnd: number; tickets: Record<string, number>; published: Record<string, number> };
 
 /** Route sâu khớp whitelist của backend (api/place_qr.py). */
-const QR_PATH = /^#(bridge|flag|monument|union|museum(\/topic-[1-4](\/[a-z0-9-]+)?)?)$/;
+const QR_PATH = /^#(bridge|flag|monument|union|donbienphong|museum(\/topic-[1-4](\/[a-z0-9-]+)?)?)$/;
 const qrSrc = (path: string) => `${MG}/api/qr/place?path=${encodeURIComponent(path)}&origin=${encodeURIComponent(window.location.origin + '/')}`;
 
-/** In mã QR cho 5 khu vực và mọi hiện vật của Nhà trưng bày (khách quét → mở đúng điểm, tự mở trợ lý). */
+/** In mã QR cho 6 khu vực và mọi hiện vật của Nhà trưng bày (khách quét → mở đúng điểm, tự mở trợ lý). */
 function PlaceQrSheet() {
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<{ path: string; name: string; group: string }[]>([]);

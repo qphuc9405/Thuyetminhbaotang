@@ -18,7 +18,7 @@ from ..core.exceptions import AppError
 router = APIRouter(prefix="/api/qr", tags=["qr"])
 
 # Chỉ các route sâu có thật của ứng dụng (xem parseRoute trong frontend/src/Museum.tsx).
-PLACE_PATH = r"^#(bridge|flag|monument|union|museum(/topic-[1-4](/[a-z0-9-]+)?)?)$"
+PLACE_PATH = r"^#(bridge|flag|monument|union|donbienphong|museum(/topic-[1-4](/[a-z0-9-]+)?)?)$"
 
 
 class InvalidOrigin(AppError):

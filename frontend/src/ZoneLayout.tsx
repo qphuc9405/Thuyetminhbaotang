@@ -7,7 +7,9 @@ import { useAssistantApi, useInlineChat } from './Assistant';
 import { guideChips, type GuideChip } from './suggestedQuestions';
 import { useLang, useT } from './i18n';
 
-const roomNumber: Record<ZoneId, string> = { bridge: '01', museum: '02', flag: '03', monument: '04', union: '05' };
+const roomNumber: Record<ZoneId, string> = {
+  museum: '01', flag: '02', bridge: '03', donbienphong: '04', union: '05', monument: '06',
+};
 
 /** Hàng tiêu đề của thẻ nội dung: tên khu, chip nhãn phẳng và số thứ tự. */
 export function ZoneHeading({ title, zoneId, count, chip }: { title: string; zoneId: ZoneId; count?: string; chip?: string | null }) {
@@ -16,7 +18,7 @@ export function ZoneHeading({ title, zoneId, count, chip }: { title: string; zon
     <div className="zone-heading">
       <h1>{title}</h1>
       {chip !== null && <span className="label-chip">{chip ?? t('galleryChip')}</span>}
-      <span className="zone-count" aria-hidden="true">{count ?? `${roomNumber[zoneId]} / 05`}</span>
+      <span className="zone-count" aria-hidden="true">{count ?? `${roomNumber[zoneId]} / 06`}</span>
     </div>
   );
 }

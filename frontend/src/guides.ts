@@ -29,6 +29,7 @@ export const narrators: Record<ZoneId | 'home', Narrator> = {
   museum: { id: 'museum', label: { vi: 'Nữ chiến sĩ hướng dẫn tại Nhà trưng bày Vĩ tuyến 17', en: 'Woman soldier guide at the 17th Parallel Exhibition Hall', zh: '十七度线展厅女战士讲解员' }, ...soldierGirl },
   flag: { id: 'flag', label: { vi: 'Nữ chiến sĩ hướng dẫn tại Kỳ đài Hiền Lương', en: 'Woman soldier guide at Hien Luong Flag Tower', zh: '贤良旗台女战士讲解员' }, ...soldierGirl },
   union: { id: 'union', label: { vi: 'Hướng dẫn viên tại Nhà Liên hợp', en: 'Guide at the Joint Commission House', zh: '联合委员会会所讲解员' }, ...aoDai },
+  donbienphong: { id: 'donbienphong', label: { vi: 'Chú bộ đội hướng dẫn tại Đồn Công an Hiền Lương', en: 'Soldier guide at the Hien Luong Border Police Post', zh: '贤良公安边防站解放军讲解员' }, ...soldier },
   monument: {
     id: 'monument', label: { vi: 'Người thuyết minh tại Tượng đài Khát vọng thống nhất', en: 'Guide at the Aspiration for Reunification Monument', zh: '渴望统一纪念碑讲解员' },
     present: '/guides/monument-present.png', speaking: '/guides/monument-speaking.png', mouthX: '39.6%', mouthY: '30.5%', voice: VOICE_MALE, ask: 'askGuide',

@@ -27,11 +27,11 @@ class Preferences(BaseModel):
 
 
 class VisitedZone(BaseModel):
-    zone_id: Literal['museum', 'flag', 'bridge', 'union', 'monument']
+    zone_id: Literal['museum', 'flag', 'bridge', 'donbienphong', 'union', 'monument']
 
 
 def journey_public(row):
-    return {'id': row['_id'], 'visited': row.get('visited', []), 'total': 5}
+    return {'id': row['_id'], 'visited': row.get('visited', []), 'total': 6}
 
 
 @router.post('/journeys', dependencies=[Depends(check_write)], status_code=201)

@@ -98,8 +98,8 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag' }) {
   );
 }
 
-/* ------------------------------------------------------------------ TƯỢNG ĐÀI / NHÀ LIÊN HỢP: ảnh + lịch sử hình thành */
-export function PlaceView(p: Common & { zoneId: 'monument' | 'union' }) {
+/* ------------------------------------------------------------------ TƯỢNG ĐÀI / NHÀ LIÊN HỢP / ĐỒN CÔNG AN: ảnh + lịch sử hình thành */
+export function PlaceView(p: Common & { zoneId: 'monument' | 'union' | 'donbienphong' }) {
   const lang = useLang();
   const t = useT();
   const narrator = narrators[p.zoneId];

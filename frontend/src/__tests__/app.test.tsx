@@ -58,7 +58,7 @@ function mockFetch(opts: { tts?: 'ok' | 'down' } = {}) {
     const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
     if (url.endsWith('/api/zones/museum')) return json(HALL);
     if (url.endsWith('/api/zones/bridge') || url.endsWith('/api/zones/flag')) return json(BRIDGE);
-    if (url.endsWith('/api/zones/monument') || url.endsWith('/api/zones/union')) return json(PLACE);
+    if (url.endsWith('/api/zones/monument') || url.endsWith('/api/zones/union') || url.endsWith('/api/zones/donbienphong')) return json(PLACE);
     if (/\/api\/chat(\/stream)?$/.test(url)) return json(CHAT);
     if (url.endsWith('/api/narration/generate')) {
       return opts.tts === 'ok' ? json({ audio_url: '/api/narration/' + 'a'.repeat(40) }) : json({ error: { code: 'elevenlabs_key_missing' } }, 503);
@@ -113,10 +113,10 @@ it('mở các bảng chức năng và xem trước địa điểm ngay trên b�
   }
   fireEvent.click(screen.getByRole('button', { name: 'Địa điểm' }));
   const directory = screen.getByRole('dialog', { name: 'Chọn địa điểm tham quan' });
-  expect(within(directory).getAllByRole('button')).toHaveLength(6);
-  fireEvent.click(within(directory).getByRole('button', { name: /Cầu Hiền Lương/ }));
-  const preview = screen.getByRole('dialog', { name: 'Cầu Hiền Lương' });
-  expect(within(preview).getByRole('button', { name: 'Khám phá Cầu Hiền Lương' })).toBeTruthy();
+  expect(within(directory).getAllByRole('button')).toHaveLength(7);
+  fireEvent.click(within(directory).getByRole('button', { name: /Cầu Lịch sử Hiền Lương/ }));
+  const preview = screen.getByRole('dialog', { name: 'Cầu Lịch sử Hiền Lương' });
+  expect(within(preview).getByRole('button', { name: 'Khám phá Cầu Lịch sử Hiền Lương' })).toBeTruthy();
   expect(window.location.hash).toBe('');
 });
 
@@ -130,8 +130,8 @@ it('mục Địa điểm và chi tiết từng điểm đều có địa chỉ, 
   expect(within(directory).getByRole('link', { name: 'Chỉ đường' }).getAttribute('href')).toContain('google.com/maps/dir');
   expect(directory.querySelector('iframe')?.getAttribute('src')).toContain('17.0040463');
 
-  fireEvent.click(within(directory).getByRole('button', { name: /Cầu Hiền Lương/ }));
-  const preview = screen.getByRole('dialog', { name: 'Cầu Hiền Lương' });
+  fireEvent.click(within(directory).getByRole('button', { name: /Cầu Lịch sử Hiền Lương/ }));
+  const preview = screen.getByRole('dialog', { name: 'Cầu Lịch sử Hiền Lương' });
   expect(within(preview).getByText(/Quốc lộ 1A, bắc qua sông Bến Hải/)).toBeTruthy();
   expect(within(preview).getByRole('link', { name: 'Mở trên Google Maps' }).getAttribute('href')).toBe('https://maps.app.goo.gl/E6j8EGNfM1o2KvpZ6');
   expect(preview.querySelector('iframe')?.getAttribute('src')).toContain('17.0044375');
@@ -395,9 +395,9 @@ describe('Các khu khác', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'The two-coloured bridge' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /Soldier guide at Hien Luong Bridge/ })).toBeTruthy();
-    expect(screen.queryByPlaceholderText('Ask about Hien Luong Bridge…')).toBeNull();
+    expect(screen.queryByPlaceholderText('Ask about Historic Hien Luong Bridge…')).toBeNull();
     const chat = await openChat(/^Ask the (guide|soldier guide)$/, 'AI assistant');
-    expect(within(chat).getByPlaceholderText('Ask about Hien Luong Bridge…')).toBeTruthy();
+    expect(within(chat).getByPlaceholderText('Ask about Historic Hien Luong Bridge…')).toBeTruthy();
     expect(within(chat).queryByText(/Asking about/)).toBeNull();
     speech.cancel.mockClear();
     await act(async () => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); });
@@ -406,9 +406,9 @@ describe('Các khu khác', () => {
 });
 
 describe('Trợ lý nổi (P0.1)', () => {
-  it('có nút trợ lý ở cả 5 khu vực; bấm nhân vật hướng dẫn cũng mở chat', async () => {
+  it('có nút trợ lý ở cả 6 khu vực; bấm nhân vật hướng dẫn cũng mở chat', async () => {
     mockFetch();
-    for (const [hash, label] of [['#bridge', 'Hỏi chú bộ đội'], ['#flag', 'Hỏi cô bộ đội'], ['#museum', 'Hỏi cô bộ đội'], ['#monument', 'Hỏi người thuyết minh'], ['#union', 'Hỏi người thuyết minh']]) {
+    for (const [hash, label] of [['#bridge', 'Hỏi chú bộ đội'], ['#flag', 'Hỏi cô bộ đội'], ['#museum', 'Hỏi cô bộ đội'], ['#donbienphong', 'Hỏi chú bộ đội'], ['#monument', 'Hỏi người thuyết minh'], ['#union', 'Hỏi người thuyết minh']]) {
       window.location.hash = hash;
       const view = render(<App />);
       expect(await screen.findByRole('button', { name: label })).toBeTruthy();
@@ -748,7 +748,7 @@ describe('Chọn ngôn ngữ lần đầu và ghim bản đồ (P1.1)', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Địa điểm' }));
     const cards = within(screen.getByRole('dialog', { name: 'Chọn địa điểm tham quan' })).getAllByRole('button').filter(b => b.classList.contains('home-place-card'));
-    expect(cards.map(c => c.querySelector('.home-place-no')?.textContent)).toEqual(['1', '2', '3', '4', '5']);
+    expect(cards.map(c => c.querySelector('.home-place-no')?.textContent)).toEqual(['1', '2', '3', '4', '5', '6']);
   });
 });
 
@@ -818,7 +818,7 @@ describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
   it('trỏ vào dòng lộ trình thì ghim cùng khu trên bản đồ sáng lên, và ngược lại', async () => {
     mockFetch(); window.location.hash = '';
     const { container } = render(<App />);
-    const row = await screen.findByRole('button', { name: /^Khám phá Cầu Hiền Lương/ });
+    const row = await screen.findByRole('button', { name: /^Khám phá Cầu Lịch sử Hiền Lương/ });
     const pin = container.querySelector<HTMLElement>('.home-map-pin[data-zone="bridge"]')!;
     fireEvent.mouseEnter(row);
     expect(pin.classList.contains('is-linked')).toBe(true);
@@ -830,14 +830,18 @@ describe('Lộ trình và điểm tiếp theo (P1.3)', () => {
     expect(row.hasAttribute('data-linked')).toBe(false);
   });
 
-  it('thẻ "Điểm tiếp theo" theo lộ trình museum → flag → bridge → union → monument và không hiện nhãn "Đã xem" hay bộ đếm tiến độ', async () => {
+  it('thẻ "Điểm tiếp theo" theo lộ trình museum → flag → bridge → donbienphong → union → monument và không hiện nhãn "Đã xem" hay bộ đếm tiến độ', async () => {
     mockFetch();
     window.location.hash = '#museum';
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: /Điểm tiếp theo: Kỳ đài Hiền Lương/ }));
     await waitFor(() => expect(window.location.hash).toBe('#flag'));
-    fireEvent.click(await screen.findByRole('button', { name: /Điểm tiếp theo: Cầu Hiền Lương/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Điểm tiếp theo: Cầu Lịch sử Hiền Lương/ }));
     await waitFor(() => expect(window.location.hash).toBe('#bridge'));
+    fireEvent.click(await screen.findByRole('button', { name: /Điểm tiếp theo: Đồn Công an Hiền Lương/ }));
+    await waitFor(() => expect(window.location.hash).toBe('#donbienphong'));
+    fireEvent.click(await screen.findByRole('button', { name: /Điểm tiếp theo: Nhà Liên hợp/ }));
+    await waitFor(() => expect(window.location.hash).toBe('#union'));
     fireEvent.click(screen.getByRole('button', { name: /Quay lại bản đồ/ }));
     const routeList = await screen.findByRole('list', { name: 'Chọn địa điểm tham quan' });
     expect(within(routeList).queryByText('Đã xem')).toBeNull();
@@ -884,7 +888,7 @@ describe('Mã QR điểm tham quan (P1.4)', () => {
     expect(screen.queryByRole('dialog', { name: 'Trợ lý AI' })).toBeNull();
   });
 
-  it('AdminPanel liệt kê QR cho 5 khu vực và mọi hiện vật, có nút tải PNG và in', async () => {
+  it('AdminPanel liệt kê QR cho 6 khu vực và mọi hiện vật, có nút tải PNG và in', async () => {
     const request = mockFetch();
     const base = request.getMockImplementation()!;
     request.mockImplementation(async (input, init) => {
@@ -906,13 +910,13 @@ describe('Mã QR điểm tham quan (P1.4)', () => {
     details.open = true;
     fireEvent(details, new Event('toggle'));
     const grid = await screen.findByRole('list', { name: 'Mã QR điểm tham quan' });
-    await waitFor(() => expect(within(grid).getAllByRole('img')).toHaveLength(5 + 6));
+    await waitFor(() => expect(within(grid).getAllByRole('img')).toHaveLength(6 + 6));
     const loa = within(grid).getByRole('img', { name: 'Mã QR: Cuộc chiến chọi loa' }).getAttribute('src')!;
     expect(decodeURIComponent(loa)).toContain('/mg/api/qr/place?path=#museum/topic-2/choi-loa');
     expect(decodeURIComponent(loa)).toContain(`origin=${window.location.origin}/`);
     expect(decodeURIComponent(loa)).not.toContain('/admin');
     window.history.replaceState({}, '', '/');
-    expect(within(grid).getByRole('img', { name: 'Mã QR: Cầu Hiền Lương' }).getAttribute('src')).toContain(encodeURIComponent('#bridge'));
+    expect(within(grid).getByRole('img', { name: 'Mã QR: Cầu Lịch sử Hiền Lương' }).getAttribute('src')).toContain(encodeURIComponent('#bridge'));
     expect(within(grid).getAllByRole('link', { name: 'Tải PNG' })[0].getAttribute('download')).toBe('qr-bridge.png');
     fireEvent.click(screen.getByRole('button', { name: 'In lưới mã QR' }));
     expect(print).toHaveBeenCalled();
@@ -1015,6 +1019,6 @@ describe('Đánh giá câu trả lời (P2.3)', () => {
     render(<AdminPanel />);
     const list = await screen.findByRole('region', { name: 'Câu trả lời bị đánh giá chưa tốt' });
     expect(await within(list).findByText('How long is the bridge?')).toBeTruthy();
-    expect(within(list).getByText(/Cầu Hiền Lương · EN · abstain/)).toBeTruthy();
+    expect(within(list).getByText(/Cầu Lịch sử Hiền Lương · EN · abstain/)).toBeTruthy();
   });
 });

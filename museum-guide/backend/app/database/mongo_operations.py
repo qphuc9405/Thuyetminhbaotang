@@ -46,8 +46,8 @@ class MongoOperations:
         schemas['journeys'] = {'required': ['_id', 'account_id', 'created_at', 'visited'], 'properties': {
             '_id': {'bsonType': 'string'}, 'account_id': {'bsonType': 'string'},
             'created_at': {'bsonType': ['double', 'int', 'long']},
-            'visited': {'bsonType': 'array', 'uniqueItems': True, 'maxItems': 5,
-                        'items': {'enum': ['museum', 'flag', 'bridge', 'union', 'monument']}}}}
+            'visited': {'bsonType': 'array', 'uniqueItems': True, 'maxItems': 6,
+                        'items': {'enum': ['museum', 'flag', 'bridge', 'donbienphong', 'union', 'monument']}}}}
         existing = self.db.list_collection_names()
         for name, schema in schemas.items():
             validator = {'$jsonSchema': {'bsonType': 'object', **schema}}

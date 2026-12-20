@@ -6405,5 +6405,116 @@
     "credit": "Ảnh do nhóm cung cấp (nguồn gốc chưa ghi)"
    }
   ]
+ },
+ "donbienphong": {
+  "kind": "place",
+  "title": "Đồn Công an Hiền Lương",
+  "subtitle": "Nơi công an giới tuyến làm việc 'mặt đối mặt' với cảnh sát bờ Nam (1954–1967)",
+  "paragraphs": [
+   "Sau Hiệp định Genève 1954, mỗi bên giới tuyến đặt hai đồn: bờ Bắc có Hiền Lương và Cửa Tùng, bờ Nam có Xuân Hòa và Cát Sơn; mỗi đồn không quá 20 người. Đồn công an Hiền Lương nằm trên Quốc lộ 1, ngay đầu cầu. Đồn làm việc với cảnh sát Sài Gòn ở đồn Xuân Hòa để kiểm soát người qua lại, trao đổi thư từ, bưu phẩm, và đưa đón Tổ Quốc tế 76 qua cầu.",
+   "Ngày chẵn, tổ của đồn Hiền Lương mang sổ trực sang Đồn Xuân Hòa; ngày lẻ, cảnh sát bờ Nam sang bờ Bắc giao ban, ký sổ. Trong trụ sở đồn hiện có cảnh tái hiện cuộc giao ban này.",
+   "Đồn còn là nơi giữ lá cờ trên cột cờ giới tuyến. Năm 1967, đồn bị bom Mỹ đánh phá, hư hỏng nặng. Năm 2004, trụ sở được phục dựng theo kiến trúc nguyên mẫu những năm 1955–1967."
+  ],
+  "citations": [
+   {
+    "source_id": "SRC003",
+    "source_title": "Về lịch sử cầu Hiền Lương (bài viết nhân dịp kỷ niệm 40 năm giải phóng miền Nam)",
+    "source_type": "SECONDARY_ARTICLE",
+    "verified_anchor": null,
+    "printed_page": null,
+    "provision": "dòng 44"
+   },
+   {
+    "source_id": "SRC001",
+    "source_title": "Đôi bờ giới tuyến (1954–1967)",
+    "source_type": "BOOK",
+    "verified_anchor": true,
+    "printed_page": 62,
+    "provision": null
+   },
+   {
+    "source_id": "IMP-eee79b723c9d85d75dbd1bbb1b11",
+    "source_title": "Những bức tượng bên bờ Hiền Lương",
+    "source_type": "WEB_ARTICLE",
+    "verified_anchor": true,
+    "printed_page": null,
+    "section": "Đồn công an giới tuyến · Luân phiên giao ban qua cầu",
+    "chunk_id": "KC-b57730515ea4b02928de18fae266a9c83c531edf4bb9e",
+    "provision": "Thái Mỹ, Báo Đà Nẵng",
+    "url": "https://baodanang.vn/nhung-buc-tuong-ben-bo-hien-luong-3357852.html"
+   },
+   {
+    "source_id": "SRC005",
+    "source_title": "Hệ thống loa phóng thanh bên bờ Bắc cầu Hiền Lương (bài viết nhân kỷ niệm 47 năm giải phóng miền Nam, 30/4/2022)",
+    "source_type": "SECONDARY_ARTICLE",
+    "verified_anchor": null,
+    "printed_page": null,
+    "provision": "dòng 20"
+   },
+   {
+    "source_id": "WEB008",
+    "source_title": "[Ảnh] Đi dọc đôi bờ Hiền Lương – Bến Hải 70 năm sau hiệp định Geneva (Báo Nhân Dân)",
+    "source_type": "WEB_ARTICLE",
+    "verified_anchor": true,
+    "printed_page": null,
+    "chunk_id": "KC-2618d3c6c5f6d5148a674fbf34c83e70e3aaa4870d08c",
+    "provision": "Báo Nhân Dân",
+    "url": "https://nhandan.vn/anh-di-doc-doi-bo-hien-luong-ben-hai-70-nam-sau-hiep-dinh-geneva-post822694.html"
+   }
+  ],
+  "notes": [
+   "KC-2618d3c6c5f6d5148a674fbf34c83e70e3aaa4870d08c",
+   "KC-b57730515ea4b02928de18fae266a9c83c531edf4bb9e",
+   "KC-6b1ee8a6da9698a3ddde65a75136d7d678762acf1383b"
+  ],
+  "image_ids": [
+   "IMG014",
+   "IMG008",
+   "IMG036"
+  ],
+  "title_i18n": {
+   "vi": "Đồn Công an Hiền Lương",
+   "en": "Hien Luong Border Police Post",
+   "zh": "贤良公安边防站"
+  },
+  "subtitle_i18n": {
+   "vi": "Nơi công an giới tuyến làm việc 'mặt đối mặt' với cảnh sát bờ Nam (1954–1967)",
+   "en": "Where the demarcation-line police worked face-to-face with the southern police (1954–1967)",
+   "zh": "分界线公安与南岸警察“面对面”工作的地方（1954–1967）"
+  },
+  "paragraphs_i18n": {
+   "vi": [
+    "Sau Hiệp định Genève 1954, mỗi bên giới tuyến đặt hai đồn: bờ Bắc có Hiền Lương và Cửa Tùng, bờ Nam có Xuân Hòa và Cát Sơn; mỗi đồn không quá 20 người. Đồn công an Hiền Lương nằm trên Quốc lộ 1, ngay đầu cầu. Đồn làm việc với cảnh sát Sài Gòn ở đồn Xuân Hòa để kiểm soát người qua lại, trao đổi thư từ, bưu phẩm, và đưa đón Tổ Quốc tế 76 qua cầu.",
+    "Ngày chẵn, tổ của đồn Hiền Lương mang sổ trực sang Đồn Xuân Hòa; ngày lẻ, cảnh sát bờ Nam sang bờ Bắc giao ban, ký sổ. Trong trụ sở đồn hiện có cảnh tái hiện cuộc giao ban này.",
+    "Đồn còn là nơi giữ lá cờ trên cột cờ giới tuyến. Năm 1967, đồn bị bom Mỹ đánh phá, hư hỏng nặng. Năm 2004, trụ sở được phục dựng theo kiến trúc nguyên mẫu những năm 1955–1967."
+   ],
+   "en": [
+    "After the 1954 Geneva Agreement, each side of the demarcation line set up two posts: Hien Luong and Cua Tung on the north bank, and Xuan Hoa and Cat Son on the south bank, with no more than 20 personnel per post. The Hien Luong police post stood on National Highway 1, right at the bridgehead. It worked with the Saigon police at the Xuan Hoa post to control crossings, exchange letters and parcels, and escort International Team 76 across the bridge.",
+    "On even days, a team from the Hien Luong post carried the duty logbook across to the Xuan Hoa post; on odd days, the southern police crossed to the north bank for the briefing and to sign the logbook. Inside the post building today, this briefing scene is recreated.",
+    "The post also guarded the flag on the demarcation-line flagpole. In 1967, the post was heavily damaged by American bombing. In 2004, the headquarters was restored to its original 1955–1967 architecture."
+   ],
+   "zh": [
+    "1954年日内瓦协定之后，分界线双方各设两个哨所：北岸有贤良和门松，南岸有春和与吉山，每个哨所不超过20人。贤良公安站位于1号国道上、紧邻桥头。该站与春和哨所的西贡警察对接，负责管控过境人员、交换信件和邮包，并接送国际监察第76小组过桥。",
+    "逢双日，贤良公安站的小组带着值班簿过桥前往春和哨所；逢单日，南岸警察过桥到北岸交班、签字。如今站内再现了这一交班场景。",
+    "该站还负责守护分界线旗杆上的国旗。1967年，公安站遭美军轰炸，损毁严重。2004年，站舍按1955–1967年的原貌建筑进行了复建。"
+   ]
+  },
+  "local_images": [
+   {
+    "url": "/donbienphong/don-mat-tien.jpg",
+    "title": "Đồn Công an Hiền Lương",
+    "credit": "Ảnh do nhóm cung cấp (nguồn gốc chưa ghi)"
+   },
+   {
+    "url": "/donbienphong/don-ben-cong-dau-cau.jpg",
+    "title": "Đồn Công an Hiền Lương bên cổng đầu cầu Hiền Lương",
+    "credit": "Ảnh do nhóm cung cấp (nguồn gốc chưa ghi)"
+   },
+   {
+    "url": "/donbienphong/don-tai-hien-giao-ban.jpg",
+    "title": "Cảnh giao ban giữa hai đồn trong trụ sở Đồn Công an Hiền Lương",
+    "credit": "Ảnh do nhóm cung cấp (nguồn gốc chưa ghi)"
+   }
+  ]
  }
 }

@@ -35,6 +35,11 @@ export const suggestedQuestions: Record<ZoneId | 'home', Qs> = {
     en: ['What was the Joint Commission House used for?', 'What was International Team 76?', 'What did people need to cross the line at that time?', "Is today's Joint Commission House the original building?"],
     zh: ['联合委员会会所是做什么用的？', '第76国际小组是什么？', '当时越过分界线需要什么条件？', '现在的会所是原来的建筑吗？'],
   },
+  donbienphong: {
+    vi: ['Đổi bờ ngày chẵn, ngày lẻ là gì?', 'Đồn Công an Hiền Lương làm nhiệm vụ gì?', 'Vì sao đồn phải thay 267 lá cờ?', 'Trụ sở đồn hiện nay có phải công trình gốc không?'],
+    en: ['What was changing banks on even and odd days?', 'What duties did the Hien Luong police post carry out?', 'Why did the post have to replace 267 flags?', "Is today's post building the original structure?"],
+    zh: ['什么是逢双日、单日互换河岸？', '贤良公安站承担什么任务？', '为什么公安站要更换267面国旗？', '现在的站舍是原来的建筑吗？'],
+  },
 };
 
 // Nguyên văn mục `questions_by_topic` (Nhà trưng bày). Chỉ giữ câu đã kiểm chứng trả lời đúng trọng tâm bằng /api/chat
@@ -92,6 +97,11 @@ export const guideChips: Record<ZoneId, Record<Lang, GuideChip[]>> = {
     { at: 0, label: { vi: 'Công dụng ngôi nhà', en: 'What it was for', zh: '会所的用途' } },
     { at: 1, label: { vi: 'Tổ Quốc tế 76', en: 'International Team 76', zh: '第76国际小组' } },
     { at: 2, label: { vi: 'Qua giới tuyến', en: 'Crossing the line', zh: '越过分界线' } },
+  ]),
+  donbienphong: chipsFrom('donbienphong', [
+    { at: 0, label: { vi: 'Đổi bờ chẵn, lẻ', en: 'Even & odd days', zh: '双单日交班' } },
+    { at: 1, label: { vi: 'Nhiệm vụ của đồn', en: 'Duties of the post', zh: '公安站任务' } },
+    { at: 3, label: { vi: 'Trụ sở phục dựng', en: 'Restored building', zh: '复建站舍' } },
   ]),
 };
 

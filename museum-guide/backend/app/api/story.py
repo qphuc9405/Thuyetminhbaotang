@@ -74,7 +74,7 @@ def exhibits(request: Request, group: str | None = None):
 
 @router.get("/zones/{zone_id}")
 def zone(zone_id: str, request: Request):
-    """Nội dung theo khu vực trên bản đồ tham quan: bridge | flag | museum | monument | union."""
+    """Nội dung theo khu vực trên bản đồ tham quan: bridge | flag | museum | monument | union | donbienphong."""
     zones = _load(str(Path(request.app.state.settings.images_root) / "knowledge_base/zones.json"))
     if not zones:
         raise HTTPException(503, "Chưa có dữ liệu khu vực")

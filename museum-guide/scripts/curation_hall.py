@@ -261,6 +261,16 @@ PLACES_I18N = {
                "zh": ["为执行日内瓦协定，1954年8月成立了非军事区联合委员会，由双方军事代表组成，在国际监察第76小组监督下处理非军事区内的事件。北岸的联合委员会会所就是举行这些例会的地方。",
                       "今天的会所按原样重建：四坡顶高脚屋，正面朝向1A号国道。内部分为三个区域；中间由四间相通的房间组成，是当年的会议室，陈设再现了南北联合委员会在国际监察第76小组监督下开会的情景。",
                       "2025年，在统一公园修缮工程中，会所从屋顶到地板被拆解评估，并更换了部分木构件、栏杆和扶手。"]}),
+    "donbienphong": dict(
+        title={"en": "Hien Luong Border Police Post", "zh": "贤良公安边防站"},
+        subtitle={"en": "Where the demarcation-line police worked face-to-face with the southern police (1954–1967)",
+                  "zh": "分界线公安与南岸警察“面对面”工作的地方（1954–1967）"},
+        paras={"en": ["After the 1954 Geneva Agreement, each side of the demarcation line set up two posts: Hien Luong and Cua Tung on the north bank, and Xuan Hoa and Cat Son on the south bank, with no more than 20 personnel per post. The Hien Luong police post stood on National Highway 1, right at the bridgehead. It worked with the Saigon police at the Xuan Hoa post to control crossings, exchange letters and parcels, and escort International Team 76 across the bridge.",
+                      "On even days, a team from the Hien Luong post carried the duty logbook across to the Xuan Hoa post; on odd days, the southern police crossed to the north bank for the briefing and to sign the logbook. Inside the post building today, this briefing scene is recreated.",
+                      "The post also guarded the flag on the demarcation-line flagpole. In 1967, the post was heavily damaged by American bombing. In 2004, the headquarters was restored to its original 1955–1967 architecture."],
+               "zh": ["1954年日内瓦协定之后，分界线双方各设两个哨所：北岸有贤良和门松，南岸有春和与吉山，每个哨所不超过20人。贤良公安站位于1号国道上、紧邻桥头。该站与春和哨所的西贡警察对接，负责管控过境人员、交换信件和邮包，并接送国际监察第76小组过桥。",
+                      "逢双日，贤良公安站的小组带着值班簿过桥前往春和哨所；逢单日，南岸警察过桥到北岸交班、签字。如今站内再现了这一交班场景。",
+                      "该站还负责守护分界线旗杆上的国旗。1967年，公安站遭美军轰炸，损毁严重。2004年，站舍按1955–1967年的原貌建筑进行了复建。"]}),
 }
 
 # Tóm tắt sự kiện (zh) cho các sự kiện dùng ở khu Cầu / Kỳ đài (bản vi/en đã có trong CSDL)

@@ -376,7 +376,8 @@ def evidence_ok(hits, *, min_cov: float, min_cos: float, unknown_entities: list 
 
 _UNIT = r"(?:m²|m2|mét vuông|met vuong|km|ki-?lô-?mét|kilomet|kilometers?|kg|tấn|tan|tons?|mét|met|meters?|metres?|m|w|oát|%|phần trăm|phan tram|percent)"
 _NUMBER = re.compile(
-    r"(?<![\w.,/])(?:(\d{1,2})/(\d{1,2})/(\d{4})"            # d/m/yyyy
+    # d/m/yyyy hoặc d-m-yyyy (sách SRC001 viết "19-5-1956"): cả hai chuẩn hoá về d/m/yyyy.
+    r"(?<![\w.,/-])(?:(\d{1,2})[/-](\d{1,2})[/-](\d{4})"
     r"|(\d+(?:[.,]\d+)+)(?:\s*(" + _UNIT + r"))?"          # số thập phân hoặc có dấu phân cách
     r"|(\d+)\s*(" + _UNIT + r"))(?![\w²])", re.I)        # số nguyên kèm đơn vị
 _VI_DATE = re.compile(r"ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})(?:\s+năm|,)?\s+(\d{4})", re.I)
@@ -1337,6 +1338,8 @@ class RagService:
                 for sentence in split_sentences(chunk["content"]):
                     folded = fold(sentence)
                     if zone == "union" and "nha lien hop" not in folded:
+                        continue
+                    if zone == "donbienphong" and "don xuan hoa" in folded and "hien luong" not in folded:
                         continue
                     match = _BANK_LOCATION.search(folded)
                     mentioned = set(mentioned_zones(sentence, comparison=True))

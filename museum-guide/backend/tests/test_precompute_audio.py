@@ -127,7 +127,7 @@ def test_dump_api_data_matches_frontend_endpoints(run_settings, tmp_path, monkey
     out = tmp_path / "api.json"
     offline.dump_api_data(s, out)
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert set(data["zones"]) == {"bridge", "flag", "museum", "monument", "union"}
+    assert set(data["zones"]) == {"bridge", "flag", "museum", "monument", "union", "donbienphong"}
     assert data["zones"]["bridge"]["zone_id"] == "bridge" and data["anecdotes"]["items"]
     assert not run_settings.runtime_db_path.exists()  # không tạo runtime DB thật khi chỉ đọc dữ liệu
 

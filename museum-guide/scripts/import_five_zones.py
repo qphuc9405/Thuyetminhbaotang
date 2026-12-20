@@ -32,6 +32,7 @@ def main():
     documents = {p.stem: read(p) for p in prepare(5, prepared)}
     areas = {scope["zone_id"]: area for area, scope in AREAS if "topic_id" not in scope}
     areas["union"] = "nha_lien_hop"
+    areas["donbienphong"] = "don_cong_an_hien_luong"
     # Xác thực bản cộng dồn đã khớp ID đang dùng trước khi cập nhật từng khu.
     for zone, additions in cohorts.items():
         paths = []

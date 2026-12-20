@@ -616,7 +616,7 @@ export default function App() {
       <>
         {active.id === 'museum' && <MuseumTopics key={active.id} {...common} />}
         {(active.id === 'bridge' || active.id === 'flag') && <StoryZoneView key={active.id} {...common} zoneId={active.id} />}
-        {(active.id === 'monument' || active.id === 'union') && <PlaceView key={active.id} {...common} zoneId={active.id} />}
+        {(active.id === 'monument' || active.id === 'union' || active.id === 'donbienphong') && <PlaceView key={active.id} {...common} zoneId={active.id} />}
       </>
     );
   }

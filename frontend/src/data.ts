@@ -1,6 +1,6 @@
 import { ZONE_TEXT } from './i18n';
 
-export type ZoneId = 'bridge' | 'museum' | 'flag' | 'monument' | 'union';
+export type ZoneId = 'bridge' | 'museum' | 'flag' | 'monument' | 'union' | 'donbienphong';
 
 /** Chữ tiếng Việt lấy từ ZONE_TEXT (một nguồn duy nhất, nguyên văn file nội dung). */
 export type Zone = {
@@ -121,8 +121,23 @@ export const zones: Zone[] = [
     mapsUrl: 'https://maps.app.goo.gl/tT2Zrin5VqX3uUHs7',
     hotspot: { x: 67, y: 59.3 },
   },
+  {
+    id: 'donbienphong',
+    href: '#donbienphong',
+    camera: { x: 44.2, y: 61.8, zoom: 2.8 },
+    title: ZONE_TEXT.donbienphong.title.vi,
+    short: ZONE_TEXT.donbienphong.short.vi,
+    description: ZONE_TEXT.donbienphong.description.vi,
+    accent: '#d9b574',
+    image: '/donbienphong/don-mat-tien.jpg',
+    thumb: '/map/donbienphong.webp',
+    bank: 'north',
+    mapsQuery: '17.0052737,107.0512134',
+    mapsUrl: 'https://maps.app.goo.gl/zZVKEin991HiKYa98',
+    hotspot: { x: 44.2, y: 61.8, side: 'left' },
+  },
 ];
 
-/** Lộ trình tham quan gợi ý: xem bối cảnh ở Nhà trưng bày trước, rồi ra Kỳ đài, cầu, Nhà Liên hợp và kết thúc ở bờ Nam. */
-export const tourOrder: ZoneId[] = ['museum', 'flag', 'bridge', 'union', 'monument'];
+/** Lộ trình tham quan gợi ý: xem bối cảnh ở Nhà trưng bày trước, rồi ra Kỳ đài, cầu, Đồn Công an, Nhà Liên hợp và kết thúc ở bờ Nam. */
+export const tourOrder: ZoneId[] = ['museum', 'flag', 'bridge', 'donbienphong', 'union', 'monument'];
 export const nextZoneId = (id: ZoneId): ZoneId | null => tourOrder[tourOrder.indexOf(id) + 1] ?? null;

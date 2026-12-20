@@ -22,7 +22,7 @@ EntryKind = Literal["history", "source", "exhibit", "zone"]
 
 class Entry(BaseModel):
     kind: EntryKind
-    zone_id: Literal["bridge", "flag", "museum", "monument", "union"]
+    zone_id: Literal["bridge", "flag", "museum", "monument", "union", "donbienphong"]
     title: str = Field(min_length=1, max_length=160)
     text: str = Field(default="", max_length=2000)
     url: HttpUrl | None = None

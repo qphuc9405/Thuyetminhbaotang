@@ -238,7 +238,7 @@ def test_zone_endpoints(client):
     assert b["kind"] == "story" and len(b["stories"]) == 4 and len(b["events"]) >= 8 and b["images"]
     f = client.get("/api/zones/flag").json()
     assert {s["id"] for s in f["stories"]} == {"choi-co", "nguoi-may-co", "me-diem", "dem-2-8-1967"}
-    for z in ("monument", "union"):
+    for z in ("monument", "union", "donbienphong"):
         d = client.get(f"/api/zones/{z}").json()
         assert d["kind"] == "place" and len(d["paragraphs"]) >= 2 and d["local_images"]
         assert any(c["source_type"] == "WEB_ARTICLE" and c["url"].startswith("https://") for c in d["citations"])
@@ -278,7 +278,7 @@ def test_zone_translations(client):
     b = client.get("/api/zones/bridge").json()
     for e in b["events"]:
         assert all(e["title_i18n"][l] for l in ("vi", "en", "zh")) and all(e["summary_i18n"][l] for l in ("vi", "en", "zh"))
-    for z in ("monument", "union"):
+    for z in ("monument", "union", "donbienphong"):
         d = client.get(f"/api/zones/{z}").json()
         n = len(d["paragraphs_i18n"]["vi"])
         assert all(len(d["paragraphs_i18n"][l]) == n for l in ("en", "zh"))

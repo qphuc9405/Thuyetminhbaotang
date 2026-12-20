@@ -117,6 +117,26 @@
     "当时越过分界线需要什么条件？",
     "现在的会所是原来的建筑吗？"
    ]
+  },
+  "donbienphong": {
+   "vi": [
+    "Đổi bờ ngày chẵn, ngày lẻ là gì?",
+    "Đồn Công an Hiền Lương làm nhiệm vụ gì?",
+    "Vì sao đồn phải thay 267 lá cờ?",
+    "Trụ sở đồn hiện nay có phải công trình gốc không?"
+   ],
+   "en": [
+    "What was changing banks on even and odd days?",
+    "What duties did the Hien Luong police post carry out?",
+    "Why did the post have to replace 267 flags?",
+    "Is today's post building the original structure?"
+   ],
+   "zh": [
+    "什么是逢双日、单日互换河岸？",
+    "贤良公安站承担什么任务？",
+    "为什么公安站要更换267面国旗？",
+    "现在的站舍是原来的建筑吗？"
+   ]
   }
  },
  "topics": {
