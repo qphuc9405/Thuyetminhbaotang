@@ -1,0 +1,76 @@
+# Triển khai production trên VPS (2 Core / 4 GB RAM / 30 GB NVMe):
+#   caddy (HTTPS tự động) -> web (nginx) -> api (FastAPI) -> mongodb (8.0)
+# Image web và api được build sẵn bởi GitHub Actions và đẩy lên GHCR.
+# Xem hướng dẫn chi tiết tại docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md.
+name: thuyetminhbaotang-app
+
+services:
+  mongodb:
+    image: mongo:8.0
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.5"]
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    image: ghcr.io/qphuc9405/thuyetminhbaotang-api:${IMAGE_TAG:-latest}
+    env_file:
+      - path: museum-guide/backend/.env
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////app/data/published/museum-guide.db
+      VECTOR_DB_PATH: /app/data/chroma
+      RUNTIME_DB_PATH: /app/data/runtime/state.db
+      AUDIO_CACHE_DIR: /app/data/audio_cache
+      EMBEDDING_PATH: /app/data/models/e5
+      TTS_VOICE_DIR: /app/data/models/piper
+      IMAGES_ROOT: /app
+      OPERATIONS_BACKEND: mongo
+      MONGODB_URI: mongodb://mongodb:27017
+      OFFLINE_MODE: "false"
+      AI_CPU_THREADS: ${AI_CPU_THREADS:-2}
+      CORS_ORIGINS: ${PUBLIC_ORIGINS:-https://${APP_DOMAIN:-localhost}}
+    volumes:
+      - api_runtime:/app/data/runtime
+      - api_audio:/app/data/audio_cache
+      - api_thumbs:/app/data/thumbs
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/qphuc9405/thuyetminhbaotang-web:${IMAGE_TAG:-latest}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+  api_runtime:
+  api_audio:
+  api_thumbs:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,14 @@
+{$APP_DOMAIN:localhost} {
+	# Chat stream và sự kiện phiên tài khoản dùng SSE: không nén, không đệm.
+	@sse path /mg/api/chat/stream* /mg/api/account/events*
+	handle @sse {
+		reverse_proxy web:80 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy web:80
+	}
+}
