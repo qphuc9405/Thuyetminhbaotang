@@ -3,6 +3,7 @@ LLM được giả lập (MockTransport) – không tốn quota."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 import unicodedata
@@ -36,7 +37,8 @@ def test_sources_registered_with_metadata(db):
     assert s["NOTE01"]["source_type"] == "CURATOR_NOTE"
     for sid in ("SRC003", "SRC004", "SRC005"):
         assert s[sid]["url"] is None and "Chưa xác định" in s[sid]["publisher"]  # không bịa URL/nhà xuất bản
-    assert (ROOT / "data/raw/Archive_4.zip").is_file()  # giữ ZIP gốc
+    if not os.getenv("CI"):
+        assert (ROOT / "data/raw/Archive_4.zip").is_file()  # giữ ZIP gốc (bị .gitignore bỏ qua trên CI)
 
 
 def test_doc_chunks_cover_every_line_with_position(db):

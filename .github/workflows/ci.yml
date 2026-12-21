@@ -69,7 +69,6 @@ jobs:
           RUN_MONGO_TESTS: "1"
           MONGODB_URI: mongodb://127.0.0.1:27017
           HF_HUB_DISABLE_TELEMETRY: "1"
-          OFFLINE_MODE: "true"
         run: pytest
 
   compose-check:

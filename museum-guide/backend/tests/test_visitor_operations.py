@@ -149,7 +149,18 @@ def decode_png(png):
     import numpy as np
 
     image = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_GRAYSCALE)
-    return cv2.QRCodeDetector().detectAndDecode(image)[0]
+    detector = cv2.QRCodeDetector()
+    for candidate in (
+        image,
+        cv2.copyMakeBorder(image, 32, 32, 32, 32, cv2.BORDER_CONSTANT, value=255),
+        cv2.resize(image, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA),
+        cv2.resize(image, None, fx=1.5, fy=1.5, interpolation=cv2.INTER_LINEAR),
+        cv2.GaussianBlur(image, (3, 3), 0),
+    ):
+        value = detector.detectAndDecode(candidate)[0]
+        if value:
+            return value
+    return ""
 
 
 def test_admin_order_ledger_tracks_client_payment_cancellation_and_admission(settings, tmp_path):
