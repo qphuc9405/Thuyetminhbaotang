@@ -4,9 +4,9 @@ Hệ thống tham quan bảo tàng số và trợ lý thuyết minh đa ngôn ng
 
 Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác trong sách, ảnh, bài viết và văn kiện. Đề tài gom những tư liệu đó thành một chuyến tham quan trên web: khách chọn địa điểm trên bản đồ, đọc và nghe thuyết minh, xem ảnh tư liệu, rồi hỏi trợ lý AI và nhận câu trả lời có dẫn nguồn. Giao diện có tiếng Việt, Anh và Trung.
 
-![Bản đồ tổng quan 6 địa điểm và trợ lý thuyết minh](docs/images/ban-do.jpg)
+![Bản đồ tổng quan 6 địa điểm, hành trình tham quan và trợ lý thuyết minh](docs/images/ban-do.jpg)
 
-![Trang Cầu Hiền Lương: ảnh tư liệu, thanh thuyết minh, câu chuyện và hướng dẫn viên](docs/images/cau-hien-luong.jpg)
+![Trang Cầu Lịch sử Hiền Lương: ảnh tư liệu, thanh thuyết minh, câu chuyện và hướng dẫn viên](docs/images/cau-hien-luong.jpg)
 
 ## Mục lục
 
@@ -14,19 +14,25 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 - [User story](#user-story)
 - [Yêu cầu chức năng](#yêu-cầu-chức-năng)
 - [Yêu cầu phi chức năng](#yêu-cầu-phi-chức-năng)
-- [Công nghệ](#công-nghệ)
+- [Kiến trúc và công nghệ](#kiến-trúc-và-công-nghệ)
+- [Sơ đồ thiết kế](#sơ-đồ-thiết-kế)
 - [Hướng dẫn chạy](#hướng-dẫn-chạy)
+- [Cấu hình](#cấu-hình)
 - [Kiểm thử](#kiểm-thử)
+- [CI/CD và triển khai](#cicd-và-triển-khai)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Tài liệu liên quan](#tài-liệu-liên-quan)
 - [Giới hạn](#giới-hạn)
 
 ## Chức năng chính
 
-- **Tham quan 6 địa điểm:** Cầu Hiền Lương, Nhà trưng bày Vĩ tuyến 17, Kỳ đài Hiền Lương, Tượng đài Khát vọng thống nhất, Nhà Liên hợp, Đồn Công an Hiền Lương.
+- **Tham quan 6 địa điểm:** Cầu Lịch sử Hiền Lương, Nhà trưng bày Vĩ tuyến 17, Kỳ đài Hiền Lương, Tượng đài Khát vọng thống nhất, Nhà Liên hợp, Đồn Công an Hiền Lương. Danh sách địa điểm lọc được theo bờ Bắc và bờ Nam.
+- **Video giới thiệu** trước khi vào bảo tàng, có phụ đề tiếng Việt, Anh, Trung và bỏ qua được.
 - **Thuyết minh bằng giọng đọc**, có nhân vật hướng dẫn riêng cho từng địa điểm.
-- **Trợ lý AI** trả lời dựa trên kho tư liệu, kèm nguồn và ảnh liên quan.
+- **Trợ lý AI** trả lời dựa trên kho tư liệu, kèm nguồn và ảnh liên quan. Khi câu hỏi viết rõ bằng tiếng Việt, Anh hoặc Trung, trợ lý trả lời đúng ngôn ngữ đó; nếu không, trả lời theo ngôn ngữ giao diện.
 - **Tài khoản và vé mô phỏng:** đặt vé, thanh toán thử bằng mã QR, mỗi lượt tham quan mặc định 5 phút. Không thu tiền thật.
-- **Trang quản trị:** tài khoản, đơn vé, lượt đang tham quan, soát vé, nội dung, cấu hình và nhật ký.
+- **Trang quản trị:** tài khoản, đơn vé, lượt đang tham quan, soát vé bằng camera hoặc nhập mã, nội dung, cấu hình và nhật ký.
+- **Dùng được trên điện thoại** (màn hình từ 375 px) và cài được như ứng dụng (PWA).
 
 ## User story
 
@@ -37,7 +43,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | US-03 | Khách tham quan | nghe thuyết minh bằng giọng đọc | theo dõi nội dung mà không phải đọc hết chữ |
 | US-04 | Khách tham quan | đặt câu hỏi cho trợ lý bằng chữ hoặc giọng nói | được giải đáp ngay điều mình thắc mắc |
 | US-05 | Học sinh, người tìm hiểu lịch sử | xem nguồn của câu trả lời | kiểm tra lại và trích dẫn |
-| US-06 | Khách quốc tế | dùng giao diện tiếng Anh hoặc tiếng Trung | tham quan mà không cần biết tiếng Việt |
+| US-06 | Khách quốc tế | dùng giao diện và hỏi trợ lý bằng tiếng Anh hoặc tiếng Trung | tham quan mà không cần biết tiếng Việt |
 | US-07 | Khách có tài khoản | đặt vé và thanh toán thử bằng QR | có lượt vào tham quan |
 | US-08 | Khách có tài khoản | xem thời gian và số lượt còn lại | chủ động sắp xếp chuyến tham quan |
 | US-09 | Quản trị viên | quản lý tài khoản, đơn vé và soát vé | vận hành việc đón khách |
@@ -54,7 +60,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | FR-05 | Phát, tạm dừng, tua và tắt tiếng thuyết minh | US-03 |
 | FR-06 | Nhận câu hỏi bằng chữ, hoặc bằng micro nếu trình duyệt hỗ trợ; có câu hỏi gợi ý theo địa điểm | US-04 |
 | FR-07 | Tìm tư liệu liên quan trước khi trả lời, hiển thị nguồn, và từ chối khi không đủ căn cứ | US-04, US-05 |
-| FR-08 | Chuyển giao diện, nội dung và giọng đọc giữa tiếng Việt, Anh, Trung | US-06 |
+| FR-08 | Chuyển giao diện, nội dung và giọng đọc giữa tiếng Việt, Anh, Trung; trợ lý trả lời theo ngôn ngữ của câu hỏi khi đủ rõ | US-06 |
 | FR-09 | Đăng ký, đăng nhập, đăng xuất, đổi mật khẩu và sửa thông tin cá nhân | US-07 |
 | FR-10 | Đặt vé theo ngày, loại vé và số lượng; thanh toán mô phỏng bằng QR; hủy đơn | US-07 |
 | FR-11 | Chỉ cho vào tham quan khi có lượt hợp lệ; bắt đầu tính giờ khi vào, không phải khi thanh toán | US-07, US-08 |
@@ -70,32 +76,62 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | NFR-01 | Tin cậy nội dung | Câu trả lời lịch sử phải bám vào kho tư liệu và có nguồn để đối chiếu |
 | NFR-02 | Bảo mật | Mật khẩu lưu dạng băm (scrypt); phiên đăng nhập dùng cookie HttpOnly, SameSite; giới hạn số lần thử đăng nhập |
 | NFR-03 | Phân quyền | API quản trị kiểm tra quyền ở phía máy chủ; khóa API không đưa ra trình duyệt hay lên Git |
-| NFR-04 | Nhất quán dữ liệu | Mở nhiều tab hoặc tải lại trang không làm trừ vé hai lần hay gia hạn thời gian |
+| NFR-04 | Nhất quán dữ liệu | Mở nhiều tab hoặc tải lại trang không làm trừ vé hai lần hay gia hạn thời gian; máy chủ giữ đồng hồ lượt tham quan, trình duyệt gửi nhịp giữ lượt 15 giây/lần |
 | NFR-05 | Chịu lỗi | Khi mô hình AI lỗi, trả về đoạn tư liệu tìm được; khi giọng đọc chính lỗi, chuyển sang giọng dự phòng |
 | NFR-06 | Tương thích | Bố cục dùng được trên máy tính và điện thoại, không phải cuộn ngang |
 | NFR-07 | Dễ tiếp cận | Thao tác được bằng bàn phím, nút có nhãn cho trình đọc màn hình, tôn trọng thiết lập giảm chuyển động |
 | NFR-08 | Hiệu năng | Mục tiêu phản hồi ≤ 3 giây; câu trả lời hiển thị dần khi đang tạo; âm thanh và câu trả lời gần đây được lưu cache |
-| NFR-09 | Triển khai | Chạy được trực tiếp bằng `run.sh` hoặc bằng Docker Compose |
+| NFR-09 | Triển khai | Chạy được trực tiếp bằng `run.sh`, bằng Docker Compose, hoặc tự động lên VPS qua GitHub Actions |
 
 Mô tả chi tiết, quy tắc nghiệp vụ, số liệu đo hiệu năng (mục 11.4) và tiêu chí nghiệm thu nằm trong [DAC_TA_YEU_CAU.md](DAC_TA_YEU_CAU.md).
 
-## Công nghệ
+## Kiến trúc và công nghệ
 
 | Phần | Công nghệ |
 |---|---|
-| Giao diện | React, TypeScript, Vite |
+| Giao diện | React, TypeScript, Vite; PWA |
 | Máy chủ | Python, FastAPI |
 | Dữ liệu | SQLite (kho tư liệu), MongoDB (tài khoản, vé, lượt tham quan), chỉ mục vector numpy (tìm kiếm ngữ nghĩa) |
-| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; mô hình mặc định `openai/gpt-oss-120b` qua Groq |
-| Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng) |
+| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; mô hình mặc định `openai/gpt-oss-120b` qua Groq; đổi được sang Gemini hoặc Ollama |
+| Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng); dùng được Azure Speech hoặc ElevenLabs |
+| Triển khai | Docker Compose, nginx, Caddy (HTTPS tự động), GitHub Actions, GitHub Container Registry |
+
+Khi chạy trên máy:
 
 ```text
-Trình duyệt → frontend (React) → /mg/* → museum-guide/backend (FastAPI)
-                                           ├─ SQLite + chỉ mục vector (numpy): kho tư liệu
-                                           ├─ MongoDB: tài khoản, vé, lượt tham quan
-                                           ├─ Groq: sinh câu trả lời
-                                           └─ TinyVoca / Piper: giọng đọc
+Trình duyệt → frontend (Vite, cổng 5173) → /mg/* → museum-guide/backend (FastAPI, cổng 8077)
+                                                    ├─ SQLite + chỉ mục vector (numpy): kho tư liệu
+                                                    ├─ MongoDB: tài khoản, vé, lượt tham quan
+                                                    ├─ Groq (hoặc Gemini, Ollama): sinh câu trả lời
+                                                    └─ TinyVoca / Piper: giọng đọc
 ```
+
+Khi chạy production:
+
+```text
+Trình duyệt → Caddy (80/443, HTTPS) → web (nginx) → /mg/* → api (FastAPI:8077) → mongodb (8.0)
+```
+
+Ứng dụng tổ chức theo mô hình MVC: View là giao diện React, Controller là các router FastAPI, Model là các dịch vụ RAG, giọng đọc, vé cùng dữ liệu SQLite và MongoDB.
+
+![Kiến trúc ứng dụng theo MVC](docs/diagrams/mvc_architecture.png)
+
+## Sơ đồ thiết kế
+
+Toàn bộ sơ đồ nằm trong [docs/diagrams/](docs/diagrams/README.md). Mỗi sơ đồ có ảnh `.png` và file nguồn (`.drawio` hoặc `.mmd`) để mở bằng [draw.io](https://app.diagrams.net) và chỉnh sửa.
+
+![Sơ đồ tổng quan hệ thống](docs/diagrams/uml/H01_so_do_tong_quan.png)
+
+![Use case tổng quát](docs/diagrams/uml/H04_use_case_tong_quat.png)
+
+| Nhóm | Sơ đồ |
+|---|---|
+| Kiến trúc | [Tổng quan](docs/diagrams/uml/H01_so_do_tong_quan.png) · [Kiến trúc phân lớp](docs/diagrams/uml/H02_kien_truc_phan_lop.png) · [Triển khai](docs/diagrams/uml/H03_so_do_trien_khai.png) · [MVC](docs/diagrams/mvc_architecture.png) |
+| Use case | [Tổng quát](docs/diagrams/uml/H04_use_case_tong_quat.png) · [Khách tham quan](docs/diagrams/uml/H05_use_case_khach.png) · [Quản trị viên](docs/diagrams/uml/H06_use_case_quan_tri.png) |
+| Lớp và dữ liệu | [Lớp: tài khoản và vé](docs/diagrams/uml/H07a_bieu_do_lop_tai_khoan_ve.png) · [Lớp: nội dung và trợ lý](docs/diagrams/uml/H07b_bieu_do_lop_noi_dung_tro_ly.png) · [Cơ sở dữ liệu](docs/diagrams/uml/H08_co_so_du_lieu.png) · [Trạng thái đơn vé và lượt](docs/diagrams/uml/H09_bieu_do_trang_thai.png) |
+| Hoạt động | [Tham quan](docs/diagrams/uml/H10_hoat_dong_tham_quan.png) · [Hỏi đáp](docs/diagrams/uml/H11_hoat_dong_hoi_dap.png) · [Mua vé và soát vé](docs/diagrams/uml/H12_hoat_dong_mua_ve_soat_ve.png) |
+| Tuần tự | [Đăng nhập](docs/diagrams/uml/H13_tuan_tu_dang_nhap.png) · [Hỏi đáp](docs/diagrams/uml/H14_tuan_tu_hoi_dap.png) · [Mua vé](docs/diagrams/uml/H15_tuan_tu_mua_ve.png) · [Soát vé](docs/diagrams/uml/H16_tuan_tu_soat_ve.png) · [Thuyết minh](docs/diagrams/uml/H17_tuan_tu_thuyet_minh.png) |
+| Kiểm thử | [V-Model gắn với CI/CD](docs/diagrams/v_model_architecture.png) |
 
 ## Hướng dẫn chạy
 
@@ -127,6 +163,19 @@ Mở <http://localhost:5173>. Nhấn `Ctrl+C` để dừng.
 docker compose -f compose.mongodb.yml up -d
 ```
 
+Các lệnh của `run.sh` (xem đầy đủ bằng `./run.sh --help`):
+
+| Lệnh | Việc làm |
+|---|---|
+| `./run.sh setup-online [--reranker]` | Cài thư viện, tải model và dựng chỉ mục; `--reranker` tải thêm model xếp hạng lại (bge-reranker-v2-m3) |
+| `./run.sh run` | Chạy FastAPI và Vite theo cấu hình trong `.env` |
+| `./run.sh run-online` | Chạy và dùng model cloud đã cấu hình |
+| `./run.sh run-offline` | Chạy chỉ với model cục bộ |
+| `./run.sh build-index` | Cập nhật chỉ mục vector sau khi sửa kho tư liệu (dừng backend trước) |
+| `./run.sh precompute-audio [--languages vi en zh]` | Tạo sẵn file thuyết minh để lần nghe đầu không phải chờ |
+| `./run.sh check` | Kiểm tra model và tài nguyên cục bộ |
+| `./run.sh run-tests` | Chạy kiểm thử backend và frontend |
+
 ### Cách 2: Docker
 
 Cần Docker Compose. Lần build đầu tải khoảng 650 MB model.
@@ -155,8 +204,8 @@ docker compose exec api python -m app.account_admin admin@example.com --name "H�
 
 1. Đăng ký tài khoản tại `/register`.
 2. Vào `/tickets`, đặt vé cho hôm nay và thanh toán mô phỏng.
-3. Vào bảo tàng, chọn một địa điểm trên bản đồ, nghe thuyết minh và hỏi trợ lý.
-4. Đăng nhập tài khoản quản trị tại `/admin` để xem đơn vé và lượt tham quan.
+3. Vào bảo tàng, xem hoặc bỏ qua video giới thiệu, chọn một địa điểm trên bản đồ, nghe thuyết minh và hỏi trợ lý.
+4. Đăng nhập tài khoản quản trị tại `/admin` để xem đơn vé, lượt tham quan và soát vé.
 
 ### Lỗi thường gặp
 
@@ -166,30 +215,119 @@ docker compose exec api python -m app.account_admin admin@example.com --name "H�
 | "Chưa tìm thấy mongod" | Cài MongoDB, hoặc chạy MongoDB bằng Docker như trên |
 | Trợ lý chỉ trả về đoạn tư liệu | Kiểm tra `GROQ_API_KEY`, kết nối mạng và hạn mức Groq |
 | Giọng tiếng Việt không phải TinyVoca | Model TinyVoca cần tải riêng, xem [museum-guide/README.md](museum-guide/README.md); khi thiếu, hệ thống dùng Piper |
+| Không quét được QR hoặc không dùng được micro khi chạy trên tên miền thật | Trình duyệt chỉ cho dùng camera và micro qua HTTPS; dùng cấu hình production có Caddy |
+
+## Cấu hình
+
+Cấu hình nằm trong `museum-guide/backend/.env`, tạo từ `.env.example`; file mẫu đã có chú thích cho từng biến. Các biến hay dùng:
+
+| Biến | Giá trị trong file mẫu | Ý nghĩa |
+|---|---|---|
+| `GROQ_API_KEY` | trống | Khóa Groq cho trợ lý AI |
+| `LLM_PROVIDER` | `groq` | Nhà cung cấp mô hình: `groq`, `gemini` hoặc `ollama` |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Mô hình chính khi dùng Groq; `GROQ_FALLBACK_MODELS` là danh sách dự phòng |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | trống | Dùng khi `LLM_PROVIDER=gemini` |
+| `OFFLINE_MODE` | `false` | `true`: chỉ dùng model cục bộ (`./run.sh run-offline` tự đặt) |
+| `TTS_PROVIDER` | `tinyvoca` | Giọng đọc chính: `tinyvoca`, `azure` hoặc `elevenlabs`; Piper là giọng dự phòng |
+| `MONGODB_URI`, `MONGODB_DATABASE` | `mongodb://127.0.0.1:27017`, `museum_guide_operations` | Cơ sở dữ liệu tài khoản, vé, lượt tham quan |
+| `ADMIN_EMAILS` | trống | Email được làm quản trị (tối đa 2), cách nhau bằng dấu phẩy |
+| `REQUIRE_TICKET_ACCESS` | `true` | Bắt buộc có lượt tham quan hợp lệ mới dùng được các API tham quan như trợ lý và thuyết minh |
+| `AI_CPU_THREADS` | `2` | Số luồng CPU cho model cục bộ |
 
 ## Kiểm thử
+
+Kiểm thử tổ chức theo mô hình chữ V: 3 tầng tự động và 1 tầng nghiệm thu.
+
+| Tầng | Backend (`museum-guide/backend`) | Frontend (`frontend`) |
+|---|---|---|
+| 1. Unit | `pytest -m unit` | `npm run test:unit` |
+| 2. Integration (có MongoDB) | `pytest -m integration` | `npm run test:integration` |
+| 3. System (luồng đầu-cuối, độ trễ) | `pytest -m system` | — |
+| 4. Acceptance | Theo [checklist nghiệm thu](docs/testing/UAT_CHECKLIST.md) | |
+
+Chạy nhanh tất cả:
 
 ```bash
 ./run.sh run-tests               # test backend và frontend
 (cd frontend && npm run build)   # kiểm tra kiểu và build giao diện
 ```
 
+Tài liệu kiểm thử: [kế hoạch kiểm thử V-Model](docs/testing/V_MODEL_TEST_PLAN.md), [ma trận truy vết yêu cầu (RTM)](docs/testing/RTM.md), [checklist nghiệm thu (UAT)](docs/testing/UAT_CHECKLIST.md).
+
+![Kiểm thử V-Model gắn với CI/CD](docs/diagrams/v_model_architecture.png)
+
+## CI/CD và triển khai
+
+### GitHub Actions
+
+| Workflow | Khi nào chạy | Làm gì |
+|---|---|---|
+| [CI](.github/workflows/ci.yml) | Pull request vào `main`; CD gọi lại trước khi build | Build frontend; chạy test unit, integration (MongoDB 8.0) và system; kiểm tra file Docker Compose |
+| [CD](.github/workflows/cd.yml) | Push vào `main`, hoặc chạy tay | Chạy CI → build 2 image `api` và `web` rồi đẩy lên GHCR → nếu `ENABLE_VPS_DEPLOY=true` thì SSH vào VPS, kéo image mới, khởi động lại và kiểm tra `/mg/api/health` |
+
+Để bật deploy, vào *Settings → Secrets and variables → Actions* của repo và đặt:
+
+- Secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PORT` (mặc định 22).
+- Variables: `ENABLE_VPS_DEPLOY=true`.
+
+### Triển khai lên VPS
+
+Cấu hình production trong [compose.prod.yml](compose.prod.yml) gồm 4 dịch vụ: `mongodb`, `api`, `web` và `caddy`. Image được build sẵn trên GitHub Actions; VPS chỉ kéo về nên không phải tải model khi deploy. Dữ liệu nằm trong Docker volume nên được giữ nguyên qua các lần cập nhật.
+
+```bash
+# 1. Chuẩn bị VPS Ubuntu 24.04 (chạy một lần)
+sudo bash deploy/setup-vps.sh <ten_user_deploy>
+
+# 2. Trên VPS, trong /opt/thuyetminhbaotang: tạo cấu hình
+cp deploy/env.prod.example .env    # điền APP_DOMAIN, PUBLIC_ORIGINS, IMAGE_TAG, AI_CPU_THREADS
+#    và đặt museum-guide/backend/.env (GROQ_API_KEY, ...) như khi chạy trên máy
+
+# 3. Sao lưu MongoDB lúc 3:00 hằng ngày, giữ bản sao 14 ngày (thêm dòng này vào crontab)
+0 3 * * * /opt/thuyetminhbaotang/deploy/backup-mongo.sh >> /var/log/museum-backup.log 2>&1
+```
+
+Caddy tự cấp và gia hạn chứng chỉ HTTPS cho `APP_DOMAIN`. HTTPS là bắt buộc vì trình duyệt chặn camera quét QR và micro trên HTTP. Kế hoạch chi tiết, cấu hình VPS mục tiêu và các bước kiểm tra nằm trong [docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md](docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md).
+
 ## Cấu trúc thư mục
 
 ```text
-frontend/                        Giao diện web
+frontend/                        Giao diện web (React)
+  public/intro/                  Video giới thiệu và phụ đề vi/en/zh
 museum-guide/                    Máy chủ và kho tư liệu
   backend/                       FastAPI: trợ lý AI, giọng đọc, tài khoản, vé
   knowledge_base/                Nội dung đã biên soạn, nguồn, ảnh
   research_sources/              Tài liệu gốc
   data/                          Cơ sở dữ liệu tư liệu và ảnh
   docs/                          Báo cáo đánh giá
-  scripts/                       Nhập dữ liệu, đánh giá
-docs/                            Tài liệu và ảnh giao diện
+  scripts/                       Nhập dữ liệu, đánh giá, dựng video giới thiệu
+docs/                            Tài liệu dự án
+  images/                        Ảnh giao diện dùng trong README
+  diagrams/                      Sơ đồ MVC, V-Model
+    uml/                         Sơ đồ UML H01–H17 (.png và .drawio)
+  testing/                       Kế hoạch kiểm thử, RTM, checklist nghiệm thu
+deploy/                          Script chuẩn bị VPS, sao lưu, mẫu cấu hình production
+docker/                          Cấu hình nginx và Caddy
+.github/workflows/               CI và CD
+tai_lieu_bo_sung/                Tài liệu báo cáo tiến độ, danh mục nguồn
 tools/                           Công cụ đóng gói
 run.sh                           Cài đặt, chạy, kiểm thử
-compose.yml                      Chạy toàn bộ bằng Docker
+compose.yml                      Chạy toàn bộ bằng Docker trên máy
+compose.mongodb.yml              Chỉ chạy MongoDB bằng Docker
+compose.prod.yml                 Chạy production với Caddy
 ```
+
+## Tài liệu liên quan
+
+| Tài liệu | Nội dung |
+|---|---|
+| [DAC_TA_YEU_CAU.md](DAC_TA_YEU_CAU.md) | Đặc tả yêu cầu, quy tắc nghiệp vụ, tiêu chí nghiệm thu |
+| [museum-guide/README.md](museum-guide/README.md) | Cài đặt chi tiết máy chủ, giọng TinyVoca, nạp và duyệt tư liệu |
+| [docs/diagrams/README.md](docs/diagrams/README.md) | Danh sách sơ đồ và cách vẽ lại |
+| [docs/testing/](docs/testing/) | Kế hoạch kiểm thử, RTM, UAT |
+| [docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md](docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md) | Kế hoạch triển khai Docker production và CI/CD |
+| [docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md](docs/NOI_DUNG_TONG_QUAN_5_KHU_VUC.md) | Nội dung tổng quan các khu vực |
+| [docs/ANH_TU_LIEU.md](docs/ANH_TU_LIEU.md) | Danh mục ảnh tư liệu và nguồn |
+| [tai_lieu_bo_sung/03_DANH_MUC_LINK_TAI_LIEU.md](tai_lieu_bo_sung/03_DANH_MUC_LINK_TAI_LIEU.md) | Danh mục link tài liệu tham khảo |
 
 ## Giới hạn
 
