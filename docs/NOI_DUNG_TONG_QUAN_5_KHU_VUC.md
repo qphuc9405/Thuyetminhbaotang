@@ -192,7 +192,7 @@ Hồ sơ di tích Cục Di sản văn hóa (gian khánh tiết, bốn chủ đ�
 ### constraints
 - **Không** ghi Nhà trưng bày nằm ở bờ Bắc hay bờ Nam (các nguồn mâu thuẫn).
 - **Không** ghi con số "53 tài liệu, hiện vật" (đây không phải số kiểm kê hiện tại).
-- Claude Code phải kiểm tra từng câu trong `questions_by_topic` có đoạn tư liệu trả lời được bằng `/api/chat` hoặc bộ eval. Câu nào không trả lời được thì bỏ đi, đừng sửa nội dung để câu đó trả lời được.
+- Nhóm phát triển cần kiểm tra từng câu trong `questions_by_topic` có đoạn tư liệu trả lời được bằng `/api/chat` hoặc bộ eval. Câu nào không trả lời được thì bỏ đi, đừng sửa nội dung để câu đó trả lời được.
 
 ---
 

@@ -140,7 +140,7 @@ def ken_burns(src, p, move):
     bw, bh = src.width / z, src.height / z
     left = min(max(cx * src.width - bw / 2, 0), src.width - bw)
     top = min(max(cy * src.height - bh / 2, 0), src.height - bh)
-    return src.transform((W, H), Image.EXTENT, (left, top, left + bw, top + bh), Image.BILINEAR)
+    return src.transform((W, H), Image.EXTENT, (left, top, left + bw, top + bh), Image.BICUBIC)
 
 
 def gradient(direction, strength=.88, reach=.7):
@@ -182,7 +182,7 @@ def framed(img, width, radius=14):
     return canvas
 
 
-def backdrop(ref='public:bridge-3d.png', blur=18, dark=.62):
+def backdrop(ref='public:map/flycam.webp', blur=18, dark=.64):
     img = cover(load(ref), W, H).filter(ImageFilter.GaussianBlur(blur))
     img.alpha_composite(Image.new('RGBA', (W, H), INK + (int(255 * dark),)))
     img.alpha_composite(gradient('vignette', .8))
@@ -299,12 +299,22 @@ class Scene:
         self.tag(INTERFACE_TAG[self.lang])
 
     def setup_guide(self):
-        self.src = backdrop('public:museum-room.webp', blur=14, dark=.55)
+        self.src = backdrop('public:museum/nha-trung-bay-mat-tien.jpg', blur=14, dark=.60)
         self.overlays = []
         g = load(self.spec['image'])
-        g = g.resize((round(g.width * 620 / g.height), 620), Image.LANCZOS)
-        self.shot, self.shot_pos = g, (W - g.width + 40, H - g.height + 10)
-        y = self.lower_text(70, 190, 420, index=self.spec['index'], title_size=44)
+        if 'image2' in self.spec:
+            g1 = g.resize((round(g.width * 450 / g.height), 450), Image.LANCZOS)
+            g2 = load(self.spec['image2'])
+            g2 = g2.resize((round(g2.width * 450 / g2.height), 450), Image.LANCZOS)
+            canvas_w = 760
+            canvas = Image.new('RGBA', (canvas_w, 480), (0, 0, 0, 0))
+            canvas.alpha_composite(g2, (canvas_w - g2.width + 65, 30))
+            canvas.alpha_composite(g1, (-40, 30))
+            self.shot, self.shot_pos = canvas, (W - canvas_w + 10, H - 470)
+        else:
+            g = g.resize((round(g.width * 620 / g.height), 620), Image.LANCZOS)
+            self.shot, self.shot_pos = g, (W - g.width + 40, H - g.height + 10)
+        y = self.lower_text(70, 190, 400, index=self.spec['index'], title_size=44)
         x = 70
         for i, chip in enumerate(self.spec['chips']):
             font = self.f.latin_sans(17, 'Medium') if chip != '中文' else (self.f.sans(17) if self.lang == 'zh' else ImageFont.truetype(next((p for p in CJK_FONTS if Path(p).exists()), str(FILM / 'fonts/BeVietnamPro-Medium.ttf')), 17))
@@ -373,7 +383,26 @@ def synth_voice(text, lang, voice_dir, path):
     return np.interp(np.linspace(0, len(data) - 1, n), np.arange(len(data)), data)
 
 
-def build(lang, voice, temp, ffmpeg, preview=False):
+def load_bg_audio(path, total):
+    with wave.open(str(path)) as w:
+        ch = w.getnchannels()
+        raw = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768.0
+    if ch == 2:
+        data = raw.reshape(-1, 2)
+    else:
+        data = np.repeat(raw[:, None], 2, axis=1)
+    target = int(total * SR)
+    if len(data) < target:
+        pad = np.zeros((target - len(data), 2), np.float32)
+        data = np.vstack([data, pad])
+    else:
+        data = data[:target].copy()
+    fade = min(int(2.0 * SR), len(data))
+    data[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)[:, None]
+    return data
+
+
+def build(lang, voice, temp, ffmpeg, preview=False, bg_audio=None):
     fonts = Fonts(lang)
     voices = {}
     if voice:
@@ -391,9 +420,12 @@ def build(lang, voice, temp, ffmpeg, preview=False):
     total = t + 1.0
     scenes = [Scene(spec, lang, fonts) for spec in SCENES]
 
-    # Audio: score + narration with gentle ducking.
-    lift = (starts[6], starts[12])
-    music = compose(total, accents=(0.4, starts[6] - .3), lift=lift, outro=starts[12])
+    # Audio: existing background track (if provided) or synthesised score + optional narration.
+    if bg_audio and Path(bg_audio).exists():
+        music = load_bg_audio(bg_audio, total)
+    else:
+        lift = (starts[7], starts[-1])
+        music = compose(total, accents=(0.4, starts[7] - .3), lift=lift, outro=starts[-1])
     narration = np.zeros(len(music), np.float32)
     for i, v in voices.items():
         at = int((starts[i] + .5) * SR)
@@ -402,7 +434,7 @@ def build(lang, voice, temp, ffmpeg, preview=False):
         env = np.convolve(np.abs(narration) > .01, np.ones(int(.4 * SR)) / int(.4 * SR), 'same')
         duck = 1 - .55 * np.clip(env * 3, 0, 1)
         music = music * duck[:, None]
-    mix = np.clip(music * (.55 if voices else .9) + narration[:, None], -1, 1)
+    mix = np.clip(music * (.55 if voices else 1.0 if bg_audio else .9) + narration[:, None], -1, 1)
     wav_path = temp / f'mix-{lang}.wav'
     with wave.open(str(wav_path), 'wb') as w:
         w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
@@ -410,8 +442,8 @@ def build(lang, voice, temp, ffmpeg, preview=False):
 
     out = OUT / f'welcome-{lang}.mp4' if not preview else temp / f'preview-{lang}.mp4'
     cmd = [ffmpeg, '-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
-           '-r', str(FPS), '-i', '-', '-i', str(wav_path), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow',
-           '-crf', '27', '-tune', 'film', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(out)]
+           '-r', str(FPS), '-i', '-', '-i', str(wav_path), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'fast',
+           '-crf', '24', '-tune', 'film', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(out)]
     enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     frames = int(total * FPS)
     for k in range(frames):
@@ -422,7 +454,7 @@ def build(lang, voice, temp, ffmpeg, preview=False):
         if i + 1 < len(SCENES) and now > boundary - XFADE / 2:
             nxt = scenes[i + 1].render(now - starts[i + 1], durations[i + 1])
             frame = Image.blend(frame, nxt, ease((now - (boundary - XFADE / 2)) / XFADE))
-        fade = min(1, now / .8, (total - now) / 1.2)
+        fade = min(1, (total - now) / 1.2)
         rgb = frame.convert('RGB')
         if fade < 1:
             rgb = Image.blend(Image.new('RGB', (W, H)), rgb, max(fade, 0))
@@ -445,12 +477,14 @@ def main():
     ap.add_argument('--lang', choices=list(MODELS), action='append')
     ap.add_argument('--voice-dir', type=Path, default=VOICE_DIR)
     ap.add_argument('--no-voice', action='store_true', help='music and captions only')
+    ap.add_argument('--bg-audio', type=Path, default=FILM / 'bg-music.wav', help='optional stereo 44.1kHz wav background music')
     ap.add_argument('--preview', action='store_true', help='write to a temp folder and print the path')
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     ffmpeg = ffmpeg_exe()
     langs = args.lang or list(MODELS)
     results = {}
+    bg_audio = args.bg_audio if args.bg_audio and args.bg_audio.exists() else None
     with tempfile.TemporaryDirectory(prefix='museum-intro-') as temp:
         temp = Path(temp)
         for lang in langs:
@@ -459,7 +493,7 @@ def main():
                 voice = args.voice_dir
             elif not args.no_voice:
                 print(f'[{lang}] Piper model not found in {args.voice_dir}; building with music and captions only')
-            results[lang] = build(lang, voice, temp, ffmpeg, args.preview)
+            results[lang] = build(lang, voice, temp, ffmpeg, args.preview, bg_audio=bg_audio)
             if args.preview:
                 keep = Path(tempfile.gettempdir()) / results[lang]['file']
                 shutil.copy(temp / results[lang]['file'], keep)

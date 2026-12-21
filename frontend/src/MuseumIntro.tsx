@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Film, Play, SkipForward, Ticket } from 'lucide-react';
 import { LANGS, LangContext, tr, type Lang } from './i18n';
 import { zones, tourOrder } from './data';
 import { ZONE_TEXT } from './i18n';
 import type { Access } from './workspace';
+import IntroVideoPlayer from './IntroVideoPlayer';
 
 const words = {
-  vi: { back: 'Vé của tôi', hello: 'Xin chào', welcome: 'Chào mừng đến với', title: 'Vĩ tuyến 17', subtitle: 'Nơi ký ức gặp hôm nay.', body: 'Mời bạn bước vào không gian di sản số đôi bờ Hiền Lương – Bến Hải. Mỗi điểm dừng là một câu chuyện; mỗi tư liệu là một lời nhắc nhớ.', video: 'Xem video giới thiệu', enter: 'Bắt đầu hành trình', skip: 'Bỏ qua intro', label: 'Lộ trình gợi ý', sound: 'Video bắt đầu không tiếng. Bạn có thể bật tiếng trong trình phát.', fail: 'Chưa phát được video. Bạn vẫn có thể bắt đầu tham quan.', ready: 'Hành trình mới · Tiến độ bắt đầu từ 0/5' },
-  en: { back: 'My tickets', hello: 'Hello', welcome: 'Welcome to the', title: '17th Parallel', subtitle: 'Where memory meets today.', body: 'Step into the digital heritage of Hien Luong and Ben Hai. Every stop has a story; every document carries a memory.', video: 'Watch the introduction', enter: 'Begin your journey', skip: 'Skip introduction', label: 'Suggested route', sound: 'The film starts muted. You can enable sound in the player.', fail: 'The film is unavailable. You can still begin your visit.', ready: 'A new journey · Progress begins at 0/5' },
-  zh: { back: '我的门票', hello: '您好', welcome: '欢迎来到', title: '十七度线', subtitle: '让记忆与今天相遇。', body: '走进贤良桥与边海河的数字遗产空间。每一站都有故事，每一份文献都承载着记忆。', video: '观看介绍视频', enter: '开始参观', skip: '跳过介绍', label: '推荐参观路线', sound: '视频默认静音，可在播放器中开启声音。', fail: '暂时无法播放视频，您仍可开始参观。', ready: '新的旅程 · 参观进度从0/5开始' },
+  vi: { back: 'Vé của tôi', hello: 'Xin chào', welcome: 'Chào mừng đến với', title: 'Vĩ tuyến 17', subtitle: 'Nơi ký ức gặp hôm nay.', body: 'Mời bạn bước vào không gian di sản số đôi bờ Hiền Lương – Bến Hải. Mỗi điểm dừng là một câu chuyện; mỗi tư liệu là một lời nhắc nhớ.', video: 'Xem video giới thiệu', enter: 'Bắt đầu hành trình', skip: 'Bỏ qua intro', label: 'Lộ trình gợi ý', sound: 'Video bắt đầu không tiếng. Bạn có thể bật tiếng, phụ đề hoặc tốc độ phát trong trình phát.', fail: 'Chưa phát được video. Bạn vẫn có thể bắt đầu tham quan.', ready: `Hành trình mới · Tiến độ bắt đầu từ 0/${tourOrder.length}` },
+  en: { back: 'My tickets', hello: 'Hello', welcome: 'Welcome to the', title: '17th Parallel', subtitle: 'Where memory meets today.', body: 'Step into the digital heritage of Hien Luong and Ben Hai. Every stop has a story; every document carries a memory.', video: 'Watch the introduction', enter: 'Begin your journey', skip: 'Skip introduction', label: 'Suggested route', sound: 'The film starts muted. Use the player controls for sound, captions, or playback speed.', fail: 'The film is unavailable. You can still begin your visit.', ready: `A new journey · Progress begins at 0/${tourOrder.length}` },
+  zh: { back: '我的门票', hello: '您好', welcome: '欢迎来到', title: '十七度线', subtitle: '让记忆与今天相遇。', body: '走进贤良桥与边海河的数字遗产空间。每一站都有故事，每一份文献都承载着记忆。', video: '观看介绍视频', enter: '开始参观', skip: '跳过介绍', label: '推荐参观路线', sound: '视频默认静音，可在播放器中开启声音、字幕或调整播放速度。', fail: '暂时无法播放视频，您仍可开始参观。', ready: `新的旅程 · 参观进度从0/${tourOrder.length}开始` },
 };
 function initialLang(): Lang {
   try { const v = localStorage.getItem('tm-lang'); if (v === 'vi' || v === 'en' || v === 'zh') return v; } catch { /* optional preferences */ }
@@ -18,12 +19,10 @@ function initialLang(): Lang {
 export default function MuseumIntro({ access, onEnter, replay = false }: { access: Access; onEnter: () => void; replay?: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [playing, setPlaying] = useState(false), [failed, setFailed] = useState(false);
-  const video = useRef<HTMLVideoElement>(null);
   const copy = words[lang];
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang; }, [lang]);
   const name = access.account?.display_name?.trim() || access.account?.email.split('@')[0] || '';
   const enter = () => { try { localStorage.setItem('tm-lang', lang); } catch { /* optional preferences */ } onEnter(); };
-  useEffect(() => { const element = video.current; return () => element?.pause(); }, [playing, lang]);
   return <LangContext.Provider value={lang}><main className={`museum-intro ${playing ? 'is-playing' : ''}`}>
     <header className="topbar intro-topbar"><a className="topbar-logo" href="/tickets">{tr(lang, 'brand').split(' · ')[0]}<span> · {tr(lang, 'brand').split(' · ')[1]}</span></a>
       <div className="intro-languages" role="group" aria-label={tr(lang, 'language')}>{LANGS.map(l => <button type="button" key={l.id} aria-pressed={lang === l.id} onClick={() => { setLang(l.id); try { localStorage.setItem('tm-lang', l.id); } catch { /* optional */ } }}>{l.short}</button>)}</div>
@@ -36,7 +35,7 @@ export default function MuseumIntro({ access, onEnter, replay = false }: { acces
         <nav className="intro-route" aria-label={copy.label}><p>{copy.label}</p><ol>{tourOrder.map((id, i) => <li key={id}><span>{String(i + 1).padStart(2, '0')}</span><img src={zones.find(z => z.id === id)?.image} alt="" /><strong>{ZONE_TEXT[id].title[lang]}</strong></li>)}</ol></nav>
       </div>
     </section> : <section className="intro-cinema"><div className="intro-cinema-heading"><span><Film size={18} />{copy.video}</span></div>
-      <div className="intro-screen"><video key={lang} ref={video} src={`/intro/welcome-${lang}.mp4`} poster="/museum-room.webp" autoPlay muted controls playsInline preload="auto" onEnded={enter} onError={() => setFailed(true)} aria-label={copy.video}><track default kind="captions" src={`/intro/welcome-${lang}.vtt`} srcLang={lang} label={LANGS.find(l => l.id === lang)?.label} /></video></div>
+      <div className="intro-screen"><IntroVideoPlayer lang={lang} title={copy.video} onEnded={enter} onError={() => setFailed(true)} /></div>
       <div className="intro-cinema-footer"><p>{failed ? copy.fail : copy.sound}</p><button className="primary" onClick={enter}>{copy.enter}<ArrowRight size={18} /></button></div>
     </section>}
   </main></LangContext.Provider>;

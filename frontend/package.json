@@ -7,7 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run src/__tests__/design.test.ts src/__tests__/mg.test.ts src/__tests__/pwa.test.ts src/__tests__/speechText.test.ts src/__tests__/camera.test.tsx src/__tests__/entry.test.tsx src/__tests__/intro.test.tsx src/__tests__/portal.test.tsx src/__tests__/workspace.test.tsx src/__tests__/zone-layout.test.tsx",
+    "test:integration": "vitest run src/__tests__/app.test.tsx"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",

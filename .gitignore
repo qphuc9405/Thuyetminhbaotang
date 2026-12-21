@@ -35,13 +35,8 @@ zz-preview-harness*
 # Toàn văn sách/tài liệu gốc: giữ trên máy hoặc ổ chung của nhóm, không đăng công khai.
 museum-guide/research_sources/**/originals/*.pdf
 
-# ---------------------------------------------------------------- Cấu hình Claude Code cục bộ
-# (agents, settings, CLAUDE.md) — không đẩy lên Git
+# ---------------------------------------------------------------- Local tooling & workspace files
 .claude/
 CLAUDE.md
-
-# graphify (đồ thị tri thức, chỉ dùng trên máy)
 graphify-out/
-
-# Prompt nội bộ làm việc với agent — không đẩy lên Git
 tai_lieu_bo_sung/01_yeu_cau_va_prompt/

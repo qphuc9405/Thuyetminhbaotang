@@ -1,4 +1,4 @@
-name: CI
+name: CI (V-Model Pipeline)
 
 on:
   pull_request:
@@ -10,8 +10,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  frontend:
-    name: Frontend (build & test)
+  # ============================================================================
+  # Tầng 1 (V-Model): Unit Testing — Kiểm thử đơn vị cô lập, chạy nhanh
+  # ============================================================================
+  unit-frontend:
+    name: "1. Unit Testing · Frontend"
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,11 +36,62 @@ jobs:
       - name: Type-check and build
         run: npm run build
 
-      - name: Run Vitest
-        run: npm test
+      - name: Run Frontend Unit Tests
+        run: npm run test:unit
 
-  backend:
-    name: Backend (pytest & MongoDB)
+  unit-backend:
+    name: "1. Unit Testing · Backend"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: museum-guide/backend/requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r museum-guide/backend/requirements.txt
+
+      - name: Run Backend Unit Tests
+        working-directory: museum-guide/backend
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: pytest -m unit
+
+  # ============================================================================
+  # Tầng 2 (V-Model): Integration Testing — Kiểm thử tích hợp API, RAG & MongoDB
+  # ============================================================================
+  integration-frontend:
+    name: "2. Integration Testing · Frontend SPA"
+    needs: [unit-frontend]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Frontend Integration Tests
+        run: npm run test:integration
+
+  integration-backend:
+    name: "2. Integration Testing · Backend & MongoDB"
+    needs: [unit-backend]
     runs-on: ubuntu-latest
     services:
       mongodb:
@@ -63,22 +117,54 @@ jobs:
       - name: Install dependencies
         run: pip install -r museum-guide/backend/requirements.txt
 
-      - name: Run pytest (including MongoDB operations)
+      - name: Run Backend Integration Tests (including MongoDB 8.0)
         working-directory: museum-guide/backend
         env:
           RUN_MONGO_TESTS: "1"
           MONGODB_URI: mongodb://127.0.0.1:27017
           HF_HUB_DISABLE_TELEMETRY: "1"
-        run: pytest
+        run: pytest -m integration
 
-  compose-check:
-    name: Validate Docker Compose
+  # ============================================================================
+  # Tầng 3 (V-Model): System Testing — Luồng nghiệp vụ đầu-cuối & cấu hình Docker
+  # ============================================================================
+  system-tests:
+    name: "3. System Testing · End-to-End Flows & Compose"
+    needs: [integration-frontend, integration-backend]
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'quit(db.adminCommand(\"ping\").ok ? 0 : 1)'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate compose.yml and compose.prod.yml
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: museum-guide/backend/requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r museum-guide/backend/requirements.txt
+
+      - name: Run System Flow & Latency Tests
+        working-directory: museum-guide/backend
+        env:
+          RUN_MONGO_TESTS: "1"
+          MONGODB_URI: mongodb://127.0.0.1:27017
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: pytest -m system
+
+      - name: Validate Docker Compose (dev & production)
         run: |
           docker compose -f compose.yml config --quiet
           docker compose -f compose.prod.yml config --quiet

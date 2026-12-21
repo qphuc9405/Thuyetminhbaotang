@@ -7,7 +7,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("/home/phuc/cnpm/Thuyetminhbaotang/museum-guide")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.database import repository as R  # noqa: E402
 from app.database.database import get_engine, session_scope  # noqa: E402

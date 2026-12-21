@@ -85,8 +85,8 @@ Mục tiêu: Hoàn thiện toàn bộ file cấu hình Docker production, HTTPS,
 
 Mục tiêu: Đảm bảo toàn bộ pipeline CI và build/push GHCR hoạt động trơn tru trước khi thuê VPS.
 
-- [ ] Commit và push bộ file của Giai đoạn 1 lên GitHub.
-- [ ] Kiểm tra tab **Actions**:
+- [x] Commit và push bộ file của Giai đoạn 1 lên GitHub.
+- [x] Kiểm tra tab **Actions**:
   - Workflow `ci.yml` chạy xanh cả `frontend`, `backend` (kèm MongoDB) và `compose-check`.
   - Workflow `cd.yml` build và push thành công 2 image `thuyetminhbaotang-web` và `thuyetminhbaotang-api` lên **GitHub Packages (GHCR)**.
   - Job `deploy` trong `cd.yml` ở trạng thái **skipped** (do chưa bật `ENABLE_VPS_DEPLOY`).

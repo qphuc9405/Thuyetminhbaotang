@@ -1,0 +1,36 @@
+flowchart TB
+    subgraph VER["NHÁNH TRÁI · VERIFICATION (Đặc tả & Thiết kế)"]
+        direction TB
+        L1["1. Requirement Gathering<br/>DAC_TA_YEU_CAU.md<br/>US-01..10 · FR-01..15 · NFR-01..09"]
+        L2["2. System Analysis<br/>Kiến trúc tổng quan · 5 khu di tích<br/>Luồng nghiệp vụ 6.1–6.3"]
+        L3["3. Software Design<br/>CSDL (SQLite + MongoDB 8.0)<br/>API /mg/api/* · RAG & TTS Pipeline"]
+        L4["4. Module Design<br/>React Components (frontend/src)<br/>FastAPI Services (backend/app)"]
+        L1 --> L2 --> L3 --> L4
+    end
+
+    subgraph CODE["ĐÁY CHỮ V · CODING"]
+        C["Triển khai mã nguồn<br/>Frontend (React/TS/Vite) · Backend (FastAPI/Python)<br/>Docker & GitHub Actions CI/CD"]
+    end
+
+    subgraph VAL["NHÁNH PHẢI · VALIDATION (Kiểm thử phân tầng)"]
+        direction TB
+        R4["4. Acceptance Testing (UAT)<br/>AC-01..AC-13 · UAT_CHECKLIST.md<br/>Eval Chatbot (tests/evaluation/) · VPS HTTPS"]
+        R3["3. System Testing<br/>pytest -m system (luồng đầu-cuối & NFR-08)<br/>Validate compose.yml & compose.prod.yml"]
+        R2["2. Integration Testing<br/>pytest -m integration (API + RAG + MongoDB 8.0)<br/>npm run test:integration (SPA app.test.tsx)"]
+        R1["1. Unit Testing<br/>pytest -m unit (16 file backend cô lập)<br/>npm run test:unit (10 file Vitest + build)"]
+        R1 --> R2 --> R3 --> R4
+    end
+
+    L4 --> C --> R1
+
+    L1 <-->|"RTM.md · Nghiệm thu yêu cầu"| R4
+    L2 <-->|"Kiểm chứng kiến trúc & luồng"| R3
+    L3 <-->|"Kiểm chứng hợp đồng API & DB"| R2
+    L4 <-->|"Kiểm chứng logic từng module"| R1
+
+    subgraph CICD["LUỒNG TỰ ĐỘNG HÓA CI/CD (GitHub Actions)"]
+        direction LR
+        G1["1. Unit Gate<br/>unit-frontend & unit-backend"] --> G2["2. Integration Gate<br/>integration-frontend & backend+MongoDB"] --> G3["3. System Gate<br/>system-tests & compose-check"] --> G4["4. CD & UAT<br/>Build GHCR → Deploy VPS → UAT"]
+    end
+
+    R3 -.-> G3

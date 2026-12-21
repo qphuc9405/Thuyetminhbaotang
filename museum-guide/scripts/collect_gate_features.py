@@ -4,7 +4,7 @@ from pathlib import Path
 from shutil import copytree
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-ROOT = Path("/home/phuc/cnpm/Thuyetminhbaotang/museum-guide")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from fastapi.testclient import TestClient
 from sqlalchemy.engine import make_url

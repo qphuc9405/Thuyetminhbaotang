@@ -1,27 +1,207 @@
 {
-  "duration_seconds": 85.7,
   "fps": 25,
   "resolution": [
-    1920,
-    1080
+    1280,
+    720
   ],
-  "scenes": [
-    "title: bridge-3d.png",
-    "geneva: museum/topic-1-geneva.webp",
-    "bridge: bridge-3d.png",
-    "flag: flag-3d.png",
-    "monument: monument-3d.png",
-    "museum hall: museum-room.webp",
-    "today: map/flycam.webp (blurred)",
-    "features 01-05: app screenshots (home, zone, chat, guide, tickets)",
-    "closing: map/flycam.webp"
-  ],
-  "audio": "Background music only (no narration), taken from the team's 2-minute Vietnamese cut (18/12/2026), trimmed with fade-out.",
-  "captions": {
-    "vi": "welcome-vi.vtt",
-    "en": "welcome-en.vtt",
-    "zh": "welcome-zh.vtt"
+  "films": {
+    "vi": {
+      "duration_seconds": 85.7,
+      "narrated": false,
+      "file": "welcome-vi.mp4",
+      "scene_starts": [
+        0.0,
+        5.5,
+        12.0,
+        18.5,
+        25.0,
+        31.0,
+        37.0,
+        43.0,
+        47.2,
+        53.7,
+        60.2,
+        66.7,
+        72.7,
+        78.7
+      ]
+    },
+    "en": {
+      "duration_seconds": 85.7,
+      "narrated": false,
+      "file": "welcome-en.mp4",
+      "scene_starts": [
+        0.0,
+        5.5,
+        12.0,
+        18.5,
+        25.0,
+        31.0,
+        37.0,
+        43.0,
+        47.2,
+        53.7,
+        60.2,
+        66.7,
+        72.7,
+        78.7
+      ]
+    },
+    "zh": {
+      "duration_seconds": 85.7,
+      "narrated": false,
+      "file": "welcome-zh.mp4",
+      "scene_starts": [
+        0.0,
+        5.5,
+        12.0,
+        18.5,
+        25.0,
+        31.0,
+        37.0,
+        43.0,
+        47.2,
+        53.7,
+        60.2,
+        66.7,
+        72.7,
+        78.7
+      ]
+    }
   },
-  "notes": "Rebuilt 18/12/2026 from the team's cut: no black opening, no empty frames, stats no longer overlap, titles fit on one line, feature section uses the current flycam UI. Ticket screen is Vietnamese in every language because that page is Vietnamese-only.",
-  "description": "Edited introduction using digital illustrations, an aerial photo and app screenshots; not archival film."
+  "scenes": [
+    {
+      "kind": "title",
+      "image": "public:map/flycam.webp",
+      "say": {
+        "vi": "Có một dòng sông từng chia đôi đất nước. Đó là sông Bến Hải, nơi vĩ tuyến mười bảy đi qua.",
+        "en": "There is a river that once divided a country in two. The Ben Hai River, where the seventeenth parallel runs.",
+        "zh": "有一条河曾把国家一分为二。那就是边海河，十七度线从这里经过。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:museum/topic-1-geneva.webp",
+      "say": {
+        "vi": "Năm 1954, Hiệp định Genève lấy sông Bến Hải làm giới tuyến quân sự tạm thời. Hai bờ chỉ cách nhau khoảng một trăm mét, nhưng phải hai mươi mốt năm sau, Nam Bắc mới sum họp một nhà.",
+        "en": "In 1954 the Geneva Agreement made the Ben Hai River a provisional military line. The banks were only about a hundred metres apart, yet it took twenty-one years for North and South to be reunited.",
+        "zh": "1954年，日内瓦协定以边海河为临时军事分界线。两岸仅相距约一百米，南北却要等到二十一年后才得以团聚。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:archive/cau-hien-luong-mat-cau-cong-bac.jpg",
+      "say": {
+        "vi": "Cầu Hiền Lương dài một trăm bảy mươi tám mét bị chia đôi ở chính giữa. Từ năm 1959, mỗi nửa cầu mang một màu sơn riêng.",
+        "en": "Hien Luong Bridge, one hundred and seventy-eight metres long, was split down the middle. From 1959, each half had its own colour.",
+        "zh": "全长一百七十八米的贤良桥从正中被一分为二。从1959年起，两半桥各有自己的颜色。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:archive/ky-dai-troi-xanh.jpg",
+      "say": {
+        "vi": "Bên bờ Bắc, cuộc chọi cờ kéo dài nhiều năm. Năm 1962, lá cờ rộng một trăm ba mươi tư mét vuông tung bay trên cột cao ba mươi tám mét sáu.",
+        "en": "On the north bank, a flag contest lasted for years. In 1962 a flag of one hundred and thirty-four square metres flew from a mast thirty-eight point six metres tall.",
+        "zh": "在北岸，斗旗持续多年。1962年，一面一百三十四平方米的国旗在三十八点六米高的旗杆上飘扬。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:donbienphong/don-ben-cong-dau-cau.jpg",
+      "say": {
+        "vi": "Ngay đầu cầu bờ Bắc là Đồn Công an Hiền Lương, nơi các chiến sĩ giới tuyến giao ban ngày chẵn ngày lẻ và giữ vững lá cờ tổ quốc.",
+        "en": "At the northern bridgehead stands the Hien Luong Border Post, where officers met across the line and guarded the flag.",
+        "zh": "北岸桥头是贤良边防哨所，边防战士在此值守并守护着桥头国旗。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:monument/tuong-dai-chieu-ta.jpg",
+      "say": {
+        "vi": "Bên bờ Nam, tượng đài Khát vọng thống nhất khắc họa người mẹ và con hướng về phía Bắc, chờ ngày đoàn tụ.",
+        "en": "On the south bank, the Reunification Monument shows a mother and child facing north, waiting for the day of reunion.",
+        "zh": "在南岸，渴望统一纪念碑塑造了面向北方、等待团圆的母亲和孩子。"
+      }
+    },
+    {
+      "kind": "photo",
+      "image": "public:museum/nha-trung-bay-mat-tien.jpg",
+      "say": {
+        "vi": "Nhà trưng bày Vĩ tuyến mười bảy lưu giữ những câu chuyện ấy qua ảnh, tài liệu và hiện vật.",
+        "en": "The 17th Parallel Exhibition Hall keeps these stories alive through photographs, documents and artefacts.",
+        "zh": "十七度线展厅通过照片、文献和文物保存着这些故事。"
+      }
+    },
+    {
+      "kind": "card",
+      "image": "public:map/flycam.webp",
+      "say": {
+        "vi": "Hôm nay, những ký ức ấy được kể lại theo một cách mới.",
+        "en": "Today, these memories are told in a new way.",
+        "zh": "今天，这些记忆以新的方式被讲述。"
+      }
+    },
+    {
+      "kind": "screen",
+      "image": "screen:map.jpg",
+      "say": {
+        "vi": "Bản đồ số trên ảnh flycam đưa bạn qua sáu điểm tham quan theo lộ trình gợi ý.",
+        "en": "The aerial digital map guides you through six stops along a suggested route.",
+        "zh": "航拍数字地图沿推荐路线带您走过六个参观点。"
+      }
+    },
+    {
+      "kind": "screen",
+      "image": "screen:artifact.jpg",
+      "say": {
+        "vi": "Nhà trưng bày số gồm bốn gian trưng bày với hai mươi bảy mục hiện vật, mỗi tư liệu đều có nguồn rõ ràng.",
+        "en": "The digital exhibition presents four galleries and twenty-seven exhibits, each linked to its source.",
+        "zh": "数字展厅设有四个展厅和二十七项展品，每件文物都有明确出处。"
+      }
+    },
+    {
+      "kind": "screen",
+      "image": "screen:assistant.jpg",
+      "say": {
+        "vi": "Trợ lý ảo trả lời câu hỏi của bạn từ kho tư liệu lịch sử đã kiểm chứng, và luôn dẫn nguồn.",
+        "en": "The virtual guide answers your questions from verified historical sources, and always cites them.",
+        "zh": "虚拟导游根据经过核实的史料回答您的问题，并始终注明出处。"
+      }
+    },
+    {
+      "kind": "guide",
+      "image": "public:soldier-guide-speaking.png",
+      "say": {
+        "vi": "Mỗi bài thuyết minh đều có thể nghe bằng giọng nói nam và nữ, với tiếng Việt, tiếng Anh và tiếng Trung.",
+        "en": "Every narration can be heard aloud with male and female voices, in Vietnamese, English and Chinese.",
+        "zh": "每一段讲解都可以用男女声收听，提供越南语、英语和中文。"
+      }
+    },
+    {
+      "kind": "screen",
+      "image": "screen:ticket.png",
+      "say": {
+        "vi": "Bạn có thể đặt vé, thanh toán demo và check-in nhanh bằng mã QR.",
+        "en": "You can book a ticket, make a demo payment and check in quickly with a QR code.",
+        "zh": "您可以预订门票、进行演示支付，并用二维码快速签到。"
+      }
+    },
+    {
+      "kind": "title",
+      "image": "public:map/flycam.webp",
+      "say": {
+        "vi": "Vĩ tuyến mười bảy, nơi ký ức gặp hôm nay. Mời bạn bắt đầu hành trình.",
+        "en": "The seventeenth parallel, where memory meets today. Begin your journey.",
+        "zh": "十七度线，让记忆与今天相遇。请开始您的旅程。"
+      }
+    }
+  ],
+  "audio_models": {
+    "vi": "vi_VN-vais1000-medium",
+    "en": "en_US-lessac-medium",
+    "zh": "zh_CN-huayan-medium"
+  },
+  "music": "Original score synthesised by intro_film/music.py (no third-party audio).",
+  "description": "Edited introduction using project illustrations and app screenshots; not archival film."
 }

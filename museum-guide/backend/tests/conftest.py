@@ -99,3 +99,41 @@ def index_and_chunks():
     with session_scope() as db:
         ch = R.load_chunks(db)
     return RetrievalIndex(ch), ch
+
+
+# Phân tầng kiểm thử theo V-Model (tự động gắn marker nếu test chưa gắn tay).
+_VMODEL_SYSTEM_FILES = {
+    "test_journeys.py",
+    "test_local_latency.py",
+    "test_timed_visits.py",
+    "test_visitor_operations.py",
+}
+
+_VMODEL_INTEGRATION_FILES = {
+    "test_admin_roles.py",
+    "test_agent_rag.py",
+    "test_api.py",
+    "test_chat_feedback.py",
+    "test_chat_stream.py",
+    "test_knowledge_import.py",
+    "test_mongo_operations.py",
+    "test_precompute_audio.py",
+    "test_rag_pipeline.py",
+    "test_retrieval_and_data.py",
+    "test_supplement.py",
+}
+
+
+def pytest_collection_modifyitems(items):
+    """Tự động phân loại test vào 3 tầng V-Model: unit, integration, system."""
+    tier_names = ("unit", "integration", "system")
+    for item in items:
+        if any(item.get_closest_marker(name) is not None for name in tier_names):
+            continue
+        filename = Path(str(item.fspath)).name
+        if filename in _VMODEL_SYSTEM_FILES:
+            item.add_marker(pytest.mark.system)
+        elif filename in _VMODEL_INTEGRATION_FILES:
+            item.add_marker(pytest.mark.integration)
+        else:
+            item.add_marker(pytest.mark.unit)

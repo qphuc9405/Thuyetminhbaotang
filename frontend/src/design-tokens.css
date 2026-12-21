@@ -106,6 +106,21 @@
   --backdrop: #2e231680;
   --focus-ring: var(--ink);
 
+  /* trình phát video intro (tham khảo bố cục YouTube) */
+  --yt-bg: #0f0f0f;
+  --yt-scrim: linear-gradient(180deg, #00000000 0%, #00000038 35%, #000000d9 100%);
+  --yt-ink: #ffffff;
+  --yt-ink-muted: #ffffffb8;
+  --yt-hover: #ffffff1f;
+  --yt-accent: #ff0033;
+  --yt-track: #ffffff3d;
+  --yt-buffered: #ffffff6e;
+  --yt-caption-bg: #080808cc;
+  --yt-menu-bg: #1c1c1cf0;
+  --yt-menu-line: #ffffff1f;
+  --yt-bezel-bg: #0000008c;
+  --yt-tooltip-bg: #141414e6;
+
   --radius-xl: 12px;
   --radius-lg: 10px;
   --radius-md: 8px;
