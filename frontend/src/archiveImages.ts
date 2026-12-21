@@ -196,6 +196,7 @@ export function heroImage(itemKey: string, own: MgImage[]): MgImage | undefined 
 /** Ảnh cục bộ của Tượng đài, Nhà Liên hợp: hình dựng máy không hiện; ảnh có dấu chìm chỉ làm ảnh đầu trang khi không còn ảnh nào khác, và phải ghi rõ. */
 export const placePhotos: Record<string, { illustration?: boolean; watermark?: boolean; webp?: string; position?: string; note?: L3 }> = {
   '/monument-3d.png': { illustration: true },
+  '/monument-3d.webp': { illustration: true },
   '/monument-reference.png': { webp: '/monument-reference.webp', position: '50% 48%' },
   '/union-reference.png': { watermark: true, webp: '/union-reference.webp', position: '50% 44%',
     note: { vi: 'Ảnh mang dấu TITC, chưa xác minh quyền sử dụng.', en: 'The photo carries a TITC mark; usage rights not yet verified.', zh: '照片带有TITC标记，使用权尚未核实。' } },

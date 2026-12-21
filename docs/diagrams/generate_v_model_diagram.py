@@ -141,7 +141,7 @@ def main() -> None:
         ),
         (
             "2. SYSTEM ANALYSIS",
-            "Kiến trúc tổng quan · 5 khu di tích",
+            "Kiến trúc tổng quan · 6 khu di tích",
             "Luồng nghiệp vụ 6.1–6.3 · Yêu cầu hiệu năng ≤ 3s",
             "#2563EB",
             "#1E40AF",

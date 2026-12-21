@@ -4,7 +4,7 @@ Hệ thống tham quan bảo tàng số và trợ lý thuyết minh đa ngôn ng
 
 Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác trong sách, ảnh, bài viết và văn kiện. Đề tài gom những tư liệu đó thành một chuyến tham quan trên web: khách chọn địa điểm trên bản đồ, đọc và nghe thuyết minh, xem ảnh tư liệu, rồi hỏi trợ lý AI và nhận câu trả lời có dẫn nguồn. Giao diện có tiếng Việt, Anh và Trung.
 
-![Bản đồ tổng quan 5 địa điểm và trợ lý thuyết minh](docs/images/ban-do.jpg)
+![Bản đồ tổng quan 6 địa điểm và trợ lý thuyết minh](docs/images/ban-do.jpg)
 
 ![Trang Cầu Hiền Lương: ảnh tư liệu, thanh thuyết minh, câu chuyện và hướng dẫn viên](docs/images/cau-hien-luong.jpg)
 
@@ -22,7 +22,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 
 ## Chức năng chính
 
-- **Tham quan 5 địa điểm:** Cầu Hiền Lương, Nhà trưng bày Vĩ tuyến 17, Kỳ đài Hiền Lương, Tượng đài Khát vọng thống nhất, Nhà Liên hợp.
+- **Tham quan 6 địa điểm:** Cầu Hiền Lương, Nhà trưng bày Vĩ tuyến 17, Kỳ đài Hiền Lương, Tượng đài Khát vọng thống nhất, Nhà Liên hợp, Đồn Công an Hiền Lương.
 - **Thuyết minh bằng giọng đọc**, có nhân vật hướng dẫn riêng cho từng địa điểm.
 - **Trợ lý AI** trả lời dựa trên kho tư liệu, kèm nguồn và ảnh liên quan.
 - **Tài khoản và vé mô phỏng:** đặt vé, thanh toán thử bằng mã QR, mỗi lượt tham quan mặc định 5 phút. Không thu tiền thật.
@@ -47,7 +47,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 
 | Mã | Yêu cầu | User story |
 |---|---|---|
-| FR-01 | Hiển thị bản đồ với 5 địa điểm; chọn điểm trên bản đồ hoặc trong danh sách để mở đúng trang | US-01 |
+| FR-01 | Hiển thị bản đồ với 6 địa điểm; chọn điểm trên bản đồ hoặc trong danh sách để mở đúng trang | US-01 |
 | FR-02 | Mỗi địa điểm có nội dung giới thiệu và ảnh; Cầu và Kỳ đài có thêm câu chuyện và dòng thời gian | US-02 |
 | FR-03 | Nhà trưng bày chia thành 4 gian theo chủ đề, mỗi gian có danh sách hiện vật | US-02 |
 | FR-04 | Phóng to ảnh, chuyển ảnh trước/sau | US-02 |

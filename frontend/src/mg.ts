@@ -63,6 +63,8 @@ export type ChatSource = {
 };
 export type ChatResult = {
   answer: string; mode: string; insufficient_evidence: boolean;
+  /** Ngôn ngữ backend đã trả lời: theo câu người dùng gõ khi đủ rõ, nên có thể khác ngôn ngữ giao diện. */
+  language?: string;
   sources: ChatSource[];
   images: ChatImage[];
 };

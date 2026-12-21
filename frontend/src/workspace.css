@@ -6,7 +6,16 @@
 .workspace-header > nav a:active { background: var(--on-panel-soft); }
 .workspace-header > nav [aria-current="page"] { background: var(--brass-tab); color: var(--ink); }
 .workspace-header > nav [aria-current="page"]:active { background: var(--brass-active); }
-.header-account { display: flex; align-items: center; gap: 6px; min-width: 0; margin-left: auto; }
+.header-right { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: auto; }
+.header-account { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.portal-lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: var(--radius-pill); }
+.portal-lang-switch.is-dark { border: 1px solid var(--panel-chip-line); background: var(--panel-chip); }
+.portal-lang-switch.is-light { border: 1px solid var(--surface-sunken-line); background: var(--surface-sunken); }
+.portal-lang-switch button { min-width: 30px; min-height: 26px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--fs-small); font-weight: 600; transition: var(--transition); }
+.portal-lang-switch.is-dark button { color: var(--on-panel); }
+.portal-lang-switch.is-light button { color: var(--ink-muted); }
+.portal-lang-switch button[aria-pressed="true"] { background: var(--brass-tab); color: var(--ink); }
+.auth-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .header-account a { display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 30px; padding: 4px 10px; border-radius: var(--radius-pill); font-size: var(--fs-ui); font-weight: 500; transition: var(--transition); }
 .header-account a:active { background: var(--on-panel-active); }
 .header-account a span { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

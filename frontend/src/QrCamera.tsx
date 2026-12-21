@@ -1,25 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, X } from 'lucide-react';
-import jsQR from 'jsqr';
 import VisitDialog from './VisitDialog';
+import { useLang } from './i18n';
+import { PORTAL_TEXT } from './portalI18n';
 
 export default function QrCamera({ onCode, onClose }: { onCode: (value: string) => Promise<void>; onClose: () => void }) {
+  const lang = useLang();
+  const t = PORTAL_TEXT[lang];
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState('');
   const [reading, setReading] = useState(false);
   useEffect(() => {
     let cancelled = false, stream: MediaStream | undefined, frame = 0, scanning = true;
     const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let decodeQr: ((data: Uint8ClampedArray, w: number, h: number) => { data: string } | null) | undefined;
     const scan = () => {
       if (cancelled || !scanning) return;
       const v = video.current;
-      if (v && v.readyState >= 2 && ctx && v.videoWidth) {
+      if (v && v.readyState >= 2 && ctx && v.videoWidth && decodeQr) {
         canvas.width = Math.min(v.videoWidth, 720); canvas.height = v.videoHeight * canvas.width / v.videoWidth;
         ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
         const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const qr = jsQR(pixels.data, pixels.width, pixels.height);
+        const qr = decodeQr(pixels.data, pixels.width, pixels.height);
         if (qr) {
-          scanning = false; setReading(true); stream?.getTracks().forEach(t => t.stop());
+          scanning = false; setReading(true); stream?.getTracks().forEach(tr => tr.stop());
           void onCode(qr.data).catch(err => { if (!cancelled) { setError((err as Error).message); setReading(false); } });
           return;
         }
@@ -28,19 +32,24 @@ export default function QrCamera({ onCode, onClose }: { onCode: (value: string) 
     };
     void (async () => {
       try {
-        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera cần HTTPS hoặc localhost. Bạn có thể mở link thanh toán mô phỏng thay thế.');
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return; }
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error(t.camNeedHttps);
+        const [mod, media] = await Promise.all([
+          import('jsqr'),
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }),
+        ]);
+        decodeQr = mod.default;
+        stream = media;
+        if (cancelled) { stream.getTracks().forEach(tr => tr.stop()); return; }
         if (video.current) { video.current.srcObject = stream; await video.current.play(); frame = requestAnimationFrame(scan); }
-      } catch (err) { if (!cancelled) setError((err as Error).name === 'NotAllowedError' ? 'Bạn chưa cho phép sử dụng camera. Hãy cấp quyền hoặc dùng link thanh toán.' : (err as Error).message); }
+      } catch (err) { if (!cancelled) setError((err as Error).name === 'NotAllowedError' ? t.camDenied : (err as Error).message); }
     })();
-    return () => { cancelled = true; cancelAnimationFrame(frame); stream?.getTracks().forEach(t => t.stop()); };
+    return () => { cancelled = true; cancelAnimationFrame(frame); stream?.getTracks().forEach(tr => tr.stop()); };
   }, []);
-  return <VisitDialog title="Quét QR thanh toán mô phỏng" className="scanner-dialog" onClose={onClose}>
-    <button className="icon-button close" aria-label="Đóng camera" onClick={onClose}><X /></button><Camera className="scanner-icon" /><h2>Quét QR thanh toán</h2>
-    <p>Đưa mã QR của đơn vé vào khung. Hệ thống tự xác nhận thanh toán giả khi đọc được mã hợp lệ.</p>
+  return <VisitDialog title={t.camDialogTitle} className="scanner-dialog" onClose={onClose}>
+    <button className="icon-button close" aria-label={t.camCloseAria} onClick={onClose}><X /></button><Camera className="scanner-icon" /><h2>{t.camHeading}</h2>
+    <p>{t.camDesc}</p>
     <div className="camera-preview"><video ref={video} muted playsInline /><div className="camera-guide" /></div>
-    {reading && <p role="status">Đã đọc mã · Đang cập nhật đơn vé…</p>}{error && <p className="ws-error" role="alert">{error}</p>}
-    <small>Không chuyển tiền thật. Camera được tắt khi đóng cửa sổ.</small>
+    {reading && <p role="status">{t.camReading}</p>}{error && <p className="ws-error" role="alert">{error}</p>}
+    <small>{t.camFoot}</small>
   </VisitDialog>;
 }

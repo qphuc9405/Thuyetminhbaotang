@@ -1,20 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Landmark, LogOut, Ticket, UserRound } from 'lucide-react';
-import App from './App';
-import MuseumIntro from './MuseumIntro';
-import AdminSetup from './AdminSetup';
-import AdminWorkspace from './AdminWorkspace';
 import AuthView from './AuthView';
-import ClientDashboard from './ClientDashboard';
-import ProfilePanel from './ProfilePanel';
 import MuseumAccount, { AccountContext } from './MuseumAccount';
-import PaymentPage from './PaymentPage';
 import { PortalError, portal } from './visitPortalApi';
-import { LangContext } from './i18n';
+import { LangContext, type Lang } from './i18n';
+import { PORTAL_TEXT, PortalLangSwitch, readSavedLang, saveSavedLang } from './portalI18n';
 import { go, safeNext } from './navigation';
 import type { Access } from './workspace';
 
+const App = lazy(() => import('./App'));
+const MuseumIntro = lazy(() => import('./MuseumIntro'));
+const AdminSetup = lazy(() => import('./AdminSetup'));
+const AdminWorkspace = lazy(() => import('./AdminWorkspace'));
+const ClientDashboard = lazy(() => import('./ClientDashboard'));
+const ProfilePanel = lazy(() => import('./ProfilePanel'));
+const PaymentPage = lazy(() => import('./PaymentPage'));
+
 export default function SiteEntry() {
+  const [lang, setLangState] = useState<Lang>(readSavedLang);
+  const setLang = (next: Lang) => { setLangState(next); saveSavedLang(next); };
   const [access, setAccess] = useState<Access>();
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -30,6 +34,12 @@ export default function SiteEntry() {
   const setup = path === '/admin/setup';
   const admin = path === '/admin';
   const museum = !['/tickets', '/profile', '/pay', '/login', '/register', '/admin', '/admin/setup'].includes(path);
+  const pt = PORTAL_TEXT[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+  }, [lang]);
+
   useEffect(() => {
     const token = path === '/pay' ? new URLSearchParams(window.location.hash.slice(1)).get('token') : null;
     if (token) { try { sessionStorage.setItem('museum-payment-token', token); } catch { /* reopen QR after login */ } }
@@ -65,7 +75,9 @@ export default function SiteEntry() {
       } finally { inFlight = false; }
     };
     void refresh();
-    const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') void refresh(); }, museum ? 1000 : 5000);
+    // 15 giây/lần: hết lượt đã có hẹn giờ theo expires_at (bên dưới) và kênh /account/events báo thay đổi vé ngay,
+    // nên heartbeat chỉ là lưới an toàn; 1 giây/lần làm mỗi khách đang xem tốn 1 request/giây trên VPS.
+    const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') void refresh(); }, museum ? 15000 : 5000);
     const changed = () => { if (!museum || document.visibilityState !== 'hidden') void refresh(); };
     window.addEventListener('focus', changed); window.addEventListener('museum-account-changed', changed); window.addEventListener('museum-data-changed', changed);
     document.addEventListener('visibilitychange', changed);
@@ -111,27 +123,32 @@ export default function SiteEntry() {
     return () => window.removeEventListener('pageshow', returned);
   }, [museum]);
   const replayIntro = () => setIntroOpen(true);
-  if (auth) return <AuthView register={path === '/register'} />;
-  if (admin && access && !access.account) return <AuthView admin />;
+  if (auth) return <LangContext.Provider value={lang}><AuthView register={path === '/register'} onLangChange={setLang} /></LangContext.Provider>;
+  if (admin && access && !access.account) return <LangContext.Provider value={lang}><AuthView admin onLangChange={setLang} /></LangContext.Provider>;
   if (museum && access?.allowed && access.account) {
-    if (!journey || journey.owner !== access.account.id) return <main className="museum-entry-loading"><Landmark /><h1>Đang chuẩn bị hành trình của bạn…</h1>{journeyError && <><p role="alert">{journeyError}</p><button onClick={() => setJourneyRetry(v => v + 1)}>Thử lại</button></>}</main>;
-    return <>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><AccountContext.Provider value={{ access, onReplayIntro: replayIntro }}><App key={access.account.id + ':' + journey.id} /></AccountContext.Provider></div>}
+    if (!journey || journey.owner !== access.account.id) return <main className="museum-entry-loading"><Landmark /><h1>{pt.preparingJourney}</h1>{journeyError && <><p role="alert">{journeyError}</p><button onClick={() => setJourneyRetry(v => v + 1)}>{pt.retry}</button></>}</main>;
+    return <LangContext.Provider value={lang}><Suspense fallback={<main className="museum-entry-loading"><Landmark /><h1>{pt.openingJourney}</h1></main>}>{introOpen ? <MuseumIntro access={access} replay={introduced} onEnter={() => { setIntroOpen(false); setIntroduced(true); }} /> : <div hidden={renewing}><AccountContext.Provider value={{ access, onReplayIntro: replayIntro }}><App key={access.account.id + ':' + journey.id} /></AccountContext.Provider></div>}</Suspense>
       {!introOpen && <MuseumAccount access={access} onReplayIntro={replayIntro} />}
-      {renewing && <div className="renew-overlay" role="status">Đang xác nhận lượt tiếp theo…</div>}</>;
+      {renewing && <div className="renew-overlay" role="status">{pt.renewingPass}</div>}</LangContext.Provider>;
   }
   const signOut = () => void portal('/account/logout', 'POST').then(() => go('/login', true));
-  return <LangContext.Provider value="vi"><div className="workspace-shell">
-    <header className="topbar workspace-header"><a className="topbar-logo" href="/tickets">VĨ TUYẾN 17 · DI SẢN SỐ</a><nav aria-label="Điều hướng khách hàng"><a href="/tickets" aria-current={path === '/tickets' ? 'page' : undefined}><Ticket size={18} />Vé của tôi</a><a href="/">Vào bảo tàng ↗</a>{access?.account?.role === 'admin' && <a href="/admin" aria-current={admin ? 'page' : undefined}>Quản trị</a>}</nav>
-      {access?.account && <div className="header-account"><a href="/profile"><UserRound size={18} /><span>{access.account.display_name || access.account.email.split('@')[0]}</span></a><button className="icon-button" aria-label="Đăng xuất" title="Đăng xuất" onClick={signOut}><LogOut size={18} /></button></div>}</header>
+  const fallback = <p className="loading-screen" role="status">{pt.checkingSession}</p>;
+  return <LangContext.Provider value={lang}><div className="workspace-shell">
+    <header className="topbar workspace-header"><a className="topbar-logo" href="/tickets">{pt.brand}</a><nav aria-label={pt.navLabel}><a href="/tickets" aria-current={path === '/tickets' ? 'page' : undefined}><Ticket size={18} />{pt.myTickets}</a><a href="/">{pt.enterMuseumArrow}</a>{access?.account?.role === 'admin' && <a href="/admin" aria-current={admin ? 'page' : undefined}>{pt.adminNav}</a>}</nav>
+      <div className="header-right"><PortalLangSwitch lang={lang} onChange={setLang} tone="dark" />
+        {access?.account && <div className="header-account"><a href="/profile"><UserRound size={18} /><span>{access.account.display_name || access.account.email.split('@')[0]}</span></a><button className="icon-button" aria-label={pt.signOut} title={pt.signOut} onClick={signOut}><LogOut size={18} /></button></div>}
+      </div></header>
     <main className={`workspace-body${admin ? ' admin-body' : ''}`}>
-      {error ? <section className="ws-card ws-empty"><h1>Chưa kết nối được hệ thống</h1><p className="ws-error" role="alert">{error}</p><button className="primary" onClick={() => setRetry(v => v + 1)}>Thử lại</button></section>
-        : setup ? <section className="ws-card setup-card"><h1>Thiết lập quản trị đầu tiên</h1><AdminSetup /></section>
-        : !access?.account ? <p className="loading-screen" role="status">Đang kiểm tra phiên đăng nhập…</p>
-        : admin ? access.account.role === 'admin' ? <AdminWorkspace key={access.account.id} /> : <section className="ws-card"><h1>Tài khoản không có quyền quản trị</h1><button className="primary" onClick={signOut}>Đổi tài khoản đăng nhập</button></section>
-        : path === '/profile' ? <ProfilePanel key={access.account.id} access={access} />
-        : path === '/pay' ? <PaymentPage />
-        : museum ? <p role="status">Đang mở hành trình…</p>
-        : <ClientDashboard key={access.account.id} access={access} />}
-    </main><footer className="workspace-footer"><span>Hiền Lương – Bến Hải · Kết nối ký ức, tiếp nối hành trình.</span><span>Thanh toán mô phỏng · Không thu tiền thật</span></footer>
+      <Suspense fallback={fallback}>
+        {error ? <section className="ws-card ws-empty"><h1>{pt.connErrorTitle}</h1><p className="ws-error" role="alert">{error}</p><button className="primary" onClick={() => setRetry(v => v + 1)}>{pt.retry}</button></section>
+          : setup ? <section className="ws-card setup-card"><h1>{pt.adminSetupTitle}</h1><AdminSetup /></section>
+          : !access?.account ? <p className="loading-screen" role="status">{pt.checkingSession}</p>
+          : admin ? access.account.role === 'admin' ? <AdminWorkspace key={access.account.id} /> : <section className="ws-card"><h1>{pt.noAdminTitle}</h1><button className="primary" onClick={signOut}>{pt.switchAccount}</button></section>
+          : path === '/profile' ? <ProfilePanel key={access.account.id} access={access} />
+          : path === '/pay' ? <PaymentPage />
+          : museum ? <p role="status">{pt.openingJourney}</p>
+          : <ClientDashboard key={access.account.id} access={access} />}
+      </Suspense>
+    </main><footer className="workspace-footer"><span>{pt.footerLeft}</span><span>{pt.footerRight}</span></footer>
   </div></LangContext.Provider>;
 }

@@ -139,7 +139,10 @@
 @media (max-width: 760px) {
   .home-page { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .home-topbar .home-kicker, .home-topbar .visit-toolbar > .avatar > .avatar-detail { display: none; }
-  .home-topbar .topbar-logo { display: block; padding-left: 6px; font-size: 14px; letter-spacing: .02em; }
+  /* logo co lại có dấu "…" để nút ngôn ngữ, Thêm và tài khoản luôn nằm trong màn 375px; nếu không trang tràn ngang
+     và thanh đáy cố định, nút "Hỏi hướng dẫn viên" cũng bị đẩy ra ngoài theo */
+  .home-topbar .topbar-logo { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; font-size: 14px; letter-spacing: .02em; }
+  .home-topbar .visit-tools { flex: none; }
   .home-topbar .visit-toolbar > .avatar.has-detail { width: 44px; height: 44px; padding: 0; border: 0; justify-content: center; }
   .home-topbar .visit-toolbar > .toolbar-copy { display: none; }
   .home-card { padding: 12px; }

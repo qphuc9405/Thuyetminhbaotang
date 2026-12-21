@@ -43,7 +43,7 @@ Tài liệu này quy định cấu trúc kiểm thử theo **V-Model** cho toàn
 - **Backend (`pytest -m system`, 4 file):**
   - `test_visitor_operations.py`: Luồng đăng ký → đặt vé → thanh toán QR mô phỏng → vào tham quan nguyên tử → soát vé → thao tác quản trị.
   - `test_timed_visits.py`: Luồng đếm giờ phiên tham quan, tự động nối lượt kế tiếp hoặc thu hồi khi hết lượt/hết giờ.
-  - `test_journeys.py`: Luồng ghi nhận hành trình mở 5 khu vực tham quan.
+  - `test_journeys.py`: Luồng ghi nhận hành trình mở 6 khu vực tham quan.
   - `test_local_latency.py`: Kiểm chứng độ trễ phản hồi cục bộ đáp ứng ngưỡng `NFR-08`.
 - **Hạ tầng:** `docker compose -f compose.yml config --quiet` và `docker compose -f compose.prod.yml config --quiet`.
 - **Exit Criteria:** Toàn bộ luồng hệ thống & cấu hình Docker hợp lệ, sẵn sàng chuyển sang `cd.yml` build image lên GHCR.

@@ -1,10 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { portal, type OrderPage } from './visitPortalApi';
 import { portalLabels, ticketSummary } from './VisitPortal';
-
-const states = { pending: 'Chờ thanh toán', paid: 'Đã thanh toán demo', used: 'Đã vào cửa', cancelled: 'Đã hủy' };
+import { useLang } from './i18n';
+import { LOCALE, ORDER_STATE_LABELS, PORTAL_TEXT } from './portalI18n';
 
 export default function AdminTicketOrders({ revision }: { revision: number }) {
+  const lang = useLang();
+  const t = PORTAL_TEXT[lang];
+  const states = ORDER_STATE_LABELS[lang];
   const [draft, setDraft] = useState({ q: '', date: '', status: '' });
   const [filter, setFilter] = useState(draft);
   const [page, setPage] = useState(1);
@@ -32,38 +35,38 @@ export default function AdminTicketOrders({ revision }: { revision: number }) {
     return () => ctrl.abort();
   }, [filter, page, reload, revision]);
   const search = (event: FormEvent) => { event.preventDefault(); setPage(1); setFilter({ ...draft }); };
-  return <section className="portal-orders" aria-label="Quản lý đơn vé">
-    <h3>Đơn vé</h3>
-    <p>Mỗi đơn vị vé cấp một lượt dùng web. QR soát tại cửa được quản lý riêng với thời gian tham quan.</p>
+  return <section className="portal-orders" aria-label={t.ordersAria}>
+    <h3>{t.ordersTitle}</h3>
+    <p>{t.ordersDesc}</p>
     <form className="portal-form portal-inline" onSubmit={search}>
-      <label>Tìm mã đơn hoặc email<input value={draft.q} maxLength={254} onChange={e => setDraft({ ...draft, q: e.target.value })} /></label>
-      <label>Ngày của đơn vé<input type="date" value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })} /></label>
-      <label>Trạng thái đơn<select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value })}>
-        <option value="">Tất cả</option>{Object.entries(states).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      <label>{t.searchOrderLabel}<input value={draft.q} maxLength={254} onChange={e => setDraft({ ...draft, q: e.target.value })} /></label>
+      <label>{t.orderDateLabel}<input type="date" value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })} /></label>
+      <label>{t.orderStatusLabel}<select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value })}>
+        <option value="">{t.filterAll}</option>{Object.entries(states).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
-      <button disabled={loading}>Lọc đơn</button>
-      <button type="button" disabled={loading} onClick={() => setReload(n => n + 1)}>Làm mới đơn vé</button>
+      <button disabled={loading}>{t.filterBtn}</button>
+      <button type="button" disabled={loading} onClick={() => setReload(n => n + 1)}>{t.refreshOrdersBtn}</button>
     </form>
-    {loading && <p role="status">Đang tải đơn vé…</p>}
+    {loading && <p role="status">{t.loadingOrders}</p>}
     {error && <p role="alert" className="portal-error">{error}</p>}
     {data && <>
-      <p>{data.total} đơn phù hợp · Trang {page}/{Math.max(1, Math.ceil(data.total / data.page_size))}</p>
-      {!data.items.length ? <p>Không có đơn vé phù hợp.</p> : <div className="portal-table-scroll"><table>
-        <thead><tr><th>Mã đơn / khách</th><th>Ngày / loại vé</th><th>Tổng demo</th><th>Trạng thái</th><th>Lượt web</th><th>Thao tác</th></tr></thead>
+      <p>{t.matchingOrdersPage(data.total, page, Math.max(1, Math.ceil(data.total / data.page_size)))}</p>
+      {!data.items.length ? <p>{t.noMatchingOrders}</p> : <div className="portal-table-scroll"><table>
+        <thead><tr><th>{t.colOrderBuyer}</th><th>{t.colDateTypes}</th><th>{t.colDemoTotal}</th><th>{t.colStatus}</th><th>{t.colWebPasses}</th><th>{t.colAction}</th></tr></thead>
         <tbody>{data.items.map(order => <tr key={order.id}>
           <td><code>{order.id}</code><br />{order.email}</td>
-          <td>{order.visit_date}<br />{ticketSummary(order, portalLabels.vi)}</td>
-          <td>{order.total_vnd.toLocaleString('vi-VN')} ₫</td>
-          <td>{states[order.status]}{order.used_at && <><br />{new Date(order.used_at * 1000).toLocaleString('vi-VN')}</>}</td>
-          <td>{order.web_consumed ?? 0} đã dùng<br />{order.web_remaining ?? 0} còn lại</td>
+          <td>{order.visit_date}<br />{ticketSummary(order, portalLabels[lang])}</td>
+          <td>{order.total_vnd.toLocaleString(LOCALE[lang])} ₫</td>
+          <td>{states[order.status]}{order.used_at && <><br />{new Date(order.used_at * 1000).toLocaleString(LOCALE[lang])}</>}</td>
+          <td>{order.web_consumed ?? 0} {t.usedLabel}<br />{order.web_remaining ?? 0} {t.remainingLabel}</td>
           <td>{order.status === 'pending' && <button type="button" className="text-button danger" disabled={loading} onClick={() => {
             setLoading(true); void portal(`/admin/orders/${order.id}/cancel`, 'POST').then(() => setReload(n => n + 1), err => { setError((err as Error).message); setLoading(false); });
-          }}>Hủy đơn chờ</button>}</td>
+          }}>{t.cancelPendingBtn}</button>}</td>
         </tr>)}</tbody>
       </table></div>}
       <div className="portal-actions">
-        <button type="button" disabled={loading || page <= 1} onClick={() => setPage(n => n - 1)}>Trang trước</button>
-        <button type="button" disabled={loading || page * data.page_size >= data.total} onClick={() => setPage(n => n + 1)}>Trang sau</button>
+        <button type="button" disabled={loading || page <= 1} onClick={() => setPage(n => n - 1)}>{t.prevPageBtn}</button>
+        <button type="button" disabled={loading || page * data.page_size >= data.total} onClick={() => setPage(n => n + 1)}>{t.nextPageBtn}</button>
       </div>
     </>}
   </section>;

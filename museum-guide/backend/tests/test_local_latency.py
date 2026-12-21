@@ -31,7 +31,8 @@ def test_cache_reuses_independent_answer_but_not_followup_or_other_language(clie
     body = client.fake.llm_calls[0]["body"]
     assert body["options"]["num_predict"] <= 400 and body["keep_alive"] == "30m"
     client.fake.llm_script.append(llm_json("The flagpole is 12 m high [S1]."))
-    client.post("/api/chat", json={"message": q, "language": "en", "session_id": "cache-en"})
+    # câu tiếng Việt gửi kèm language="en" nay được trả lời tiếng Việt (theo ngôn ngữ khách gõ), nên hỏi bằng tiếng Anh thật
+    client.post("/api/chat", json={"message": "How tall is the Hien Luong flagpole?", "language": "en", "session_id": "cache-en"})
     assert len(client.fake.llm_calls) == 2
     client.fake.llm_script.append(llm_json("Theo tư liệu, lá cờ rộng 24 m² [S1]."))
     client.post("/api/chat", json={"message": "Còn lá cờ thì rộng bao nhiêu?", "session_id": "cache-one"})

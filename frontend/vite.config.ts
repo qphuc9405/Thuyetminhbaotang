@@ -4,6 +4,16 @@ import { defineConfig } from 'vite';
 const MG_API = process.env.MG_API || 'http://127.0.0.1:8077';
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'icons-vendor': ['lucide-react'],
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/mg': { target: MG_API, changeOrigin: true, rewrite: (p) => p.replace(/^\/mg/, '') },

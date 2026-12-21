@@ -95,6 +95,13 @@
   .intro-topbar .topbar-logo span { display: none; }
   .intro-topbar .intro-skip { width: auto; padding: 0 8px; }
   .intro-topbar .intro-skip svg { display: none; }
+  /* Điện thoại 375px: logo + 3 nút ngôn ngữ + "Vé của tôi" + "Bỏ qua" vượt bề ngang → nút vé chỉ còn biểu tượng
+     (chữ vẫn đọc được bằng trình đọc màn hình), logo co lại có dấu "…", nút Bỏ qua luôn nằm trong màn hình. */
+  .intro-topbar .topbar-logo { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .intro-topbar .intro-skip { flex: none; white-space: nowrap; }
+  .intro-topbar .intro-tickets { width: 34px; padding: 0; justify-content: center; }
+  .intro-topbar .intro-tickets svg { display: block; }
+  .intro-topbar .intro-tickets .intro-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .intro-languages { flex: none; }
   .intro-languages button { position: relative; height: 34px; }
   .intro-languages button::after { content: ""; position: absolute; inset: -5px 0; }

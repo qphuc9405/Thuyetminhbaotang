@@ -30,7 +30,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải gồm sách scan, 
 
 ### 1.2. Mục tiêu
 
-- Cho khách khám phá 5 địa điểm của khu di tích từ một bản đồ.
+- Cho khách khám phá 6 địa điểm của khu di tích từ một bản đồ.
 - Thuyết minh bằng chữ và giọng đọc, bằng tiếng Việt, Anh, Trung.
 - Trả lời câu hỏi dựa trên kho tư liệu, có nguồn để kiểm tra.
 - Mô phỏng quy trình đặt vé, vào tham quan và soát vé.
@@ -44,7 +44,7 @@ Tài liệu mô tả sản phẩm theo mã nguồn và dữ liệu trong repo ng
 
 | Thuật ngữ | Ý nghĩa |
 |---|---|
-| Khu, địa điểm | Một trong 5 điểm tham quan trên bản đồ |
+| Khu, địa điểm | Một trong 6 điểm tham quan trên bản đồ |
 | Gian | Một chủ đề trong Nhà trưng bày |
 | Đơn vé | Một lần đặt vé, gồm từ 1 đến 10 vé |
 | Lượt tham quan | Quyền vào bảo tàng số trong một khoảng thời gian; mỗi vé đã thanh toán cho một lượt |
@@ -83,6 +83,7 @@ Tài liệu mô tả sản phẩm theo mã nguồn và dữ liệu trong repo ng
 | Kỳ đài Hiền Lương | `#flag` | Câu chuyện, dòng thời gian, ảnh |
 | Tượng đài Khát vọng thống nhất | `#monument` | Giới thiệu, điểm nổi bật, ảnh |
 | Nhà Liên hợp | `#union` | Giới thiệu, điểm nổi bật, ảnh |
+| Đồn Công an Hiền Lương | `#donbienphong` | Giới thiệu, điểm nổi bật, ảnh |
 
 Bốn gian của Nhà trưng bày:
 
@@ -110,7 +111,7 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 
 **FR-01. Bản đồ và điều hướng** (US-01)
 
-- FR-01.1: Bản đồ hiện 5 địa điểm; có danh sách lộ trình lọc theo Tất cả, Bờ Bắc, Bờ Nam.
+- FR-01.1: Bản đồ hiện 6 địa điểm; có danh sách lộ trình lọc theo Tất cả, Bờ Bắc, Bờ Nam.
 - FR-01.2: Chọn địa điểm trên bản đồ hoặc danh sách đều mở đúng trang.
 - FR-01.3: Mở trực tiếp bằng đường dẫn, nút Back/Forward và nút quay lại bản đồ đều đưa tới đúng nơi.
 - FR-01.4: Có nút toàn màn hình, chia sẻ, sao chép liên kết, bật/tắt tiếng và đổi ngôn ngữ.
@@ -195,7 +196,7 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 - FR-12.1: Hiện thời gian còn lại, số lượt đã dùng và số lượt còn trong ngày.
 - FR-12.2: Khách bật hoặc tắt tự dùng lượt kế tiếp (mặc định bật).
 - FR-12.3: Hết giờ thì dùng lượt kế tiếp nếu đang bật và còn lượt; nếu không thì chuyển về trang vé.
-- FR-12.4: Ghi nhận số khu đã mở trên tổng số 5 khu.
+- FR-12.4: Ghi nhận số khu đã mở trên tổng số 6 khu.
 
 ### 4.4. Quản trị
 
@@ -218,7 +219,7 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 - FR-15.2: Quản trị viên xem các câu trả lời bị đánh giá chưa hữu ích.
 - FR-15.3: Thêm, sửa, xóa, xuất bản hoặc ẩn nội dung bổ sung theo khu.
 - FR-15.4: Nội dung lịch sử và hiện vật chỉ xuất bản được khi gắn với đoạn tư liệu đã xác minh và thuộc khu đó.
-- FR-15.5: In mã QR cho 5 địa điểm và từng hiện vật để đặt tại hiện trường, quét vào là mở đúng nơi.
+- FR-15.5: In mã QR cho 6 địa điểm và từng hiện vật để đặt tại hiện trường, quét vào là mở đúng nơi.
 
 ## 5. Quy tắc nghiệp vụ
 
@@ -451,7 +452,7 @@ Thực hiện trên trình duyệt thật (Chromium) nối FastAPI (kho 1.007 đ
 | AC-02 | Đặt vé, thanh toán thử, vào bảo tàng | Đơn đổi trạng thái đúng, đồng hồ bắt đầu khi vào | FR-09 đến FR-11 | **Đạt** | Đơn đổi `pending → paid` (`60.000 ₫`/2 vé), QR thanh toán khác QR soát vé; đồng hồ chưa chạy sau khi thanh toán (`active=null`), chỉ trừ 1 lượt và đếm `300s` khi vào bảo tàng. |
 | AC-03 | Vào bảo tàng khi không có lượt | Bị chuyển về trang vé; API nội dung trả mã 403 | FR-11 | **Đạt** | Vào `/#bridge` khi chưa có vé bị chuyển về `/tickets?reason=no-pass`; `/api/zones/bridge`, `/sources`, `/images`, `/chat` đều trả `403`. |
 | AC-04 | Để hết giờ, có và không có lượt kế tiếp | Dùng lượt mới hoặc về trang vé đúng theo thiết lập | FR-12 | **Đạt** | Chạy hết giờ thật (`60s/lượt`): bật tự gia hạn + còn lượt → tự trừ lượt 2 và ở lại bảo tàng; hết lượt cuối → về `/tickets?reason=expired` + API `403`; tắt tự gia hạn + còn 1 lượt → về `/tickets?reason=expired`, giữ nguyên lượt dư + API `403`. |
-| AC-05 | Mở đủ 5 khu và 4 gian, dùng Back/Forward | Đúng nội dung, đúng đường dẫn | FR-01 đến FR-04 | **Đạt** | Mở đủ 5/5 khu, 4/4 gian, phím mũi tên chuyển hiện vật ở `#museum/topic-2/choi-loa` và `Back/Forward` khớp đúng đường dẫn và nội dung. |
+| AC-05 | Mở đủ 6 khu và 4 gian, dùng Back/Forward | Đúng nội dung, đúng đường dẫn | FR-01 đến FR-04 | **Đạt** | Mở đủ 6/6 khu, 4/4 gian, phím mũi tên chuyển hiện vật ở `#museum/topic-2/choi-loa` và `Back/Forward` khớp đúng đường dẫn và nội dung. |
 | AC-06 | Nghe thuyết minh bằng 3 ngôn ngữ | Nghe được; không có hai giọng cùng lúc; dừng khi rời khu | FR-05, FR-08 | **Đạt** | Sinh/tải WAV hợp lệ cả 3 ngôn ngữ (VI nữ/nam: TinyVoca, EN/ZH: Piper); tối đa 1 giọng chạy cùng lúc; đổi ngôn ngữ và rời khu dừng ngay giọng cũ. |
 | AC-07 | Hỏi câu có trong kho, ngoài kho và câu nối tiếp | Có nguồn đúng; từ chối câu ngoài kho; hiểu ngữ cảnh | FR-06, FR-07 | **Đạt** *(đã tinh chỉnh `rag_actor_check`)* | LLM thật trả lời đúng có trích nguồn & ảnh cho câu sự kiện và câu giải thích *"Vì sao cầu Hiền Lương có hai màu?"*, hiểu ngữ cảnh câu nối tiếp *"Cây cầu đó bị đánh sập vào năm nào?"* (nêu đủ 2 mốc `1967` và `9/1966`), từ chối câu ngoài kho. Đã tinh chỉnh `check_actor_quote` trong [guide_response.py](museum-guide/backend/app/services/guide_response.py) (nhận đồng nghĩa cùng một phía và quote nguyên văn trải 2 câu liền nhau, vẫn chặn tuyệt đối nhầm Bắc–Nam) để giảm từ chối nhầm trên model dự phòng. |
 | AC-08 | Tắt kết nối AI rồi hỏi | Hiện đoạn tư liệu và nút thử lại | FR-07 | **Đạt** *(sau khi sửa)* | Lần chạy đầu không đạt do `rag_guide_mode=true` trả `mode="abstain"` không kèm nguồn. Sau khi sửa [rag_service.py](museum-guide/backend/app/services/rag_service.py), nghiệm thu lại hiện đủ 3 đoạn trích tư liệu mở sẵn kèm nguồn và nút *"Thử lại"* hoạt động đúng. |

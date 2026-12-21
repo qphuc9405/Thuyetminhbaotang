@@ -3,6 +3,8 @@ import { fireEvent, render, screen, within, waitFor } from '@testing-library/rea
 import ClientDashboard from '../ClientDashboard';
 import AdminWorkspace from '../AdminWorkspace';
 import ProfilePanel from '../ProfilePanel';
+import AuthView from '../AuthView';
+import { LangContext } from '../i18n';
 import type { Access } from '../workspace';
 
 vi.mock('../QrCamera', () => ({ default: ({ onCode }: { onCode: (code: string) => Promise<void> }) => <section role="dialog" aria-label="Camera thử"><button onClick={() => void onCode('museum-payment:test-token')}>QR đã đọc</button></section> }));
@@ -88,4 +90,28 @@ it('validates and submits password change in ProfilePanel', async () => {
   expect((cur as HTMLInputElement).value).toBe('');
   expect((next as HTMLInputElement).value).toBe('');
   expect((confirm as HTMLInputElement).value).toBe('');
+});
+
+it('renders AuthView, ClientDashboard, and AdminWorkspace in English and Chinese', async () => {
+  const onLangChange = vi.fn();
+  const { rerender } = render(<LangContext.Provider value="en"><AuthView onLangChange={onLangChange} /></LangContext.Provider>);
+  expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '中' }));
+  expect(onLangChange).toHaveBeenCalledWith('zh');
+
+  rerender(<LangContext.Provider value="zh"><AuthView onLangChange={onLangChange} /></LangContext.Provider>);
+  expect(screen.getByRole('heading', { name: '登录' })).toBeTruthy();
+
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const path = String(input);
+    if (path.endsWith('/tickets/offer')) return json(offer);
+    if (path.endsWith('/admin/stats')) return json({ visitors: 3, admissions: 1, demo_total_vnd: 60000, tickets: { paid: 2 } });
+    return json({ items: [] });
+  });
+  rerender(<LangContext.Provider value="en"><ClientDashboard access={access} /></LangContext.Provider>);
+  expect(await screen.findByRole('heading', { name: 'Book museum tickets' })).toBeTruthy();
+
+  rerender(<LangContext.Provider value="zh"><AdminWorkspace /></LangContext.Provider>);
+  expect(screen.getByRole('heading', { name: '管理后台' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: '模拟参数配置' })).toBeTruthy();
 });

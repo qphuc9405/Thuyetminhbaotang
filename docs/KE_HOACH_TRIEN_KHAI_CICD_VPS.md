@@ -90,7 +90,7 @@ Mục tiêu: Đảm bảo toàn bộ pipeline CI và build/push GHCR hoạt đ�
   - Workflow `ci.yml` chạy xanh cả `frontend`, `backend` (kèm MongoDB) và `compose-check`.
   - Workflow `cd.yml` build và push thành công 2 image `thuyetminhbaotang-web` và `thuyetminhbaotang-api` lên **GitHub Packages (GHCR)**.
   - Job `deploy` trong `cd.yml` ở trạng thái **skipped** (do chưa bật `ENABLE_VPS_DEPLOY`).
-- [ ] Thử push 1 commit nhỏ để kiểm tra thời gian build lần 2 (xác nhận Buildx cache đã hoạt động cho lớp ~650 MB model).
+- [x] Thử push 1 commit nhỏ để kiểm tra thời gian build lần 2 (xác nhận Buildx cache đã hoạt động cho lớp ~650 MB model).
 
 ---
 
@@ -107,9 +107,9 @@ Mục tiêu: Đảm bảo toàn bộ pipeline CI và build/push GHCR hoạt đ�
      IMAGE_TAG=latest
      ```
   2. `/opt/thuyetminhbaotang/museum-guide/backend/.env` (sao chép từ `museum-guide/backend/.env.example` và điền):
-     - `GROQ_API_KEY=...` (có thể thêm `GEMINI_API_KEY=...` để dự phòng failover).
+     - `LLM_PROVIDER=groq` và `GROQ_API_KEY=...` (có thể thêm `GEMINI_API_KEY=...` để dự phòng failover).
      - `TTS_PROVIDER=piper` (chạy cục bộ, đã đóng gói sẵn trong Docker) hoặc `TTS_PROVIDER=azure` kèm `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (tránh dùng `edge` trên VPS vì dễ bị chặn IP).
-     - `ADMIN_EMAILS=admin@tenmien.com`.
+     - `ADMIN_EMAILS=admin@tenmien.com` và `ACCOUNT_SECURE_COOKIES=true`.
 - [ ] **Quyền kéo image GHCR:**
   - Nếu repo là **public**: chuyển 2 package trên GitHub sang chế độ `public` → VPS không cần đăng nhập.
   - Nếu repo là **private**: tạo Personal Access Token (chỉ cấp quyền `read:packages`) và chạy `docker login ghcr.io` 1 lần trên VPS.
@@ -142,7 +142,7 @@ Vào **GitHub Repo → Settings → Secrets and variables → Actions**:
 
 ### 5.3. Nghiệm thu thực tế trên `https://<ten-mien>`
 - [ ] Đăng ký / đăng nhập tài khoản khách và tài khoản quản trị (`/admin`).
-- [ ] Đặt vé, quét / xác nhận thanh toán QR demo và vào tham quan 5 địa điểm.
+- [ ] Đặt vé, quét / xác nhận thanh toán QR demo và vào tham quan 6 địa điểm.
 - [ ] Kiểm tra tính năng cần HTTPS: **camera quét mã QR** và **micro đặt câu hỏi**.
 - [ ] Kiểm tra thuyết minh bằng giọng đọc và câu trả lời trợ lý AI có trích dẫn nguồn.
 

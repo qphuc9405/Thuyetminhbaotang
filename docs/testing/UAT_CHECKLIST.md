@@ -14,7 +14,7 @@ Tài liệu theo dõi kết quả kiểm thử nghiệm thu (`Acceptance Testing
 | **AC-02** | Khách | Đăng ký → đặt vé → thanh toán QR thử → vào bảo tàng | Đơn chuyển `pending → paid`, đồng hồ chỉ chạy khi vào | [x] Đạt | [ ] Chờ Go-Live |
 | **AC-03** | Khách | Vào bảo tàng khi chưa có lượt hợp lệ | Chuyển về `/tickets?reason=no-pass`; API nội dung trả `403` | [x] Đạt | [ ] Chờ Go-Live |
 | **AC-04** | Khách | Hết giờ phiên tham quan (bật/tắt tự dùng lượt kế tiếp) | Tự nối lượt khi bật & còn lượt; hết lượt về `/tickets?reason=expired` | [x] Đạt | [ ] Chờ Go-Live |
-| **AC-05** | Khách | Mở đủ 5 khu, 4 gian Nhà trưng bày, dùng phím mũi tên & Back/Forward | Hiển thị đúng nội dung, ảnh, nguồn và đường dẫn hash | [x] Đạt | [ ] Chờ Go-Live |
+| **AC-05** | Khách | Mở đủ 6 khu, 4 gian Nhà trưng bày, dùng phím mũi tên & Back/Forward | Hiển thị đúng nội dung, ảnh, nguồn và đường dẫn hash | [x] Đạt | [ ] Chờ Go-Live |
 | **AC-06** | Khách | Nghe thuyết minh 3 ngôn ngữ (VI / EN / ZH) | Phát audio hợp lệ, tối đa 1 giọng cùng lúc, dừng khi rời khu | [x] Đạt | [ ] Chờ Go-Live |
 | **AC-07** | Khách | Hỏi trợ lý AI câu trong kho, câu ngoài kho và câu nối tiếp | Có nguồn/ảnh đúng; từ chối câu ngoài kho; hiểu ngữ cảnh nối tiếp | [x] Đạt | [ ] Chờ Go-Live |
 | **AC-08** | Khách | Ngắt kết nối/mô phỏng lỗi LLM rồi đặt câu hỏi | Hiển thị các đoạn tư liệu trích xuất kèm nguồn và nút *Thử lại* | [x] Đạt | [ ] Chờ Go-Live |

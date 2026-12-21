@@ -36,7 +36,7 @@ from .guide_response import (ACTOR_KINDS, ACTOR_PROMPT, check_actor_quote, evide
 from .historical_context import focus_dated_passage, source_language_annotations
 from .glossary import match_groups
 from .retrieval_service import GENERIC_Q, STOP, ImageIndex, RetrievalIndex
-from .text_utils import _EN_STOP, detect_language, fold, split_sentences, tokenize
+from .text_utils import _EN_STOP, clear_language, detect_language, fold, split_sentences, tokenize
 from .visit_context import HERE, ContextManager, VisitScope, mentioned_zones
 
 log = logging.getLogger(__name__)
@@ -770,10 +770,11 @@ class RagService:
         hội thoại phải dùng RagResult. Lần sửa (repair) và bước chọn đoạn không stream.
         """
         t0 = time.perf_counter()
+        typed = clear_language(message)  # ngôn ngữ người dùng gõ thắng ngôn ngữ giao diện khi đủ rõ
         plan = prepare_question(message)
         message = plan.canonical
         history = history or []
-        lang = language if language in ("vi", "en", "zh") else detect_language(message)
+        lang = typed or (language if language in ("vi", "en", "zh") else detect_language(message))
         query = fold(message)
         if is_live_operational(query):
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", [],

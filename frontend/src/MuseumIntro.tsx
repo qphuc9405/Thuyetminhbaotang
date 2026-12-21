@@ -26,13 +26,13 @@ export default function MuseumIntro({ access, onEnter, replay = false }: { acces
   return <LangContext.Provider value={lang}><main className={`museum-intro ${playing ? 'is-playing' : ''}`}>
     <header className="topbar intro-topbar"><a className="topbar-logo" href="/tickets">{tr(lang, 'brand').split(' · ')[0]}<span> · {tr(lang, 'brand').split(' · ')[1]}</span></a>
       <div className="intro-languages" role="group" aria-label={tr(lang, 'language')}>{LANGS.map(l => <button type="button" key={l.id} aria-pressed={lang === l.id} onClick={() => { setLang(l.id); try { localStorage.setItem('tm-lang', l.id); } catch { /* optional */ } }}>{l.short}</button>)}</div>
-      <a className="topbar-back intro-skip intro-tickets" href="/tickets"><Ticket size={14} aria-hidden="true" />{copy.back}</a>
+      <a className="topbar-back intro-skip intro-tickets" href="/tickets"><Ticket size={14} aria-hidden="true" /><span className="intro-label">{copy.back}</span></a>
       <button type="button" className="topbar-back intro-skip" onClick={enter}>{copy.skip}<SkipForward size={14} aria-hidden="true" /></button></header>
     {!playing ? <section className="intro-arrival">
-      <div className="intro-guide"><img src="/soldier-guide-present.png" alt={lang === 'vi' ? 'Hướng dẫn viên số chào đón bạn' : lang === 'zh' ? '数字导游欢迎您' : 'Your digital museum guide'} /><span className="intro-guide-label">{copy.hello}, {name}.</span></div>
+      <div className="intro-guide"><img src="/soldier-guide-present.webp" decoding="async" alt={lang === 'vi' ? 'Hướng dẫn viên số chào đón bạn' : lang === 'zh' ? '数字导游欢迎您' : 'Your digital museum guide'} /><span className="intro-guide-label">{copy.hello}, {name}.</span></div>
       <div className="intro-welcome"><p className="intro-eyebrow">{copy.welcome}</p><h1>{copy.title}<span>{copy.subtitle}</span></h1><p className="intro-body">{copy.body}</p><div className="intro-actions"><button className="primary" onClick={() => setPlaying(true)}><Play size={18} />{copy.video}</button><button className="secondary" onClick={enter}>{copy.enter}<ArrowRight size={18} /></button></div>
         {!replay && <p className="intro-entry-note">{copy.ready}</p>}
-        <nav className="intro-route" aria-label={copy.label}><p>{copy.label}</p><ol>{tourOrder.map((id, i) => <li key={id}><span>{String(i + 1).padStart(2, '0')}</span><img src={zones.find(z => z.id === id)?.image} alt="" /><strong>{ZONE_TEXT[id].title[lang]}</strong></li>)}</ol></nav>
+        <nav className="intro-route" aria-label={copy.label}><p>{copy.label}</p><ol>{tourOrder.map((id, i) => <li key={id}><span>{String(i + 1).padStart(2, '0')}</span><img src={zones.find(z => z.id === id)?.image} loading="lazy" decoding="async" alt="" /><strong>{ZONE_TEXT[id].title[lang]}</strong></li>)}</ol></nav>
       </div>
     </section> : <section className="intro-cinema"><div className="intro-cinema-heading"><span><Film size={18} />{copy.video}</span></div>
       <div className="intro-screen"><IntroVideoPlayer lang={lang} title={copy.video} onEnded={enter} onError={() => setFailed(true)} /></div>

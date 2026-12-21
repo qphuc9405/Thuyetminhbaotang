@@ -320,11 +320,13 @@ export default function App() {
       if (controller.signal.aborted) return;
       // P2.2: LLM bận → câu thân thiện + nút "Thử lại" thay cho thông báo kỹ thuật của backend (dữ liệu nguồn giữ nguyên)
       const fallback = result.mode === 'extractive_fallback';
+      // Backend trả lời theo ngôn ngữ câu hỏi khi đủ rõ (hỏi tiếng Việt trên giao diện EN): giọng đọc và nhãn nguồn theo đó
+      const answerLang: Lang = result.language === 'vi' || result.language === 'en' || result.language === 'zh' ? result.language : lang;
       setTalks(cur => [...cur, {
-        role: 'assistant', text: fallback ? tr(lang, 'assistantBusy') : result.answer, language: lang, insufficient: result.insufficient_evidence,
+        role: 'assistant', text: fallback ? tr(answerLang, 'assistantBusy') : result.answer, language: answerLang, insufficient: result.insufficient_evidence,
         retry: fallback ? clean : undefined, mode: result.mode, session: chatSession.current.id, context,
         followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
-        sources: groupChatSources(result.sources, lang),
+        sources: groupChatSources(result.sources, answerLang),
         images: result.images,
         excerpts: result.mode === 'extractive_fallback'
           ? result.sources.flatMap(s => s.content ? [`${isDebug() ? `[${s.label}] ` : ''}${cleanExcerpt(s.content)}`] : []) : undefined,

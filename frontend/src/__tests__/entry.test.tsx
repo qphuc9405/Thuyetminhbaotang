@@ -56,7 +56,7 @@ it('kicks an exhausted visitor back to tickets on the next heartbeat', async () 
   responses(path => path.endsWith('/heartbeat') ? { ...available, can_enter: false, reason: 'visit_expired' } : active);
   render(<SiteEntry />);
   await act(async () => { await Promise.resolve(); });
-  await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(15100); });
   expect(go).toHaveBeenCalledWith('/tickets?reason=expired', true);
 });
 

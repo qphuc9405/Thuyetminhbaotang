@@ -7,7 +7,7 @@ from app.core.security import looks_like_injection, neutralize_context
 from app.schemas import VisitContext
 from app.services.context_builder import build_context
 from app.services.rag_service import MSG, validate_llm_output
-from app.services.text_utils import detect_language
+from app.services.text_utils import clear_language, detect_language
 
 from tests.conftest import llm_json
 
@@ -161,6 +161,24 @@ def test_mllm_language_reflected_in_prompt(client):
     j = chat(client, "When did the northern side raise its first flagpole at the Hien Luong bridge and how tall was it?", "auto").json()
     assert j["language"] == "en"
     assert "English" in client.fake.llm_calls[-1]["body"]["messages"][0]["content"]
+
+
+def test_typed_language_overrides_interface_language(client):
+    # Giao diện EN nhưng khách gõ tiếng Việt → trả lời tiếng Việt (lỗi thấy trên vituyen17.id.vn 21/12)
+    client.fake.llm_script.append(llm_json("Cột cờ đầu tiên cao 12 m [S1].", used=("S1",)))
+    j = chat(client, "Ngày 8-10-1954 phía Bắc dựng cột cờ đầu tiên cao bao nhiêu mét?", "en").json()
+    assert j["language"] == "vi"
+    assert "natively in Vietnamese" in client.fake.llm_calls[-1]["body"]["messages"][0]["content"]
+
+
+def test_clear_language_only_when_obvious():
+    assert clear_language("Cột cờ Hiền Lương cao bao nhiêu mét?") == "vi"
+    assert clear_language("贤良桥有多长？") == "zh"
+    assert clear_language("Why was the Hien Luong bridge painted two colours?") == "en"
+    # tên riêng có dấu trong câu tiếng Anh, cụm quá ngắn, tiếng Việt không dấu: không đủ rõ → giữ ngôn ngữ giao diện
+    assert clear_language("Why is Hiền Lương bridge two-coloured?") is None
+    assert clear_language("Hiền Lương") is None
+    assert clear_language("cau hien luong dai bao nhieu") is None
 
 
 def test_mllm_detect_language():

@@ -6,7 +6,7 @@ Ma trận ánh xạ 1–1 từ đặc tả yêu cầu trong [DAC_TA_YEU_CAU.md](
 
 | Mã FR | Tóm tắt yêu cầu | Unit Testing | Integration Testing | System Testing | Acceptance (UAT) |
 |---|---|---|---|---|---|
-| **FR-01** | Bản đồ 5 địa điểm, lọc lộ trình, điều hướng hash, màn chào & video intro | `entry.test.tsx`, `intro.test.tsx`, `zone-layout.test.tsx`, `mg.test.ts` | `app.test.tsx` | `test_journeys.py` | `AC-05` |
+| **FR-01** | Bản đồ 6 địa điểm, lọc lộ trình, điều hướng hash, màn chào & video intro | `entry.test.tsx`, `intro.test.tsx`, `zone-layout.test.tsx`, `mg.test.ts` | `app.test.tsx` | `test_journeys.py` | `AC-05` |
 | **FR-02** | Nội dung địa điểm (câu chuyện, dòng thời gian, ảnh, nguồn tham khảo) | `zone-layout.test.tsx`, `test_storytelling.py`, `test_historical_context.py` | `test_api.py`, `test_retrieval_and_data.py`, `app.test.tsx` | `test_journeys.py` | `AC-05` |
 | **FR-03** | Nhà trưng bày (Tổng quan + 4 gian + 27 mục, điều hướng bàn phím & đường dẫn riêng) | `zone-layout.test.tsx`, `design.test.ts` | `test_api.py`, `app.test.tsx` | `test_journeys.py` | `AC-05`, `AC-13` |
 | **FR-04** | Xem ảnh tư liệu (phóng to, chuyển ảnh, chú thích, phân biệt ảnh tư liệu/hiện nay) | `test_image_dossier.py` | `test_api.py`, `app.test.tsx` | `test_journeys.py` | `AC-05` |
