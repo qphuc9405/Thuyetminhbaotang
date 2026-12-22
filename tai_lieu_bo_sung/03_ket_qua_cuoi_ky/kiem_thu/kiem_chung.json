@@ -1,0 +1,241 @@
+{
+ "date": "2026-12-22 17:05",
+ "postgresql": "17.12",
+ "cpu_count": 16,
+ "passed": 36,
+ "total": 36,
+ "groups": {
+  "1. Khởi động": [
+   {
+    "check": "GET /api/health trả 200",
+    "ok": true,
+    "detail": "200"
+   },
+   {
+    "check": "Dữ liệu vận hành đang ở PostgreSQL",
+    "ok": true,
+    "detail": "{'database': 'postgresql', 'ticket_access_required': True}"
+   },
+   {
+    "check": "Tự tạo đủ 16 bảng",
+    "ok": true,
+    "detail": "16/16"
+   },
+   {
+    "check": "Nạp sẵn giá vé người lớn 30.000 đ, học sinh 15.000 đ, trẻ em 0 đ",
+    "ok": true,
+    "detail": "{'adult': 30000, 'student': 15000, 'senior': 15000, 'child': 0}"
+   }
+  ],
+  "2. Phân quyền": [
+   {
+    "check": "Chưa đăng nhập gọi /api/account/me -> 401",
+    "ok": true,
+    "detail": "401"
+   },
+   {
+    "check": "Chưa đăng nhập gọi /api/topics -> 401",
+    "ok": true,
+    "detail": "401"
+   },
+   {
+    "check": "Chưa đăng nhập hỏi trợ lý -> 401",
+    "ok": true,
+    "detail": "401"
+   },
+   {
+    "check": "Thiếu tiêu đề xác nhận của ứng dụng khi ghi -> 403",
+    "ok": true,
+    "detail": "403"
+   },
+   {
+    "check": "Đã đăng nhập nhưng chưa có vé, xem nội dung -> 403",
+    "ok": true,
+    "detail": "403"
+   },
+   {
+    "check": "Khách gọi /api/admin/users -> 403",
+    "ok": true,
+    "detail": "403"
+   },
+   {
+    "check": "Khách gọi /api/admin/visits -> 403",
+    "ok": true,
+    "detail": "403"
+   },
+   {
+    "check": "Khách gọi /api/admin/audit -> 403",
+    "ok": true,
+    "detail": "403"
+   },
+   {
+    "check": "Khách gọi /api/tickets/day -> 403",
+    "ok": true,
+    "detail": "403"
+   },
+   {
+    "check": "Khách tự soát vé -> 403",
+    "ok": true,
+    "detail": "403"
+   }
+  ],
+  "3. Đơn vé và thanh toán": [
+   {
+    "check": "5 đơn sai (0 vé, 11 vé, loại lạ, ngày đã qua, quá 90 ngày) đều bị từ chối 422",
+    "ok": true,
+    "detail": "[422, 422, 422, 422, 422]"
+   },
+   {
+    "check": "2 người lớn + 1 học sinh = 75.000 đ, trạng thái chờ thanh toán",
+    "ok": true,
+    "detail": "(75000, 'pending')"
+   },
+   {
+    "check": "Thanh toán thành công",
+    "ok": true,
+    "detail": "200"
+   },
+   {
+    "check": "Bấm thanh toán thêm 10 lần cùng lúc: chỉ 1 lần ghi nhận",
+    "ok": true,
+    "detail": "sự kiện paid = 1"
+   },
+   {
+    "check": "Không hủy được đơn đã thanh toán -> 409",
+    "ok": true,
+    "detail": "409"
+   },
+   {
+    "check": "Có vé hôm nay nhưng chưa bấm vào tham quan: nội dung vẫn bị chặn",
+    "ok": true,
+    "detail": "403"
+   }
+  ],
+  "4. Tranh chấp lượt tham quan": [
+   {
+    "check": "20 yêu cầu cùng lúc đều được phục vụ (200)",
+    "ok": true,
+    "detail": "20/20"
+   },
+   {
+    "check": "Cả 20 nhận cùng một lượt đang chạy",
+    "ok": true,
+    "detail": "1 lượt khác nhau"
+   },
+   {
+    "check": "PostgreSQL chỉ có 1 lượt, chỉ trừ 1 đơn vị vé",
+    "ok": true,
+    "detail": "visits=1, consumed=1"
+   },
+   {
+    "check": "Sau khi vào: xem nội dung được (200)",
+    "ok": true,
+    "detail": "200"
+   }
+  ],
+  "5. Soát vé tại cửa": [
+   {
+    "check": "Quản trị viên đăng nhập",
+    "ok": true,
+    "detail": "200"
+   },
+   {
+    "check": "Quét kiểm tra trước: vé hợp lệ, không lộ thông tin tài khoản",
+    "ok": true,
+    "detail": "paid"
+   },
+   {
+    "check": "20 máy soát cùng quét 1 vé: đúng 1 lần thành công, 19 lần báo đã dùng (409)",
+    "ok": true,
+    "detail": "200 x1, 409 x19"
+   },
+   {
+    "check": "Mã bị sửa 1 ký tự -> 404",
+    "ok": true,
+    "detail": "404"
+   },
+   {
+    "check": "Báo cáo trong ngày: vé đã soát được tính vào số khách vào cổng",
+    "ok": true,
+    "detail": "3"
+   }
+  ],
+  "6. Hiệu năng": [
+   {
+    "check": "GET /api/health: p95 < 300 ms",
+    "ok": true,
+    "detail": "p50 1.7 ms, p95 1.9 ms"
+   },
+   {
+    "check": "GET /api/account/me: p95 < 300 ms",
+    "ok": true,
+    "detail": "p50 2.3 ms, p95 2.6 ms"
+   },
+   {
+    "check": "GET /api/tickets (lịch sử vé): p95 < 300 ms",
+    "ok": true,
+    "detail": "p50 3.4 ms, p95 4.3 ms"
+   },
+   {
+    "check": "GET /api/topics (nội dung, qua kiểm tra lượt): p95 < 300 ms",
+    "ok": true,
+    "detail": "p50 33.9 ms, p95 35.3 ms"
+   },
+   {
+    "check": "GET /api/zones/bridge: p95 < 300 ms",
+    "ok": true,
+    "detail": "p50 4.6 ms, p95 5.3 ms"
+   },
+   {
+    "check": "20 luồng đồng thời, 40 yêu cầu: 0 lỗi, p95 ≤ 3 giây (NFR-08)",
+    "ok": true,
+    "detail": "p50 1887.0 ms, p95 2368.6 ms, lỗi 0"
+   }
+  ],
+  "7. Chống dò mật khẩu": [
+   {
+    "check": "Đăng nhập sai liên tục từ một máy bị chặn tạm thời (429)",
+    "ok": true,
+    "detail": "bị chặn từ lần thử thứ 17"
+   }
+  ]
+ },
+ "performance": {
+  "GET /api/health": {
+   "p50_ms": 1.7,
+   "p95_ms": 1.9,
+   "n": 30,
+   "status": 200
+  },
+  "GET /api/account/me": {
+   "p50_ms": 2.3,
+   "p95_ms": 2.6,
+   "n": 30,
+   "status": 200
+  },
+  "GET /api/tickets (lịch sử vé)": {
+   "p50_ms": 3.4,
+   "p95_ms": 4.3,
+   "n": 30,
+   "status": 200
+  },
+  "GET /api/topics (nội dung, qua kiểm tra lượt)": {
+   "p50_ms": 33.9,
+   "p95_ms": 35.3,
+   "n": 30,
+   "status": 200
+  },
+  "GET /api/zones/bridge": {
+   "p50_ms": 4.6,
+   "p95_ms": 5.3,
+   "n": 30,
+   "status": 200
+  },
+  "20 luồng đồng thời x 2 yêu cầu nội dung": {
+   "p50_ms": 1887.0,
+   "p95_ms": 2368.6,
+   "n": 40,
+   "errors": 0
+  }
+ }
+}

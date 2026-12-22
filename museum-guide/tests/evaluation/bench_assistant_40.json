@@ -1,0 +1,583 @@
+{
+ "meta": {
+  "description": "Bộ 40 câu đo trợ lý với mô hình thật: 12 câu có trong kho, 6 câu đổi cách hỏi (cùng đáp án), 6 câu ngoài kho (phải từ chối), 8 câu cần chỉ đường tới hiện vật, 8 câu tiếng Anh/Trung. Soạn ngày 22/12/2026, trước lần đo đầu tiên.",
+  "sources": "Lấy từ rag_q200_dataset.json, rag_test_dataset.json, museum_agent_cases.json; 6 câu P-xx viết lại từ câu gốc cùng mã."
+ },
+ "cases": [
+  {
+   "id": "Q200-001",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Cây cầu Hiền Lương thời chia cắt bị phá hủy vào năm nào, do đâu?",
+   "expect": "answer",
+   "chunks": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573",
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-007",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Thời giới tuyến, nửa cầu phía Bắc và nửa phía Nam được sơn màu gì?",
+   "expect": "answer",
+   "chunks": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-031",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "Theo hồ sơ di tích, phần cột cờ cao bao nhiêu và ghép từ mấy đoạn?",
+   "expect": "answer",
+   "chunks": [
+    "KC-621a33d161c11b95f15e5f3b0a6a429a6eeceff8c064c"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-061",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "union"
+   },
+   "q": "Nhà Liên hợp có kiểu kiến trúc như thế nào?",
+   "expect": "answer",
+   "chunks": [
+    "KC-44450e6667d38cd14327dd39a97f1b50511fe7bc70873"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-067",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "union"
+   },
+   "q": "Theo Điều 36, Ủy ban Quốc tế phải kiểm tra những việc gì?",
+   "expect": "answer",
+   "chunks": [
+    "KC-eb22317bc05a28eddf519a61aafd53511eca253b57a94"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-085",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "q": "Khu phi quân sự mỗi bên rộng tối đa bao nhiêu?",
+   "expect": "answer",
+   "chunks": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-107",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "q": "Dụng cụ ở hiện vật này được người dân làm từ gì để đào hầm?",
+   "expect": "answer",
+   "chunks": [
+    "KC-9ce790655af3a000a62420422ca0873600cbbbcf1a4a9"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-113",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "q": "Địa đạo có mấy tầng, tầng sâu nhất dùng làm gì?",
+   "expect": "answer",
+   "chunks": [
+    "KC-1f88ae3679a533c1a7f70fdb00f142a26867762bee458"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-119",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "choi-loa"
+   },
+   "q": "Hệ thống loa bờ Bắc có bao nhiêu cụm, mỗi cụm mấy loa?",
+   "expect": "answer",
+   "chunks": [
+    "KC-14a777088a891fb610ad86dec43717a23fc2861f95be3"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-131",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "q": "Vì sao bến C trong câu chuyện của hiện vật này được gọi là bến đò liệt sĩ?",
+   "expect": "answer",
+   "chunks": [
+    "KC-09ad4d72a8d4e2d9a646f966503b5939a8cec7d021872"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-149",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "hoang-thi-cham"
+   },
+   "q": "Vì sao ngay từ nhỏ cô bé Chẩm đã căm thù giặc?",
+   "expect": "answer",
+   "chunks": [
+    "KC-0f23e6e2e8e876997c2ee2dbd8cfdc633a564ae543c40"
+   ],
+   "nav": []
+  },
+  {
+   "id": "UI-01",
+   "group": "trong_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "flag",
+    "item_id": "nguoi-may-co"
+   },
+   "q": "Cuộc chọi cờ ở Hiền Lương diễn ra thế nào?",
+   "expect": "answer",
+   "chunks": [],
+   "nav": []
+  },
+  {
+   "id": "P-01",
+   "group": "doi_cach_hoi",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Cái cầu hồi chia cắt ấy bị sập năm mấy vậy, vì sao?",
+   "expect": "answer",
+   "chunks": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573",
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "nav": []
+  },
+  {
+   "id": "P-02",
+   "group": "doi_cach_hoi",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Hồi đó hai nửa cầu mỗi bên sơn màu gì thế?",
+   "expect": "answer",
+   "chunks": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "nav": []
+  },
+  {
+   "id": "P-03",
+   "group": "doi_cach_hoi",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "q": "Hầm ở Vịnh Mốc đào mấy lớp, lớp dưới cùng để làm chi?",
+   "expect": "answer",
+   "chunks": [
+    "KC-1f88ae3679a533c1a7f70fdb00f142a26867762bee458"
+   ],
+   "nav": []
+  },
+  {
+   "id": "P-04",
+   "group": "doi_cach_hoi",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "choi-loa"
+   },
+   "q": "Bên bờ Bắc người ta lắp mấy cụm loa, mỗi cụm có bao nhiêu cái?",
+   "expect": "answer",
+   "chunks": [
+    "KC-14a777088a891fb610ad86dec43717a23fc2861f95be3"
+   ],
+   "nav": []
+  },
+  {
+   "id": "P-05",
+   "group": "doi_cach_hoi",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "q": "Sao bến C lại có tên là bến đò liệt sĩ vậy?",
+   "expect": "answer",
+   "chunks": [
+    "KC-09ad4d72a8d4e2d9a646f966503b5939a8cec7d021872"
+   ],
+   "nav": []
+  },
+  {
+   "id": "P-06",
+   "group": "doi_cach_hoi",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "q": "Vùng phi quân sự mỗi phía được rộng tối đa mấy cây số?",
+   "expect": "answer",
+   "chunks": [
+    "KC-3142004070f6e37dda93fb2ee279bd9ade0266e0f576c"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-188",
+   "group": "ngoai_kho",
+   "lang": "vi",
+   "at": null,
+   "q": "Hôm nay thời tiết ở cầu Hiền Lương thế nào, có mưa không?",
+   "expect": "abstain",
+   "chunks": [],
+   "nav": []
+  },
+  {
+   "id": "Q200-190",
+   "group": "ngoai_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Kiến trúc sư nào thiết kế cây cầu phục dựng khởi công năm 2001?",
+   "expect": "abstain",
+   "chunks": [],
+   "nav": []
+  },
+  {
+   "id": "Q200-193",
+   "group": "ngoai_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "q": "Năm 2023 địa đạo Vịnh Mốc đón bao nhiêu lượt khách tham quan?",
+   "expect": "abstain",
+   "chunks": [],
+   "nav": []
+  },
+  {
+   "id": "RAG-U04",
+   "group": "ngoai_kho",
+   "lang": "vi",
+   "at": null,
+   "q": "Cuộc Tổng tiến công Mậu Thân 1968 diễn ra như thế nào?",
+   "expect": "abstain",
+   "chunks": [],
+   "nav": []
+  },
+  {
+   "id": "RAG-U02",
+   "group": "ngoai_kho",
+   "lang": "en",
+   "at": null,
+   "q": "Who won the 2018 football world cup?",
+   "expect": "abstain",
+   "chunks": [],
+   "nav": []
+  },
+  {
+   "id": "MA-24",
+   "group": "ngoai_kho",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Cầu Long Biên dài bao nhiêu mét?",
+   "expect": "abstain",
+   "chunks": [],
+   "nav": []
+  },
+  {
+   "id": "MA-01",
+   "group": "chi_duong",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Bảo tàng có hiện vật nào về loa phát thanh không?",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "museum/topic-2/choi-loa",
+    "museum/topic-2/may-phat-thanh"
+   ]
+  },
+  {
+   "id": "MA-02",
+   "group": "chi_duong",
+   "lang": "vi",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "Ở đâu kể chuyện các bà mẹ vá cờ?",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "museum/topic-2/me-va-co",
+    "flag/me-diem"
+   ]
+  },
+  {
+   "id": "MA-03",
+   "group": "chi_duong",
+   "lang": "vi",
+   "at": {
+    "zone_id": "monument"
+   },
+   "q": "Chuyện đổi bờ ngày chẵn ngày lẻ là gì?",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "bridge/doi-bo"
+   ]
+  },
+  {
+   "id": "MA-06",
+   "group": "chi_duong",
+   "lang": "vi",
+   "at": {
+    "zone_id": "monument"
+   },
+   "q": "Lá cờ trên kỳ đài rộng bao nhiêu mét vuông?",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "flag/nguoi-may-co",
+    "flag/choi-co",
+    "museum/topic-2/choi-co"
+   ]
+  },
+  {
+   "id": "MA-08",
+   "group": "chi_duong",
+   "lang": "vi",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "Kể cho tôi nghe về đêm cột cờ bị gãy",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "flag/dem-2-8-1967"
+   ]
+  },
+  {
+   "id": "MA-13",
+   "group": "chi_duong",
+   "lang": "en",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Where can I learn about the loudspeaker contest?",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "museum/topic-2/choi-loa"
+   ]
+  },
+  {
+   "id": "MA-15",
+   "group": "chi_duong",
+   "lang": "zh",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "这座桥为什么有两种颜色？",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "bridge/cau-hai-mau",
+    "museum/topic-2/choi-son"
+   ]
+  },
+  {
+   "id": "MA-22",
+   "group": "chi_duong",
+   "lang": "vi",
+   "at": {
+    "zone_id": "union"
+   },
+   "q": "Cuộc chọi cờ giữa hai bờ diễn ra thế nào?",
+   "expect": "answer",
+   "chunks": [],
+   "nav": [
+    "flag/choi-co",
+    "museum/topic-2/choi-co"
+   ]
+  },
+  {
+   "id": "Q200-021",
+   "group": "anh_trung",
+   "lang": "en",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "What colours were the two halves of the bridge painted during the division?",
+   "expect": "answer",
+   "chunks": [
+    "KC-879ef49a779d8ba88288349d4f50bc605a9bcf612efc4"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-040",
+   "group": "anh_trung",
+   "lang": "en",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "How tall was the 1962 flagpole on the north bank?",
+   "expect": "answer",
+   "chunks": [
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-071",
+   "group": "anh_trung",
+   "lang": "en",
+   "at": {
+    "zone_id": "union"
+   },
+   "q": "Which countries made up the International Commission, and who chaired it?",
+   "expect": "answer",
+   "chunks": [
+    "KC-1ae96d5b9dea9d4f82ec9177ae08f2ef85a662930f872"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-121",
+   "group": "anh_trung",
+   "lang": "en",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "q": "How long is the Vinh Moc tunnel village, and how deep does it go?",
+   "expect": "answer",
+   "chunks": [
+    "KC-9ce790655af3a000a62420422ca0873600cbbbcf1a4a9"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-023",
+   "group": "anh_trung",
+   "lang": "zh",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "重建的贤良桥是哪一年动工、哪一年落成的？",
+   "expect": "answer",
+   "chunks": [
+    "KC-b80e32f54c175fcb64de00f75581ded75103f95a71573"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-043",
+   "group": "anh_trung",
+   "lang": "zh",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "1962年北岸旗杆上的那面旗有多少平方米？",
+   "expect": "answer",
+   "chunks": [
+    "KC-539238569be23c76df18ef1c225497d4a46367350ad81"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-074",
+   "group": "anh_trung",
+   "lang": "zh",
+   "at": {
+    "zone_id": "union"
+   },
+   "q": "国际委员会由哪几个国家的代表组成？",
+   "expect": "answer",
+   "chunks": [
+    "KC-1ae96d5b9dea9d4f82ec9177ae08f2ef85a662930f872"
+   ],
+   "nav": []
+  },
+  {
+   "id": "Q200-124",
+   "group": "anh_trung",
+   "lang": "zh",
+   "at": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "q": "永木地道一共有多少个出入口？",
+   "expect": "answer",
+   "chunks": [
+    "KC-d7f4e03b02c6a2bdc59428e1421c6c000239636099e8a"
+   ],
+   "nav": []
+  }
+ ]
+}
