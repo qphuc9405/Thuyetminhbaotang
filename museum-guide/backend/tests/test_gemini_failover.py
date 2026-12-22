@@ -81,6 +81,21 @@ def test_groq_429_switches_to_gemini_then_back_after_lock_expires(settings, monk
     assert seen == [GROQ_PATH] and res.model == "openai/gpt-oss-120b"
 
 
+def test_short_groq_429_without_retries_left_switches_to_gemini(settings):
+    """Groq 429 kèm retry-after ngắn (vài giây) khi LLM_MAX_RETRIES=0: chuyển Gemini thay vì trả lỗi ngay."""
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.path)
+        if request.url.path == GROQ_PATH:
+            return httpx.Response(429, headers={"retry-after": "2"}, json={"error": {"message": "TPM"}})
+        return ok()
+
+    llm = LLMService(cloud(settings, llm_max_retries=0, groq_fallback_models=""), transport=httpx.MockTransport(handler))
+    res = asyncio.run(llm.chat([{"role": "user", "content": "hi"}]))
+    assert seen == [GROQ_PATH, GEMINI_PATH] and res.model == "gemini-3.5-flash-lite"
+
+
 def test_gemini_primary_429_switches_to_groq_using_retry_delay(settings):
     seen = []
 

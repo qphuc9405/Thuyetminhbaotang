@@ -316,9 +316,9 @@ class LLMService:
                         if cloud and r.status_code == 429:
                             retry_after = self._note_429(targets[ti], r, retry_after)
                             nxt = self._next_target(targets, ti, need)
-                            if nxt is not None and (retry_after <= 0 or retry_after > 5):
-                                # Hạn mức của model này cần chờ lâu: chuyển ngay sang model/nhà cung cấp kế tiếp
-                                # (không tính lượt thử).
+                            if nxt is not None and (retry_after <= 0 or retry_after > 5 or attempt >= max_attempts):
+                                # Hạn mức của model này cần chờ lâu, hoặc đã hết lượt thử lại nên không chờ ngắn được:
+                                # chuyển ngay sang model/nhà cung cấp kế tiếp (không tính lượt thử).
                                 log.info("%s:%s 429 → chuyển sang %s:%s", targets[ti].provider, targets[ti].model,
                                          targets[nxt].provider, targets[nxt].model)
                                 ti = nxt
