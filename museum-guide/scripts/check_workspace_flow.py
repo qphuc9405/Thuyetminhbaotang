@@ -1,7 +1,7 @@
 """Local HTTP integration: QR, SSE to both roles, concurrent entry and real 300s expiry.
 
 Creates and removes only its own uniquely named QA accounts in the configured
-local MongoDB. Never changes prices, duration, real users or their tickets.
+operations database (PostgreSQL). Never changes prices, duration, real users or their tickets.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -17,8 +17,10 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'backend'))
 from app.config import Settings
-from app.database.mongo_operations import MongoOperations
-from app.api.accounts import Credentials, password_hash
+from sqlalchemy import delete
+from app.database.database import get_engine, runtime_sessions, runtime_url
+from app.database.visitor_models import Account
+from app.api.accounts import Credentials, add_account
 
 
 def main():
@@ -29,11 +31,13 @@ def main():
     if not args.base_url.startswith(('http://localhost:', 'http://127.0.0.1:')):
         raise SystemExit('This QA script is restricted to a local test server.')
     args.output.mkdir(parents=True, exist_ok=True)
-    store = MongoOperations(Settings())
+    settings = Settings()
+    sessions = runtime_sessions(settings.runtime_db_path, get_engine(settings.database_url), runtime_url(settings))
     suffix = uuid4().hex[:12]
     emails = ['qa-workspace-' + suffix + '@example.test', 'qa-admin-' + suffix + '@example.test']
     password = token_urlsafe(22)
-    store.add_account(Credentials(email=emails[1], password=password), password_hash(password), 'admin')
+    with sessions() as db:
+        add_account(db, Credentials(email=emails[1], password=password), 'admin')
     headers = {'X-Museum-Action': '1'}
     checks = []
     def check(value, label):
@@ -54,7 +58,7 @@ def main():
     report = {}
     try:
         with httpx.Client(base_url=args.base_url, timeout=30) as user, httpx.Client(base_url=args.base_url, timeout=30) as admin:
-            post(user, 'account/register', {'email': emails[0], 'password': password})
+            post(user, 'account/register', {'email': emails[0], 'password': password, 'display_name': 'QA Workspace'})
             post(admin, 'account/login', {'email': emails[1], 'password': password})
             check(user.get('sources').status_code == 403, 'Authenticated account without pass is denied content')
             offer = user.get('tickets/offer').json()
@@ -99,12 +103,11 @@ def main():
             report.update({'actual_elapsed_seconds': time.time() - active['started_at'], 'checks': checks, 'passed': len(checks), 'active_duration': 300})
             (args.output / 'results.json').write_text(json.dumps(report, ensure_ascii=False, indent=2))
     finally:
-        ids = [r['_id'] for r in store.db.accounts.find({'email': {'$in': emails}})]
-        store.db.sessions.delete_many({'account_id': {'$in': ids}})
-        store.db.tickets.delete_many({'account_id': {'$in': ids}})
-        store.db.visit_wallets.delete_many({'_id': {'$in': ids}})
-        store.db.accounts.delete_many({'_id': {'$in': ids}})
-        store.client.close()
+        # ON DELETE CASCADE xoá luôn phiên, đơn vé, chi tiết vé, lượt và hành trình của hai tài khoản QA.
+        with sessions() as db:
+            db.execute(delete(Account).where(Account.email.in_(emails)))
+            db.commit()
+        sessions.kw['bind'].dispose()
 
 
 if __name__ == '__main__': main()

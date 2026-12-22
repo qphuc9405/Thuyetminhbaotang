@@ -78,7 +78,7 @@ Bản đồ cũng ghi rõ những gì kho **không có**: giờ mở cửa, giá
 
 Mọi tool chỉ đọc dữ liệu. Kết quả tool được đánh dấu là dữ liệu không tin cậy và không lộ `chunk_id`.
 
-Không có tool vé hay lượt tham quan. Đó là dữ liệu vận hành nằm trong MongoDB, thay đổi theo ngày, và giao diện vé đã hiển thị sẵn. Đưa dữ liệu này vào agent cần thêm đường truy cập dữ liệu cá nhân của khách, nên chưa làm.
+Không có tool vé hay lượt tham quan. Đó là dữ liệu vận hành nằm trong CSDL nghiệp vụ PostgreSQL, thay đổi theo ngày, và giao diện vé đã hiển thị sẵn. Đưa dữ liệu này vào agent cần thêm đường truy cập dữ liệu cá nhân của khách, nên chưa làm.
 
 ## 5. Kết quả đo (offline, không gọi LLM)
 

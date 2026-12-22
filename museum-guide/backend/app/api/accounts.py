@@ -6,17 +6,16 @@ from secrets import token_bytes, token_urlsafe
 from threading import Lock
 from time import monotonic, time
 from uuid import uuid4
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 import re
 
 from ..database.database import get_runtime_session
-from ..database.visitor_models import Account, AccountSession
+from ..database.visitor_models import Account, AccountSession, AdminSetupToken
 
 router = APIRouter(prefix="/api/account", tags=["account"])
 COOKIE = "museum_session"
@@ -100,9 +99,10 @@ def check_password(password, stored):
     return compare_digest(stored, password_hash(password, salt))
 
 
-def add_account(db, credentials, role="visitor"):
-    # Bảng SQLite cũ chưa có cột họ tên; họ tên chỉ lưu khi chạy MongoDB.
-    account = Account(id=uuid4().hex, email=credentials.email, password_hash=password_hash(credentials.password), role=role)
+def add_account(db, credentials, role="visitor", hashed=None):
+    account = Account(id=uuid4().hex, email=credentials.email, role=role,
+                      password_hash=hashed or password_hash(credentials.password),
+                      display_name=getattr(credentials, "display_name", "") or "", created_at=int(time()))
     db.add(account)
     try:
         db.commit()
@@ -110,6 +110,16 @@ def add_account(db, credentials, role="visitor"):
         db.rollback()
         raise HTTPException(409, "Email đã đăng ký.") from exc
     return account
+
+
+def admin_count(db):
+    return db.scalar(select(func.count()).select_from(Account).where(Account.role == "admin"))
+
+
+def notify(request, account_id):
+    events = getattr(request.app.state, "events", None)
+    if events is not None:
+        events.publish(account_id)
 
 
 def check_write(request: Request):
@@ -131,23 +141,26 @@ def _public(account):
 def _effective(account, request, db=None):
     """Admin có email ngoài ADMIN_EMAILS bị hạ thành khách tham quan cho phiên này (không sửa dữ liệu gốc)."""
     if account.role == "admin" and not admin_allowed(account.email, request.app.state.settings):
-        if db is not None:
+        if db is not None and account in db:
             db.expunge(account)
         account.role = "visitor"
+    return account
+
+
+def session_account(db, digest):
+    """Tài khoản của phiên còn hạn; tài khoản bị khóa thì báo 403."""
+    account = db.scalar(select(Account).join(AccountSession).where(
+        AccountSession.digest == digest, AccountSession.expires_at > int(time()))
+        .execution_options(populate_existing=True))
+    if account is not None and account.disabled:
+        raise HTTPException(403, "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị.")
     return account
 
 
 def active_account(request: Request, db: Session = Depends(get_runtime_session)):
     token = request.cookies.get(COOKIE)
     if token and len(token) <= 128:
-        digest = _digest(token)
-        if getattr(request.app.state, 'mongo', None) is not None:
-            account = request.app.state.mongo.session_account(digest)
-            if account:
-                return _effective(account, request)
-            raise HTTPException(401, 'Vui lòng đăng nhập.')
-        account = db.scalar(select(Account).join(AccountSession).where(
-            AccountSession.digest == digest, AccountSession.expires_at > int(time())))
+        account = session_account(db, _digest(token))
         if account:
             return _effective(account, request, db)
     raise HTTPException(401, "Vui lòng đăng nhập.")
@@ -163,22 +176,12 @@ def _session(request, response, db, account):
     token = token_urlsafe(32)
     now = int(time())
     old = request.cookies.get(COOKIE)
-    mongo = getattr(request.app.state, 'mongo', None)
-    if mongo is not None:
-        if old:
-            mongo.db.sessions.delete_one({'_id': _digest(old)})
-        mongo.db.sessions.insert_one({'_id': _digest(token), 'account_id': account.id,
-                                    'expires_at': datetime.fromtimestamp(now + SESSION_SECONDS, timezone.utc)})
-        mongo.notify(account.id)
-        response.headers['Cache-Control'] = 'no-store'
-        response.set_cookie(COOKIE, token, max_age=SESSION_SECONDS, httponly=True,
-                            samesite='strict', secure=request.app.state.settings.account_secure_cookies)
-        return _public(account)
     if old:
         db.execute(delete(AccountSession).where(AccountSession.digest == _digest(old)))
     db.execute(delete(AccountSession).where(AccountSession.expires_at <= now))
-    db.add(AccountSession(digest=_digest(token), account_id=account.id, expires_at=now+SESSION_SECONDS))
+    db.add(AccountSession(digest=_digest(token), account_id=account.id, expires_at=now + SESSION_SECONDS))
     db.commit()
+    notify(request, account.id)
     response.headers["Cache-Control"] = "no-store"
     response.set_cookie(COOKIE, token, max_age=SESSION_SECONDS, httponly=True,
                         samesite="strict", secure=request.app.state.settings.account_secure_cookies)
@@ -188,45 +191,42 @@ def _session(request, response, db, account):
 @router.post("/register", status_code=201, dependencies=[Depends(check_write)])
 def register(body: Registration, request: Request, response: Response, db: Session = Depends(get_runtime_session)):
     request.app.state.account_limits.check(request.client.host if request.client else "local")
-    mongo = getattr(request.app.state, 'mongo', None)
-    account = mongo.add_account(body, password_hash(body.password)) if mongo is not None else add_account(db, body)
-    return _session(request, response, db, account)
+    return _session(request, response, db, add_account(db, body))
 
 
 @router.post("/login", dependencies=[Depends(check_write)])
 def login(body: Credentials, request: Request, response: Response, db: Session = Depends(get_runtime_session)):
     request.app.state.account_limits.check(request.client.host if request.client else "local")
-    mongo = getattr(request.app.state, 'mongo', None)
-    if mongo is not None:
-        from ..database.mongo_operations import account_object
-        doc = mongo.db.accounts.find_one({'email': body.email})
-        account = account_object(doc) if doc else None
-    else:
-        account = db.scalar(select(Account).where(Account.email == body.email))
+    account = db.scalar(select(Account).where(Account.email == body.email))
     stored = account.password_hash if account else "00" * 16 + ":" + "00" * 32
     if not check_password(body.password, stored) or account is None:
         raise HTTPException(401, "Email hoặc mật khẩu không đúng.")
-    if getattr(account, 'disabled', False):
-        raise HTTPException(403, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị.')
-    return _session(request, response, db, _effective(account, request, None if mongo is not None else db))
+    if account.disabled:
+        raise HTTPException(403, "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị.")
+    return _session(request, response, db, _effective(account, request, db))
 
 
-@router.post('/admin-setup', status_code=201, dependencies=[Depends(check_write)])
+@router.post("/admin-setup", status_code=201, dependencies=[Depends(check_write)])
 def admin_setup(body: AdminSetup, request: Request, response: Response, db: Session = Depends(get_runtime_session)):
-    request.app.state.account_limits.check(request.client.host if request.client else 'local')
-    store = getattr(request.app.state, 'mongo', None)
-    if store is None or store.db.accounts.count_documents({'role': 'admin'}):
-        raise HTTPException(403, 'Thiết lập admin đầu tiên không khả dụng.')
+    request.app.state.account_limits.check(request.client.host if request.client else "local")
+    if admin_count(db):
+        raise HTTPException(403, "Thiết lập admin đầu tiên không khả dụng.")
     check_new_admin(body.email, 0, request.app.state.settings)
-    claimed = store.db.admin_setup_tokens.find_one_and_update({'_id': _digest(body.token), 'used': False,
-        'expires_at': {'$gt': datetime.now(timezone.utc)}}, {'$set': {'used': True}})
-    if claimed is None:
-        raise HTTPException(403, 'Link thiết lập không hợp lệ, đã dùng hoặc đã hết hạn.')
+    # Câu UPDATE có điều kiện: hai yêu cầu dùng cùng link thì chỉ một bên nhận được.
+    claimed = db.execute(update(AdminSetupToken).where(
+        AdminSetupToken.digest == _digest(body.token), AdminSetupToken.used.is_(False),
+        AdminSetupToken.expires_at > int(time())).values(used=True)).rowcount
+    if not claimed:
+        db.rollback()
+        raise HTTPException(403, "Link thiết lập không hợp lệ, đã dùng hoặc đã hết hạn.")
+    account = Account(id=uuid4().hex, email=body.email, password_hash=password_hash(body.password), role="admin",
+                      display_name=body.display_name, created_at=int(time()))
+    db.add(account)
     try:
-        account = store.add_account(body, password_hash(body.password), role='admin')
-    except HTTPException:
-        store.db.admin_setup_tokens.update_one({'_id': claimed['_id']}, {'$set': {'used': False}})
-        raise
+        db.commit()  # Token và tài khoản cùng một giao dịch: lỗi thì token vẫn dùng lại được.
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(409, "Email đã đăng ký.") from exc
     return _session(request, response, db, account)
 
 
@@ -250,17 +250,12 @@ def change_password(
     if body.new_password == body.current_password:
         raise HTTPException(400, "Mật khẩu mới cần khác mật khẩu hiện tại.")
     new_hash = password_hash(body.new_password)
-    mongo = getattr(request.app.state, "mongo", None)
-    if mongo is not None:
-        mongo.db.accounts.update_one({"_id": account.id}, {"$set": {"password_hash": new_hash}})
-        mongo.db.sessions.delete_many({"account_id": account.id})
-    else:
-        row = db.get(Account, account.id)
-        if row is None:
-            raise HTTPException(404, "Không tìm thấy tài khoản.")
-        row.password_hash = new_hash
-        db.execute(delete(AccountSession).where(AccountSession.account_id == account.id))
-        db.commit()
+    row = db.get(Account, account.id)
+    if row is None:
+        raise HTTPException(404, "Không tìm thấy tài khoản.")
+    row.password_hash = new_hash
+    db.execute(delete(AccountSession).where(AccountSession.account_id == account.id))
+    db.commit()
     account.password_hash = new_hash
     return _session(request, response, db, account)
 
@@ -269,38 +264,24 @@ def change_password(
 def logout(request: Request, response: Response, db: Session = Depends(get_runtime_session)):
     token = request.cookies.get(COOKIE)
     if token:
-        mongo = getattr(request.app.state, 'mongo', None)
-        if mongo is not None:
-            mongo.db.sessions.delete_one({'_id': _digest(token)})
-        else:
-            db.execute(delete(AccountSession).where(AccountSession.digest == _digest(token)))
-            db.commit()
+        db.execute(delete(AccountSession).where(AccountSession.digest == _digest(token)))
+        db.commit()
     response.delete_cookie(COOKIE, httponly=True, samesite="strict",
                            secure=request.app.state.settings.account_secure_cookies)
 
 
 def access_state(request, db):
-    from .tickets import today
+    from ..services import visit_wallet
     try:
         account = active_account(request, db)
     except HTTPException as exc:
         if exc.status_code not in (401, 403):
             raise
-        return {'allowed': False, 'account': None, 'reason': 'account_disabled' if exc.status_code == 403 else 'login_required'}
-    if account.role == 'admin':
-        mongo = getattr(request.app.state, 'mongo', None)
-        wallet = mongo.wallet.state(account.id) if mongo is not None else {}
-        return {**wallet, 'allowed': True, 'account': _public(account), 'reason': 'admin'}
-    visit = today().isoformat()
-    mongo = getattr(request.app.state, 'mongo', None)
-    if mongo is not None:
-        return {**mongo.wallet.state(account.id), 'account': _public(account)}
-    else:
-        from ..database.visitor_models import Ticket
-        ticket_id = db.scalar(select(Ticket.id).where(Ticket.account_id == account.id,
-            Ticket.visit_date == visit, Ticket.status.in_(('paid', 'used'))).limit(1))
-    return {'allowed': bool(ticket_id), 'account': _public(account),
-            'reason': 'valid_ticket' if ticket_id else 'ticket_required', 'ticket_id': ticket_id, 'visit_date': visit}
+        return {"allowed": False, "account": None, "reason": "account_disabled" if exc.status_code == 403 else "login_required"}
+    wallet = visit_wallet.state(db, account.id)
+    if account.role == "admin":
+        return {**wallet, "allowed": True, "account": _public(account), "reason": "admin"}
+    return {**wallet, "account": _public(account)}
 
 
 @router.get('/access')

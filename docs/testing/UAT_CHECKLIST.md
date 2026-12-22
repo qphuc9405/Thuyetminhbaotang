@@ -32,4 +32,4 @@ Tài liệu theo dõi kết quả kiểm thử nghiệm thu (`Acceptance Testing
 - [ ] **Camera quét mã QR trên điện thoại (`QrCamera.tsx`):** Trình duyệt cấp quyền camera bình thường qua HTTPS.
 - [ ] **Micro đặt câu hỏi bằng giọng nói:** Trình duyệt cấp quyền micro và nhận diện giọng nói hoạt động.
 - [ ] **SSE Chat Streaming qua Caddy:** Câu trả lời trợ lý AI hiển thị mượt theo từng đoạn (không bị đệm/treo).
-- [ ] **Bảo toàn dữ liệu sau deploy lại:** Chạy lại `cd.yml`, dữ liệu tài khoản, đơn vé và lịch sử trong MongoDB volume vẫn giữ nguyên.
+- [ ] **Bảo toàn dữ liệu sau deploy lại:** Chạy lại `cd.yml`, dữ liệu tài khoản, đơn vé và lịch sử trong volume PostgreSQL (`postgres_data`) vẫn giữ nguyên.

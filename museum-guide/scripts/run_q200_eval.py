@@ -206,7 +206,7 @@ def run_gate(items: list[dict], out: Path | None, env: list[str]) -> None:
         return httpx.Response(200, json={"choices": [{"message": {"content": content}}], "message": {"content": content}})
 
     tmp = Path(tempfile.mkdtemp(prefix="q200-gate-"))
-    settings = Settings(runtime_db_path=tmp / "runtime.db", require_ticket_access=False, operations_backend="sqlite",
+    settings = Settings(runtime_db_path=tmp / "runtime.db", require_ticket_access=False, operations_database_url=None,
                         chat_prewarm=False, chat_cache_ttl_s=0)
     app = create_app(settings, llm=LLMService(settings, transport=httpx.MockTransport(handler)))
     rows = []

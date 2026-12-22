@@ -1,4 +1,4 @@
-# Toàn bộ ứng dụng trong Docker: web (nginx) + api (FastAPI) + mongodb.
+# Toàn bộ ứng dụng trong Docker: web (nginx) + api (FastAPI) + postgres (PostgreSQL 17).
 #   docker compose up -d --build
 #   Mở http://localhost:8080 (đổi bằng WEB_PORT=...).
 # API key đọc từ museum-guide/backend/.env (tạo từ .env.example); không đưa vào image.
@@ -6,12 +6,16 @@
 name: thuyetminhbaotang-app
 
 services:
-  mongodb:
-    image: mongo:8.0
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: museum_guide
+      POSTGRES_USER: museum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-museum-local-dev}
     volumes:
-      - mongodb_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      test: ["CMD-SHELL", "pg_isready -U museum -d museum_guide"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -33,8 +37,7 @@ services:
       EMBEDDING_PATH: /app/data/models/e5
       TTS_VOICE_DIR: /app/data/models/piper
       IMAGES_ROOT: /app
-      OPERATIONS_BACKEND: mongo
-      MONGODB_URI: mongodb://mongodb:27017
+      OPERATIONS_DATABASE_URL: postgresql+psycopg://museum:${POSTGRES_PASSWORD:-museum-local-dev}@postgres:5432/museum_guide
       OFFLINE_MODE: "false"
       # Địa chỉ web người dùng mở; backend chỉ tạo mã QR thanh toán demo cho các địa chỉ này.
       CORS_ORIGINS: ${PUBLIC_ORIGINS:-http://localhost:${WEB_PORT:-8080},http://127.0.0.1:${WEB_PORT:-8080}}
@@ -43,7 +46,7 @@ services:
       - api_audio:/app/data/audio_cache
       - api_thumbs:/app/data/thumbs
     depends_on:
-      mongodb:
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -59,7 +62,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  mongodb_data:
+  postgres_data:
   api_runtime:
   api_audio:
   api_thumbs:

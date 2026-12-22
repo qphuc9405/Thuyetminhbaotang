@@ -1,17 +1,22 @@
 # Triển khai production trên VPS (2 Core / 4 GB RAM / 30 GB NVMe):
-#   caddy (HTTPS tự động) -> web (nginx) -> api (FastAPI) -> mongodb (8.0)
+#   caddy (HTTPS tự động) -> web (nginx) -> api (FastAPI) -> postgres (PostgreSQL 17)
 # Image web và api được build sẵn bởi GitHub Actions và đẩy lên GHCR.
 # Xem hướng dẫn chi tiết tại docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md.
 name: thuyetminhbaotang-app
 
 services:
-  mongodb:
-    image: mongo:8.0
-    command: ["mongod", "--wiredTigerCacheSizeGB", "0.5"]
+  postgres:
+    image: postgres:17-alpine
+    # Không mở cổng ra ngoài: chỉ api trong mạng Docker kết nối được.
+    environment:
+      POSTGRES_DB: museum_guide
+      POSTGRES_USER: museum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong /opt/thuyetminhbaotang/.env}
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50"]
     volumes:
-      - mongodb_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      test: ["CMD-SHELL", "pg_isready -U museum -d museum_guide"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -30,8 +35,7 @@ services:
       EMBEDDING_PATH: /app/data/models/e5
       TTS_VOICE_DIR: /app/data/models/piper
       IMAGES_ROOT: /app
-      OPERATIONS_BACKEND: mongo
-      MONGODB_URI: mongodb://mongodb:27017
+      OPERATIONS_DATABASE_URL: postgresql+psycopg://museum:${POSTGRES_PASSWORD}@postgres:5432/museum_guide
       OFFLINE_MODE: "false"
       AI_CPU_THREADS: ${AI_CPU_THREADS:-2}
       CORS_ORIGINS: ${PUBLIC_ORIGINS:-https://${APP_DOMAIN:-localhost}}
@@ -40,7 +44,7 @@ services:
       - api_audio:/app/data/audio_cache
       - api_thumbs:/app/data/thumbs
     depends_on:
-      mongodb:
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -68,7 +72,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  mongodb_data:
+  postgres_data:
   api_runtime:
   api_audio:
   api_thumbs:

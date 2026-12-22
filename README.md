@@ -91,7 +91,7 @@ Mô tả chi tiết, quy tắc nghiệp vụ, số liệu đo hiệu năng (mụ
 |---|---|
 | Giao diện | React, TypeScript, Vite; PWA |
 | Máy chủ | Python, FastAPI |
-| Dữ liệu | SQLite (kho tư liệu), MongoDB (tài khoản, vé, lượt tham quan), chỉ mục vector numpy (tìm kiếm ngữ nghĩa) |
+| Dữ liệu | SQLite (kho tư liệu), PostgreSQL 17 (tài khoản, vé, lượt tham quan, nhật ký), chỉ mục vector numpy (tìm kiếm ngữ nghĩa). Chỉ dùng CSDL quan hệ, không dùng NoSQL |
 | Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; mô hình mặc định `openai/gpt-oss-120b` qua Groq; đổi được sang Gemini hoặc Ollama |
 | Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng); dùng được Azure Speech hoặc ElevenLabs |
 | Triển khai | Docker Compose, nginx, Caddy (HTTPS tự động), GitHub Actions, GitHub Container Registry |
@@ -101,7 +101,7 @@ Khi chạy trên máy:
 ```text
 Trình duyệt → frontend (Vite, cổng 5173) → /mg/* → museum-guide/backend (FastAPI, cổng 8077)
                                                     ├─ SQLite + chỉ mục vector (numpy): kho tư liệu
-                                                    ├─ MongoDB: tài khoản, vé, lượt tham quan
+                                                    ├─ PostgreSQL: tài khoản, vé, lượt tham quan, nhật ký
                                                     ├─ Groq (hoặc Gemini, Ollama): sinh câu trả lời
                                                     └─ TinyVoca / Piper: giọng đọc
 ```
@@ -109,10 +109,10 @@ Trình duyệt → frontend (Vite, cổng 5173) → /mg/* → museum-guide/backe
 Khi chạy production:
 
 ```text
-Trình duyệt → Caddy (80/443, HTTPS) → web (nginx) → /mg/* → api (FastAPI:8077) → mongodb (8.0)
+Trình duyệt → Caddy (80/443, HTTPS) → web (nginx) → /mg/* → api (FastAPI:8077) → postgres (PostgreSQL 17)
 ```
 
-Ứng dụng tổ chức theo mô hình MVC: View là giao diện React, Controller là các router FastAPI, Model là các dịch vụ RAG, giọng đọc, vé cùng dữ liệu SQLite và MongoDB.
+Ứng dụng tổ chức theo mô hình MVC: View là giao diện React, Controller là các router FastAPI, Model là các dịch vụ RAG, giọng đọc, vé cùng dữ liệu SQLite (kho tư liệu) và PostgreSQL (nghiệp vụ).
 
 ![Kiến trúc ứng dụng theo MVC](docs/diagrams/mvc_architecture.png)
 
@@ -139,7 +139,7 @@ Cần có API key của Groq (tạo tại <https://console.groq.com>) để tr�
 
 ### Cách 1: chạy trực tiếp
 
-Cần Python 3.10+, Node.js 18+, npm và MongoDB, trên Linux hoặc macOS.
+Cần Python 3.10+, Node.js 18+, npm và Docker (để chạy PostgreSQL), trên Linux hoặc macOS.
 
 ```bash
 git clone https://github.com/qphuc9405/Thuyetminhbaotang.git
@@ -157,11 +157,13 @@ cp museum-guide/backend/.env.example museum-guide/backend/.env
 
 Mở <http://localhost:5173>. Nhấn `Ctrl+C` để dừng.
 
-`run.sh` tự khởi động MongoDB nếu máy có lệnh `mongod`. Nếu chưa cài, có thể chạy MongoDB bằng Docker rồi đổi `MONGODB_URI` trong `.env` thành `mongodb://127.0.0.1:27018`:
+`run.sh` kiểm tra PostgreSQL theo `OPERATIONS_DATABASE_URL` trong `.env`; nếu chưa chạy mà máy có Docker thì tự bật [compose.postgres.yml](compose.postgres.yml) (cổng `127.0.0.1:5433`). Có thể bật tay bằng:
 
 ```bash
-docker compose -f compose.mongodb.yml up -d
+docker compose -f compose.postgres.yml up -d --wait
 ```
+
+Nếu đã có PostgreSQL riêng, đổi `OPERATIONS_DATABASE_URL` thành `postgresql+psycopg://user:matkhau@host:5432/tencsdl`. Bảng được tạo tự động khi backend khởi động.
 
 Các lệnh của `run.sh` (xem đầy đủ bằng `./run.sh --help`):
 
@@ -189,7 +191,7 @@ Mở <http://localhost:8080>.
 
 ### Tạo tài khoản quản trị
 
-Không có tài khoản hay mật khẩu mặc định. Sau khi MongoDB đã chạy, dùng lệnh sau và nhập mật khẩu (ít nhất 10 ký tự):
+Không có tài khoản hay mật khẩu mặc định. Sau khi PostgreSQL đã chạy, dùng lệnh sau và nhập mật khẩu (ít nhất 10 ký tự):
 
 ```bash
 # Chạy trực tiếp
@@ -212,7 +214,7 @@ docker compose exec api python -m app.account_admin admin@example.com --name "H�
 | Hiện tượng | Cách xử lý |
 |---|---|
 | Báo cổng 5173 hoặc 8077 đang bận | Dừng bản đang chạy, hoặc đổi cổng: `WEB_PORT=5174 MG_PORT=8078 ./run.sh run-online` |
-| "Chưa tìm thấy mongod" | Cài MongoDB, hoặc chạy MongoDB bằng Docker như trên |
+| "Không kết nối được PostgreSQL" | Bật Docker rồi chạy lại, hoặc kiểm tra `OPERATIONS_DATABASE_URL` trong `.env` |
 | Trợ lý chỉ trả về đoạn tư liệu | Kiểm tra `GROQ_API_KEY`, kết nối mạng và hạn mức Groq |
 | Giọng tiếng Việt không phải TinyVoca | Model TinyVoca cần tải riêng, xem [museum-guide/README.md](museum-guide/README.md); khi thiếu, hệ thống dùng Piper |
 | Không quét được QR hoặc không dùng được micro khi chạy trên tên miền thật | Trình duyệt chỉ cho dùng camera và micro qua HTTPS; dùng cấu hình production có Caddy |
@@ -229,7 +231,7 @@ Cấu hình nằm trong `museum-guide/backend/.env`, tạo từ `.env.example`; 
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | trống | Dùng khi `LLM_PROVIDER=gemini` |
 | `OFFLINE_MODE` | `false` | `true`: chỉ dùng model cục bộ (`./run.sh run-offline` tự đặt) |
 | `TTS_PROVIDER` | `tinyvoca` | Giọng đọc chính: `tinyvoca`, `azure` hoặc `elevenlabs`; Piper là giọng dự phòng |
-| `MONGODB_URI`, `MONGODB_DATABASE` | `mongodb://127.0.0.1:27017`, `museum_guide_operations` | Cơ sở dữ liệu tài khoản, vé, lượt tham quan |
+| `OPERATIONS_DATABASE_URL` | `postgresql+psycopg://museum:museum-local-dev@127.0.0.1:5433/museum_guide` | CSDL PostgreSQL cho tài khoản, vé, lượt tham quan, nhật ký. Để trống thì dùng tệp SQLite `RUNTIME_DB_PATH` |
 | `ADMIN_EMAILS` | trống | Email được làm quản trị (tối đa 2), cách nhau bằng dấu phẩy |
 | `REQUIRE_TICKET_ACCESS` | `true` | Bắt buộc có lượt tham quan hợp lệ mới dùng được các API tham quan như trợ lý và thuyết minh |
 | `AI_CPU_THREADS` | `2` | Số luồng CPU cho model cục bộ |
@@ -241,7 +243,7 @@ Kiểm thử tổ chức theo mô hình chữ V: 3 tầng tự động và 1 t�
 | Tầng | Backend (`museum-guide/backend`) | Frontend (`frontend`) |
 |---|---|---|
 | 1. Unit | `pytest -m unit` | `npm run test:unit` |
-| 2. Integration (có MongoDB) | `pytest -m integration` | `npm run test:integration` |
+| 2. Integration (có PostgreSQL) | `TEST_OPERATIONS_DATABASE_URL=postgresql+psycopg://... pytest -m integration` (không đặt biến thì chạy trên SQLite) | `npm run test:integration` |
 | 3. System (luồng đầu-cuối, độ trễ) | `pytest -m system` | — |
 | 4. Acceptance | Theo [checklist nghiệm thu](docs/testing/UAT_CHECKLIST.md) | |
 
@@ -262,7 +264,7 @@ Tài liệu kiểm thử: [kế hoạch kiểm thử V-Model](docs/testing/V_MOD
 
 | Workflow | Khi nào chạy | Làm gì |
 |---|---|---|
-| [CI](.github/workflows/ci.yml) | Pull request vào `main`; CD gọi lại trước khi build | Build frontend; chạy test unit, integration (MongoDB 8.0) và system; kiểm tra file Docker Compose |
+| [CI](.github/workflows/ci.yml) | Pull request vào `main`; CD gọi lại trước khi build | Build frontend; chạy test unit, integration (PostgreSQL 17) và system; kiểm tra file Docker Compose |
 | [CD](.github/workflows/cd.yml) | Push vào `main`, hoặc chạy tay | Chạy CI → build 2 image `api` và `web` rồi đẩy lên GHCR → nếu `ENABLE_VPS_DEPLOY=true` thì SSH vào VPS, kéo image mới, khởi động lại và kiểm tra `/mg/api/health` |
 
 Để bật deploy, vào *Settings → Secrets and variables → Actions* của repo và đặt:
@@ -272,18 +274,23 @@ Tài liệu kiểm thử: [kế hoạch kiểm thử V-Model](docs/testing/V_MOD
 
 ### Triển khai lên VPS
 
-Cấu hình production trong [compose.prod.yml](compose.prod.yml) gồm 4 dịch vụ: `mongodb`, `api`, `web` và `caddy`. Image được build sẵn trên GitHub Actions; VPS chỉ kéo về nên không phải tải model khi deploy. Dữ liệu nằm trong Docker volume nên được giữ nguyên qua các lần cập nhật.
+Cấu hình production trong [compose.prod.yml](compose.prod.yml) gồm 4 dịch vụ: `postgres`, `api`, `web` và `caddy`. PostgreSQL không mở cổng ra ngoài, chỉ `api` trong mạng Docker kết nối được. Image được build sẵn trên GitHub Actions; VPS chỉ kéo về nên không phải tải model khi deploy. Dữ liệu nằm trong Docker volume nên được giữ nguyên qua các lần cập nhật.
 
 ```bash
 # 1. Chuẩn bị VPS Ubuntu 24.04 (chạy một lần)
 sudo bash deploy/setup-vps.sh <ten_user_deploy>
 
 # 2. Trên VPS, trong /opt/thuyetminhbaotang: tạo cấu hình
-cp deploy/env.prod.example .env    # điền APP_DOMAIN, PUBLIC_ORIGINS, IMAGE_TAG, AI_CPU_THREADS
+cp deploy/env.prod.example .env    # điền APP_DOMAIN, PUBLIC_ORIGINS, IMAGE_TAG, AI_CPU_THREADS, POSTGRES_PASSWORD
+#    (bỏ trống POSTGRES_PASSWORD thì lần deploy đầu tự sinh mật khẩu ngẫu nhiên)
 #    và đặt museum-guide/backend/.env (GROQ_API_KEY, ...) như khi chạy trên máy
 
-# 3. Sao lưu MongoDB lúc 3:00 hằng ngày, giữ bản sao 14 ngày (thêm dòng này vào crontab)
-0 3 * * * /opt/thuyetminhbaotang/deploy/backup-mongo.sh >> /var/log/museum-backup.log 2>&1
+# 3. Sao lưu PostgreSQL (pg_dump) lúc 3:00 hằng ngày, giữ bản sao 14 ngày.
+#    CD tự thêm dòng này vào crontab của user deploy (hoặc đổi từ backup-mongo.sh cũ):
+0 3 * * * /opt/thuyetminhbaotang/deploy/backup-postgres.sh >> /opt/thuyetminhbaotang/backups/backup.log 2>&1
+
+# 4. Khi CSDL chưa có admin, mỗi lần deploy CD tạo một link thiết lập admin dùng một lần (24 giờ), chỉ lưu trên VPS:
+docker compose -f compose.prod.yml exec api cat /app/data/runtime/admin-setup-link.txt
 ```
 
 Caddy tự cấp và gia hạn chứng chỉ HTTPS cho `APP_DOMAIN`. HTTPS là bắt buộc vì trình duyệt chặn camera quét QR và micro trên HTTP. Kế hoạch chi tiết, cấu hình VPS mục tiêu và các bước kiểm tra nằm trong [docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md](docs/KE_HOACH_TRIEN_KHAI_CICD_VPS.md).
@@ -312,7 +319,7 @@ tai_lieu_bo_sung/                Tài liệu báo cáo tiến độ, danh mục 
 tools/                           Công cụ đóng gói
 run.sh                           Cài đặt, chạy, kiểm thử
 compose.yml                      Chạy toàn bộ bằng Docker trên máy
-compose.mongodb.yml              Chỉ chạy MongoDB bằng Docker
+compose.postgres.yml             Chỉ chạy PostgreSQL bằng Docker (máy phát triển)
 compose.prod.yml                 Chạy production với Caddy
 ```
 

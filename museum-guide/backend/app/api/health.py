@@ -16,8 +16,8 @@ def health(request: Request, db: Session = Depends(get_session)):
     tts_languages = st.tts.languages
     return {
         "status": "ok", "version": "1.0.0", "offline_mode": st.settings.offline_mode,
-        "operations": {"backend": st.settings.operations_backend, "ticket_access_required": st.settings.require_ticket_access,
-                       "database": st.settings.mongodb_database if st.mongo is not None else 'runtime-sqlite'},
+        "operations": {"database": st.runtime_sessions.kw["bind"].dialect.name,
+                       "ticket_access_required": st.settings.require_ticket_access},
         "database": {"ok": True, "chunks": db.scalar(select(func.count()).select_from(M.Chunk)), "images": db.scalar(select(func.count()).select_from(M.Image)),
                      "pages": db.scalar(select(func.count()).select_from(M.Page)), "events": db.scalar(select(func.count()).select_from(M.Event))},
         "retrieval": {"backend": st.index.backend, "mode": st.index.mode if st.index.dense else "sparse",

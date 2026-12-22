@@ -287,8 +287,8 @@ Vé sai ngày, đã soát hoặc không tồn tại thì bị từ chối kèm l
 | NFR-01 | Tin cậy nội dung | Câu trả lời lịch sử bám kho tư liệu, có nguồn; kiểm tra nhãn nguồn, năm và số liệu bằng code | Mẫu câu trả lời khớp nguồn được dẫn; câu ngoài kho bị từ chối |
 | NFR-02 | Bảo mật tài khoản | Mật khẩu băm bằng scrypt; cookie phiên HttpOnly, SameSite=Strict; tối đa 20 lần đăng ký/đăng nhập mỗi 5 phút từ một địa chỉ IP | Vượt giới hạn trả mã 429; cơ sở dữ liệu không có mật khẩu gốc |
 | NFR-03 | Phân quyền | API quản trị kiểm tra vai trò ở máy chủ; khóa API chỉ nằm trong `.env`, không đưa ra trình duyệt hay lên Git | Tài khoản khách gọi API quản trị nhận mã 403 |
-| NFR-04 | Nhất quán dữ liệu | Trừ lượt bằng thao tác nguyên tử trong MongoDB | Nhiều yêu cầu cùng lúc chỉ trừ một lượt |
-| NFR-05 | Chịu lỗi | AI lỗi thì trả đoạn tư liệu; giọng chính lỗi thì chuyển sang Piper, sau đó tới giọng trình duyệt; MongoDB lỗi thì báo rõ | Tắt từng dịch vụ, phần đọc và xem còn lại vẫn dùng được (trừ khi MongoDB lỗi) |
+| NFR-04 | Nhất quán dữ liệu | Trừ lượt trong một giao dịch PostgreSQL có khoá dòng tài khoản và câu `UPDATE` có điều kiện; ràng buộc `CHECK`, khoá ngoại | Nhiều yêu cầu cùng lúc chỉ trừ một lượt |
+| NFR-05 | Chịu lỗi | AI lỗi thì trả đoạn tư liệu; giọng chính lỗi thì chuyển sang Piper, sau đó tới giọng trình duyệt; PostgreSQL lỗi thì báo rõ (HTTP 503) | Tắt từng dịch vụ, phần đọc và xem còn lại vẫn dùng được (trừ khi PostgreSQL lỗi) |
 | NFR-06 | Tương thích | Dùng được trên máy tính và điện thoại; không cuộn ngang toàn trang | Kiểm tra ở 390×844, 768×1024, 1440×900, 1920×1080 |
 | NFR-07 | Dễ tiếp cận | Dùng được bằng bàn phím; nút có nhãn; tôn trọng thiết lập giảm chuyển động | Đi hết luồng chính chỉ bằng bàn phím |
 | NFR-08 | Hiệu năng | Mục tiêu thời gian phản hồi ≤ 3 giây (API nội dung & truy xuất RAG < 0,5 s; tạo giọng đọc & token đầu tiên của trợ lý streaming ≤ 3 s); lưu cache âm thanh và câu trả lời gần đây | Đo p50/p95 trên kho 1.007 đoạn và tải đồng thời 20 luồng đều ≤ 3 s (xem mục 11.4) |
@@ -303,9 +303,9 @@ Khi triển khai công khai cần HTTPS và bật `ACCOUNT_SECURE_COOKIES=true`;
 ```text
 Trình duyệt → frontend (React + TypeScript + Vite)
                 └─ /mg/* → museum-guide/backend (FastAPI)
-                             ├─ SQLite (kho tư liệu) + chỉ mục vector (numpy)
-                             ├─ SQLite runtime: hội thoại, phản hồi, nội dung biên tập
-                             ├─ MongoDB: tài khoản, phiên, đơn vé, lượt, hành trình, nhật ký
+                             ├─ SQLite (kho tư liệu, chỉ đọc khi chạy) + chỉ mục vector (numpy)
+                             ├─ PostgreSQL: tài khoản, phiên, đơn vé, lượt, hành trình, nhật ký,
+                             │              hội thoại, phản hồi, nội dung biên tập
                              ├─ Groq (mặc định): sinh câu trả lời
                              └─ TinyVoca, Piper: giọng đọc
 ```
@@ -316,7 +316,7 @@ Trình duyệt → frontend (React + TypeScript + Vite)
 | Tìm kiếm | BM25 + TF-IDF ký tự + embedding `multilingual-e5-small`, gộp hạng bằng RRF | Bật thêm bước xếp hạng lại |
 | Giọng đọc | TinyVoca cho tiếng Việt, Piper cho Anh/Trung và dự phòng | Edge, Azure, Kokoro, ElevenLabs |
 
-Môi trường chạy trực tiếp: Python 3.10+, Node.js 18+, MongoDB. Docker Compose dựng sẵn ba dịch vụ: web (nginx), api và MongoDB.
+Môi trường chạy trực tiếp: Python 3.10+, Node.js 18+, PostgreSQL 17 (`run.sh` tự bật bằng Docker nếu máy có Docker). Docker Compose dựng sẵn ba dịch vụ: web (nginx), api và PostgreSQL. Hệ thống chỉ dùng CSDL quan hệ (SQLite và PostgreSQL), không dùng CSDL NoSQL.
 
 ## 9. Yêu cầu dữ liệu
 
@@ -337,18 +337,27 @@ Trong 64 bản ghi nguồn, 46 có trạng thái đã duyệt (`reviewed_verifie
 
 Nội dung hiển thị lấy từ `museum-guide/knowledge_base/zones.json`: Cầu có 4 câu chuyện và 10 mốc, Kỳ đài có 4 câu chuyện và 7 mốc, Nhà trưng bày có 27 mục. Cả 27/27 mục đều đã có nguồn dẫn xác minh trong kho tư liệu (0 mục thiếu nguồn).
 
-### 9.2. Dữ liệu nghiệp vụ (MongoDB)
+### 9.2. Dữ liệu nghiệp vụ (PostgreSQL)
 
-| Bộ sưu tập | Nội dung |
-|---|---|
-| `accounts` | Email, họ tên, mật khẩu đã băm, vai trò, trạng thái khóa |
-| `sessions` | Phiên đăng nhập, tự xóa khi hết hạn |
-| `tickets` | Đơn vé, loại vé, số tiền, trạng thái, mã QR, lịch sử |
-| `visit_wallets` | Lượt đã mua, đã dùng, lượt đang chạy |
-| `journeys` | Các khu đã mở trong một hành trình |
-| `settings` | Giá vé và thời lượng |
-| `admin_audit` | Nhật ký quản trị |
-| `admin_setup_tokens` | Mã thiết lập quản trị viên đầu tiên, dùng một lần |
+Lược đồ khai báo bằng SQLAlchemy trong `museum-guide/backend/app/database/visitor_models.py`, tạo tự động khi backend khởi động. Khi chạy thử không khai báo `OPERATIONS_DATABASE_URL`, cùng lược đồ được tạo trên tệp SQLite.
+
+| Bảng | Khoá chính | Nội dung | Khoá ngoại, ràng buộc |
+|---|---|---|---|
+| `accounts` | `id` | Email (duy nhất), họ tên, mật khẩu đã băm scrypt, vai trò, trạng thái khóa, tự gia hạn lượt | `CHECK role IN ('visitor','admin')` |
+| `account_sessions` | `digest` | SHA-256 của cookie phiên, hạn dùng | `account_id → accounts` |
+| `admin_setup_tokens` | `digest` | Mã thiết lập quản trị viên đầu tiên, dùng một lần | – |
+| `ticket_prices` | `kind` | Giá hiện hành của 4 loại vé | `CHECK` loại vé, giá 0–10.000.000 |
+| `app_settings` | `key` | Tham số vận hành, ví dụ thời lượng một lượt | – |
+| `tickets` | `id` | Đơn vé: ngày tham quan, số khách, tổng tiền, trạng thái, mã QR soát vé, mã QR thanh toán, số lượt web đã dùng | `account_id → accounts`; `CHECK` trạng thái, `0 ≤ consumed_units ≤ quantity`; `qr_token`, `payment_token` duy nhất |
+| `ticket_items` | `(ticket_id, kind)` | Số khách theo loại vé và đơn giá lúc đặt | `ticket_id → tickets` |
+| `ticket_events` | `id` | Lịch sử trạng thái đơn: tạo, thanh toán, hủy, soát vé | `ticket_id → tickets` |
+| `visits` | `id` | Lượt tham quan web: bắt đầu, hết hạn, lý do kết thúc | `account_id → accounts`, `ticket_id → tickets` |
+| `journeys` | `id` | Hành trình tham quan của một tài khoản | `account_id → accounts` |
+| `journey_zones` | `(journey_id, zone_id)` | Khu đã mở trong hành trình, mỗi khu một lần | `journey_id → journeys`; `CHECK` mã khu |
+| `admin_audit_logs` | `id` | Nhật ký thao tác quản trị | – |
+| `editorial_entries`, `chat_feedback`, `chat_messages`, `narrations` | `id` / `audio_id` | Nội dung biên tập, phản hồi 👍/👎, lịch sử hội thoại, bộ nhớ đệm giọng đọc | – |
+
+Xóa một tài khoản thì phiên, đơn vé, chi tiết vé, lượt và hành trình của tài khoản đó bị xóa theo (`ON DELETE CASCADE`).
 
 ### 9.3. Quy tắc dữ liệu
 
@@ -361,6 +370,7 @@ Nội dung hiển thị lấy từ `museum-guide/knowledge_base/zones.json`: C�
 | DR-05 | Phân biệt ảnh tư liệu, ảnh hiện nay và hình minh họa |
 | DR-06 | Không lưu dữ liệu tài khoản, vé trong kho tư liệu lịch sử |
 | DR-07 | Sau khi đổi tư liệu phải dựng lại chỉ mục và khởi động lại máy chủ |
+| DR-08 | Chỉ dùng CSDL quan hệ; dữ liệu nghiệp vụ chuẩn hóa (chi tiết vé, lịch sử trạng thái, khu đã mở tách thành bảng riêng) |
 
 ## 10. API chính
 

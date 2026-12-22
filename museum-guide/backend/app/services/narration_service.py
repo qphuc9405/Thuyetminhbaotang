@@ -10,7 +10,8 @@ import wave
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from ..config import Settings
@@ -148,6 +149,8 @@ class NarrationService:
                 temp.unlink(missing_ok=True)
         values = dict(audio_id=aid, language=language, voice_id=voice.voice_id, model=voice.model,
                       text_chars=len(text), n_segments=len(segs), path=path.name, status="ready")
+        # INSERT ... ON CONFLICT có ở cả PostgreSQL và SQLite; chọn đúng phương ngữ của CSDL đang dùng.
+        insert = pg_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert
         db.execute(insert(M.Narration).values(**values).on_conflict_do_update(
             index_elements=[M.Narration.audio_id], set_={"status": "ready", "path": path.name, "n_segments": len(segs)}))
         db.commit()

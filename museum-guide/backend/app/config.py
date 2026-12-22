@@ -152,9 +152,9 @@ class Settings(BaseSettings):
     # Email được làm quản trị, cách nhau bằng dấu phẩy. Để trống: không lọc theo email (vẫn tối đa 2 admin).
     # Tài khoản role=admin có email ngoài danh sách chỉ được dùng như khách tham quan.
     admin_emails: str = ""
-    operations_backend: Literal["sqlite", "mongo"] = "sqlite"
-    mongodb_uri: SecretStr = SecretStr("mongodb://127.0.0.1:27017")
-    mongodb_database: str = "museum_guide_operations"
+    # PostgreSQL cho dữ liệu nghiệp vụ, vd. postgresql+psycopg://museum:matkhau@127.0.0.1:5432/museum_guide.
+    # Để trống thì dùng tệp SQLite RUNTIME_DB_PATH (chạy thử, kiểm thử).
+    operations_database_url: SecretStr | None = None
     require_ticket_access: bool = False
     cors_origins: str = "http://localhost:5173"
     max_request_bytes: int = 20000

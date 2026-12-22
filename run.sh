@@ -32,7 +32,7 @@ if [[ "$COMMAND" == --help || "$COMMAND" == -h ]]; then
   exit
 fi
 
-# setup also works from GitHub Download ZIP without an existing .env or MongoDB.
+# setup also works from GitHub Download ZIP without an existing .env or PostgreSQL.
 if [[ "$COMMAND" == setup-online || "$COMMAND" == --setup ]]; then
   if [[ ! -f "$MG/backend/.env" ]]; then
     TEMPLATE="$MG/backend/.env.example"
@@ -139,11 +139,11 @@ fi
 if [[ "$COMMAND" == setup-online ]]; then
   if port_busy "$MG_PORT"; then die "Dừng FastAPI trên cổng $MG_PORT trước khi dựng chỉ mục; sau đó chạy lại setup-online."; fi
   mg setup-models "$@"
-  printf '%s\n' "Chuẩn bị xong. Khởi động MongoDB, điền API key trong .env rồi chạy ./run.sh run-online."
+  printf '%s\n' "Chuẩn bị xong. Điền API key trong .env rồi chạy ./run.sh run-online (PostgreSQL tự bật bằng Docker nếu cần)."
   exit
 fi
 
-(cd "$MG/backend" && "$PY" -m app.mongo_service)
+(cd "$MG/backend" && "$PY" -m app.db_service)
 mg check
 if port_busy "$WEB_PORT"; then die "Cổng $WEB_PORT đang bận. Dừng frontend hoặc đổi WEB_PORT."; fi
 (cd "$MG/backend" && exec "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$MG_PORT" --timeout-graceful-shutdown 5) &
