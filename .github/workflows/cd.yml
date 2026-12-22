@@ -145,7 +145,9 @@ jobs:
           # Lịch sao lưu của user deploy: đổi dòng backup-mongo.sh, hoặc thêm mới nếu chưa có.
           CRON_LINE="0 3 * * * /opt/thuyetminhbaotang/deploy/backup-postgres.sh >> /opt/thuyetminhbaotang/backups/backup.log 2>&1"
           CURRENT_CRON="$(crontab -l 2>/dev/null || true)"
-          if grep -q 'backup-mongo.sh' <<<"$CURRENT_CRON"; then
+          if ! command -v crontab >/dev/null 2>&1; then
+            echo "::warning::VPS chưa cài cron: chưa đặt lịch sao lưu tự động (cài: sudo apt-get install -y cron)."
+          elif grep -q 'backup-mongo.sh' <<<"$CURRENT_CRON"; then
             sed 's#deploy/backup-mongo.sh#deploy/backup-postgres.sh#' <<<"$CURRENT_CRON" | crontab -
             echo "Đã đổi lịch sao lưu sang backup-postgres.sh."
           elif ! grep -q 'backup-postgres.sh' <<<"$CURRENT_CRON"; then
