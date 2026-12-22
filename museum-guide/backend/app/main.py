@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy.exc import OperationalError
 
-from .api import (accounts, admin_operations, chat, documents, editorial, feedback, health, images, narration, place_qr, story,
+from .api import (accounts, admin_operations, chat, chat_history, documents, editorial, feedback, health, images, narration, place_qr, story,
                   tickets, timeline, topics, visitor_workspace)
 from .config import Settings, get_settings
 from .core.exceptions import AppError
@@ -124,7 +124,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         return JSONResponse({'error': {'code': 'database_unavailable', 'message': DB_DOWN}}, status_code=503)
 
     for r in (health.router, chat.router, images.router, topics.router, timeline.router, documents.router, narration.router, story.router,
-              accounts.router, editorial.router, place_qr.router, feedback.router,
+              accounts.router, chat_history.router, editorial.router, place_qr.router, feedback.router,
               visitor_workspace.router, admin_operations.router, tickets.router):
         app.include_router(r)
 

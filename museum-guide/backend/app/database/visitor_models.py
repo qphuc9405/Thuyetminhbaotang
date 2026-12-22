@@ -176,6 +176,35 @@ class ChatFeedback(Base):
     answer: Mapped[str | None] = mapped_column(String(4000), nullable=True)
 
 
+class ChatConversation(Base):
+    """Một cuộc trò chuyện của khách với trợ lý. `session_id` nối tới chat_messages (ngữ cảnh gửi LLM);
+    xoá tài khoản thì xoá cuộc trò chuyện (CASCADE). Quản trị viên không có API đọc bảng này."""
+    __tablename__ = "chat_conversations"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
+    session_id: Mapped[str] = mapped_column(String(64), unique=True)
+    title: Mapped[str] = mapped_column(String(200))
+    zone_id: Mapped[str | None] = mapped_column(String(12))
+    language: Mapped[str | None] = mapped_column(String(5))
+    created_at: Mapped[float] = mapped_column(Float)
+    updated_at: Mapped[float] = mapped_column(Float, index=True)
+    turn_count: Mapped[int] = mapped_column(Integer, default=0)
+    __table_args__ = (CheckConstraint("turn_count >= 0", name="ck_chat_conversation_turns"),)
+
+
+class ChatTurn(Base):
+    """Một lượt hỏi–đáp đã kiểm nguồn, kèm phần hiển thị (nguồn, ảnh, nút điều hướng) để mở lại y như lúc hỏi."""
+    __tablename__ = "chat_turns"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("chat_conversations.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[float] = mapped_column(Float)
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    language: Mapped[str | None] = mapped_column(String(5))
+    payload: Mapped[str | None] = mapped_column(Text)
+
+
 OPERATIONAL_MODELS = (Account, AccountSession, AdminSetupToken, TicketPrice, AppSetting, Ticket, TicketItem,
-                      TicketEvent, Visit, Journey, JourneyZone, AdminAudit, EditorialEntry, ChatFeedback)
+                      TicketEvent, Visit, Journey, JourneyZone, AdminAudit, EditorialEntry, ChatFeedback,
+                      ChatConversation, ChatTurn)
 OPERATIONAL_TABLES = [m.__table__ for m in OPERATIONAL_MODELS]

@@ -19,6 +19,8 @@ class ChatRequest(BaseModel):
     language: Literal["vi", "en", "zh", "auto"] = "auto"
     session_id: str = Field("default", pattern=SESSION_RE)
     context: VisitContext | None = None
+    # Mở lại một cuộc trò chuyện cũ để hỏi tiếp (chỉ dùng được với cuộc của chính tài khoản đang đăng nhập).
+    conversation_id: str | None = Field(None, pattern=r"^[0-9a-f]{24}$")
 
     @field_validator("message")
     @classmethod

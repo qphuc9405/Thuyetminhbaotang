@@ -10,7 +10,8 @@ import QrCamera from './QrCamera';
 import VisitDialog from './VisitDialog';
 import Tabs, { useTabs } from './Tabs';
 
-export type ClientTicket = Ticket & { payment_path?: string | null; duration_seconds: number; web_remaining: number; web_consumed: number };
+export type TicketVisit = { started_at: number; expires_at: number; ended_at: number | null; end_reason: string | null; duration_seconds: number };
+export type ClientTicket = Ticket & { payment_path?: string | null; duration_seconds: number; web_remaining: number; web_consumed: number; visits?: TicketVisit[] };
 type Offer = { today: string; last_date: string; duration_seconds: number; types: { id: TicketType; price_vnd: number }[] };
 
 export default function ClientDashboard({ access }: { access: Access }) {
@@ -23,6 +24,7 @@ export default function ClientDashboard({ access }: { access: Access }) {
     { id: 'available', label: t.filterAvailable },
     { id: 'pending', label: t.filterPending },
     { id: 'cancelled', label: t.filterCancelled },
+    { id: 'visited', label: t.filterVisited },
   ];
   const revision = useRevision();
   const [offer, setOffer] = useState<Offer>();
@@ -64,7 +66,11 @@ export default function ClientDashboard({ access }: { access: Access }) {
   };
   const total = offer?.types.reduce((v, item) => v + item.price_vnd * counts[item.id], 0) ?? 0;
   const quantity = Object.values(counts).reduce((a, b) => a + b, 0);
-  const shown = orders.filter(row => filter === 'all' || (filter === 'available' ? row.web_remaining > 0 && row.visit_date === offer?.today : row.status === filter));
+  const shown = orders.filter(row => filter === 'all' || (filter === 'visited' ? !!row.visits?.length || !!row.used_at
+    : filter === 'available' ? row.web_remaining > 0 && row.visit_date === offer?.today : row.status === filter));
+  const clock = (sec: number) => { const d = new Date(sec * 1000);
+    return `${d.toLocaleTimeString(LOCALE[lang], { hour: '2-digit', minute: '2-digit' })}, ${d.toLocaleDateString(LOCALE[lang], { day: '2-digit', month: '2-digit', year: 'numeric' })}`; };
+  const visitState = (v: TicketVisit) => v.ended_at ? t.visitStopped : v.expires_at * 1000 < Date.now() ? t.visitExpired : t.visitActive;
   const reason = new URLSearchParams(window.location.search).get('reason');
   return <>
     <section className="dashboard-hero"><div><span className="eyebrow">{t.ticketsEyebrow}</span><h1>{t.ticketsHero1}<br /><em>{t.ticketsHero2}</em></h1><p>{t.ticketsHeroDesc(Math.round((offer?.duration_seconds ?? 300) / 60))}</p>
@@ -89,6 +95,10 @@ export default function ClientDashboard({ access }: { access: Access }) {
         <p>{t.ticketMeta(row.quantity, Math.round(row.duration_seconds / 60), row.web_consumed, row.web_remaining)}</p><small>{t.orderIdPrefix} {row.id}</small>
         {row.visit_date < (offer?.today ?? '') && <span className="status-pill cancelled">{t.statusPastDate}</span>}
         <div className="ticket-actions">{row.status === 'pending' && <><button className="primary small" disabled={busy || row.visit_date < (offer?.today ?? '')} onClick={() => setPayment(row)}>{t.showPayQr}</button><button className="text-button danger" disabled={busy} onClick={() => void act(async () => { await portal(`/tickets/${row.id}/cancel`, 'POST'); setNotice(t.orderCancelledNotice); })}>{t.cancelOrder}</button></>}
+          {!!row.visits?.length && <details className="visit-log" open={filter === 'visited'}><summary>{t.visitsTitle(row.visits.length)}</summary>
+            <ol>{row.visits.map((v, i) => <li key={v.started_at}>{t.visitLine(i + 1, clock(v.started_at), Math.round(v.duration_seconds / 60))} · {visitState(v)}</li>)}</ol>
+            {row.used_at && <p>{t.gateAdmitted(clock(row.used_at))}</p>}</details>}
+          {!row.visits?.length && row.used_at && <small>{t.gateAdmitted(clock(row.used_at))}</small>}
           {row.status === 'paid' && <details><summary>{t.gateQrSummary}</summary><img width={150} height={150} src={`${MG}/api/tickets/${row.id}/qr`} alt={t.gateQrSummary} loading="lazy" /><p>{t.gateQrNote}</p></details>}
         </div></article>)}
       </div>

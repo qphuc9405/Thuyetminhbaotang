@@ -5,7 +5,7 @@ tạo một schema riêng "kiem_chung_<giờ>" để không đụng dữ liệu 
 Không cần mô hình AI.
 
 Các nhóm:
-  1. Khởi động        /api/health báo PostgreSQL; đủ 16 bảng; giá vé mặc định đã nạp
+  1. Khởi động        /api/health báo PostgreSQL; đủ 18 bảng; giá vé mặc định đã nạp
   2. Phân quyền       thiếu đăng nhập -> 401; khách gọi API quản trị, soát vé -> 403; chưa có lượt -> 403
   3. Đơn vé           kiểm dữ liệu vào (422), tính tiền theo loại vé, thanh toán lặp lại chỉ ghi nhận 1 lần, không hủy đơn đã trả
   4. Tranh chấp lượt  20 yêu cầu "vào tham quan" cùng lúc khi chỉ có 1 lượt -> đúng 1 lượt bị trừ
@@ -45,7 +45,7 @@ from app.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 ACTION = {"X-Museum-Action": "1"}
-EXPECTED_TABLES = {"account_sessions", "accounts", "admin_audit_logs", "admin_setup_tokens", "app_settings", "chat_feedback",
+EXPECTED_TABLES = {"account_sessions", "accounts", "admin_audit_logs", "admin_setup_tokens", "app_settings", "chat_conversations", "chat_feedback", "chat_turns",
                    "chat_messages", "editorial_entries", "journey_zones", "journeys", "narrations", "ticket_events",
                    "ticket_items", "ticket_prices", "tickets", "visits"}
 
@@ -119,7 +119,7 @@ def run(base: str, app, schema_engine, rep: Report, perf: dict):
     rep.check("Dữ liệu vận hành đang ở PostgreSQL", h.json().get("operations", {}).get("database") == "postgresql",
               h.json().get("operations"))
     tables = set(inspect(schema_engine).get_table_names())
-    rep.check("Tự tạo đủ 16 bảng", EXPECTED_TABLES <= tables, f"{len(tables & EXPECTED_TABLES)}/16")
+    rep.check(f"Tự tạo đủ {len(EXPECTED_TABLES)} bảng", EXPECTED_TABLES <= tables, f"{len(tables & EXPECTED_TABLES)}/{len(EXPECTED_TABLES)}")
     with schema_engine.connect() as cx:
         prices = dict(cx.execute(text("select kind, price_vnd from ticket_prices")).all())
     rep.check("Nạp sẵn giá vé người lớn 30.000 đ, học sinh 15.000 đ, trẻ em 0 đ",

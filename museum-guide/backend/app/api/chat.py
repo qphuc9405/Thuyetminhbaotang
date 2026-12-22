@@ -16,6 +16,8 @@ from ..core.exceptions import AppError
 from ..database import repository as R
 from ..database.database import get_runtime_session, get_session
 from ..schemas import ChatRequest
+from ..services import chat_history
+from fastapi import HTTPException
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["chat"])
@@ -23,15 +25,33 @@ router = APIRouter(prefix="/api", tags=["chat"])
 HISTORY_MESSAGES = 16
 
 
-def _prepare(req: ChatRequest, st, db: Session, archive: Session):
+def _account_id(request, db: Session) -> str | None:
+    """Tài khoản đang đăng nhập (None khi chạy không yêu cầu đăng nhập, ví dụ bản offline hoặc test)."""
+    from .accounts import active_account
+    try:
+        return active_account(request, db).id
+    except HTTPException:
+        return None
+
+
+def _prepare(req: ChatRequest, st, db: Session, archive: Session, account_id: str | None = None):
     """Phạm vi tham quan, session_id (băm theo ngữ cảnh) và lịch sử gần nhất."""
     scope = st.visits.resolve(req.context, req.language)
     session_id = req.session_id
+    conv = chat_history.owned(db, account_id, req.conversation_id) if account_id and req.conversation_id else None
+    if conv is not None:
+        # Hỏi tiếp một cuộc trò chuyện cũ: dùng lại đúng phiên của cuộc đó để LLM có ngữ cảnh các lượt trước.
+        history = R.recent_messages(db, conv.session_id, HISTORY_MESSAGES)
+        db.rollback()
+        return scope, conv.session_id, history
     if req.context is not None:
         # Một phiên cho mỗi khu: đổi hiện vật/chủ đề trong cùng khu vẫn thấy lịch sử; khu khác là phiên khác.
         # Phạm vi hiện vật vẫn dùng đầy đủ cho truy xuất qua `scope`.
         context_key = f"zone:{scope.ids.zone_id}" if scope else "invalid-context"
         session_id = sha256(f"{session_id}|{context_key}".encode()).hexdigest()
+    if account_id:
+        # Gắn phiên với tài khoản: đoán được mã phiên của người khác cũng không đọc được lịch sử của họ.
+        session_id = sha256(f"{session_id}|account:{account_id}".encode()).hexdigest()
     history = R.recent_messages(db, session_id, HISTORY_MESSAGES) if scope or req.context is None else []
     db.rollback()
     if req.context is None and len(history) < HISTORY_MESSAGES and st.settings.runtime_db_path is not None:
@@ -40,9 +60,16 @@ def _prepare(req: ChatRequest, st, db: Session, archive: Session):
     return scope, session_id, history
 
 
-def _record(db: Session, req: ChatRequest, session_id: str, scope, payload: dict) -> None:
-    """Lưu câu hỏi và câu trả lời CHÍNH THỨC (đã kiểm nguồn) vào lịch sử hội thoại."""
-    if scope or req.context is None:
+def _record(db: Session, req: ChatRequest, session_id: str, scope, payload: dict,
+            account_id: str | None = None) -> str | None:
+    """Lưu câu hỏi và câu trả lời CHÍNH THỨC (đã kiểm nguồn) vào lịch sử hội thoại.
+    Có tài khoản thì gắn lượt này vào cuộc trò chuyện của tài khoản; trả về mã cuộc trò chuyện."""
+    conversation_id = None
+    if account_id and (scope or req.context is None or req.conversation_id):
+        ctx = req.context.model_dump(exclude_none=True) if req.context is not None else None
+        zone = scope.ids.zone_id if scope else None
+        conversation_id = chat_history.record_turn(db, account_id, session_id, req.message, payload, zone, ctx)
+    if scope or req.context is None or conversation_id:
         # Nhãn nơi hỏi giúp model biết câu trước hỏi ở hiện vật nào; lời từ chối được đánh dấu để
         # RAG bỏ khỏi lịch sử gửi model (câu hỏi của khách vẫn giữ để hiểu chủ thể câu nối tiếp).
         R.save_message(db, session_id, "user", req.message, payload["language"],
@@ -50,6 +77,7 @@ def _record(db: Session, req: ChatRequest, session_id: str, scope, payload: dict
         R.save_message(db, session_id, "assistant", payload["answer"], payload["language"],
                        {"insufficient": True} if payload.get("insufficient_evidence") else None)
         db.commit()
+    return conversation_id
 
 
 def _server_timing(trace: dict, start: float) -> dict | None:
@@ -76,10 +104,13 @@ async def chat(req: ChatRequest, request: Request, response: Response, db: Sessi
                archive: Session = Depends(get_session)):
     start = perf_counter()
     st = request.app.state
-    scope, session_id, history = _prepare(req, st, db, archive)
+    account_id = _account_id(request, db)
+    scope, session_id, history = _prepare(req, st, db, archive, account_id)
     result = await st.rag.answer(req.message, req.language, history, scope)
-    p = result.payload
-    _record(db, req, session_id, scope, p)
+    p = dict(result.payload)
+    conversation_id = _record(db, req, session_id, scope, p, account_id)
+    if conversation_id:
+        p["conversation_id"] = conversation_id
     timing = _server_timing(result.trace, start)
     if timing:
         response.headers["Server-Timing"] = (
@@ -102,7 +133,8 @@ async def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(
     Lịch sử hội thoại chỉ lưu câu trả lời trong `done`."""
     start = perf_counter()
     st = request.app.state
-    scope, session_id, history = _prepare(req, st, db, archive)
+    account_id = _account_id(request, db)
+    scope, session_id, history = _prepare(req, st, db, archive, account_id)
     queue: asyncio.Queue = asyncio.Queue()
 
     async def run():
@@ -118,7 +150,9 @@ async def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(
     def record(payload: dict) -> None:
         # Session riêng: session từ Depends không còn an toàn khi response đã bắt đầu.
         with st.runtime_sessions() as session:
-            _record(session, req, session_id, scope, payload)
+            conversation_id = _record(session, req, session_id, scope, payload, account_id)
+        if conversation_id:
+            payload["conversation_id"] = conversation_id
 
     async def stream():
         task = asyncio.create_task(run())

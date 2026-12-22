@@ -72,6 +72,8 @@ def runtime_sessions(path, source_engine, url=None):
     Base.metadata.create_all(engine, tables=[ChatMessage.__table__, Narration.__table__, *OPERATIONAL_TABLES])
     add_missing_columns(engine)
     seed_operations(engine)
+    if engine is not source_engine:
+        purge_anonymous_chat(engine)
     return sessionmaker(bind=engine, expire_on_commit=False)
 
 
@@ -93,6 +95,25 @@ def add_missing_columns(engine):
                 if column.name not in present and column.nullable:
                     kind = column.type.compile(dialect=engine.dialect)
                     connection.exec_driver_sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {kind}')
+
+
+def purge_anonymous_chat(engine):
+    """Chạy một lần: xoá tin nhắn chat cũ không gắn với cuộc trò chuyện nào (trước khi có lịch sử theo tài khoản).
+    Đánh dấu bằng app_settings.chat_history_v1 để lần khởi động sau không xoá nữa."""
+    from sqlalchemy import delete, select
+    from .models import ChatMessage
+    from .visitor_models import AppSetting, ChatConversation
+
+    with Session(engine) as db:
+        if db.get(AppSetting, "chat_history_v1") is not None:
+            return
+        owned = select(ChatConversation.session_id)
+        db.execute(delete(ChatMessage).where(ChatMessage.session_id.not_in(owned)))
+        db.add(AppSetting(key="chat_history_v1", value=1))
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
 
 
 def seed_operations(engine):

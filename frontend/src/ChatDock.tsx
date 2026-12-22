@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Loader2, MapPin, Maximize2, Mic, Pause, Play, Search, ArrowRight, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
+import { BookOpen, History, Loader2, MapPin, Maximize2, Mic, Pause, Play, Plus, Search, ArrowRight, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
-import { imgTitle, inlineCites, isDebug, mgUrl, safeNavHref, type ChatImage, type ChatNav, type VisitContext } from './mg';
+import { imgTitle, inlineCites, isDebug, mgUrl, safeNavHref, type ChatImage, type ChatNav, type ChatSummary, type VisitContext } from './mg';
 import { imageMeta } from './common';
-import { useLang, useT, type Lang } from './i18n';
+import { useLang, useT, ZONE_TEXT, type Lang } from './i18n';
 import { useAudio } from './Narration';
 import { remainingQuestions } from './suggestedQuestions';
 import { toggle } from './audio';
@@ -23,9 +23,70 @@ export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; source
 /** Câu trả lời đang được model viết (bản nháp chưa kiểm nguồn) và dòng trạng thái của pha tìm tư liệu. */
 export type ChatDraft = { text: string; status?: string };
 
+/** Lịch sử trò chuyện đã lưu theo tài khoản (chỉ khách đang đăng nhập mới có). */
+export type ChatHistoryApi = {
+  list: () => Promise<ChatSummary[]>;
+  open: (id: string) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+  removeAll: () => Promise<void>;
+  current: () => string | null;
+};
+
+function HistoryPanel({ api, busy, onClose }: { api: ChatHistoryApi; busy: boolean; onClose: () => void }) {
+  const t = useT();
+  const lang = useLang();
+  const [items, setItems] = useState<ChatSummary[] | null>(null);
+  const [error, setError] = useState<'login' | 'load' | null>(null);
+  const [confirmAll, setConfirmAll] = useState(false);
+  const reload = () => api.list().then(x => { setItems(x); setError(null); })
+    .catch((e: Error) => setError(e.message === '401' ? 'login' : 'load'));
+  useEffect(() => { void reload(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const when = (sec: number) => new Date(sec * 1000).toLocaleString(lang === 'vi' ? 'vi-VN' : lang === 'zh' ? 'zh-CN' : 'en-GB',
+    { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const current = api.current();
+  return (
+    <div className="chat-panel chat-saved" role="region" aria-label={t('savedChats')}>
+      <div className="chat-panel-head">
+        <strong><History size={15} aria-hidden="true" /> {t('savedChats')}</strong>
+        <button type="button" className="icon-button" onClick={onClose} aria-label={t('historyBack')} title={t('historyBack')}><X size={17} /></button>
+      </div>
+      <div className="chat-history">
+        {error === 'login' && <p className="chat-saved-note">{t('historyLogin')}</p>}
+        {error === 'load' && <p className="chat-saved-note" role="alert">{t('historyError')}</p>}
+        {!error && items === null && <p className="chat-saved-note"><Loader2 size={14} className="spin" /> …</p>}
+        {!error && items?.length === 0 && <p className="chat-saved-note">{t('historyEmpty')}</p>}
+        {!!items?.length && (
+          <ul className="chat-saved-list">
+            {items.map(c => (
+              <li key={c.id} className={c.id === current ? 'is-current' : undefined}>
+                <button type="button" className="chat-saved-open" disabled={busy} onClick={() => { void api.open(c.id).then(onClose); }}>
+                  <span className="chat-saved-title">{c.title}</span>
+                  <small>{[c.zone_id && ZONE_TEXT[c.zone_id as keyof typeof ZONE_TEXT]?.title[lang], when(c.updated_at),
+                    t('historyTurns', { n: c.turns }), c.id === current ? t('historyOpenNow') : ''].filter(Boolean).join(' · ')}</small>
+                </button>
+                <button type="button" className="icon-button" aria-label={t('historyDelete')} title={t('historyDelete')} disabled={busy}
+                  onClick={() => { void api.remove(c.id).then(reload).catch(() => setError('load')); }}><Trash2 size={15} /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {!!items?.length && (
+        <div className="chat-saved-foot">
+          <button type="button" className={`pill-button${confirmAll ? ' danger' : ''}`} disabled={busy}
+            onClick={() => { if (!confirmAll) { setConfirmAll(true); return; } void api.removeAll().then(() => { setConfirmAll(false); return reload(); }).catch(() => setError('load')); }}
+            onBlur={() => setConfirmAll(false)}>
+            <Trash2 size={14} aria-hidden="true" /> {t(confirmAll ? 'historyConfirmAll' : 'historyDeleteAll')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Thanh hỏi đáp dùng chung cho trang chủ và các khu vực tham quan. */
 export default function ChatDock({ talks, busy, draft = null, query, setQuery, onSend, onClear, onMic, listening = false, micNote = false, onFeedback,
-  scope, suggestions = [], placeholder, className = '', onActivate }: {
+  scope, suggestions = [], placeholder, className = '', onActivate, history }: {
   talks: Talk[]; busy: boolean; draft?: ChatDraft | null; query: string; setQuery: (q: string) => void; onSend: (q?: string) => void; onClear: () => void;
   /** Không truyền khi trình duyệt không có SpeechRecognition → ẩn nút micro. */
   onMic?: () => void; listening?: boolean; micNote?: boolean;
@@ -33,6 +94,8 @@ export default function ChatDock({ talks, busy, draft = null, query, setQuery, o
   scope: string; suggestions?: string[]; placeholder: string; className?: string;
   /** Khách bắt đầu dùng chat (đặt con trỏ vào ô hỏi, bấm micro): bên ngoài dừng giọng thuyết minh. */
   onActivate?: () => void;
+  /** Có thì hiện nút "Lịch sử trò chuyện" và "Cuộc trò chuyện mới". */
+  history?: ChatHistoryApi;
 }) {
   const t = useT();
   const lang = useLang();
@@ -45,6 +108,7 @@ export default function ChatDock({ talks, busy, draft = null, query, setQuery, o
   const [noteOpen, setNoteOpen] = useState(() => { try { return localStorage.getItem('tm-chat-note') !== '1'; } catch { return true; } });
   const dismissNote = () => { setNoteOpen(false); try { localStorage.setItem('tm-chat-note', '1'); } catch { /* ignore */ } };
   const debug = isDebug();
+  const [showSaved, setShowSaved] = useState(false);
 
   useLayoutEffect(() => { setLb(null); }, [scope]);
 
@@ -91,7 +155,18 @@ export default function ChatDock({ talks, busy, draft = null, query, setQuery, o
     <section className={`chat-dock ${className}`} aria-label={t('askLabel')}>
       {noteOpen && <div className="chat-note" role="note"><p>{t('chatDisclaimer')}</p>
         <button type="button" onClick={dismissNote}>{t('dismiss')}</button></div>}
-      {expanded && (
+      {history && (
+        <div className="chat-tools">
+          <button type="button" className="chat-tool" aria-pressed={showSaved} onClick={() => setShowSaved(v => !v)}>
+            <History size={14} aria-hidden="true" /> {t('savedChats')}
+          </button>
+          {talks.length > 0 && !showSaved && (
+            <button type="button" className="chat-tool" onClick={onClear} disabled={busy}><Plus size={14} aria-hidden="true" /> {t('newChat')}</button>
+          )}
+        </div>
+      )}
+      {history && showSaved && <HistoryPanel api={history} busy={busy} onClose={() => setShowSaved(false)} />}
+      {expanded && !showSaved && (
         <div className="chat-panel">
           <div className="chat-panel-head">
             <strong>{t('chatHistory')} <small>({talks.filter(x => x.role === 'user').length})</small></strong>

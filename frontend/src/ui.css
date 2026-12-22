@@ -401,3 +401,21 @@ dialog { color: var(--ink); }
 /* đang trò chuyện: nhân vật và chip nhường chỗ, lịch sử chat chiếm cả panel */
 .guide-panel.has-chat:has(.chat-panel) > :is(.guide-stage, .guide-chips, .guide-message) { display: none; }
 .guide-panel.has-chat:has(.chat-panel) > .guide-chat { flex: 1 1 0; min-height: 0; margin-top: calc(12 * var(--px)); }
+
+/* Lịch sử trò chuyện theo tài khoản */
+.chat-tools { display: flex; flex-wrap: wrap; gap: calc(6 * var(--px)); margin-bottom: calc(6 * var(--px)); }
+.chat-tool { display: inline-flex; align-items: center; gap: calc(5 * var(--px)); min-height: calc(28 * var(--px)); padding: 0 calc(10 * var(--px)); border: 1px solid var(--pill-line); border-radius: 999px; background: var(--pill); color: var(--ink); font-size: var(--fs-small); font-weight: 500; transition: var(--transition); }
+.chat-tool[aria-pressed="true"] { background: var(--brass-tab); }
+.chat-tool:disabled { opacity: .5; }
+.chat-saved .chat-history { max-height: min(calc(360 * var(--px)), 50vh); }
+.chat-saved-note { display: flex; align-items: center; gap: calc(6 * var(--px)); color: var(--ink-muted); font-size: var(--fs-small); }
+.chat-saved-list { display: grid; gap: calc(6 * var(--px)); margin: 0; padding: 0; list-style: none; }
+.chat-saved-list li { display: flex; align-items: center; gap: calc(4 * var(--px)); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.chat-saved-list li.is-current { outline: 2px solid var(--brass-tab); }
+.chat-saved-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: calc(8 * var(--px)) calc(10 * var(--px)); color: var(--ink); text-align: left; }
+.chat-saved-title { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.chat-saved-open small { color: var(--ink-muted); font-size: var(--fs-small); }
+.chat-saved-foot { display: flex; justify-content: flex-end; padding-top: calc(6 * var(--px)); }
+.chat-saved-foot .danger { border-color: var(--danger-line); color: var(--danger); }
+.visit-log ol { margin: calc(6 * var(--px)) 0 0; padding-left: calc(20 * var(--px)); color: var(--ink-muted); font-size: var(--fs-small); }
+.visit-log p { margin-top: calc(6 * var(--px)); color: var(--ink-muted); font-size: var(--fs-small); }

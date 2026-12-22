@@ -17,13 +17,23 @@ import { portalLabels } from './VisitPortal';
 import { go } from './navigation';
 import { portal } from './visitPortalApi';
 import { getAudio, pause, playFile, resume, setMuted, stopAll, toggle } from './audio';
-import { cleanExcerpt, groupChatSources, isDebug, mgChatStream } from './mg';
+import { cleanExcerpt, groupChatSources, isDebug, mgChatDelete, mgChatDeleteAll, mgChatDetail, mgChatList, mgChatStream, type ChatTurnView } from './mg';
 import { LangContext, LANGS, tr, ZONE_TEXT, type Lang } from './i18n';
 
 const INLINE_CHAT_QUERY = '(min-width: 1024px)';
 /** Bật chat (mở, gõ, nói, gửi câu hỏi): dừng mọi giọng đang đọc để khách tập trung vào cuộc trò chuyện. */
 const stopNarration = () => { const { status } = getAudio(); if (status === 'playing' || status === 'loading' || status === 'paused') stopAll(); };
 const newSession = () => `tm-${Math.random().toString(36).slice(2, 12)}`;
+const CONV_KEY = 'tm-chat-conv';
+const storedConversation = () => { try { return sessionStorage.getItem(CONV_KEY); } catch { return null; } };
+/** Một lượt đã lưu → hai dòng chat (câu hỏi, câu trả lời kèm nguồn, ảnh, nút điều hướng) như lúc hỏi. */
+const turnToTalks = (turn: ChatTurnView): Talk[] => {
+  const language: Lang = turn.language === 'en' || turn.language === 'zh' ? turn.language : 'vi';
+  return [{ role: 'user', text: turn.question },
+    { role: 'assistant', text: turn.answer, language, insufficient: turn.insufficient_evidence, mode: turn.mode,
+      context: turn.context ?? undefined, sources: groupChatSources(turn.sources ?? [], language),
+      images: turn.images ?? [], navigation: turn.navigation ?? [] }];
+};
 const homeAudioSource = '/audio/home-introduction.mp3';
 type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | Zone | null;
 
@@ -128,7 +138,8 @@ export default function App() {
     onNavigate: () => { resetLocation(); setHomePanel(null); setChatOpen(false); setHoldAutoPlay(false); setQrListen(false); setNotice(''); },
   });
   const chatRequest = useRef<AbortController | null>(null);
-  const chatSession = useRef({ scope: '', id: newSession() });
+  // conv: cuộc trò chuyện đã lưu trong lịch sử tài khoản (null = sẽ tạo cuộc mới ở câu hỏi kế tiếp).
+  const chatSession = useRef<{ scope: string; id: string; conv: string | null }>({ scope: '', id: newSession(), conv: storedConversation() });
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((k: Parameters<typeof tr>[1], v?: Record<string, string | number>) => tr(lang, k, v), [lang]);
 
@@ -163,12 +174,46 @@ export default function App() {
     pushDraft(null);
   }, [pushDraft]);
 
+  const setConversation = (id: string | null) => {
+    chatSession.current.conv = id;
+    try { if (id) sessionStorage.setItem(CONV_KEY, id); else sessionStorage.removeItem(CONV_KEY); } catch { /* ignore */ }
+  };
+
   const resetChat = useCallback(() => {
     abortChat();
     chatSession.current.id = newSession();
+    setConversation(null);
     setTalks([]);
     setQuery('');
   }, [abortChat]);
+
+  /** Mở lại một cuộc trò chuyện đã lưu: hiện lại các lượt hỏi–đáp và hỏi tiếp trong đúng cuộc đó. */
+  const openConversation = useCallback(async (id: string, quiet = false) => {
+    try {
+      const detail = await mgChatDetail(id);
+      abortChat();
+      chatSession.current.id = newSession();
+      setConversation(detail.id);
+      setTalks(detail.turns.flatMap(turnToTalks));
+      setQuery('');
+    } catch {
+      if (quiet) setConversation(null); else setNotice(tr(langRef.current, 'historyError'));
+    }
+  }, [abortChat]);
+
+  // Tải lại trang: mở lại cuộc trò chuyện đang dở của phiên trình duyệt này.
+  useEffect(() => {
+    const id = chatSession.current.conv;
+    if (id) void openConversation(id, true);
+  }, [openConversation]);
+
+  const chatHistory = useMemo(() => ({
+    list: mgChatList,
+    open: (id: string) => openConversation(id),
+    remove: async (id: string) => { await mgChatDelete(id); if (chatSession.current.conv === id) resetChat(); },
+    removeAll: async () => { await mgChatDeleteAll(); resetChat(); },
+    current: () => chatSession.current.conv,
+  }), [openConversation, resetChat]);
 
   /** Đổi khu vực / hiện vật: giữ phiên backend trong cùng khu (để hiểu câu hỏi nối tiếp), đổi khu mới tạo phiên mới; lịch sử giữ lại kèm dòng phân cách. */
   const changeChatScope = useCallback((scope: string, place: string) => {
@@ -177,7 +222,7 @@ export default function App() {
     const nextZone = scope.split('/')[0];
     chatSession.current.scope = scope;
     abortChat();
-    if (prevZone !== nextZone) chatSession.current.id = newSession();
+    if (prevZone !== nextZone) { chatSession.current.id = newSession(); setConversation(null); }
     setTalks(cur => {
       if (!cur.some(x => x.role !== 'system')) return cur;
       const sep: Talk = { role: 'system', text: place };
@@ -316,8 +361,9 @@ export default function App() {
       };
       const result = await mgChatStream(clean, lang, chatSession.current.id, {
         onDraft: text => draftOf({ text }), onStatus: status => draftOf({ status }),
-      }, controller.signal, context);
+      }, controller.signal, context, chatSession.current.conv);
       if (controller.signal.aborted) return;
+      if (result.conversation_id) setConversation(result.conversation_id);
       // P2.2: LLM bận → câu thân thiện + nút "Thử lại" thay cho thông báo kỹ thuật của backend (dữ liệu nguồn giữ nguyên)
       const fallback = result.mode === 'extractive_fallback';
       // Backend trả lời theo ngôn ngữ câu hỏi khi đủ rõ (hỏi tiếng Việt trên giao diện EN): giọng đọc và nhãn nguồn theo đó
@@ -417,7 +463,7 @@ export default function App() {
   const dock = (className: string) => (
     <ChatDock talks={talks} busy={chatBusy} draft={chatDraft} query={query} setQuery={setQuery} onSend={q => void send(q)} onMic={SpeechCtor ? () => speechInput() : undefined}
       listening={listening} micNote={micNote} onFeedback={giveFeedback}
-      onClear={resetChat} scope={chatScope(chatCfg.context)}
+      onClear={resetChat} scope={chatScope(chatCfg.context)} history={chatHistory}
       suggestions={chatCfg.suggestions} placeholder={chatCfg.placeholder || t('askPlaceholder')} className={className} onActivate={stopNarration} />
   );
   const chatDrawer = chatOpen && (

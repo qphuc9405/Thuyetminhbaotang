@@ -70,7 +70,27 @@ export type ChatResult = {
   sources: ChatSource[];
   images: ChatImage[];
   navigation?: ChatNav[];
+  /** Mã cuộc trò chuyện đã lưu vào lịch sử của tài khoản (không có khi chưa đăng nhập). */
+  conversation_id?: string;
 };
+
+/** Một cuộc trò chuyện trong lịch sử của khách. */
+export type ChatSummary = { id: string; title: string; zone_id: string | null; language: string | null; created_at: number; updated_at: number; turns: number };
+/** Một lượt hỏi–đáp đã lưu, đủ để vẽ lại câu trả lời như lúc hỏi. */
+export type ChatTurnView = { id: number; created_at: number; question: string; answer: string; language: string | null; mode?: string;
+  insufficient_evidence?: boolean; sources?: ChatSource[]; images?: ChatImage[]; navigation?: ChatNav[]; context?: VisitContext | null };
+export type ChatDetail = ChatSummary & { turns: ChatTurnView[] };
+
+async function accountChats<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise<T> {
+  const r = await fetch(`${MG}/api/account/chats${path}`, {
+    method, credentials: 'same-origin', ...(method === 'POST' && { headers: { 'X-Museum-Action': '1' } }) });
+  if (!r.ok) throw new Error(`${r.status}`);
+  return r.json() as Promise<T>;
+}
+export const mgChatList = () => accountChats<{ items: ChatSummary[] }>('').then(x => x.items);
+export const mgChatDetail = (id: string) => accountChats<Omit<ChatDetail, 'turns'> & { turns: ChatTurnView[] }>(`/${encodeURIComponent(id)}`);
+export const mgChatDelete = (id: string) => accountChats<{ deleted: number }>(`/${encodeURIComponent(id)}/delete`, 'POST');
+export const mgChatDeleteAll = () => accountChats<{ deleted: number }>('/delete-all', 'POST');
 
 /** `?debug=1` (trên URL hoặc sau dấu ? của hash) hiện thêm mã gốc cho nhóm phát triển. */
 export function isDebug(): boolean {
@@ -200,10 +220,11 @@ export async function mgGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export async function mgChat(message: string, language: Lang, sessionId: string, signal?: AbortSignal, context?: VisitContext): Promise<ChatResult> {
+export async function mgChat(message: string, language: Lang, sessionId: string, signal?: AbortSignal, context?: VisitContext,
+  conversationId?: string | null): Promise<ChatResult> {
   const r = await fetch(`${MG}/api/chat`, {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }) }),
+    body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }), ...(conversationId && { conversation_id: conversationId }) }),
   });
   if (!r.ok) throw new Error(`${r.status}`);
   return r.json() as Promise<ChatResult>;
@@ -220,12 +241,12 @@ export type ChatStreamHandlers = {
  *  `delta` nối thêm vào bản nháp, `reset` thay cả bản nháp; `done` mang payload chính thức giống /api/chat.
  *  Máy chủ trả JSON thường (bản backend cũ) thì đọc như mgChat; không có endpoint stream thì gọi mgChat. */
 export async function mgChatStream(message: string, language: Lang, sessionId: string, handlers: ChatStreamHandlers = {},
-  signal?: AbortSignal, context?: VisitContext): Promise<ChatResult> {
+  signal?: AbortSignal, context?: VisitContext, conversationId?: string | null): Promise<ChatResult> {
   const r = await fetch(`${MG}/api/chat/stream`, {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }) }),
+    body: JSON.stringify({ message, language, session_id: sessionId, ...(context && { context }), ...(conversationId && { conversation_id: conversationId }) }),
   });
-  if (r.status === 404) return mgChat(message, language, sessionId, signal, context);
+  if (r.status === 404) return mgChat(message, language, sessionId, signal, context, conversationId);
   if (!r.ok) throw new Error(`${r.status}`);
   if (!r.body || !(r.headers.get('content-type') ?? '').includes('text/event-stream')) return r.json() as Promise<ChatResult>;
   const reader = r.body.getReader();

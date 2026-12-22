@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from .accounts import active_account, admin_account, check_write, notify
 from ..database.database import get_runtime_session
-from ..database.visitor_models import Account, Ticket, TicketEvent, TicketItem
+from ..database.visitor_models import Account, Ticket, TicketEvent, TicketItem, Visit
 from ..services import pricing
 from ..services.pricing import PRICE
 
@@ -159,9 +159,17 @@ def create(body: Order, request: Request, account: Account = Depends(active_acco
 def list_tickets(response: Response, account: Account = Depends(active_account),
                  db: Session = Depends(get_runtime_session)):
     response.headers.update(NO_CACHE)
-    rows = db.scalars(fresh(select(Ticket).where(Ticket.account_id == account.id)
-                            .order_by(Ticket.created_at.desc(), Ticket.id).limit(100)))
-    return {"items": [owned_ticket(ticket) for ticket in rows]}
+    rows = list(db.scalars(fresh(select(Ticket).where(Ticket.account_id == account.id)
+                                 .order_by(Ticket.created_at.desc(), Ticket.id).limit(100))))
+    # Lịch sử tham quan: các lượt đã dùng của từng đơn (vào lúc nào, dài bao lâu, kết thúc thế nào).
+    visits: dict[str, list[dict]] = {}
+    if rows:
+        for v in db.scalars(select(Visit).where(Visit.account_id == account.id, Visit.ticket_id.in_([t.id for t in rows]))
+                            .order_by(Visit.started_at)):
+            visits.setdefault(v.ticket_id, []).append({
+                "started_at": v.started_at, "expires_at": v.expires_at, "ended_at": v.ended_at,
+                "end_reason": v.end_reason, "duration_seconds": v.duration_seconds})
+    return {"items": [{**owned_ticket(ticket), "visits": visits.get(ticket.id, [])} for ticket in rows]}
 
 
 @router.post("/payment/scan", dependencies=[Depends(check_write)])
