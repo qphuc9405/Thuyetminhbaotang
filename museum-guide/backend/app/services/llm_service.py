@@ -53,6 +53,8 @@ class LLMService:
         self._sem: asyncio.Semaphore | None = None
         # model -> (token còn lại theo header Groq, thời điểm monotonic tới khi model dùng lại được)
         self._limits: dict[str, tuple[float, float]] = {}
+        # Máy GPU riêng: thời điểm monotonic tới khi được thử lại sau lần lỗi gần nhất.
+        self._gpu_down_until = 0.0
 
     def _semaphore(self) -> asyncio.Semaphore:
         if self._sem is None:
@@ -219,6 +221,10 @@ class LLMService:
                                           stream=on_progress is not None)
 
         t0 = time.perf_counter()
+        if cloud and self.gpu_ready():
+            gpu = await self._gpu_chat(messages, json_mode, output_schema, temperature, max_tokens, on_progress, t0)
+            if gpu is not None:
+                return gpu
         last_err = "unknown"
         max_attempts = 1 + max(0, self.s.llm_max_retries)
         need = 0
@@ -352,6 +358,62 @@ class LLMService:
             return await self._local_fallback(messages, json_mode, output_schema, max_tokens, on_progress, t0, last_err)
         code = {"http_429": "llm_rate_limited", "timeout": "llm_timeout", "invalid_response": "llm_invalid_response"}.get(last_err, "llm_unavailable")
         raise LLMUnavailable("Dịch vụ mô hình AI tạm thời không khả dụng.", code=code)
+
+    def gpu_ready(self) -> bool:
+        """Có cấu hình máy GPU riêng và máy không bị đánh dấu hỏng gần đây."""
+        return bool(self.s.llm_gpu_host.strip()) and not self.s.offline_mode and time.monotonic() >= self._gpu_down_until
+
+    def gpu_status(self) -> dict:
+        if not self.s.llm_gpu_host.strip():
+            return {"configured": False}
+        return {"configured": True, "model": self.s.llm_gpu_model, "up": time.monotonic() >= self._gpu_down_until}
+
+    async def _gpu_chat(self, messages: list[dict], json_mode: bool, output_schema: dict | None, temperature: float,
+                        max_tokens: int, on_progress: Callable[[str], None] | None, t0: float) -> LLMResult | None:
+        """Gọi Ollama trên máy GPU riêng. Lỗi kết nối, quá giờ hay đầu ra hỏng: trả None để dùng Groq/Gemini,
+        và tạm không gọi lại máy này trong LLM_GPU_RETRY_S giây (máy Spot có thể bị thu hồi bất cứ lúc nào)."""
+        model = self.s.llm_gpu_model.strip()
+        body = {"model": model, "messages": messages, "stream": on_progress is not None, "keep_alive": "60m",
+                "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": self.s.llm_context_tokens}}
+        if json_mode:
+            body["format"] = output_schema or "json"
+        if model.lower().startswith("qwen3"):
+            body["think"] = False
+        url = self.s.llm_gpu_host.rstrip("/") + "/api/chat"
+        timeout = httpx.Timeout(self.s.llm_timeout_s, connect=self.s.llm_gpu_connect_timeout_s)
+        content, packet = "", None
+        try:
+            async with httpx.AsyncClient(timeout=timeout, transport=self._transport, trust_env=False) as client:
+                if on_progress is None:
+                    r = await client.post(url, json=body)
+                    if r.status_code != 200:
+                        raise ValueError(f"Ollama GPU trả mã {r.status_code}")
+                    packet = r.json()
+                    content = packet["message"]["content"]
+                else:
+                    async with client.stream("POST", url, json=body) as r:
+                        if r.status_code != 200:
+                            raise ValueError(f"Ollama GPU trả mã {r.status_code}")
+                        async for line in r.aiter_lines():
+                            if not line.strip():
+                                continue
+                            packet = json.loads(line)
+                            piece = (packet.get("message") or {}).get("content") or ""
+                            if piece:
+                                content += piece
+                                on_progress(content)
+                            if packet.get("done"):
+                                break
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            self._gpu_down_until = time.monotonic() + self.s.llm_gpu_retry_s
+            log.warning("Máy GPU không dùng được (%s) → dùng Groq/Gemini, thử lại sau %.0f s", exc, self.s.llm_gpu_retry_s)
+            return None
+        if not isinstance(content, str) or not content.strip():
+            self._gpu_down_until = time.monotonic() + self.s.llm_gpu_retry_s
+            log.warning("Máy GPU trả nội dung rỗng → dùng Groq/Gemini")
+            return None
+        return LLMResult(content=content.strip(), model=f"gpu:{model}", elapsed_ms=int((time.perf_counter() - t0) * 1000),
+                         attempts=1, thinking=None, usage=_usage(packet))
 
     def _local_fallback_ready(self) -> bool:
         return bool(self.s.llm_local_fallback_model.strip()) and self.s.local_llm

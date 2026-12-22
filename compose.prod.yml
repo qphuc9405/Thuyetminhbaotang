@@ -41,6 +41,9 @@ services:
       OFFLINE_MODE: "false"
       AI_CPU_THREADS: ${AI_CPU_THREADS:-2}
       CORS_ORIGINS: ${PUBLIC_ORIGINS:-https://${APP_DOMAIN:-localhost}}
+      # Máy GPU thuê (Ollama) gọi trước Groq/Gemini; để trống = không dùng. Xem deploy/HUONG_DAN_MAY_GPU.md
+      LLM_GPU_HOST: ${LLM_GPU_HOST:-}
+      LLM_GPU_MODEL: ${LLM_GPU_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
     volumes:
       - api_runtime:/app/data/runtime
       - api_audio:/app/data/audio_cache
@@ -48,6 +51,30 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    restart: unless-stopped
+
+  # Đường hầm SSH tới máy GPU thuê (chỉ mở cổng SSH): api gọi http://llm-tunnel:11434 như Ollama ngay trong mạng Docker.
+  # Chỉ chạy khi .env có COMPOSE_PROFILES=gpu. autossh tự nối lại khi máy GPU khởi động lại hoặc mạng chập chờn.
+  llm-tunnel:
+    image: alpine:3.20
+    profiles: ["gpu"]
+    command:
+      - sh
+      - -c
+      - >-
+        apk add --no-cache openssh-client autossh >/dev/null &&
+        cp /keys/gpu_ssh_key /tmp/id && chmod 600 /tmp/id &&
+        exec autossh -M 0 -N
+        -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes
+        -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/tmp/known_hosts
+        -i /tmp/id -p "$${GPU_SSH_PORT}" -L 0.0.0.0:11434:127.0.0.1:11434 "$${GPU_SSH_USER}@$${GPU_SSH_HOST}"
+    environment:
+      GPU_SSH_HOST: ${GPU_SSH_HOST:-}
+      GPU_SSH_PORT: ${GPU_SSH_PORT:-22}
+      GPU_SSH_USER: ${GPU_SSH_USER:-root}
+      AUTOSSH_GATETIME: "0"
+    volumes:
+      - ./secrets/gpu_ssh_key:/keys/gpu_ssh_key:ro
     restart: unless-stopped
 
   web:

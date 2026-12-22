@@ -76,6 +76,12 @@ class Settings(BaseSettings):
     # Khi mọi model Groq hết hạn mức (429): gọi model Ollama CỤC BỘ này (OLLAMA_HOST phải là loopback), vd. "qwen2.5:3b".
     # Rỗng = tắt (giữ hành vi cũ: báo model không khả dụng). Câu trả lời vẫn qua đủ bước kiểm nguồn của RAG.
     llm_local_fallback_model: str = ""
+    # Máy GPU riêng (Ollama, thường nối qua đường hầm SSH, vd. http://llm-tunnel:11434) được gọi TRƯỚC Groq/Gemini.
+    # Máy không phản hồi thì đánh dấu tạm hỏng LLM_GPU_RETRY_S giây và dùng chuỗi cloud như thường. Rỗng = tắt.
+    llm_gpu_host: str = ""
+    llm_gpu_model: str = "qwen3:4b-instruct-2507-q4_K_M"
+    llm_gpu_connect_timeout_s: float = Field(default=4.0, gt=0, le=30)
+    llm_gpu_retry_s: float = Field(default=60.0, ge=5, le=3600)
     llm_max_concurrency: int = 2
     chat_prewarm: bool = False
     chat_prewarm_delay_s: float = 4.0

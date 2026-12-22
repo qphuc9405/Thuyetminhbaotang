@@ -40,3 +40,6 @@ museum-guide/research_sources/**/originals/*.pdf
 CLAUDE.md
 graphify-out/
 tai_lieu_bo_sung/01_yeu_cau_va_prompt/
+
+# Khóa SSH đường hầm tới máy GPU (chỉ nằm trên VPS)
+secrets/
