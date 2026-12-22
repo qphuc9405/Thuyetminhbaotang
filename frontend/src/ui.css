@@ -403,11 +403,22 @@ dialog { color: var(--ink); }
 .guide-panel.has-chat:has(.chat-panel) > .guide-chat { flex: 1 1 0; min-height: 0; margin-top: calc(12 * var(--px)); }
 
 /* Lịch sử trò chuyện theo tài khoản */
+/* Đang mở danh sách lịch sử: lời chào, chip gợi ý và ghi chú nhường chỗ để danh sách đủ cao và cuộn được */
+.home-guide:has(.chat-saved) > :is(.home-guide-message, .home-guide-chips),
+.guide-panel.has-chat:has(.chat-saved) > :is(.guide-stage, .guide-chips, .guide-message) { display: none; }
+.guide-panel.has-chat:has(.chat-saved) > .guide-chat { flex: 1 1 0; min-height: 0; margin-top: calc(12 * var(--px)); }
+.home-side:has(.chat-saved) > .panel:not(.home-guide) { max-height: 36%; }
+.chat-dock:has(.chat-saved) > :is(.chat-note, .chat-suggest) { display: none; }
 .chat-tools { display: flex; flex-wrap: wrap; gap: calc(6 * var(--px)); margin-bottom: calc(6 * var(--px)); }
 .chat-tool { display: inline-flex; align-items: center; gap: calc(5 * var(--px)); min-height: calc(28 * var(--px)); padding: 0 calc(10 * var(--px)); border: 1px solid var(--pill-line); border-radius: 999px; background: var(--pill); color: var(--ink); font-size: var(--fs-small); font-weight: 500; transition: var(--transition); }
 .chat-tool[aria-pressed="true"] { background: var(--brass-tab); }
 .chat-tool:disabled { opacity: .5; }
-.chat-saved .chat-history { max-height: min(calc(360 * var(--px)), 50vh); }
+.chat-saved .chat-history { flex: 1 1 auto; max-height: min(calc(420 * var(--px)), 55vh); min-height: calc(160 * var(--px)); overflow-y: auto; padding-right: calc(6 * var(--px));
+  scrollbar-width: thin; scrollbar-color: var(--pill-hover-line) transparent; scrollbar-gutter: stable; }
+.chat-saved .chat-history::-webkit-scrollbar { width: 8px; }
+.chat-saved .chat-history::-webkit-scrollbar-thumb { border-radius: 8px; background: var(--pill-hover-line); }
+.chat-saved .chat-history::-webkit-scrollbar-track { background: transparent; }
+.chat-saved-list li { flex: none; }
 .chat-saved-note { display: flex; align-items: center; gap: calc(6 * var(--px)); color: var(--ink-muted); font-size: var(--fs-small); }
 .chat-saved-list { display: grid; gap: calc(6 * var(--px)); margin: 0; padding: 0; list-style: none; }
 .chat-saved-list li { display: flex; align-items: center; gap: calc(4 * var(--px)); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-card); }
