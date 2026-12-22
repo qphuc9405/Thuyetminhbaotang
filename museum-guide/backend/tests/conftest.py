@@ -68,8 +68,32 @@ def db_copy(tmp_path_factory):
 
 
 @pytest.fixture
-def settings(tmp_path, db_copy):
-    return Settings(_env_file=None, rag_guide_mode=False, offline_mode=False, tts_provider="elevenlabs", runtime_db_path=None, embedding_backend="tfidf", database_url=f"sqlite:///{db_copy}", audio_cache_dir=str(tmp_path / "audio"), ollama_host="https://ollama.com", ollama_model="gpt-oss:120b-cloud", ollama_api_key=SecretStr("test-ollama-key-123456"), elevenlabs_api_key=SecretStr("test-eleven-key-123456"),
+def operations_url():
+    """TEST_OPERATIONS_DATABASE_URL (PostgreSQL) -> mỗi test một schema riêng, xoá khi xong. Không đặt -> SQLite."""
+    import os
+    from uuid import uuid4
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.engine import make_url
+    base = os.getenv("TEST_OPERATIONS_DATABASE_URL")
+    if not base:
+        yield None
+        return
+    schema = "test_" + uuid4().hex[:12]
+    admin = create_engine(base)
+    with admin.begin() as c:
+        c.execute(text(f'CREATE SCHEMA "{schema}"'))
+    url = make_url(base).update_query_dict({"options": f"-csearch_path={schema}"})
+    try:
+        yield url.render_as_string(hide_password=False)
+    finally:
+        with admin.begin() as c:
+            c.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+        admin.dispose()
+
+
+@pytest.fixture
+def settings(tmp_path, db_copy, operations_url):
+    return Settings(operations_database_url=SecretStr(operations_url) if operations_url else None, _env_file=None, rag_guide_mode=False, offline_mode=False, tts_provider="elevenlabs", runtime_db_path=None, embedding_backend="tfidf", database_url=f"sqlite:///{db_copy}", audio_cache_dir=str(tmp_path / "audio"), ollama_host="https://ollama.com", ollama_model="gpt-oss:120b-cloud", ollama_api_key=SecretStr("test-ollama-key-123456"), elevenlabs_api_key=SecretStr("test-eleven-key-123456"),
                     llm_max_retries=2, llm_timeout_s=5, images_root=str(ROOT), cors_origins="http://localhost:5173")
 
 
@@ -116,7 +140,7 @@ _VMODEL_INTEGRATION_FILES = {
     "test_chat_feedback.py",
     "test_chat_stream.py",
     "test_knowledge_import.py",
-    "test_mongo_operations.py",
+    "test_operations_sql.py",
     "test_precompute_audio.py",
     "test_rag_pipeline.py",
     "test_retrieval_and_data.py",

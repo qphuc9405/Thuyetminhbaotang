@@ -148,7 +148,7 @@ def main() -> None:
         ),
         (
             "3. SOFTWARE DESIGN",
-            "CSDL (SQLite + MongoDB 8.0) · API /mg/api/*",
+            "CSDL (SQLite + PostgreSQL 17) · API /mg/api/*",
             "Kiến trúc RAG Hybrid · SSE Stream · TTS Fallback",
             "#1D4ED8",
             "#1E3A8A",
@@ -179,7 +179,7 @@ def main() -> None:
         ),
         (
             "2. INTEGRATION TESTING",
-            "pytest -m integration (API + RAG + MongoDB 8.0)",
+            "pytest -m integration (API + RAG + PostgreSQL 17)",
             "npm run test:integration (SPA app.test.tsx)",
             "#047857",
             "#064E3B",
@@ -332,7 +332,7 @@ def main() -> None:
 
     stages = [
         ("1. UNIT GATE", "ci.yml · Tầng 1", "FE build + test:unit\nBE pytest -m unit", "#EFF6FF", "#3B82F6", "#1E40AF"),
-        ("2. INTEGRATION GATE", "ci.yml · Tầng 2", "FE test:integration\nBE -m integration + Mongo 8", "#ECFDF5", "#10B981", "#065F46"),
+        ("2. INTEGRATION GATE", "ci.yml · Tầng 2", "FE test:integration\nBE -m integration + PostgreSQL 17", "#ECFDF5", "#10B981", "#065F46"),
         ("3. SYSTEM GATE", "ci.yml · Tầng 3", "BE pytest -m system\nCompose dev & prod check", "#F0FDFA", "#14B8A6", "#115E59"),
         ("4. CD & UAT", "cd.yml · Tầng 4", "Build GHCR → Deploy VPS\nNghiệm thu AC-01..13 HTTPS", "#FFFBEB", "#F59E0B", "#92400E"),
     ]

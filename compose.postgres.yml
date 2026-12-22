@@ -1,0 +1,24 @@
+# Chỉ chạy PostgreSQL cho máy phát triển (run.sh tự bật nếu cần). Xem README.md.
+#   docker compose -f compose.postgres.yml up -d --wait
+name: thuyetminhbaotang-db
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: museum_guide
+      POSTGRES_USER: museum
+      POSTGRES_PASSWORD: museum-local-dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - museum_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U museum -d museum_guide"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  museum_postgres:

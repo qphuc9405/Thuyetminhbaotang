@@ -99,7 +99,7 @@ MANIFEST_SCRIPT = "scripts/narrationManifest.ts"
 def dump_api_data(s: Settings, path: Path) -> None:
     """Lấy dữ liệu khu vực và mẩu chuyện đúng như frontend nhận, bằng app chạy trong tiến trình.
 
-    Không mở MongoDB, không đụng Chroma và không ghi vào CSDL kho: dùng thao tác SQLite trong một
+    Không mở PostgreSQL nghiệp vụ, không đụng Chroma và không ghi vào CSDL kho: dùng thao tác SQLite trong một
     runtime DB tạm, truy xuất TF-IDF, tắt kiểm tra vé (chỉ đọc nội dung công khai)."""
     from fastapi.testclient import TestClient
 
@@ -107,7 +107,7 @@ def dump_api_data(s: Settings, path: Path) -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         local = s.model_copy(update={
-            "require_ticket_access": False, "operations_backend": "sqlite", "runtime_db_path": Path(tmp) / "dump.db",
+            "require_ticket_access": False, "operations_database_url": None, "runtime_db_path": Path(tmp) / "dump.db",
             "embedding_backend": "tfidf", "rag_rerank_enabled": False, "chat_prewarm": False})
         with TestClient(create_app(local)) as client:
             data: dict = {"zones": {}}
@@ -155,18 +155,18 @@ def load_manifest(path: Path, languages) -> list[dict]:
 async def precompute(s: Settings, items: list[dict], *, tts=None, concurrency: int = 2) -> dict[str, dict[str, int]]:
     """Tạo trước âm thanh trong tiến trình, ghi vào cùng runtime DB và thư mục cache với backend thật."""
     from .core.exceptions import AppError
-    from .database.database import get_engine, runtime_sessions
+    from .database.database import get_engine, runtime_sessions, runtime_url
     from .services.narration_service import NarrationService
 
     if not s.tts_cache_enabled:
         raise ValueError("Cần TTS_CACHE_ENABLED=true để tái sử dụng âm thanh tạo trước.")
-    if s.runtime_db_path is None:
-        raise ValueError("Cần RUNTIME_DB_PATH để không ghi bảng narrations vào CSDL kho.")
+    if s.runtime_db_path is None and not runtime_url(s):
+        raise ValueError("Cần RUNTIME_DB_PATH hoặc OPERATIONS_DATABASE_URL để không ghi bảng narrations vào CSDL kho.")
     # Edge lỗi một lần không được làm các mục sau rơi thẳng sang Piper trong thời gian nghỉ.
     s = s.model_copy(update={"edge_cooldown_s": 0})
     tts = tts or TTSService(s)
     service = NarrationService(s, tts)
-    sessions = runtime_sessions(s.runtime_db_path, get_engine(s.database_url))
+    sessions = runtime_sessions(s.runtime_db_path, get_engine(s.database_url), runtime_url(s))
     stats: dict[str, dict[str, int]] = {}
     gate = asyncio.Semaphore(max(1, concurrency))
 

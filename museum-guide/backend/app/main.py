@@ -11,22 +11,25 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
-from pymongo.errors import PyMongoError
+from sqlalchemy.exc import OperationalError
 
-from .api import accounts, chat, documents, editorial, feedback, health, images, narration, place_qr, story, tickets, timeline, topics
+from .api import (accounts, admin_operations, chat, documents, editorial, feedback, health, images, narration, place_qr, story,
+                  tickets, timeline, topics, visitor_workspace)
 from .config import Settings, get_settings
 from .core.exceptions import AppError
 from .core.logging import setup_logging
 from .database import repository as R
-from .database.database import get_engine, runtime_sessions, session_scope
+from .database.database import get_engine, runtime_sessions, runtime_url, session_scope
 from .services.llm_service import LLMService
 from .services.narration_service import NarrationService
 from .services.rag_service import RagService
 from .services.retrieval_service import ImageIndex, create_retrieval
 from .services.tts_service import TTSService
+from .services.live_events import LiveEvents
 from .services.visit_context import ContextManager
 
 log = logging.getLogger(__name__)
+DB_DOWN = 'Không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau.'
 
 
 def create_app(settings: Settings | None = None, *, llm: LLMService | None = None, tts: TTSService | None = None) -> FastAPI:
@@ -44,11 +47,8 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
             raise RuntimeError("SQLite chưa có tư liệu đủ điều kiện truy xuất. Xem museum-guide/README.md (mục Nạp và duyệt tư liệu vào kho).")
         app.state.settings = settings
         app.state.account_limits = accounts.AccountLimits()
-        app.state.runtime_sessions = runtime_sessions(settings.runtime_db_path, source_engine)
-        app.state.mongo = None
-        if settings.operations_backend == 'mongo':
-            from .database.mongo_operations import MongoOperations
-            app.state.mongo = MongoOperations(settings)
+        app.state.runtime_sessions = runtime_sessions(settings.runtime_db_path, source_engine, runtime_url(settings))
+        app.state.events = LiveEvents()
         app.state.index = create_retrieval(settings, chunks)
         app.state.image_index = ImageIndex(imgs)
         app.state.llm = llm or LLMService(settings)
@@ -68,10 +68,8 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         finally:
             if warm is not None and not warm.done():
                 warm.cancel()
-            if app.state.mongo is not None:
-                app.state.mongo.client.close()
             app.state.runtime_sessions.kw["bind"].dispose()
-            if settings.runtime_db_path is not None:
+            if settings.runtime_db_path is not None or runtime_url(settings):
                 source_engine.dispose()
 
     app = FastAPI(title="Multimodal AI Museum Guide", version="1.0.0", lifespan=lifespan)
@@ -86,9 +84,8 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
                     return accounts.access_state(request, db)
             try:
                 state = await run_in_threadpool(allowed)
-            except PyMongoError:
-                return JSONResponse({'error': {'code': 'database_unavailable', 'message':
-                    'Không kết nối được MongoDB. Vui lòng thử lại sau.'}}, status_code=503)
+            except OperationalError:
+                return JSONResponse({'error': {'code': 'database_unavailable', 'message': DB_DOWN}}, status_code=503)
             if not state['allowed']:
                 code = 401 if state['account'] is None else 403
                 return JSONResponse({'error': {'code': state['reason'], 'message':
@@ -116,22 +113,15 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
                 message = 'Email không hợp lệ. Vui lòng kiểm tra lại.'
         return JSONResponse({"error": {"code": "validation_error", "message": message, "details": errs}}, status_code=422)
 
-    @app.exception_handler(PyMongoError)
-    async def mongo_error(_: Request, e: PyMongoError):
-        return JSONResponse({'error': {'code': 'database_unavailable', 'message': 'Không kết nối được MongoDB. Vui lòng thử lại sau.'}}, status_code=503)
+    @app.exception_handler(OperationalError)
+    async def database_error(_: Request, e: OperationalError):
+        log.error("Lỗi CSDL: %s", e.orig)
+        return JSONResponse({'error': {'code': 'database_unavailable', 'message': DB_DOWN}}, status_code=503)
 
     for r in (health.router, chat.router, images.router, topics.router, timeline.router, documents.router, narration.router, story.router,
-              accounts.router, editorial.router, place_qr.router, feedback.router):
+              accounts.router, editorial.router, place_qr.router, feedback.router,
+              visitor_workspace.router, admin_operations.router, tickets.router):
         app.include_router(r)
-    if settings.operations_backend == 'mongo':
-        from .api.mongo_tickets import router as ticket_router
-        from .api.visitor_workspace import router as workspace_router
-        from .api.admin_operations import router as admin_operations_router
-        app.include_router(workspace_router)
-        app.include_router(admin_operations_router)
-        app.include_router(ticket_router)
-    else:
-        app.include_router(tickets.router)
 
     return app
 

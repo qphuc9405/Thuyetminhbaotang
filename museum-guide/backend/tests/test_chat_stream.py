@@ -151,8 +151,7 @@ def test_stream_endpoint_sends_deltas_then_verified_done(client):
     assert done["sources"] and not done["insufficient_evidence"] and done["mode"] == "llm"
     assert "server_timing" in done
     from app.database import repository as R
-    from app.database.database import session_scope
-    with session_scope() as db:
+    with client.app.state.runtime_sessions() as db:  # nhật ký chat nằm trong CSDL runtime (PostgreSQL hoặc SQLite)
         msgs = R.recent_messages(db, "stream1")
     assert [m["role"] for m in msgs] == ["user", "assistant"] and msgs[1]["content"] == done["answer"]
 

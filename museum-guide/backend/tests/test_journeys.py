@@ -1,7 +1,7 @@
 """Progress is per authenticated entry, never a shared browser counter."""
 from concurrent.futures import ThreadPoolExecutor
 from fastapi.testclient import TestClient
-from tests.test_mongo_operations import mongo_app, pytestmark
+from tests.test_operations_sql import ops_app
 from tests.test_visitor_operations import ACTION, VISITOR
 from app.services import visit_wallet
 
@@ -13,8 +13,8 @@ def visitor(app, client, email):
     client.post('/api/account/visit/start', headers=ACTION).raise_for_status()
 
 
-def test_two_people_have_private_progress_and_new_entries_reset(mongo_app):
-    app, alice = mongo_app
+def test_two_people_have_private_progress_and_new_entries_reset(ops_app):
+    app, alice = ops_app
     bob = TestClient(app)
     visitor(app, alice, 'alice@example.test')
     visitor(app, bob, 'bob@example.test')
@@ -33,8 +33,8 @@ def test_two_people_have_private_progress_and_new_entries_reset(mongo_app):
     assert alice.get(path).json()['visited'] == ['bridge']
 
 
-def test_concurrent_updates_do_not_duplicate_visits_or_reset_billing(mongo_app):
-    app, client = mongo_app
+def test_concurrent_updates_do_not_duplicate_visits_or_reset_billing(ops_app):
+    app, client = ops_app
     visitor(app, client, 'journey@example.test')
     active = client.get('/api/account/access').json()['active']
     journey = client.post('/api/account/journeys', headers=ACTION).json()
@@ -48,8 +48,8 @@ def test_concurrent_updates_do_not_duplicate_visits_or_reset_billing(mongo_app):
     assert still_active['id'] == active['id'] and still_active['expires_at'] == active['expires_at']
 
 
-def test_unpaid_or_expired_users_cannot_record_a_visit(mongo_app, monkeypatch):
-    app, client = mongo_app
+def test_unpaid_or_expired_users_cannot_record_a_visit(ops_app, monkeypatch):
+    app, client = ops_app
     client.post('/api/account/register', json=VISITOR, headers=ACTION).raise_for_status()
     assert client.post('/api/account/journeys', headers=ACTION).status_code == 403
     ticket = client.post('/api/tickets', json={'visit_date': visit_wallet.date_today(), 'quantity': 1}, headers=ACTION).json()

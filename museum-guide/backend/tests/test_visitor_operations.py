@@ -4,13 +4,13 @@ from shutil import copyfile
 from time import time
 
 from fastapi.testclient import TestClient
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from app.api.accounts import Credentials, add_account
 from app.api.tickets import today
 from app.database.models import Chunk
 from app.database.database import session_scope
-from app.database.visitor_models import AccountSession, Ticket
+from app.database.visitor_models import AccountSession
 from app.main import create_app
 from app.schemas import VisitContext
 
@@ -264,15 +264,10 @@ def test_full_flow_with_ticket_types_qr_privacy_and_replay(settings, tmp_path):
         assert "email" not in str(day) and "account_id" not in day["items"][0]
 
 
-def test_future_ticket_rejected_at_gate_and_legacy_rows_migrate(settings, tmp_path):
-    import sqlite3
+def test_future_ticket_rejected_at_gate_and_items_keep_booking_price(settings, tmp_path):
     from datetime import timedelta
+    from app.database.visitor_models import TicketItem
 
-    runtime = tmp_path / "run.db"
-    with sqlite3.connect(runtime) as db:  # Runtime file created before ticket types existed.
-        db.execute("CREATE TABLE visitor_tickets (id VARCHAR(32) PRIMARY KEY, account_id VARCHAR(32) NOT NULL,"
-                   " visit_date VARCHAR(10) NOT NULL, quantity INTEGER NOT NULL, total_vnd INTEGER NOT NULL,"
-                   " status VARCHAR(12) NOT NULL, qr_token VARCHAR(48) UNIQUE, created_at INTEGER NOT NULL, used_at INTEGER)")
     app = app_for(settings, tmp_path)
     with TestClient(app) as user, TestClient(app) as worker:
         user.post("/api/account/register", json=VISITOR, headers=ACTION)
@@ -284,7 +279,9 @@ def test_future_ticket_rejected_at_gate_and_legacy_rows_migrate(settings, tmp_pa
         code = decode_png(user.get(f"/api/tickets/{order['id']}/qr").content)
         assert worker.post("/api/tickets/check", json={"code": code, "consume": True}, headers=ACTION).status_code == 409
         assert worker.get(f"/api/tickets/day?visit_date={future}").json()["guests"] == 3
-        with app.state.runtime_sessions() as db:
-            db.execute(update(Ticket).values(items=None))  # Row booked before the column existed.
-            db.commit()
-        assert user.get("/api/tickets").json()["items"][0]["items"] == {"adult": 3}
+        prices = {"adult": 50000, "student": 20000, "senior": 20000, "child": 0}
+        worker.patch("/api/admin/settings", json={"duration_seconds": 600, "prices": prices}, headers=ACTION).raise_for_status()
+        with app.state.runtime_sessions() as db:  # Đơn cũ giữ đơn giá lúc đặt trong bảng ticket_items.
+            item = db.scalar(select(TicketItem).where(TicketItem.ticket_id == order["id"]))
+            assert (item.kind, item.quantity, item.unit_price_vnd) == ("adult", 3, 30000)
+        assert user.get("/api/tickets").json()["items"][0]["total_vnd"] == 90000

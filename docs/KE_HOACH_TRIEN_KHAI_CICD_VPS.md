@@ -20,20 +20,20 @@ Push / Merge vào nhánh main
         │
         ▼
 GitHub Actions
- ├─ 1. CI (ci.yml): Test Frontend (tsc, vite build, vitest) + Backend (pytest + MongoDB 8.0)
+ ├─ 1. CI (ci.yml): Test Frontend (tsc, vite build, vitest) + Backend (pytest + PostgreSQL 17)
  ├─ 2. Build & Push (cd.yml): Build 2 Docker image (web, api) có cache GHA → đẩy lên GHCR
  └─ 3. Deploy (cd.yml, bật khi ENABLE_VPS_DEPLOY=true):
        SSH vào VPS → pull image mới → docker compose up -d → dọn image cũ → check /mg/api/health
         │
         ▼
 VPS (/opt/thuyetminhbaotang)
- └─ Caddy (80/443, HTTPS tự động) → web (nginx:80) → /mg/* → api (FastAPI:8077) → mongodb (8.0)
+ └─ Caddy (80/443, HTTPS tự động) → web (nginx:80) → /mg/* → api (FastAPI:8077) → postgres (PostgreSQL 17)
 ```
 
 **Lưu ý kiến trúc:**
 - **Không build Docker trên VPS**: Image `api` tải ~650 MB model (Piper + E5 ONNX) và dựng chỉ mục vector khi build, nên build trên GitHub Actions (có Buildx cache) rồi VPS chỉ `pull` giúp deploy nhanh (~15–30 giây) và không ảnh hưởng tải VPS.
 - **HTTPS bắt buộc**: Tính năng quét mã QR (`QrCamera.tsx`) và micro hỏi trợ lý AI bị trình duyệt chặn trên HTTP khi chạy tên miền thật; Caddy tự động cấp & gia hạn chứng chỉ SSL Let's Encrypt.
-- **Giữ nguyên dữ liệu khi cập nhật**: Dữ liệu tài khoản, vé, lượt tham quan và cache audio nằm trong Docker named volumes (`mongodb_data`, `api_runtime`, `api_audio`, `api_thumbs`).
+- **Giữ nguyên dữ liệu khi cập nhật**: Dữ liệu tài khoản, vé, lượt tham quan và cache audio nằm trong Docker named volumes (`postgres_data`, `api_runtime`, `api_audio`, `api_thumbs`).
 
 ---
 
@@ -46,7 +46,7 @@ Mục tiêu: Hoàn thiện toàn bộ file cấu hình Docker production, HTTPS,
   - Dùng pre-built image từ GHCR thay vì `build:`:
     - `ghcr.io/qphuc9405/thuyetminhbaotang-api:${IMAGE_TAG:-latest}`
     - `ghcr.io/qphuc9405/thuyetminhbaotang-web:${IMAGE_TAG:-latest}`
-  - Service `mongodb`: `mongo:8.0`, thêm cờ `--wiredTigerCacheSizeGB 0.5`.
+  - Service `postgres`: `postgres:17-alpine`, `shared_buffers=256MB`, `max_connections=50`, không mở cổng ra ngoài; mật khẩu `POSTGRES_PASSWORD` trong `.env` (CD tự sinh nếu thiếu).
   - Service `api`: đặt `AI_CPU_THREADS=2`, đọc biến bí mật từ `museum-guide/backend/.env`, giữ nguyên 3 volume (`api_runtime`, `api_audio`, `api_thumbs`).
   - Service `web`: bỏ `ports` ra host, chỉ chạy trong mạng nội bộ Docker.
   - Service `caddy`: `caddy:2-alpine`, mở port `80:80` và `443:443`, mount `docker/Caddyfile`, volume `caddy_data` và `caddy_config`.
@@ -59,7 +59,7 @@ Mục tiêu: Hoàn thiện toàn bộ file cấu hình Docker production, HTTPS,
 ### 2.2. GitHub Actions Workflows
 - [x] Tạo `.github/workflows/ci.yml` (chạy khi `push` hoặc mở `pull_request` vào `main`):
   - Job `frontend`: Node 22 → `npm ci` → `npm run build` (`tsc --noEmit && vite build`) → `npm test` (`vitest run`).
-  - Job `backend`: Python 3.12 + service container `mongo:8.0` → cài thư viện → chạy `pytest` (kèm `RUN_MONGO_TESTS=1` để chạy cả test MongoDB thật).
+  - Job `backend`: Python 3.12 + service container `postgres:17-alpine` → cài thư viện → chạy `pytest` (đặt `TEST_OPERATIONS_DATABASE_URL` để test nghiệp vụ chạy trên PostgreSQL thật).
   - Job `compose-check`: kiểm tra hợp lệ `docker compose -f compose.prod.yml config`.
 - [x] Tạo `.github/workflows/cd.yml` (chạy khi `push` lên `main` hoặc chạy tay `workflow_dispatch`):
   - Job `test`: đảm bảo kiểm thử pass trước khi build & deploy.
@@ -72,8 +72,8 @@ Mục tiêu: Hoàn thiện toàn bộ file cấu hình Docker production, HTTPS,
   - Cấu hình tường lửa UFW chỉ mở port `22`, `80`, `443`.
   - Cài Docker Engine và Docker Compose plugin.
   - Tạo sẵn thư mục `/opt/thuyetminhbaotang` và `/opt/thuyetminhbaotang/backups`.
-- [x] Tạo `deploy/backup-mongo.sh`:
-  - Chạy `docker compose -f compose.prod.yml exec -T mongodb mongodump --archive --gzip` lưu vào `/opt/thuyetminhbaotang/backups/` và tự xóa bản sao lưu cũ hơn 14 ngày.
+- [x] Tạo `deploy/backup-postgres.sh`:
+  - Chạy `docker compose -f compose.prod.yml exec -T postgres pg_dump -U museum -d museum_guide --format=custom` lưu vào `/opt/thuyetminhbaotang/backups/` và tự xóa bản sao lưu cũ hơn 14 ngày.
 
 ### 2.4. Kiểm tra cục bộ trước khi đẩy lên GitHub
 - [x] Kiểm tra cú pháp YAML của workflows và `docker compose -f compose.prod.yml config`.
@@ -87,7 +87,7 @@ Mục tiêu: Đảm bảo toàn bộ pipeline CI và build/push GHCR hoạt đ�
 
 - [x] Commit và push bộ file của Giai đoạn 1 lên GitHub.
 - [x] Kiểm tra tab **Actions**:
-  - Workflow `ci.yml` chạy xanh cả `frontend`, `backend` (kèm MongoDB) và `compose-check`.
+  - Workflow `ci.yml` chạy xanh cả `frontend`, `backend` (kèm PostgreSQL) và `compose-check`.
   - Workflow `cd.yml` build và push thành công 2 image `thuyetminhbaotang-web` và `thuyetminhbaotang-api` lên **GitHub Packages (GHCR)**.
   - Job `deploy` trong `cd.yml` ở trạng thái **skipped** (do chưa bật `ENABLE_VPS_DEPLOY`).
 - [x] Thử push 1 commit nhỏ để kiểm tra thời gian build lần 2 (xác nhận Buildx cache đã hoạt động cho lớp ~650 MB model).
@@ -147,9 +147,9 @@ Vào **GitHub Repo → Settings → Secrets and variables → Actions**:
 - [ ] Kiểm tra thuyết minh bằng giọng đọc và câu trả lời trợ lý AI có trích dẫn nguồn.
 
 ### 5.4. Vận hành, Backup & Rollback
-- [ ] Cài cronjob backup MongoDB hằng ngày lúc 03:00 sáng trên VPS:
+- [ ] Cài cronjob backup PostgreSQL hằng ngày lúc 03:00 sáng trên VPS:
   ```cron
-  0 3 * * * /opt/thuyetminhbaotang/deploy/backup-mongo.sh >> /var/log/museum-backup.log 2>&1
+  0 3 * * * /opt/thuyetminhbaotang/deploy/backup-postgres.sh >> /var/log/museum-backup.log 2>&1
   ```
 - [ ] **Quy trình cập nhật sau này:** Chỉ cần sửa code và push/merge vào nhánh `main` → GitHub Actions tự động test, build image mới và cập nhật lên VPS.
 - [ ] **Rollback khẩn cấp khi cần:** Đổi `IMAGE_TAG=sha-<commit-cu>` trong `/opt/thuyetminhbaotang/.env` và chạy:

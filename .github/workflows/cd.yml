@@ -97,8 +97,8 @@ jobs:
             docker/Caddyfile \
             "${VPS_USER}@${VPS_HOST}:${APP_DIR}/docker/Caddyfile"
           scp -i ~/.ssh/id_deploy -P "$VPS_PORT" \
-            deploy/backup-mongo.sh \
-            "${VPS_USER}@${VPS_HOST}:${APP_DIR}/deploy/backup-mongo.sh"
+            deploy/backup-postgres.sh \
+            "${VPS_USER}@${VPS_HOST}:${APP_DIR}/deploy/backup-postgres.sh"
 
       - name: Pull latest images and restart services on VPS
         env:
@@ -109,7 +109,13 @@ jobs:
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" bash -s <<'EOF'
           set -euo pipefail
           cd /opt/thuyetminhbaotang
-          chmod +x deploy/backup-mongo.sh
+          chmod +x deploy/backup-postgres.sh
+          # Lần đầu chuyển sang PostgreSQL: tạo mật khẩu ngẫu nhiên nếu .env trên VPS chưa có.
+          if ! grep -q '^POSTGRES_PASSWORD=.' .env 2>/dev/null; then
+            umask 077
+            sed -i '/^POSTGRES_PASSWORD=$/d' .env 2>/dev/null || true
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+          fi
           docker compose -f compose.prod.yml pull
           docker compose -f compose.prod.yml up -d --remove-orphans
 
@@ -127,6 +133,30 @@ jobs:
             fi
             sleep 3
           done
+
+          # --- Dọn cấu hình cũ của MongoDB (chạy lại nhiều lần vẫn an toàn) ---
+          BACKEND_ENV=museum-guide/backend/.env
+          if [[ -f "$BACKEND_ENV" ]] && grep -qE '^(OPERATIONS_BACKEND|MONGODB_URI|MONGODB_DATABASE)=' "$BACKEND_ENV"; then
+            cp -p "$BACKEND_ENV" "$BACKEND_ENV.bak-mongo"
+            sed -i -E '/^(OPERATIONS_BACKEND|MONGODB_URI|MONGODB_DATABASE)=/d' "$BACKEND_ENV"
+            echo "Đã bỏ biến MongoDB khỏi $BACKEND_ENV (bản cũ: $BACKEND_ENV.bak-mongo)."
+          fi
+          rm -f deploy/backup-mongo.sh
+          # Lịch sao lưu của user deploy: đổi dòng backup-mongo.sh, hoặc thêm mới nếu chưa có.
+          CRON_LINE="0 3 * * * /opt/thuyetminhbaotang/deploy/backup-postgres.sh >> /opt/thuyetminhbaotang/backups/backup.log 2>&1"
+          CURRENT_CRON="$(crontab -l 2>/dev/null || true)"
+          if grep -q 'backup-mongo.sh' <<<"$CURRENT_CRON"; then
+            sed 's#deploy/backup-mongo.sh#deploy/backup-postgres.sh#' <<<"$CURRENT_CRON" | crontab -
+            echo "Đã đổi lịch sao lưu sang backup-postgres.sh."
+          elif ! grep -q 'backup-postgres.sh' <<<"$CURRENT_CRON"; then
+            mkdir -p backups
+            { [[ -z "$CURRENT_CRON" ]] || printf '%s\n' "$CURRENT_CRON"; echo "$CRON_LINE"; } | crontab -
+            echo "Đã thêm lịch sao lưu PostgreSQL lúc 3:00 hằng ngày."
+          fi
+          # CSDL chưa có admin: tạo link thiết lập admin dùng một lần (24 giờ), chỉ lưu trên VPS, không in ra log.
+          if docker compose -f compose.prod.yml exec -T api python -m app.bootstrap_admin >/dev/null 2>&1; then
+            echo "Chưa có admin. Xem link thiết lập: docker compose -f compose.prod.yml exec api cat /app/data/runtime/admin-setup-link.txt"
+          fi
 
           docker image prune -f
           EOF

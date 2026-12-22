@@ -104,8 +104,7 @@ def test_chat_persists_session_history(client):
     client.fake.llm_script.append(llm_json("Cột cờ cao 12 m [S1]."))
     client.post("/api/chat", json={"message": "Ngày 8-10-1954 phía Bắc dựng cột cờ đầu tiên cao bao nhiêu mét?", "language": "vi", "session_id": "persist1"})
     from app.database import repository as R
-    from app.database.database import session_scope
-    with session_scope() as db:
+    with client.app.state.runtime_sessions() as db:  # nhật ký chat nằm trong CSDL runtime (PostgreSQL hoặc SQLite)
         msgs = R.recent_messages(db, "persist1")
     assert [m["role"] for m in msgs] == ["user", "assistant"]
 

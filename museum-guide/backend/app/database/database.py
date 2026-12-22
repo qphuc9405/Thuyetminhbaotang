@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from typing import Iterator
 
 from sqlalchemy import create_engine, event
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from fastapi import Request
 
@@ -46,16 +47,23 @@ def get_session() -> Iterator[Session]:
         s.close()
 
 
-def runtime_sessions(path, source_engine):
+def runtime_sessions(path, source_engine, url=None):
+    """Session factory cho dữ liệu ghi lúc chạy (nghiệp vụ, nhật ký chat, thuyết minh).
+
+    `url` (OPERATIONS_DATABASE_URL, vd. PostgreSQL) được ưu tiên; nếu không có thì dùng tệp SQLite
+    `path`, cuối cùng là chính CSDL kho (chỉ dùng trong test)."""
     from .models import ChatMessage, Narration
     from .visitor_models import OPERATIONAL_TABLES
 
     engine = source_engine
-    if path is not None:
+    if url:
+        engine = create_engine(url, future=True, pool_pre_ping=True)
+    elif path is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch(mode=0o600, exist_ok=True)
         path.chmod(0o600)
-        engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
+        # timeout: luồng ghi đồng thời chờ khoá SQLite thay vì lỗi ngay "database is locked".
+        engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False, "timeout": 30})
 
         @event.listens_for(engine, "connect")
         def enable_foreign_keys(connection, _):
@@ -63,20 +71,45 @@ def runtime_sessions(path, source_engine):
 
     Base.metadata.create_all(engine, tables=[ChatMessage.__table__, Narration.__table__, *OPERATIONAL_TABLES])
     add_missing_columns(engine)
+    seed_operations(engine)
     return sessionmaker(bind=engine, expire_on_commit=False)
 
 
+def runtime_url(settings):
+    value = getattr(settings, "operations_database_url", None)
+    return value.get_secret_value() if value is not None and value.get_secret_value() else None
+
+
 def add_missing_columns(engine):
-    """Additive migration for runtime SQLite files created before a nullable column existed."""
+    """Additive migration: thêm cột nullable mới vào bảng đã có (SQLite hoặc PostgreSQL)."""
+    from sqlalchemy import inspect
     from .visitor_models import OPERATIONAL_TABLES
 
     with engine.begin() as connection:
+        inspector = inspect(connection)
         for table in OPERATIONAL_TABLES:
-            present = {row[1] for row in connection.exec_driver_sql(f'PRAGMA table_info("{table.name}")')}
+            present = {column["name"] for column in inspector.get_columns(table.name)}
             for column in table.columns:
                 if column.name not in present and column.nullable:
                     kind = column.type.compile(dialect=engine.dialect)
                     connection.exec_driver_sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {kind}')
+
+
+def seed_operations(engine):
+    """Giá vé và thời lượng mặc định; không ghi đè giá trị Admin đã chỉnh."""
+    from sqlalchemy import select
+    from .visitor_models import AppSetting, TicketPrice
+    from ..services.pricing import DEFAULT_DURATION_SECONDS, DEFAULT_PRICES
+
+    with Session(engine) as db:
+        known = set(db.scalars(select(TicketPrice.kind)))
+        db.add_all(TicketPrice(kind=k, price_vnd=v) for k, v in DEFAULT_PRICES.items() if k not in known)
+        if db.get(AppSetting, "visit_duration_seconds") is None:
+            db.add(AppSetting(key="visit_duration_seconds", value=DEFAULT_DURATION_SECONDS))
+        try:
+            db.commit()
+        except IntegrityError:  # Hai tiến trình khởi động cùng lúc: bên kia đã ghi.
+            db.rollback()
 
 
 def get_runtime_session(request: Request) -> Iterator[Session]:

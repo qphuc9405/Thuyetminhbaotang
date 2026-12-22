@@ -59,8 +59,8 @@ def test_precompute_from_manifest_then_server_reuses_cache(run_settings, manifes
     assert "vi: tạo 0, lấy cache 2" in capsys.readouterr().out and len(calls) == 3
 
     # Backend thật (cùng runtime DB + thư mục cache) nhận đúng văn bản frontend gửi → lấy cache, không gọi Azure.
-    from app.database.database import get_engine, runtime_sessions
-    sessions = runtime_sessions(run_settings.runtime_db_path, get_engine(run_settings.database_url))
+    from app.database.database import get_engine, runtime_sessions, runtime_url
+    sessions = runtime_sessions(run_settings.runtime_db_path, get_engine(run_settings.database_url), runtime_url(run_settings))
     import asyncio
     with sessions() as db:
         result = asyncio.run(NarrationService(run_settings, tts).generate(db, MANIFEST_ITEMS[0]["text"], "vi", "male"))
@@ -105,7 +105,8 @@ def test_precompute_requires_cache_and_runtime_db(run_settings, manifest):
     with pytest.raises(ValueError, match="TTS_CACHE_ENABLED"):
         offline.precompute_audio(run_settings.model_copy(update={"tts_cache_enabled": False}), ["vi"], manifest)
     with pytest.raises(ValueError, match="RUNTIME_DB_PATH"):
-        offline.precompute_audio(run_settings.model_copy(update={"runtime_db_path": None}), ["vi"], manifest,
+        offline.precompute_audio(run_settings.model_copy(update={"runtime_db_path": None, "operations_database_url": None}),
+                                 ["vi"], manifest,
                                  tts=azure_tts(run_settings, []))
 
 
@@ -118,12 +119,11 @@ def test_manifest_validation(tmp_path, bad):
         offline.load_manifest(path, ["vi"])
 
 
-def test_dump_api_data_matches_frontend_endpoints(run_settings, tmp_path, monkeypatch):
-    def no_mongo(*_a, **_k):
-        raise AssertionError("dump không được mở MongoDB")
-    import app.database.mongo_operations as mongo_ops
-    monkeypatch.setattr(mongo_ops, "MongoOperations", no_mongo)
-    s = run_settings.model_copy(update={"operations_backend": "mongo", "require_ticket_access": True})
+def test_dump_api_data_matches_frontend_endpoints(run_settings, tmp_path):
+    from pydantic import SecretStr
+    # Địa chỉ PostgreSQL không tồn tại: dump vẫn chạy vì chỉ dùng SQLite tạm, không mở CSDL nghiệp vụ.
+    s = run_settings.model_copy(update={"require_ticket_access": True,
+                                        "operations_database_url": SecretStr("postgresql+psycopg://x:y@127.0.0.1:1/none")})
     out = tmp_path / "api.json"
     offline.dump_api_data(s, out)
     data = json.loads(out.read_text(encoding="utf-8"))

@@ -63,7 +63,7 @@ jobs:
         run: pytest -m unit
 
   # ============================================================================
-  # Tầng 2 (V-Model): Integration Testing — Kiểm thử tích hợp API, RAG & MongoDB
+  # Tầng 2 (V-Model): Integration Testing — Kiểm thử tích hợp API, RAG & PostgreSQL
   # ============================================================================
   integration-frontend:
     name: "2. Integration Testing · Frontend SPA"
@@ -90,16 +90,20 @@ jobs:
         run: npm run test:integration
 
   integration-backend:
-    name: "2. Integration Testing · Backend & MongoDB"
+    name: "2. Integration Testing · Backend & PostgreSQL"
     needs: [unit-backend]
     runs-on: ubuntu-latest
     services:
-      mongodb:
-        image: mongo:8.0
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: museum_guide
+          POSTGRES_USER: museum
+          POSTGRES_PASSWORD: museum-ci
         ports:
-          - 27017:27017
+          - 5432:5432
         options: >-
-          --health-cmd "mongosh --quiet --eval 'quit(db.adminCommand(\"ping\").ok ? 0 : 1)'"
+          --health-cmd "pg_isready -U museum -d museum_guide"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
@@ -117,11 +121,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r museum-guide/backend/requirements.txt
 
-      - name: Run Backend Integration Tests (including MongoDB 8.0)
+      - name: Run Backend Integration Tests (PostgreSQL 17)
         working-directory: museum-guide/backend
         env:
-          RUN_MONGO_TESTS: "1"
-          MONGODB_URI: mongodb://127.0.0.1:27017
+          TEST_OPERATIONS_DATABASE_URL: postgresql+psycopg://museum:museum-ci@127.0.0.1:5432/museum_guide
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: pytest -m integration
 
@@ -133,12 +136,16 @@ jobs:
     needs: [integration-frontend, integration-backend]
     runs-on: ubuntu-latest
     services:
-      mongodb:
-        image: mongo:8.0
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: museum_guide
+          POSTGRES_USER: museum
+          POSTGRES_PASSWORD: museum-ci
         ports:
-          - 27017:27017
+          - 5432:5432
         options: >-
-          --health-cmd "mongosh --quiet --eval 'quit(db.adminCommand(\"ping\").ok ? 0 : 1)'"
+          --health-cmd "pg_isready -U museum -d museum_guide"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
@@ -159,12 +166,14 @@ jobs:
       - name: Run System Flow & Latency Tests
         working-directory: museum-guide/backend
         env:
-          RUN_MONGO_TESTS: "1"
-          MONGODB_URI: mongodb://127.0.0.1:27017
+          TEST_OPERATIONS_DATABASE_URL: postgresql+psycopg://museum:museum-ci@127.0.0.1:5432/museum_guide
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: pytest -m system
 
       - name: Validate Docker Compose (dev & production)
+        env:
+          POSTGRES_PASSWORD: compose-config-check
         run: |
           docker compose -f compose.yml config --quiet
           docker compose -f compose.prod.yml config --quiet
+          docker compose -f compose.postgres.yml config --quiet
