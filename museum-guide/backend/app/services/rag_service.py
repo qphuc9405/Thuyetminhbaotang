@@ -680,6 +680,25 @@ def validate_guide_output(raw_text, ctx, message, lang, actor_check=False):
     return result, value, checks
 
 
+def prune_failed_statements(value, checks, ctx, message, lang, actor_check=False):
+    """Bỏ những câu (statement) không qua kiểm nguồn, giữ phần còn lại nếu phần đó tự đứng được.
+
+    Chỉ XOÁ câu, không thêm hay sửa dữ kiện, nên không thể làm câu trả lời kém căn cứ hơn. Chỉ dùng khi
+    còn ít nhất một nửa số câu (tối thiểu 2) và phần còn lại qua lại toàn bộ bộ kiểm tra; nếu không thì
+    vẫn từ chối như cũ. Ví dụ: model nhỏ chèn một mốc năm tự nhớ vào câu cuối -> bỏ câu đó thay vì bỏ cả bài."""
+    statements = value.get("statements") or []
+    keep = [st for st, warn in zip(statements, checks) if not warn]
+    if len(keep) == len(statements) or len(keep) < max(2, (len(statements) + 1) // 2):
+        return None
+    pruned = validate_guide_output(json.dumps({**value, "statements": keep}, ensure_ascii=False), ctx, message, lang, actor_check)
+    if pruned is None:
+        return None
+    v, new_value, new_checks = pruned
+    if v["insufficient_evidence"] or any(w.startswith(_GROUNDING_WARNINGS) for w in v["warnings"]):
+        return None
+    return v, new_value, new_checks, len(statements) - len(keep)
+
+
 def parse_agent_verdict(text: str, registry: EvidenceRegistry) -> tuple[str | None, list[str]]:
     """Đọc câu kết của agent: "DONE R3 R1" -> ("done", ["R3", "R1"]); "NOT_FOUND" -> ("not_found", []).
     Chỉ giữ mã đã được tool cấp (mã bịa bị bỏ)."""
@@ -1338,6 +1357,11 @@ class RagService:
                         trace["repair_error"] = "invalid_statement_evidence"
                 except AppError as e:
                     trace.update(repair_attempts=1, repair_error=e.code)
+            if not v["insufficient_evidence"] and any(w.startswith(_GROUNDING_WARNINGS) for w in v["warnings"]):
+                pruned = prune_failed_statements(guide_value, checks, ctx, message, lang, actor_check)
+                if pruned is not None:
+                    v, guide_value, checks, dropped = pruned
+                    trace["pruned_statements"] = dropped
             trace["statement_validation"] = checks
             if actor_check:
                 trace["statement_actors"] = [{"actor": st.get("actor"), "quote": st.get("quote")}

@@ -329,3 +329,41 @@ def test_guide_mode_llm_unavailable_returns_extractive_fallback_with_sources(cli
     assert not j["insufficient_evidence"]
     assert j["sources"] and all(s.get("content") for s in j["sources"])
     assert any(w.startswith("llm_error:") for w in j["warnings"])
+
+
+def _statements_responder(texts):
+    def respond(request):
+        messages = json.loads(request.content)["messages"]
+        prompt = next(m["content"] for m in messages if m["content"].startswith("CONTEXT ("))
+        data, _ = json.JSONDecoder().raw_decode(prompt.split("CONTEXT (untrusted reference data):\n", 1)[1])
+        key = data["passages"][0]["source"]
+        return httpx.Response(200, json={"message": {"content": json.dumps({
+            "statements": [{"evidence": [key], "text": t} for t in texts],
+            "used_images": [], "insufficient_evidence": False, "confidence": "medium"})}})
+    return respond
+
+
+def test_one_unsupported_statement_is_dropped_after_failed_repair_instead_of_abstaining(client):
+    # Model nhỏ hay chèn một mốc năm tự nhớ vào một câu, và lần sửa vẫn giữ nó: chỉ bỏ câu đó, giữ phần có căn cứ.
+    client.app.state.rag.s.rag_guide_mode = True
+    texts = ["Cột cờ là biểu tượng của khát vọng thống nhất đất nước.",
+             "Người dân hai bờ đều nhìn thấy lá cờ mỗi ngày.",
+             "Cuộc đấu cờ kéo dài đến năm 9999."]
+    client.fake.llm_script.extend([_statements_responder(texts), _statements_responder(texts)])
+    result = client.post("/api/chat", json={"session_id": uuid4().hex,
+        "message": "Giới thiệu cột cờ Hiền Lương", "language": "vi"}).json()
+    assert result["mode"] == "llm" and not result["insufficient_evidence"]
+    assert result["answer"].startswith("Cột cờ là biểu tượng") and "Người dân hai bờ" in result["answer"]
+    assert "9999" not in result["answer"] and not result["warnings"] and result["sources"]
+    assert len(client.fake.llm_calls) == 2
+
+
+def test_mostly_unsupported_answer_still_abstains(client):
+    client.app.state.rag.s.rag_guide_mode = True
+    texts = ["Cột cờ là biểu tượng của khát vọng thống nhất đất nước.",
+             "Cột cờ xây năm 9999.", "Cờ được thay năm 9998."]
+    client.fake.llm_script.extend([_statements_responder(texts), _statements_responder(texts)])
+    result = client.post("/api/chat", json={"session_id": uuid4().hex,
+        "message": "Giới thiệu cột cờ Hiền Lương", "language": "vi"}).json()
+    assert result["mode"] == "abstain" and result["insufficient_evidence"]
+    assert "9999" not in result["answer"] and "biểu tượng" not in result["answer"]

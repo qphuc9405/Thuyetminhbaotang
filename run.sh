@@ -83,7 +83,10 @@ fi
 
 REQ="$MG/backend/requirements.txt"
 STAMP="$ROOT/.venv/.requirements.sha"
-REQ_SHA="$(checksum "$REQ")"
+# Băm mọi tệp requirements*.txt (requirements.txt chỉ "-r" sang tệp khác): thêm thư viện vào
+# requirements-runtime.txt cũng phải làm setup cài lại, không chỉ khi sửa requirements.txt.
+HASHER="$(command -v shasum || command -v sha1sum)"
+REQ_SHA="$(cat "$MG"/backend/requirements*.txt | "$HASHER" | cut -d' ' -f1)"
 if [[ ! -f "$STAMP" || "$(cat "$STAMP")" != "$REQ_SHA" ]]; then
   [[ "$INSTALL" == 1 ]] || die "Thư viện Python chưa được chuẩn bị. Chạy ./run.sh setup-online."
   "$PY" -m pip install -r "$REQ"
