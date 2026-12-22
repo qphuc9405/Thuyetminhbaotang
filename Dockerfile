@@ -41,6 +41,10 @@ RUN python -m piper.download_voices --data-dir /app/data/models/piper "$TTS_VOIC
  && python -c "from huggingface_hub import hf_hub_download as d; [d('intfloat/multilingual-e5-small', f, local_dir='/app/data/models/e5', revision='$E5_REVISION') for f in ('tokenizer.json', 'onnx/model.onnx')]" \
  && rm -rf /app/data/models/e5/.cache /root/.cache
 
+# TinyVoca (giọng tiếng Việt): mô hình ONNX và bộ phiên âm, tải khi build
+COPY docker/fetch_tinyvoca.py /tmp/fetch_tinyvoca.py
+RUN python /tmp/fetch_tinyvoca.py /app/data/models/tinyvoca
+
 COPY museum-guide/backend/app backend/app
 
 # Kho tư liệu đã làm sạch (không có dữ liệu khách) và 66 ảnh mà kho trỏ tới.

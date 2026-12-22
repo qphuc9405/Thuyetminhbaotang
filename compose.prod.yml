@@ -34,6 +34,8 @@ services:
       AUDIO_CACHE_DIR: /app/data/audio_cache
       EMBEDDING_PATH: /app/data/models/e5
       TTS_VOICE_DIR: /app/data/models/piper
+      TINYVOCA_MODEL: /app/data/models/tinyvoca/models/tiny-voca-v0.2.2.onnx
+      TINYVOCA_MODEL_MALE: /app/data/models/tinyvoca/models/tiny-voca-vi-v0.2.4-hnvocos-fp16.onnx
       IMAGES_ROOT: /app
       OPERATIONS_DATABASE_URL: postgresql+psycopg://museum:${POSTGRES_PASSWORD}@postgres:5432/museum_guide
       OFFLINE_MODE: "false"
