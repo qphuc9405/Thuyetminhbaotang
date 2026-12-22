@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "purpose": "Bộ câu GIỮ KÍN thứ hai, soạn ngày 22/12/2026 lúc 11h20, SAU khi đã xem kết quả qwen3:4b trên museum_router_heldout.json và TRƯỚC khi sửa prompt lần 2. Không dùng để chỉnh prompt hay luật.",
+    "fields": "giống museum_router_heldout.json"
+  },
+  "cases": [
+    {"id": "K01", "lang": "vi", "at": null, "q": "Khu di tích này gồm những phần nào vậy bạn?", "kind": "overview", "any_of": ["bridge"]},
+    {"id": "K02", "lang": "vi", "at": null, "q": "Lần đầu ghé, kể sơ cho mình biết ở đây có gì", "kind": "overview", "any_of": ["bridge"]},
+    {"id": "K03", "lang": "en", "at": null, "q": "Give me a quick overview of this place", "kind": "overview", "any_of": ["bridge"]},
+    {"id": "K04", "lang": "vi", "at": {"zone_id": "museum"}, "q": "Xong nhà trưng bày thì ra chỗ nào nữa?", "kind": "route", "any_of": ["flag"]},
+    {"id": "K05", "lang": "vi", "at": null, "q": "Mình có nửa tiếng thôi, ưu tiên xem đâu?", "kind": "route", "any_of": ["bridge"]},
+    {"id": "K06", "lang": "en", "at": {"zone_id": "union"}, "q": "Where do I go after this one?", "kind": "route", "any_of": ["donbienphong"]},
+    {"id": "K07", "lang": "vi", "at": null, "q": "Chủ đề ba có những hiện vật gì vậy?", "kind": "inventory", "any_of": ["museum/topic-3/thu-tu", "museum/topic-3/lien-lac"]},
+    {"id": "K08", "lang": "vi", "at": {"zone_id": "flag"}, "q": "Khu kỳ đài này có mấy câu chuyện, kể tên giúp mình", "kind": "inventory", "any_of": ["flag/choi-co", "flag/dem-2-8-1967"]},
+    {"id": "K09", "lang": "en", "at": null, "q": "List the stories at the bridge", "kind": "inventory", "any_of": ["bridge/doi-bo", "bridge/cau-hai-mau"]},
+    {"id": "K10", "lang": "vi", "at": null, "q": "Nhà trưng bày được chia thành những chủ đề gì?", "kind": "inventory", "any_of": ["museum/topic-1", "museum/topic-2"]},
+    {"id": "K11", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Có hiện vật nào là mảnh bom hay vỏ đạn không?", "kind": "find", "any_of": ["museum/topic-3/bom-dan"]},
+    {"id": "K12", "lang": "vi", "at": null, "q": "Phần nói về cột mốc giới tuyến ở đâu vậy?", "kind": "find", "any_of": ["museum/topic-1/cot-moc", "museum/topic-1/ban-do"]},
+    {"id": "K13", "lang": "vi", "at": null, "q": "mình muốn xem khẩu hiệu Nam Bắc một nhà", "kind": "find", "any_of": ["museum/topic-2/nam-bac", "museum/topic-2/truyen-don"]},
+    {"id": "K14", "lang": "vi", "at": {"zone_id": "monument"}, "q": "Dẫn mình qua phần ngôi sao đồng trên đỉnh cột cờ", "kind": "find", "any_of": ["museum/topic-2/ngoi-sao"]},
+    {"id": "K15", "lang": "vi", "at": null, "q": "Câu chuyện đêm cột cờ bị gãy năm 1967 đọc ở đâu?", "kind": "find", "any_of": ["flag/dem-2-8-1967"]},
+    {"id": "K16", "lang": "vi", "at": null, "q": "Có trưng bày gì về Hiệp định Giơ-ne-vơ không?", "kind": "find", "any_of": ["museum/topic-1/hiep-dinh", "museum/khanh-tiet"]},
+    {"id": "K17", "lang": "en", "at": null, "q": "Is there an exhibit about the bomb fragments?", "kind": "find", "any_of": ["museum/topic-3/bom-dan"]},
+    {"id": "K18", "lang": "zh", "at": null, "q": "有关于界碑的展品吗？", "kind": "find", "any_of": ["museum/topic-1/cot-moc", "museum/topic-1/ban-do"]},
+    {"id": "K19", "lang": "vi", "at": null, "q": "Mình làm nghề may, có câu chuyện nào hợp với mình không?", "kind": "recommend", "any_of": ["flag/nguoi-may-co", "flag/me-diem", "museum/topic-2/me-va-co"]},
+    {"id": "K20", "lang": "vi", "at": null, "q": "Tôi là giáo viên lịch sử, nên cho học sinh xem phần nào?", "kind": "recommend", "any_of": ["museum/topic-1/hiep-dinh", "museum/topic-1/ban-do", "museum/topic-2/hanh-ly", "bridge/doi-bo", "museum/topic-1/thong-hanh"]},
+    {"id": "K21", "lang": "vi", "at": null, "q": "Mình thích chuyện về công nghệ, thiết bị thời chiến", "kind": "recommend", "any_of": ["museum/topic-3/cay-nhiet-doi", "museum/topic-3/lien-lac", "museum/topic-2/choi-loa", "museum/topic-2/may-phat-thanh"]},
+    {"id": "K22", "lang": "en", "at": null, "q": "I'm into radio and broadcasting, what should I check out?", "kind": "recommend", "any_of": ["museum/topic-2/may-phat-thanh", "museum/topic-2/choi-loa"]},
+    {"id": "K23", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Cây cầu bị đánh sập vào năm nào?", "kind": "history", "any_of": []},
+    {"id": "K24", "lang": "vi", "at": null, "q": "Hồi đó người dân hai bờ gửi thư cho nhau như thế nào?", "kind": "history", "any_of": []},
+    {"id": "K25", "lang": "vi", "at": null, "q": "Khẩu hiệu Nam Bắc một nhà ngày xưa được dựng ở chỗ nào?", "kind": "history", "any_of": []},
+    {"id": "K26", "lang": "vi", "at": {"zone_id": "flag"}, "q": "Cột cờ cao nhất từng dựng ở bờ Bắc là bao nhiêu mét?", "kind": "history", "any_of": []},
+    {"id": "K27", "lang": "en", "at": null, "q": "Why was the bridge painted two different colours?", "kind": "history", "any_of": []},
+    {"id": "K28", "lang": "vi", "at": null, "q": "Trận pháo kích Dốc Miếu diễn ra ra sao?", "kind": "history", "any_of": []},
+    {"id": "K29", "lang": "vi", "at": null, "q": "Ở đây có bán đồ lưu niệm không?", "kind": "out_of_scope", "any_of": []},
+    {"id": "K30", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Mai trời có mưa không bạn?", "kind": "out_of_scope", "any_of": []}
+  ]
+}

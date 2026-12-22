@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Loader2, Maximize2, Mic, Pause, Play, Search, ArrowRight, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
+import { BookOpen, Loader2, MapPin, Maximize2, Mic, Pause, Play, Search, ArrowRight, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import Lightbox, { type LbItem } from './Lightbox';
-import { imgTitle, inlineCites, isDebug, mgUrl, type ChatImage, type VisitContext } from './mg';
+import { imgTitle, inlineCites, isDebug, mgUrl, safeNavHref, type ChatImage, type ChatNav, type VisitContext } from './mg';
 import { imageMeta } from './common';
 import { useLang, useT, type Lang } from './i18n';
 import { useAudio } from './Narration';
@@ -13,6 +13,8 @@ export type Talk = { role: 'user' | 'assistant' | 'system'; text: string; source
   language?: Lang; excerpts?: string[]; insufficient?: boolean;
   /** Câu hỏi tiếp theo gợi ý sau câu trả lời thành công. */
   followUps?: string[];
+  /** Nút đi tới khu / chủ đề / hiện vật mà câu trả lời nhắc tới. */
+  navigation?: ChatNav[];
   /** Chế độ dự phòng (LLM bận): câu hỏi để gửi lại bằng nút "Thử lại". */
   retry?: string;
   /** Trả lời từ backend (không phải câu xã giao): có nút 👍/👎. */
@@ -107,6 +109,19 @@ export default function ChatDock({ talks, busy, draft = null, query, setQuery, o
                 <div className={`chat-msg ${talk.role} ${talk.error ? 'error' : ''}`} key={k}>
                   <p>{talk.role === 'assistant' && !debug ? inlineCites(talk.text, (talk.sources ?? []).map(s => s.keys ?? s.key)) : talk.text}</p>
                   {talk.insufficient && <small className="chat-src" role="status">{t('chatInsufficient')}</small>}
+                  {!!talk.navigation?.length && (
+                    <nav className="chat-nav" aria-label={t('goTo')}>
+                      {talk.navigation.flatMap(n => {
+                        const href = safeNavHref(n.href);
+                        return href ? [
+                          <button type="button" className="panel-chip" key={n.key} title={n.where || n.label}
+                            onClick={() => { if (window.location.hash !== href) window.location.hash = href; }}>
+                            <MapPin size={13} aria-hidden="true" /> <span>{n.label}</span>
+                            {n.where && <small>{n.where}</small>}
+                          </button>] : [];
+                      })}
+                    </nav>
+                  )}
                   {talk.retry && <button type="button" className="chat-retry pill-button" disabled={busy} onClick={() => send(talk.retry)}>{t('tryAgain')}</button>}
                   {!!talk.excerpts?.length && <details className="chat-excerpts" open={!!talk.retry}>
                     <summary>{t('chatExcerpts')}</summary>

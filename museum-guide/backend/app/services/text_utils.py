@@ -81,3 +81,20 @@ def clear_language(text: str) -> str | None:
 def split_sentences(text: str) -> list[str]:
     parts = re.split(r"(?<=[\.\!\?;”\"])\s+(?=[A-ZÀ-ỴĐ“\"(\[0-9])", text.replace("\n", " "))
     return [p.strip() for p in parts if p.strip()]
+
+
+# Lỗi OCR chắc chắn trong sách "Đôi bờ giới tuyến" (đo 22/12: 120/604 đoạn ghi "Hiển Lương"). Chỉ sửa chữ, không đụng
+# con số; dùng cho đoạn đưa vào pha viết và phần nguồn hiển thị, KHÔNG sửa kho tư liệu gốc.
+_OCR_FIXES = [
+    (re.compile(r"\bHiển Lương\b"), "Hiền Lương"),
+    (re.compile(r"\bcẩu Hiền Lương\b"), "cầu Hiền Lương"),
+    (re.compile(r"\bCẩu Hiền Lương\b"), "Cầu Hiền Lương"),
+    (re.compile(r"\bTour DA1Z\b"), "Tour DMZ"),
+]
+
+
+def fix_ocr(text: str) -> str:
+    text = nfc(text)
+    for pattern, good in _OCR_FIXES:
+        text = pattern.sub(good, text)
+    return text

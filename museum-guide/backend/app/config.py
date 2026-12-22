@@ -49,11 +49,19 @@ class Settings(BaseSettings):
     # v1: prompt hiện hành (giữ để A/B); v2: services/prompts.py, dùng chung cho Groq và Ollama ở guide mode.
     rag_prompt_version: Literal["v1", "v2"] = "v1"
     # Agentic RAG hai pha: pha 1 model gọi tool cục bộ để gom bằng chứng, pha 2 là pipeline hiện có.
-    rag_agent_mode: Literal["off", "auto", "always"] = "off"
+    # first: agent biết danh mục bảo tàng, chạy TRƯỚC cổng bằng chứng khi cần (cổng chặn, câu hỏi về khu/hiện vật
+    #        khác nơi đang đứng, câu giải thích/so sánh/kể chuyện); câu tra cứu đơn giản vẫn đi đường nhanh.
+    # auto/always: cách cũ, agent chỉ chạy SAU khi cổng đã cho qua. off: tắt.
+    rag_agent_mode: Literal["off", "auto", "always", "first"] = "first"
     # Ngữ cảnh câu "vì sao": v1 giữ cách chọn cũ (4 đoạn đầu, chỉ thêm đoạn đã duyệt khi chưa có);
     # v2 lấy nhóm ứng viên sâu hơn, bỏ bản tin trùng lặp, không đếm "vĩ/vị" là "vì", và giữ tới hai đoạn
     # reviewed_verified có từ nối nguyên nhân từ các nguồn khác nhau (Q200-008/025 sau khi duyệt WEB021/022).
     rag_cause_context: Literal["v1", "v2"] = "v2"
+    # Bước hiểu câu hỏi bằng LLM (services/museum_intent.py): khi luật chưa nhận ra câu hỏi về bảo tàng (có gì, ở đâu,
+    # đi đâu, gợi ý theo sở thích), một lần gọi model chính (Ollama hoặc Groq) chọn loại câu và mã mục trên bản đồ.
+    # Lỗi hoặc quá giờ -> giữ kết quả của luật như trước.
+    museum_router: Literal["off", "on"] = "on"
+    museum_router_timeout_s: float = Field(default=15.0, ge=1.0, le=60.0)
     rag_agent_max_rounds: int = 3
     rag_agent_budget_s: float = 8.0
     rag_agent_max_passages: int = 8

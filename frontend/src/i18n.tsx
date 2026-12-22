@@ -100,6 +100,7 @@ const D = {
   switchedTo: { vi: '— Bạn đã chuyển sang: {x} —', en: '— You moved to: {x} —', zh: '— 您已切换到：{x} —' },
   askNarrator: { vi: 'Hỏi {x}', en: 'Ask {x}', zh: '向{x}提问' },
   followUps: { vi: 'Hỏi tiếp', en: 'Ask next', zh: '继续提问' },
+  goTo: { vi: 'Đi tới', en: 'Go to', zh: '前往' },
   smallTalkReply: { vi: 'Xin chào! Tôi là trợ lý thuyết minh của Khu di tích Đôi bờ Hiền Lương – Bến Hải. Tôi trả lời dựa trên tư liệu đã kiểm chứng của bảo tàng và ghi rõ nguồn. Bạn có thể thử một trong các câu hỏi dưới đây.', en: 'Hello! I am the guide assistant for the Hien Luong – Ben Hai Relic Site. I answer from the museum\'s verified archive and cite my sources. You can try one of the questions below.', zh: '您好！我是贤良—边海两岸遗址的讲解助手。我根据博物馆已核实的资料回答，并注明来源。您可以试试下面的问题。' },
   wholeSite: { vi: 'Toàn khu di tích', en: 'The whole site', zh: '整个遗址' },
   stopListening: { vi: 'Dừng nghe', en: 'Stop listening', zh: '停止聆听' },

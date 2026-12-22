@@ -20,6 +20,7 @@ from .core.logging import setup_logging
 from .database import repository as R
 from .database.database import get_engine, runtime_sessions, session_scope
 from .services.llm_service import LLMService
+from .services.museum_catalog import MuseumCatalog
 from .services.narration_service import NarrationService
 from .services.rag_service import RagService
 from .services.retrieval_service import ImageIndex, create_retrieval
@@ -55,8 +56,12 @@ def create_app(settings: Settings | None = None, *, llm: LLMService | None = Non
         app.state.tts = tts or TTSService(settings)
         app.state.narration = NarrationService(settings, app.state.tts)
         app.state.visits = ContextManager(Path(settings.images_root) / "knowledge_base/zones.json", chunks, links, event_links)
-        app.state.rag = RagService(settings, app.state.index, app.state.image_index, app.state.llm, {i["image_id"]: i for i in imgs}, links,
-                                   visits=app.state.visits, events=events, event_links=event_links)
+        images_by_id = {i["image_id"]: i for i in imgs}
+        app.state.catalog = MuseumCatalog(Path(settings.images_root) / "knowledge_base/zones.json", app.state.visits,
+                                          chunks=chunks, images=images_by_id, events=events)
+        app.state.rag = RagService(settings, app.state.index, app.state.image_index, app.state.llm, images_by_id, links,
+                                   visits=app.state.visits, events=events, event_links=event_links,
+                                   catalog=app.state.catalog)
         log.info("Sẵn sàng: %d chunk, %d ảnh, retrieval=%s", len(chunks), len(imgs), app.state.index.backend)
         warm = None
         if settings.chat_prewarm and settings.chat_cache_ttl_s:

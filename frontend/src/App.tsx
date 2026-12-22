@@ -328,6 +328,7 @@ export default function App() {
         followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
         sources: groupChatSources(result.sources, answerLang),
         images: result.images,
+        navigation: result.navigation,
         excerpts: result.mode === 'extractive_fallback'
           ? result.sources.flatMap(s => s.content ? [`${isDebug() ? `[${s.label}] ` : ''}${cleanExcerpt(s.content)}`] : []) : undefined,
       }]);

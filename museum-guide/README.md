@@ -8,6 +8,8 @@ Trợ lý ảo & thuyết minh đa ngôn ngữ (vi/en/zh): hỏi đáp dựa tr�
 
 > **Cập nhật 31/10/2026:** đã bổ sung 3 bài viết lịch sử và 16 ảnh từ Archive_4.zip vào kho tư liệu và pipeline RAG. Xem `docs/SUPPLEMENT_INTEGRATION_REPORT.md`.
 
+> **Cập nhật 22/12/2026:** trợ lý có agent biết danh mục bảo tàng (`RAG_AGENT_MODE=first`). Agent đọc bản đồ 6 khu, 8 câu chuyện, 4 chủ đề và 27 hiện vật trước khi tra tư liệu bằng 5 tool. Xem `docs/AGENT_DANH_MUC_BAO_TANG.md`.
+
 ## Cấu trúc
 ```
 backend/   FastAPI (app/api, services, database, core), tests/, requirements.txt, .env.example

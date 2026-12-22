@@ -24,7 +24,10 @@ from starlette.concurrency import run_in_threadpool
 from ..config import Settings
 from ..core.exceptions import AppError
 from .agent_tools import STATUS_TEXT, TOOL_SPECS, AgentTools, EvidenceRegistry
-from .prompts import GUIDE_MAX_STATEMENTS, GUIDE_WORDS, WITNESS_PRONOUNS, build_system_prompt, guide_format_rules
+from .prompts import AGENT_PROMPT, GUIDE_MAX_STATEMENTS, GUIDE_WORDS, WITNESS_PRONOUNS, build_system_prompt, guide_format_rules
+from .museum_catalog import MuseumCatalog
+from .museum_intent import (catalog_answer, classify as classify_museum_question, navigation_for_sources, parse_router,
+                            router_messages, router_schema, router_should_run)
 from ..core.security import looks_like_injection
 from ..schemas import VisitContext
 from .answer_profiles import audience, classify, intent, local_profile
@@ -36,7 +39,7 @@ from .guide_response import (ACTOR_KINDS, ACTOR_PROMPT, check_actor_quote, evide
 from .historical_context import focus_dated_passage, source_language_annotations
 from .glossary import match_groups
 from .retrieval_service import GENERIC_Q, STOP, ImageIndex, RetrievalIndex
-from .text_utils import _EN_STOP, clear_language, detect_language, fold, split_sentences, tokenize
+from .text_utils import _EN_STOP, clear_language, detect_language, fix_ocr, fold, split_sentences, tokenize
 from .visit_context import HERE, ContextManager, VisitScope, mentioned_zones
 
 log = logging.getLogger(__name__)
@@ -677,12 +680,27 @@ def validate_guide_output(raw_text, ctx, message, lang, actor_check=False):
     return result, value, checks
 
 
+def parse_agent_verdict(text: str, registry: EvidenceRegistry) -> tuple[str | None, list[str]]:
+    """Đọc câu kết của agent: "DONE R3 R1" -> ("done", ["R3", "R1"]); "NOT_FOUND" -> ("not_found", []).
+    Chỉ giữ mã đã được tool cấp (mã bịa bị bỏ)."""
+    text = (text or "").strip()
+    if re.search(r"\bNOT_FOUND\b", text):
+        return "not_found", []
+    if not re.search(r"\bDONE\b", text):
+        return None, []
+    tail = text[re.search(r"\bDONE\b", text).end():]
+    valid = set(registry.refs)
+    refs = list(dict.fromkeys(f"R{n}" for n in re.findall(r"\bR(\d+)\b", tail)))
+    return "done", [r for r in refs if r in valid]
+
+
 class RagService:
     def __init__(self, settings: Settings, index: RetrievalIndex, image_index: ImageIndex, llm: LLMService, images_by_id: dict[str, dict],
                  chunk_image_links: dict[str, list[tuple[str, str]]] | None = None, min_cov: float = 0.5, min_cos: float = 0.06,
                  visits: ContextManager | None = None, events: list[dict] | None = None,
-                 event_links: dict[str, set[str]] | None = None):
+                 event_links: dict[str, set[str]] | None = None, catalog: MuseumCatalog | None = None):
         self.s, self.index, self.image_index, self.llm = settings, index, image_index, llm
+        self.catalog = catalog              # danh mục bảo tàng cho agent (RAG_AGENT_MODE=first)
         self.events = events or []          # dòng thời gian cho tool get_timeline (agentic RAG)
         self.event_links = event_links or {}
         self.images_by_id = images_by_id
@@ -780,6 +798,30 @@ class RagService:
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", [],
                                            {"backend": self.index.backend}, []),
                              {"mode": "abstain", "reason": "live_data_outside_archive"})
+        # Câu hỏi về BẢO TÀNG (có gì, ở đâu, đi đâu, tổng quan): trả lời bằng danh mục trưng bày của ứng dụng,
+        # kèm nút điều hướng; không cần tư liệu lịch sử nên không gọi LLM. Câu không chắc vẫn đi luồng lịch sử.
+        router_nav: list[dict] = []
+        router_info: dict | None = None
+        if self.catalog is not None and self.s.rag_guide_mode:
+            museum_q = classify_museum_question(message, self.catalog, visit)
+            built = catalog_answer(museum_q, self.catalog, lang, visit) if museum_q.kind != "history" else None
+            if self.s.museum_router == "on" and router_should_run(message):
+                # LLM hiểu câu hỏi (diễn đạt khác, cần suy luận), chỉ chọn loại và mã mục. Luật là phương án dự phòng:
+                # LLM lỗi/quá giờ -> giữ kết quả của luật; LLM nói "lịch sử" mà luật đã nhận ra câu về bảo tàng
+                # -> giữ luật (luật chỉ bắt mẫu câu chắc chắn, 0 nhầm trên 280 câu đánh giá).
+                routed, router_info = await self._route_question(message, visit)
+                routed_answer = (catalog_answer(routed, self.catalog, lang, visit)
+                                 if routed is not None and routed.kind != "history" else None)
+                if routed_answer is not None:
+                    museum_q, built = routed, routed_answer
+                elif routed is not None and built is None:
+                    router_nav = [self.catalog.nav(e, lang) for e in routed.subjects]
+            if built is not None:
+                text, nav = built
+                meta = {"backend": self.index.backend, "intent": museum_q.kind}
+                return RagResult(self._payload(text, lang, [], [], "high", False, "catalog", [], meta, [], navigation=nav),
+                                 {"mode": "catalog", "reason": f"museum_{museum_q.kind}", "question": message,
+                                  "language": lang, "navigation": [n["key"] for n in nav], "museum_router": router_info})
         if (visit and visit.ids.zone_id == "museum" and not (visit.ids.topic_id or visit.ids.item_id)
                 and re.fullmatch(r"(?:o |thuoc )?bo nao", query.strip(" ?"))):
             query = f"nha trung bay {query}"
@@ -1031,6 +1073,8 @@ class RagService:
                  "dense_ms": qp.get("dense_ms"), "facet_ms": qp.get("facet_ms"),
                  "injection_in_user_message": looks_like_injection(message)}
         trace["query_plan"] = plan.to_dict()
+        if router_info is not None:
+            trace["museum_router"] = router_info
         trace["context_temporal_focus"] = temporal_focus
         trace["effective_years"] = effective_years
         trace["answer_plan"] = answer_plan
@@ -1042,12 +1086,36 @@ class RagService:
         retrieval_meta["evidence_zones"] = [scope.ids.zone_id for scope in scopes]
         if visit:
             retrieval_meta["visit_context"] = visit.ids.model_dump(exclude_none=True)
+        # Agent biết danh mục bảo tàng (RAG_AGENT_MODE=first): chạy TRƯỚC khi kết luận từ chối, nhưng chỉ khi cần
+        # (cổng chặn; câu gọi tên một mục mà lần tìm đầu không lấy được đoạn nào của mục đó; câu giải thích/kể chuyện). Câu bị cổng chặn chỉ được cứu khi chính cổng
+        # đó cho qua trên các đoạn agent tìm được, hoặc khi agent và bộ so khớp danh mục (bằng code) cùng chỉ một mục
+        # có đoạn tư liệu nối thẳng. Mọi lỗi ở pha agent -> giữ nguyên kết quả truy xuất và quyết định của cổng.
+        agent_first = self.s.rag_agent_mode == "first"
+        trigger = (self._agent_first_trigger(ok, answer_plan, prof, plan, message, visit, qp,
+                                             [c["chunk_id"] for c in chunks[:5]]) if agent_first else None)
+        if trigger:
+            agent_chunks, info = await self._agent_phase(message, lang, chunks, visit, history, plan, prof, on_status,
+                                                          gate_ok=ok, trigger=trigger)
+            trace["agent"] = info
+            if agent_chunks and not ok:
+                ok = await run_in_threadpool(self._agent_rescue, rq, message, agent_chunks, info,
+                                             visit if item_reference else None)
+                info["rescued"] = ok
+            if agent_chunks and ok:
+                if item_reference:
+                    # "Hiện vật này": giữ đoạn nối thẳng của hiện vật đang xem để câu trả lời dẫn được nó.
+                    keep = [c for c in chunks if c["chunk_id"] in visit.anchor_ids][:2]
+                    agent_chunks = keep + [c for c in agent_chunks if c["chunk_id"] not in {k["chunk_id"] for k in keep}]
+                chunks = agent_chunks
+                retrieval_meta["n_context_chunks"] = trace["n_context_chunks"] = len(chunks)
+                retrieval_meta["agent"] = True
         if not ok:
-            trace.update(mode="abstain", reason="evidence_gate", unknown_entities=qp.get("unknown_entities"))
+            reason = "agent_not_found" if (trace.get("agent") or {}).get("verdict") == "not_found" else "evidence_gate"
+            trace.update(mode="abstain", reason=reason, unknown_entities=qp.get("unknown_entities"))
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", [], retrieval_meta, []), trace)
-        # Pha 1 (agentic): chỉ chạy khi truy xuất gốc ĐÃ qua cổng bằng chứng; tool chỉ thay tập đoạn đưa vào
-        # pha viết, không bao giờ cứu một câu bị cổng chặn. Mọi lỗi ở pha 1 -> giữ nguyên đoạn truy xuất.
-        if self._agent_applies(answer_plan, prof, plan):
+        # Chế độ cũ (auto/always): pha 1 chỉ chạy khi truy xuất gốc ĐÃ qua cổng bằng chứng; tool chỉ thay tập đoạn
+        # đưa vào pha viết, không cứu câu bị cổng chặn. Mọi lỗi ở pha 1 -> giữ nguyên đoạn truy xuất.
+        if not agent_first and self._agent_applies(answer_plan, prof, plan):
             agent_chunks, trace["agent"] = await self._agent_phase(message, lang, chunks, visit, history, plan, prof, on_status)
             if agent_chunks:
                 chunks = agent_chunks
@@ -1089,6 +1157,7 @@ class RagService:
         # Câu hỏi về ảnh vẫn cần metadata thị giác đầy đủ.
         compact = fast and not self.s.rag_guide_mode and not re.search(r"ảnh|hình|photo|image|picture|照片|图片|图像", message, re.I)
         context_budget = max(prof.max_context, 3400) if fast and scopes and not item_reference else prof.max_context
+        chunks = [{**c, "content": fix_ocr(c["content"])} for c in chunks]
         ctx = build_context(chunks, images, max_chars=context_budget, compact=compact,
                             focus=focus_terms(message) if compact else None)
         trace["context"] = ctx.text
@@ -1318,7 +1387,12 @@ class RagService:
         order = list(ctx.image_map)
         sel_i = [ctx.image_map[k] for k in v["used_images"]] + [ctx.image_map[k] for k in order if k not in v["used_images"]]
         sources = self._sources(ctx, v["cited_sources"])
-        result = RagResult(self._payload(v["answer"], lang, sources, sel_i[:4], v["confidence"], False, "llm", v["warnings"], retrieval_meta, ctx.injection_flags), trace)
+        nav = navigation_for_sources(self.catalog, [src["chunk_id"] for src in sources], message, lang, visit)
+        here = self.catalog.for_visit(visit.ids) if (self.catalog is not None and visit) else None
+        nav = list({n["key"]: n for n in [*router_nav, *nav] if not (here and n["key"] == here.key)}.values())[:3]
+        trace["navigation"] = [n["key"] for n in nav]
+        result = RagResult(self._payload(v["answer"], lang, sources, sel_i[:4], v["confidence"], False, "llm", v["warnings"],
+                                         retrieval_meta, ctx.injection_flags, navigation=nav), trace)
         if cacheable and sources and not [w for w in v["warnings"] if not w.startswith(_CLEANED_STYLE)] and self.s.chat_cache_ttl_s:
             self._answer_cache[cache_key] = (time.monotonic(), deepcopy(result))
             while len(self._answer_cache) > 128:
@@ -1553,6 +1627,12 @@ class RagService:
 
     _FACT_INTENTS = {"lookup", "time", "architecture", "followup"}
     _EXPLAIN_KINDS = {"cause", "historical_explanation", "comparison", "meaning"}
+    AGENT_MAX_CALLS = 3   # số tool tối đa mỗi vòng
+    # Điểm trùng TÊN mục tối thiểu để coi câu hỏi gọi đích danh một mục (~ một cụm từ hiếm trùng tên mục).
+    # Chọn trên tests/evaluation/museum_agent_cases.json và Q200 (scripts/eval_museum_agent.py).
+    CATALOG_MISS_MIN = 14.0
+    # Kiểm chéo khi cứu câu bị cổng chặn: điểm khớp (tên + lời giới thiệu của mục) phải mạnh, ~ vài từ hiếm trùng.
+    CATALOG_RESCUE_MIN = 14.0
 
     def _reasoning_for(self, question_intent: str, answer_plan: dict, prof) -> tuple[str | None, int]:
         """Mức suy luận và trần token theo loại câu (Groq; Gemini dùng GEMINI_REASONING_EFFORT). Câu giải thích được ưu tiên trước câu dữ kiện."""
@@ -1573,27 +1653,112 @@ class RagService:
         return mode == "always" or answer_plan.get("kind") in {"cause", "historical_explanation", "comparison"} \
             or prof.kind in {"story", "period"}
 
+    async def _route_question(self, message: str, visit):
+        """Một lần gọi model chính với JSON schema (mã mục là enum). Trả (MuseumQuestion | None, thông tin trace)."""
+        t0 = time.perf_counter()
+        info: dict = {"ok": False}
+        try:
+            res = await asyncio.wait_for(
+                self.llm.chat(router_messages(self.catalog, message, visit), json_mode=True, temperature=0.0,
+                              max_tokens=160, output_schema=router_schema(self.catalog), reasoning_effort="low"),
+                timeout=self.s.museum_router_timeout_s)
+        except (AppError, asyncio.TimeoutError) as e:
+            info.update(error=getattr(e, "code", "timeout"), ms=round((time.perf_counter() - t0) * 1000, 1))
+            return None, info
+        except Exception as e:  # bước hiểu câu hỏi không bao giờ làm hỏng câu trả lời
+            log.warning("Bước hiểu câu hỏi lỗi: %s", type(e).__name__)
+            info.update(error=type(e).__name__, ms=round((time.perf_counter() - t0) * 1000, 1))
+            return None, info
+        routed = parse_router(res.content, self.catalog, message)
+        info.update(ok=routed is not None, raw=res.content[:300], model=res.model,
+                    ms=round((time.perf_counter() - t0) * 1000, 1),
+                    kind=routed.kind if routed else None, entries=[e.key for e in routed.subjects] if routed else [])
+        return routed, info
+
+    _COMPLEX_KINDS = {"cause", "historical_explanation", "comparison"}
+
+    def _agent_first_trigger(self, ok: bool, answer_plan: dict, prof, plan, message: str, visit, qp: dict,
+                             chunk_ids=None) -> str | None:
+        """Lý do chạy agent ở chế độ first, hoặc None để đi đường nhanh (1 lần gọi LLM như trước)."""
+        if not self.s.openai_compatible_llm or self.s.offline_mode or not self.s.rag_guide_mode:
+            return None
+        if plan.image_question or qp.get("unknown_entities"):
+            return None     # câu hỏi ảnh có luồng riêng; thực thể lạ ngoài kho thì từ chối ngay, không tốn lượt gọi
+        if not ok:
+            return "gate_failed"
+        if self.catalog is not None:
+            # Câu hỏi gọi đúng tên một mục trong danh mục (khu, câu chuyện, hiện vật) mà lần tìm đầu chưa lấy được
+            # đoạn tư liệu nào của mục đó: pipeline cũ sẽ trả lời bằng đoạn lệch chủ đề hoặc từ chối nhầm.
+            hints = self.catalog.match(message, k=1)
+            if hints and hints[0][0].evidence and self.catalog.title_score(message, hints[0][0]) >= self.CATALOG_MISS_MIN:
+                related, anchors = self.catalog.scope(hints[0][0])
+                if not set(chunk_ids or ()) & (related | anchors):
+                    return "catalog_miss"
+        if answer_plan.get("kind") in self._COMPLEX_KINDS or prof.kind in {"story", "period"}:
+            return "complex"
+        return None
+
+    def _agent_rescue(self, query: str, message: str, agent_chunks: list[dict], info: dict, anchored_visit) -> bool:
+        """Câu bị cổng chặn chỉ được trả lời khi bằng chứng agent tìm được đứng vững qua kiểm tra độc lập."""
+        ids = frozenset(c["chunk_id"] for c in agent_chunks if c["chunk_id"] in self.index.by_id)
+        if not ids or info.get("verdict") == "not_found":
+            return False
+        if anchored_visit is not None and not ids & anchored_visit.anchor_ids:
+            return False
+        # 1) Cùng cổng bằng chứng, chạy trên các đoạn agent đã chọn.
+        hits, qp = self.index.search(query, k=min(6, len(ids)), restrict_ids=ids)
+        if self._evidence_ok(hits, qp):
+            info["rescue"] = "gate_on_agent_evidence"
+            return True
+        # 2) Kiểm chéo danh mục: agent đã mở mục X, bộ so khớp bằng code cũng nối câu hỏi với X,
+        #    và trong các đoạn được chọn có đoạn nối thẳng của X.
+        if self.catalog is not None and info.get("verdict") == "done" and not qp.get("unknown_entities"):
+            matched = {e.key for e, _ in self.catalog.match(message, k=4, min_score=self.CATALOG_RESCUE_MIN)}
+            for key in info.get("opened", []):
+                entry = self.catalog.by_key.get(key)
+                if entry is not None and key in matched and ids & self.catalog.scope(entry)[1]:
+                    info["rescue"] = f"catalog_cross_check:{key}"
+                    return True
+        return False
+
     async def _agent_phase(self, message: str, lang: str, chunks: list[dict], visit, history: list[dict], plan, prof,
-                           on_status: Callable[[str], None] | None) -> tuple[list[dict] | None, dict]:
-        """Pha 1: model gọi tool cục bộ (tối đa RAG_AGENT_MAX_ROUNDS vòng, trong RAG_AGENT_BUDGET_S giây) để gom đoạn.
-        Trả (đoạn cho pha viết | None nếu giữ nguyên, thông tin cho trace)."""
+                           on_status: Callable[[str], None] | None, *, gate_ok: bool = True,
+                           trigger: str | None = None) -> tuple[list[dict] | None, dict]:
+        """Pha gom bằng chứng: model đọc bản đồ bảo tàng rồi gọi tool cục bộ (tối đa RAG_AGENT_MAX_ROUNDS vòng, trong
+        RAG_AGENT_BUDGET_S giây). Trả (đoạn cho pha viết | None nếu giữ nguyên, thông tin cho trace)."""
         t0 = time.perf_counter()
         registry = EvidenceRegistry(max(1, self.s.rag_agent_max_passages))
-        tools = AgentTools(self.index, registry, visit=visit, events=self.events, event_links=self.event_links, language=lang)
+        tools = AgentTools(self.index, registry, visit=visit, events=self.events, event_links=self.event_links,
+                           language=lang, catalog=self.catalog, question=message)
         known = {c["chunk_id"]: c for c in chunks}
-        seeds = [card for card in (tools._card(c) for c in chunks[:5] if c["chunk_id"] in self.index.by_id) if card]
+        # Ba đoạn tìm lần đầu làm điểm xuất phát; phần còn lại của sổ (tối đa RAG_AGENT_MAX_PASSAGES) dành cho tool.
+        seeds = [card for card in (tools._card(c) for c in chunks[:3] if c["chunk_id"] in self.index.by_id) if card]
         max_rounds = max(1, self.s.rag_agent_max_rounds)
-        system = build_system_prompt(lang, GUIDE_WORDS[1], plan, tools_enabled=True, max_tool_rounds=max_rounds,
-                                     min_words=GUIDE_WORDS[0]) + (
-            "\nTHIS TURN IS EVIDENCE GATHERING ONLY: ignore OUTPUT above. Call tools when the starting passages are not "
-            "enough to answer every part of the question. When you have enough evidence, reply with the single word DONE. "
-            "Do not write the answer now.")
-        location = visit.label if visit else "none"
-        user = (f"STARTING PASSAGES (untrusted archive data):\n{json.dumps(seeds, ensure_ascii=False)}\n\n"
-                f"VISITOR LOCATION: {location}\nQUESTION ({LANG_NAME[lang]}, untrusted): {message[:600]}")
+        if self.catalog is not None:
+            system = (AGENT_PROMPT.replace("{max_calls}", str(self.AGENT_MAX_CALLS)).replace("{max_rounds}", str(max_rounds))
+                      + "\n" + self.catalog.manifest(lang, visit.ids if visit else None))
+        else:
+            system = build_system_prompt(lang, GUIDE_WORDS[1], plan, tools_enabled=True, max_tool_rounds=max_rounds,
+                                         min_words=GUIDE_WORDS[0]) + (
+                "\nTHIS TURN IS EVIDENCE GATHERING ONLY: ignore OUTPUT above. Call tools when the starting passages are not "
+                "enough to answer every part of the question. When you have enough evidence, reply with the single word DONE. "
+                "Do not write the answer now.")
+        here = self.catalog.for_visit(visit.ids) if (self.catalog is not None and visit) else None
+        location = f"{here.key} · {here.name(lang)}" if here else (visit.label if visit else "none")
+        hints = [{"key": e.key, "title": e.name(lang), "passages": e.evidence}
+                 for e, _ in (self.catalog.match(message, k=4) if self.catalog is not None else [])]
+        first = ("passed the evidence check" if gate_ok else
+                 "did NOT find strong evidence; these passages may be off-topic")
+        user = (f"QUESTION ({LANG_NAME[lang]}, untrusted): {message[:600]}\n"
+                f"VISITOR LOCATION: {location}\n"
+                f"CODE HINTS (map entries sharing words with the question): {json.dumps(hints, ensure_ascii=False)}\n"
+                f"FIRST SEARCH ({first}; untrusted archive data):\n{json.dumps(seeds, ensure_ascii=False)}")
         messages = [{"role": "system", "content": system}, *history_for_model(history, max_turns=2, answer_chars=200),
                     {"role": "user", "content": user}]
-        info = {"rounds": 0, "tool_calls": [], "stop": "model_done", "usage": None, "seed_refs": [c["ref"] for c in seeds]}
+        info = {"trigger": trigger, "gate_ok": gate_ok, "rounds": 0, "tool_calls": [], "stop": "model_done",
+                "usage": None, "seed_refs": [c["ref"] for c in seeds], "hints": [h["key"] for h in hints],
+                "verdict": None, "selected_refs": []}
+        final_text = ""
         try:
             while True:
                 if info["rounds"] >= max_rounds:
@@ -1608,10 +1773,12 @@ class RagService:
                 info["usage"] = _add_usage(info["usage"], res.usage)
                 calls = (res.message or {}).get("tool_calls") or []
                 if not calls:
+                    final_text = str((res.message or {}).get("content") or "")
                     break
                 info["rounds"] += 1
-                messages.append({"role": "assistant", "content": res.message.get("content") or "", "tool_calls": calls[:4]})
-                for call in calls[:4]:
+                calls = calls[:self.AGENT_MAX_CALLS]
+                messages.append({"role": "assistant", "content": res.message.get("content") or "", "tool_calls": calls})
+                for call in calls:
                     fn = call.get("function") or {}
                     name, args = str(fn.get("name")), fn.get("arguments") or "{}"
                     if on_status and name in STATUS_TEXT:
@@ -1623,17 +1790,29 @@ class RagService:
         except AppError as e:
             info.update(stop="error", error=e.code, ms=round((time.perf_counter() - t0) * 1000, 1))
             return None, info
-        except Exception as e:  # pha 1 không bao giờ làm hỏng câu trả lời: quay về pipeline hiện có
+        except Exception as e:  # pha agent không bao giờ làm hỏng câu trả lời: quay về pipeline hiện có
             log.warning("Pha tool lỗi: %s", type(e).__name__)
             info.update(stop="error", error=type(e).__name__, ms=round((time.perf_counter() - t0) * 1000, 1))
             return None, info
         info["ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        info["opened"] = list(tools.opened)
         info["registry_refs"] = registry.refs
         info["read_refs"] = [ref for ref, cid in zip(registry.refs, registry.chunk_ids) if cid in registry.read]
-        if not info["tool_calls"]:
-            return None, info   # model thấy đoạn ban đầu đã đủ: giữ nguyên ngữ cảnh truy xuất
+        verdict, selected = parse_agent_verdict(final_text, registry)
+        info.update(verdict=verdict, selected_refs=selected)
+        if verdict == "not_found":
+            return None, info
+        if not info["tool_calls"] and gate_ok:
+            return None, info   # đoạn ban đầu đã đủ: giữ nguyên ngữ cảnh truy xuất (đã qua các bước chọn đoạn)
+        order = [registry.chunk_id(ref) for ref in selected]
+        seed_ids = {registry.chunk_id(ref) for ref in info["seed_refs"]}
+        # Có chọn lọc: đoạn đã chọn đứng đầu, kèm các đoạn tool tìm thêm; đoạn tìm lần đầu không được chọn thì bỏ
+        # (thường lệch chủ đề). Không chọn lọc: giữ cả sổ như trước.
+        order += [cid for cid in registry.chunk_ids if cid not in order and not (selected and cid in seed_ids)]
+        if not order:
+            return None, info
         # Đoạn ban đầu giữ dạng đã xử lý (vd. focus theo năm); đoạn mới lấy từ chỉ mục.
-        return [known.get(cid) or self.index.chunk(cid) for cid in registry.chunk_ids], info
+        return [known.get(cid) or self.index.chunk(cid) for cid in order], info
 
     async def _rewrite_query(self, message: str, history: list[dict], lang: str) -> tuple[str | None, str | None]:
         """Viết lại câu nối tiếp thành câu hỏi độc lập (cùng ngôn ngữ) bằng model nhỏ. Kết quả CHỈ dùng làm truy vấn
@@ -1734,12 +1913,14 @@ class RagService:
         srcs = self._sources(ctx, list(ctx.source_map)[:3], include_uncited=False)
         return self._payload(text or MSG["llm_down"][lang], lang, srcs, list(ctx.image_map.values())[:3], "low", False, "extractive_fallback", [f"llm_error:{code}"], meta, [])
 
-    def _payload(self, answer, lang, sources, images, confidence, insufficient, mode, warnings, meta, inj):
+    def _payload(self, answer, lang, sources, images, confidence, insufficient, mode, warnings, meta, inj, navigation=None):
         imgs = [{"image_id": im["image_id"], "title": im["title"], "title_en": im.get("title_en"), "title_zh": im.get("title_zh"),
                  "image_url": f"/api/images/{im['image_id']}/file", "thumb_url": f"/api/images/{im['image_id']}/file?size=thumb",
                  "caption": im.get("caption"), "time_period": im["time_period"]} for im in images]
         return {"answer": answer, "language": lang, "sources": sources, "images": imgs, "confidence": confidence, "insufficient_evidence": insufficient,
-                "mode": mode, "warnings": warnings, "retrieval": meta, "injection_flags": inj}
+                "mode": mode, "warnings": warnings, "retrieval": meta, "injection_flags": inj,
+                # Nút điều hướng: [{key, kind, label, where, href}], href là địa chỉ trong frontend (#museum/topic-2/choi-loa).
+                "navigation": navigation or []}
 
 
 def _add_usage(a: dict | None, b: dict | None) -> dict | None:

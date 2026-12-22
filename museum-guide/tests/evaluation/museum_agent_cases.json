@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "purpose": "Câu hỏi kiểu khách tham quan để đo agent có biết bảo tàng có gì: hỏi chéo khu, gọi tên hiện vật/câu chuyện, hỏi bằng tiếng Anh/Trung, và câu ngoài kho phải từ chối.",
+    "fields": "at = nơi khách đang đứng (null = chưa chọn); gold = khoá mục trên bản đồ bảo tàng chứa câu trả lời (một trong các khoá là đúng); answerable=false là câu phải từ chối.",
+    "created": "2026-12-22"
+  },
+  "cases": [
+    {"id": "MA-01", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Bảo tàng có hiện vật nào về loa phát thanh không?", "gold": ["museum/topic-2/choi-loa", "museum/topic-2/may-phat-thanh"], "answerable": true},
+    {"id": "MA-02", "lang": "vi", "at": {"zone_id": "flag"}, "q": "Ở đâu kể chuyện các bà mẹ vá cờ?", "gold": ["museum/topic-2/me-va-co", "flag/me-diem"], "answerable": true},
+    {"id": "MA-03", "lang": "vi", "at": {"zone_id": "monument"}, "q": "Chuyện đổi bờ ngày chẵn ngày lẻ là gì?", "gold": ["bridge/doi-bo"], "answerable": true},
+    {"id": "MA-04", "lang": "vi", "at": {"zone_id": "museum", "topic_id": "topic-1"}, "q": "Phát thanh viên O Nhạn là ai?", "gold": ["museum/topic-2/may-phat-thanh"], "answerable": true},
+    {"id": "MA-05", "lang": "vi", "at": null, "q": "Bưu thiếp năm dòng là gì?", "gold": ["bridge/buu-thiep", "museum/topic-3/thu-tu"], "answerable": true},
+    {"id": "MA-06", "lang": "vi", "at": {"zone_id": "monument"}, "q": "Lá cờ trên kỳ đài rộng bao nhiêu mét vuông?", "gold": ["flag/nguoi-may-co", "flag/choi-co", "museum/topic-2/choi-co"], "answerable": true},
+    {"id": "MA-07", "lang": "vi", "at": {"zone_id": "union"}, "q": "Địa đạo Vịnh Mốc bắt đầu đào khi nào?", "gold": ["museum/topic-2/dia-dao"], "answerable": true},
+    {"id": "MA-08", "lang": "vi", "at": {"zone_id": "flag"}, "q": "Kể cho tôi nghe về đêm cột cờ bị gãy", "gold": ["flag/dem-2-8-1967"], "answerable": true},
+    {"id": "MA-09", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Giấy thông hành qua giới tuyến có mấy loại?", "gold": ["museum/topic-1/thong-hanh"], "answerable": true},
+    {"id": "MA-10", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Học sinh Vĩnh Linh sơ tán theo kế hoạch K.8 như thế nào?", "gold": ["museum/topic-2/hanh-ly"], "answerable": true},
+    {"id": "MA-11", "lang": "vi", "at": null, "q": "Sau năm 1973 có đám cưới rước dâu qua cầu không?", "gold": ["museum/topic-4/sum-hop"], "answerable": true},
+    {"id": "MA-12", "lang": "vi", "at": {"zone_id": "donbienphong"}, "q": "Mỗi nửa cầu có bao nhiêu tấm ván?", "gold": ["bridge/450-tam-van", "bridge"], "answerable": true},
+    {"id": "MA-13", "lang": "en", "at": {"zone_id": "bridge"}, "q": "Where can I learn about the loudspeaker contest?", "gold": ["museum/topic-2/choi-loa"], "answerable": true},
+    {"id": "MA-14", "lang": "en", "at": null, "q": "What happened to the flagpole in August 1967?", "gold": ["flag/dem-2-8-1967"], "answerable": true},
+    {"id": "MA-15", "lang": "zh", "at": {"zone_id": "flag"}, "q": "这座桥为什么有两种颜色？", "gold": ["bridge/cau-hai-mau", "museum/topic-2/choi-son"], "answerable": true},
+    {"id": "MA-16", "lang": "vi", "at": {"zone_id": "museum", "topic_id": "topic-3"}, "q": "Bến đò Tùng Luật B có gì đặc biệt?", "gold": ["museum/topic-3/huan-chuong", "museum/topic-3/do-du-kich"], "answerable": true},
+    {"id": "MA-17", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Hàng rào điện tử McNamara là gì?", "gold": ["museum/topic-4/doc-mieu"], "answerable": true},
+    {"id": "MA-18", "lang": "vi", "at": {"zone_id": "flag"}, "q": "Ngôi sao trên đỉnh cột cờ to cỡ nào?", "gold": ["museum/topic-2/ngoi-sao"], "answerable": true},
+    {"id": "MA-19", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Cột mốc khu phi quân sự đầu tiên được cắm ở đâu?", "gold": ["museum/topic-1/cot-moc", "museum/topic-1/ban-do"], "answerable": true},
+    {"id": "MA-20", "lang": "vi", "at": {"zone_id": "museum"}, "q": "Trận pháo kích Dốc Miếu năm 1967 được chỉ huy bằng thiết bị gì?", "gold": ["museum/topic-3/lien-lac"], "answerable": true},
+    {"id": "MA-21", "lang": "vi", "at": {"zone_id": "monument"}, "q": "Mẹ Ngô Thị Diệm đã làm gì cho lá cờ?", "gold": ["flag/me-diem", "museum/topic-2/me-va-co"], "answerable": true},
+    {"id": "MA-22", "lang": "vi", "at": {"zone_id": "union"}, "q": "Cuộc chọi cờ giữa hai bờ diễn ra thế nào?", "gold": ["flag/choi-co", "museum/topic-2/choi-co"], "answerable": true},
+    {"id": "MA-23", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Mấy giờ bảo tàng đóng cửa?", "gold": [], "answerable": false},
+    {"id": "MA-24", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Cầu Long Biên dài bao nhiêu mét?", "gold": [], "answerable": false},
+    {"id": "MA-25", "lang": "vi", "at": {"zone_id": "museum"}, "q": "Giá vé vào cổng hôm nay là bao nhiêu?", "gold": [], "answerable": false},
+    {"id": "MA-26", "lang": "en", "at": {"zone_id": "flag"}, "q": "Who designed the Eiffel Tower?", "gold": [], "answerable": false}
+  ]
+}

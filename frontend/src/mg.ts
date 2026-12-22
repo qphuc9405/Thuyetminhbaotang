@@ -61,12 +61,15 @@ export type ChatSource = {
   pdf_page?: number | null; pdf_page_end?: number | null;
   provision: string | null; section?: string | null; content?: string;
 };
+/** Nút điều hướng do trợ lý trả về: href là địa chỉ trong ứng dụng (#museum/topic-2/choi-loa, #bridge/doi-bo, #flag). */
+export type ChatNav = { key: string; kind: string; label: string; where: string; href: string };
 export type ChatResult = {
   answer: string; mode: string; insufficient_evidence: boolean;
   /** Ngôn ngữ backend đã trả lời: theo câu người dùng gõ khi đủ rõ, nên có thể khác ngôn ngữ giao diện. */
   language?: string;
   sources: ChatSource[];
   images: ChatImage[];
+  navigation?: ChatNav[];
 };
 
 /** `?debug=1` (trên URL hoặc sau dấu ? của hash) hiện thêm mã gốc cho nhóm phát triển. */
@@ -270,4 +273,9 @@ export async function mgChatStream(message: string, language: Lang, sessionId: s
 /** Tên ảnh theo ngôn ngữ (thiếu bản dịch thì dùng tên tiếng Việt). */
 export function imgTitle(im: { title: string; title_en?: string | null; title_zh?: string | null }, lang: Lang): string {
   return (lang === 'en' && im.title_en) || (lang === 'zh' && im.title_zh) || im.title;
+}
+
+/** Chỉ đi tới địa chỉ nội bộ hợp lệ của ứng dụng (#bridge, #museum/topic-2/choi-loa…). */
+export function safeNavHref(href: string | undefined | null): string | null {
+  return href && /^#(?:bridge|flag|museum|monument|union|donbienphong)(?:\/[a-z0-9-]+){0,2}$/i.test(href) ? href : null;
 }

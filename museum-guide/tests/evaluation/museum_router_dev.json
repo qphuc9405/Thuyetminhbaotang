@@ -1,0 +1,361 @@
+{
+ "meta": {
+  "purpose": "Bộ câu PHÁT TRIỂN (35 câu diễn đạt khác) dùng khi viết prompt bước hiểu câu hỏi. Kết quả trên bộ này lạc quan hơn bộ giữ kín museum_router_heldout.json.",
+  "fields": "giống museum_router_heldout.json"
+ },
+ "cases": [
+  {
+   "id": "D01",
+   "lang": "vi",
+   "at": null,
+   "q": "ở đây có gì hay để xem không",
+   "kind": "overview",
+   "any_of": [
+    "bridge"
+   ]
+  },
+  {
+   "id": "D02",
+   "lang": "vi",
+   "at": null,
+   "q": "Khu này có mấy chỗ để tham quan vậy?",
+   "kind": "overview",
+   "any_of": [
+    "bridge"
+   ]
+  },
+  {
+   "id": "D03",
+   "lang": "vi",
+   "at": null,
+   "q": "mình mới tới, giới thiệu sơ qua giúp mình với",
+   "kind": "overview",
+   "any_of": [
+    "bridge"
+   ]
+  },
+  {
+   "id": "D04",
+   "lang": "vi",
+   "at": null,
+   "q": "Đi theo thứ tự nào thì hợp lý?",
+   "kind": "route",
+   "any_of": [
+    "bridge"
+   ]
+  },
+  {
+   "id": "D05",
+   "lang": "vi",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "Xem xong chỗ này rồi, giờ qua đâu?",
+   "kind": "route",
+   "any_of": [
+    "monument"
+   ]
+  },
+  {
+   "id": "D06",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Tiếp theo mình nên ghé khu nào ạ",
+   "kind": "route",
+   "any_of": [
+    "museum"
+   ]
+  },
+  {
+   "id": "D07",
+   "lang": "en",
+   "at": null,
+   "q": "I'm new here, what's worth seeing?",
+   "kind": "overview",
+   "any_of": [
+    "bridge"
+   ]
+  },
+  {
+   "id": "D08",
+   "lang": "vi",
+   "at": {
+    "zone_id": "museum"
+   },
+   "q": "Trong nhà trưng bày chia làm mấy phần?",
+   "kind": "inventory",
+   "any_of": [
+    "museum/topic-1"
+   ]
+  },
+  {
+   "id": "D09",
+   "lang": "vi",
+   "at": null,
+   "q": "Chủ đề thứ hai gồm những gì?",
+   "kind": "inventory",
+   "any_of": [
+    "museum/topic-2/choi-loa"
+   ]
+  },
+  {
+   "id": "D10",
+   "lang": "vi",
+   "at": null,
+   "q": "Kỳ đài kể những chuyện gì",
+   "kind": "inventory",
+   "any_of": [
+    "flag/me-diem"
+   ]
+  },
+  {
+   "id": "D11",
+   "lang": "vi",
+   "at": null,
+   "q": "Liệt kê giúp tôi các hiện vật ở chủ đề 4",
+   "kind": "inventory",
+   "any_of": [
+    "museum/topic-4/sum-hop"
+   ]
+  },
+  {
+   "id": "D12",
+   "lang": "vi",
+   "at": null,
+   "q": "Ở cầu Hiền Lương có những chuyện gì đáng nghe?",
+   "kind": "inventory",
+   "any_of": [
+    "bridge/doi-bo"
+   ]
+  },
+  {
+   "id": "D13",
+   "lang": "en",
+   "at": null,
+   "q": "What stories are told at the flag tower?",
+   "kind": "inventory",
+   "any_of": [
+    "flag/me-diem"
+   ]
+  },
+  {
+   "id": "D14",
+   "lang": "vi",
+   "at": {
+    "zone_id": "bridge"
+   },
+   "q": "Có cái gì liên quan tới cái loa không",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/choi-loa"
+   ]
+  },
+  {
+   "id": "D15",
+   "lang": "vi",
+   "at": null,
+   "q": "bao tang co trung bay gi ve loa phat thanh khong",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/choi-loa",
+    "museum/topic-2/may-phat-thanh"
+   ]
+  },
+  {
+   "id": "D16",
+   "lang": "vi",
+   "at": null,
+   "q": "Mình muốn tìm hiểu về mấy bà mẹ khâu cờ",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/me-va-co"
+   ]
+  },
+  {
+   "id": "D17",
+   "lang": "vi",
+   "at": null,
+   "q": "Có gì nói về chuyện sơ tán học sinh không?",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/hanh-ly"
+   ]
+  },
+  {
+   "id": "D18",
+   "lang": "vi",
+   "at": null,
+   "q": "Có trưng bày bưu thiếp không?",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-3/thu-tu"
+   ]
+  },
+  {
+   "id": "D19",
+   "lang": "en",
+   "at": null,
+   "q": "Do you have anything on the postcards between the two sides?",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-3/thu-tu"
+   ]
+  },
+  {
+   "id": "D20",
+   "lang": "vi",
+   "at": null,
+   "q": "Cái loa 500W để ở đâu vậy?",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/choi-loa"
+   ]
+  },
+  {
+   "id": "D21",
+   "lang": "vi",
+   "at": null,
+   "q": "Muốn coi chỗ kể chuyện đổi bờ thì bấm vô đâu",
+   "kind": "find",
+   "any_of": [
+    "bridge/doi-bo"
+   ]
+  },
+  {
+   "id": "D22",
+   "lang": "vi",
+   "at": null,
+   "q": "Chỉ mình chỗ xem về giấy thông hành",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-1/thong-hanh"
+   ]
+  },
+  {
+   "id": "D23",
+   "lang": "vi",
+   "at": null,
+   "q": "Dẫn tôi tới hiện vật địa đạo",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/dia-dao"
+   ]
+  },
+  {
+   "id": "D24",
+   "lang": "vi",
+   "at": null,
+   "q": "mở giúp mình phần cây cầu hai màu",
+   "kind": "find",
+   "any_of": [
+    "bridge/cau-hai-mau"
+   ]
+  },
+  {
+   "id": "D25",
+   "lang": "en",
+   "at": null,
+   "q": "Take me to the loudspeaker exhibit",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/choi-loa"
+   ]
+  },
+  {
+   "id": "D26",
+   "lang": "vi",
+   "at": null,
+   "q": "Chuyện O Nhạn đọc loa nằm ở phần nào?",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-2/may-phat-thanh"
+   ]
+  },
+  {
+   "id": "D27",
+   "lang": "vi",
+   "at": null,
+   "q": "Mình thích nghe chuyện về phụ nữ thời chiến, nên xem gì?",
+   "kind": "recommend",
+   "any_of": [
+    "museum/topic-2/me-va-co",
+    "flag/me-diem",
+    "museum/topic-4/hoang-thi-cham"
+   ]
+  },
+  {
+   "id": "D28",
+   "lang": "vi",
+   "at": null,
+   "q": "Con tôi 10 tuổi, có gì về trẻ em thời đó không?",
+   "kind": "recommend",
+   "any_of": [
+    "museum/topic-2/hanh-ly"
+   ]
+  },
+  {
+   "id": "D29",
+   "lang": "vi",
+   "at": null,
+   "q": "Hai bên đã đấu nhau bằng những cách nào không cần súng?",
+   "kind": "history",
+   "any_of": []
+  },
+  {
+   "id": "D30",
+   "lang": "vi",
+   "at": null,
+   "q": "Tôi chỉ có 15 phút, nên xem gì?",
+   "kind": "route",
+   "any_of": [
+    "bridge"
+   ]
+  },
+  {
+   "id": "D31",
+   "lang": "vi",
+   "at": null,
+   "q": "Có chỗ nào kể về chiến tranh điện tử của Mỹ không?",
+   "kind": "find",
+   "any_of": [
+    "museum/topic-3/cay-nhiet-doi"
+   ]
+  },
+  {
+   "id": "D32",
+   "lang": "vi",
+   "at": {
+    "zone_id": "flag"
+   },
+   "q": "Lá cờ to nhất từng treo ở đây rộng bao nhiêu?",
+   "kind": "history",
+   "any_of": []
+  },
+  {
+   "id": "D33",
+   "lang": "vi",
+   "at": null,
+   "q": "Loa ngày xưa đặt ở đâu dọc bờ sông?",
+   "kind": "history",
+   "any_of": []
+  },
+  {
+   "id": "D34",
+   "lang": "vi",
+   "at": null,
+   "q": "Mẹ Diệm sống ở đâu?",
+   "kind": "history",
+   "any_of": []
+  },
+  {
+   "id": "D35",
+   "lang": "vi",
+   "at": null,
+   "q": "Người ta đào địa đạo ở đâu, khi nào?",
+   "kind": "history",
+   "any_of": []
+  }
+ ]
+}

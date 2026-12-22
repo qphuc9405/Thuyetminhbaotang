@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BookOpen, CalendarDays, Image as ImageIcon, Landmark, Maximize2 } from 'lucide-react';
 import NarrationBar from './Narration';
 import { Breadcrumb, EditorialNotice, Loading, NextStop, PhotoGrid, Sources, VisitHeader, imageMeta, useLoad } from './common';
@@ -26,7 +26,17 @@ export function StoryZoneView(p: Common & { zoneId: 'bridge' | 'flag' }) {
   const { data, error, retry } = useLoad<StoryZone>(`/api/zones/${p.zoneId}`);
   const [tab, setTab] = useState<'stories' | 'timeline' | 'photos'>('stories');
   const tabIds = useTabs();
-  const [sel, setSel] = useState('');
+  // #bridge/doi-bo, #flag/me-diem: mở thẳng câu chuyện (nút điều hướng của trợ lý, liên kết chia sẻ).
+  const storyFromHash = () => {
+    const [zone, story = ''] = window.location.hash.replace(/^#/, '').split('?')[0].split('/');
+    return zone === p.zoneId ? story : '';
+  };
+  const [sel, setSel] = useState(storyFromHash);
+  useEffect(() => {
+    const sync = () => { const story = storyFromHash(); if (story) { setTab('stories'); setSel(story); } };
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, [p.zoneId]);
   const [enlarged, setEnlarged] = useState(false);
   const imgById = useMemo(() => new Map((data?.images ?? []).map(i => [i.image_id, i])), [data]);
   const stories: Item[] = useMemo(() => (data?.stories ?? []).map(a => ({

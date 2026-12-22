@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "purpose": "Bộ câu GIỮ KÍN để đo bước hiểu câu hỏi bằng LLM. Soạn ngày 22/12/2026 TRƯỚC khi viết prompt; không dùng để chỉnh prompt hay luật. Chỉ thêm câu mới, không sửa câu cũ sau khi đã đo.",
+    "fields": "at = nơi khách đứng; kind = loại đúng (overview, route, inventory, find, recommend, history, out_of_scope); any_of = nút điều hướng phải có ít nhất một khoá trong danh sách ([] = không yêu cầu nút).",
+    "kind_note": "find gồm cả 'có X không' và 'X ở đâu / dẫn tôi tới X'; inventory là liệt kê nội dung của một khu hoặc chủ đề."
+  },
+  "cases": [
+    {"id": "H01", "lang": "vi", "at": null, "q": "Cho hỏi chỗ này có tất cả bao nhiêu khu vậy?", "kind": "overview", "any_of": ["bridge"]},
+    {"id": "H02", "lang": "vi", "at": {"zone_id": "monument"}, "q": "Ở tượng đài xong rồi thì đi tiếp chỗ nào?", "kind": "route", "any_of": ["union"]},
+    {"id": "H03", "lang": "vi", "at": null, "q": "Đi một vòng hết các điểm thì nên đi theo thứ tự sao?", "kind": "route", "any_of": ["bridge"]},
+    {"id": "H04", "lang": "vi", "at": {"zone_id": "museum"}, "q": "Phần cuối cùng của nhà trưng bày nói về giai đoạn nào, có những gì?", "kind": "inventory", "any_of": ["museum/topic-4"]},
+    {"id": "H05", "lang": "vi", "at": null, "q": "Bên chủ đề 1 có trưng bày mấy món?", "kind": "inventory", "any_of": ["museum/topic-1/hiep-dinh", "museum/topic-1/ban-do"]},
+    {"id": "H06", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Mấy câu chuyện ở khu cầu là gì vậy", "kind": "inventory", "any_of": ["bridge/cau-hai-mau", "bridge/doi-bo"]},
+    {"id": "H07", "lang": "vi", "at": {"zone_id": "flag"}, "q": "có gì về chuyện người ta may lá cờ khổng lồ không", "kind": "find", "any_of": ["flag/nguoi-may-co"]},
+    {"id": "H08", "lang": "vi", "at": null, "q": "Tấm bản đồ khu phi quân sự xem ở mục nào?", "kind": "find", "any_of": ["museum/topic-1/ban-do"]},
+    {"id": "H09", "lang": "vi", "at": {"zone_id": "union"}, "q": "Ngôi sao đồng trên cột cờ có được trưng bày không?", "kind": "find", "any_of": ["museum/topic-2/ngoi-sao"]},
+    {"id": "H10", "lang": "vi", "at": null, "q": "mình muốn coi phần về hàng rào điện tử của Mỹ", "kind": "find", "any_of": ["museum/topic-4/doc-mieu"]},
+    {"id": "H11", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Đưa tôi qua chỗ kể về đám cưới hai bờ", "kind": "find", "any_of": ["museum/topic-4/sum-hop"]},
+    {"id": "H12", "lang": "vi", "at": null, "q": "Chuyện sơn cầu mỗi bên một màu thì đọc ở đâu?", "kind": "find", "any_of": ["bridge/cau-hai-mau", "museum/topic-2/choi-son"]},
+    {"id": "H13", "lang": "vi", "at": {"zone_id": "flag"}, "q": "Có phần nào nói về mấy cái máy bộ đàm, điện đài không?", "kind": "find", "any_of": ["museum/topic-3/lien-lac"]},
+    {"id": "H14", "lang": "vi", "at": null, "q": "Tôi là cựu chiến binh, nên xem những phần nào?", "kind": "recommend", "any_of": ["museum/topic-3/lien-lac", "museum/topic-4/doc-mieu", "museum/topic-3/bom-dan", "museum/topic-4/hoang-thi-cham", "museum/topic-3/luc-luong", "museum/topic-3/do-du-kich", "flag/dem-2-8-1967"]},
+    {"id": "H15", "lang": "vi", "at": null, "q": "Có câu chuyện nào cảm động về tình cảm gia đình bị chia cắt không?", "kind": "recommend", "any_of": ["bridge/buu-thiep", "museum/topic-3/thu-tu", "museum/topic-4/sum-hop"]},
+    {"id": "H16", "lang": "vi", "at": null, "q": "Bé nhà mình thích nghe về âm thanh, tiếng loa, có gì cho bé không?", "kind": "recommend", "any_of": ["museum/topic-2/choi-loa", "museum/topic-2/may-phat-thanh"]},
+    {"id": "H17", "lang": "vi", "at": null, "q": "Tôi quan tâm đến chuyện người dân vượt sông bí mật", "kind": "recommend", "any_of": ["museum/topic-3/do-du-kich", "museum/topic-3/huan-chuong"]},
+    {"id": "H18", "lang": "vi", "at": null, "q": "Thời gian ít, chỉ xem được một chỗ thì nên xem chỗ nào?", "kind": "route", "any_of": ["bridge"]},
+    {"id": "H19", "lang": "en", "at": {"zone_id": "museum"}, "q": "What's in the second section of this hall?", "kind": "inventory", "any_of": ["museum/topic-2/choi-loa", "museum/topic-2/me-va-co"]},
+    {"id": "H20", "lang": "en", "at": null, "q": "Show me the part about the painted bridge", "kind": "find", "any_of": ["bridge/cau-hai-mau", "museum/topic-2/choi-son"]},
+    {"id": "H21", "lang": "en", "at": {"zone_id": "bridge"}, "q": "I like stories about brave women, any suggestions?", "kind": "recommend", "any_of": ["flag/me-diem", "museum/topic-2/me-va-co", "museum/topic-4/hoang-thi-cham", "museum/topic-2/may-phat-thanh", "museum/topic-3/do-du-kich"]},
+    {"id": "H22", "lang": "zh", "at": null, "q": "我想看关于明信片的展品，在哪里？", "kind": "find", "any_of": ["museum/topic-3/thu-tu", "bridge/buu-thiep"]},
+    {"id": "H23", "lang": "zh", "at": {"zone_id": "flag"}, "q": "看完这里下一站去哪？", "kind": "route", "any_of": ["monument"]},
+    {"id": "H24", "lang": "vi", "at": {"zone_id": "flag"}, "q": "Lá cờ năm 1962 rộng bao nhiêu mét vuông?", "kind": "history", "any_of": []},
+    {"id": "H25", "lang": "vi", "at": null, "q": "Vì sao hai bên lại thi nhau dựng cột cờ cao?", "kind": "history", "any_of": []},
+    {"id": "H26", "lang": "vi", "at": {"zone_id": "bridge"}, "q": "Hồi đó loa bờ Bắc phát những chương trình gì?", "kind": "history", "any_of": []},
+    {"id": "H27", "lang": "vi", "at": null, "q": "Địa đạo Vịnh Mốc nằm ở xã nào?", "kind": "history", "any_of": []},
+    {"id": "H28", "lang": "vi", "at": null, "q": "Ai là người đọc loa nổi tiếng nhất bên bờ Bắc?", "kind": "history", "any_of": []},
+    {"id": "H29", "lang": "vi", "at": {"zone_id": "museum"}, "q": "Ở đây có chỗ gửi xe máy không?", "kind": "out_of_scope", "any_of": []},
+    {"id": "H30", "lang": "en", "at": null, "q": "Can you book me a taxi to Dong Ha?", "kind": "out_of_scope", "any_of": []}
+  ]
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chatSourceLabel, citeLabel, cleanExcerpt, mergeCites, type Citation } from '../mg';
+import { chatSourceLabel, citeLabel, cleanExcerpt, mergeCites, safeNavHref, type Citation } from '../mg';
 
 const c = (x: Partial<Citation>): Citation => ({ source_id: 'SRC001', source_title: 'Đôi bờ giới tuyến (1954–1967)', source_type: 'BOOK', printed_page: null, provision: null, verified_anchor: true, ...x });
 
@@ -83,5 +83,16 @@ describe('inlineCites', () => {
     expect(inlineCites('Cầu dài 178 m. [S2][S3]', ['S2', 'S3'])).toBe('Cầu dài 178 m.¹˒²');
     expect(inlineCites('Năm 1952 [S1]. Sau đó [S9] bị sập [S1].', ['S1'])).toBe('Năm 1952¹. Sau đó bị sập¹.');
     expect(inlineCites('Không có nhãn.', [])).toBe('Không có nhãn.');
+  });
+});
+
+describe('safeNavHref', () => {
+  it('nhận địa chỉ nội bộ của khu, chủ đề, hiện vật, câu chuyện', () => {
+    for (const h of ['#bridge', '#flag/me-diem', '#museum/topic-2/choi-loa', '#museum/gioi-thieu', '#donbienphong'])
+      expect(safeNavHref(h)).toBe(h);
+  });
+  it('từ chối liên kết ngoài, javascript và địa chỉ lạ', () => {
+    for (const h of ['https://example.com', 'javascript:alert(1)', '#admin', '#museum/../../x', '', undefined, null])
+      expect(safeNavHref(h)).toBeNull();
   });
 });
