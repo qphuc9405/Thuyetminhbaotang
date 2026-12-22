@@ -38,6 +38,11 @@ PUBKEY="ssh-ed25519 AAAA... vituyen17-tunnel" bash setup-gpu.sh
 Script: kiểm tra card, cài Ollama, chạy Ollama, tải `qwen3:4b-instruct-2507-q4_K_M`, đo tốc độ
 (in ra số token/giây), rồi thêm khóa đường hầm. Muốn thử bản 8B: thêm `MODEL=qwen3:8b` trước `bash`.
 
+Chọn template **CUDA 12.4 Ubuntu 22.04**, mở cổng 22. Card đời cũ (GTX 10xx…) mà driver dưới 570 thì script
+tự cài Ollama 0.11.10, vì bản mới chỉ chạy CPU trên các máy này. Đã thử trên GTX 1070, driver 550:
+47 token/giây, dùng khoảng 4,2 GB VRAM. Mục 3 của script phải in ra dòng có `library=cuda`;
+nếu thấy `library=cpu` hoặc "VRAM đang dùng" chỉ vài MiB thì Ollama đang chạy CPU, nên đổi máy.
+
 ## C. Trên VPS: bật đường hầm
 
 Sửa `/opt/thuyetminhbaotang/.env`, bỏ dấu `#` và điền:

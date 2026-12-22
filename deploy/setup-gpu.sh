@@ -13,9 +13,24 @@ if ! command -v nvidia-smi >/dev/null; then echo "Không thấy nvidia-smi: máy
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 
 say "2. Cài Ollama"
+# Card đời cũ (Pascal, Maxwell…) với driver dưới 570: Ollama bản mới chỉ chạy CPU ("NVIDIA driver too old").
+# Bản 0.11.10 vẫn dùng được GPU với driver 550 (đã thử trên GTX 1070: 47 token/giây).
+cc=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)
+drv=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1 | cut -d. -f1)
+if awk "BEGIN{exit !($cc < 7.5)}" && [ "$drv" -lt 570 ]; then
+  export OLLAMA_VERSION="${OLLAMA_VERSION:-0.11.10}"
+  echo "Card compute $cc, driver $drv < 570: dùng Ollama $OLLAMA_VERSION."
+fi
+if command -v ollama >/dev/null && [ -n "${OLLAMA_VERSION:-}" ] && ! ollama --version 2>/dev/null | grep -q "$OLLAMA_VERSION"; then
+  echo "Đang có Ollama khác bản $OLLAMA_VERSION: cài lại."
+  pkill ollama || true; sleep 2
+  command -v lspci >/dev/null || apt-get install -y -qq pciutils || true
+  curl -fsSL https://ollama.com/install.sh | sh
+fi
 if ! command -v ollama >/dev/null; then
   command -v curl >/dev/null || (apt-get update -qq && apt-get install -y -qq curl)
   command -v zstd >/dev/null || (apt-get update -qq && apt-get install -y -qq zstd) || true
+  command -v lspci >/dev/null || apt-get install -y -qq pciutils || true   # để trình cài Ollama nhận ra card NVIDIA
   curl -fsSL https://ollama.com/install.sh | sh
 fi
 ollama --version
@@ -32,11 +47,13 @@ if ! curl -fs http://127.0.0.1:11434/api/tags >/dev/null; then
   for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
 fi
 curl -fs http://127.0.0.1:11434/api/tags >/dev/null && echo "Ollama đang chạy."
+grep -iE "too old|inference compute" /var/log/ollama.log 2>/dev/null | tail -2 || true
 
 say "4. Tải mô hình $MODEL"
 ollama pull "$MODEL"
 
 say "5. Đo tốc độ (câu hỏi tiếng Việt, 200 token)"
+command -v python3 >/dev/null || (apt-get update -qq && apt-get install -y -qq python3)   # image tối giản không có sẵn
 python3 - "$MODEL" <<'PY'
 import json, sys, time, urllib.request
 model = sys.argv[1]

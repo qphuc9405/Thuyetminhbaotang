@@ -14,6 +14,7 @@ import random
 import re
 import time
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 import httpx
@@ -22,6 +23,11 @@ from ..config import Settings
 from ..core.exceptions import ConfigError, LLMUnavailable
 
 log = logging.getLogger(__name__)
+
+# Một lượt trả lời (RagService.answer) đặt hai biến này: GPU_USED ghi lại việc máy GPU đã viết câu trả lời,
+# GPU_DISABLED=True để làm lại lượt đó chỉ bằng Groq/Gemini khi bản của máy GPU không qua kiểm nguồn.
+GPU_USED: ContextVar[list | None] = ContextVar("gpu_used", default=None)
+GPU_DISABLED: ContextVar[bool] = ContextVar("gpu_disabled", default=False)
 
 
 # Gemini tính token suy luận vào max_tokens: cộng thêm phần này để câu trả lời không bị cắt.
@@ -221,7 +227,7 @@ class LLMService:
                                           stream=on_progress is not None)
 
         t0 = time.perf_counter()
-        if cloud and self.gpu_ready():
+        if cloud and self.gpu_ready() and not GPU_DISABLED.get():
             gpu = await self._gpu_chat(messages, json_mode, output_schema, temperature, max_tokens, on_progress, t0)
             if gpu is not None:
                 return gpu
@@ -383,7 +389,10 @@ class LLMService:
         timeout = httpx.Timeout(self.s.llm_timeout_s, connect=self.s.llm_gpu_connect_timeout_s)
         content, packet = "", None
         try:
-            async with httpx.AsyncClient(timeout=timeout, transport=self._transport, trust_env=False) as client:
+            # Ollama nghe 127.0.0.1 chỉ nhận Host là localhost (chống DNS rebinding): qua đường hầm, tên
+            # "llm-tunnel" bị trả 403, nên gửi Host: localhost.
+            async with httpx.AsyncClient(timeout=timeout, transport=self._transport, trust_env=False,
+                                         headers={"Host": "localhost"}) as client:
                 if on_progress is None:
                     r = await client.post(url, json=body)
                     if r.status_code != 200:
@@ -412,6 +421,9 @@ class LLMService:
             self._gpu_down_until = time.monotonic() + self.s.llm_gpu_retry_s
             log.warning("Máy GPU trả nội dung rỗng → dùng Groq/Gemini")
             return None
+        used = GPU_USED.get()
+        if used is not None:
+            used.append(model)
         return LLMResult(content=content.strip(), model=f"gpu:{model}", elapsed_ms=int((time.perf_counter() - t0) * 1000),
                          attempts=1, thinking=None, usage=_usage(packet))
 

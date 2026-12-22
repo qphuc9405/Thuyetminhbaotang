@@ -26,6 +26,7 @@ from ..core.exceptions import AppError
 from .agent_tools import STATUS_TEXT, TOOL_SPECS, AgentTools, EvidenceRegistry
 from .prompts import AGENT_PROMPT, GUIDE_MAX_STATEMENTS, GUIDE_WORDS, WITNESS_PRONOUNS, build_system_prompt, guide_format_rules
 from .museum_catalog import MuseumCatalog
+from .llm_service import GPU_DISABLED, GPU_USED
 from .museum_intent import (catalog_answer, classify as classify_museum_question, navigation_for_sources, parse_router,
                             router_messages, router_schema, router_should_run)
 from ..core.security import looks_like_injection
@@ -799,6 +800,32 @@ class RagService:
     async def answer(self, message: str, language: str, history: list[dict] | None = None,
                      visit: VisitScope | None = None, on_draft: Callable[[str], None] | None = None,
                      on_status: Callable[[str], None] | None = None) -> RagResult:
+        """Như _answer_once. Máy GPU thuê chạy model nhỏ (vd. qwen3 4B) nên bản nháp của nó hay trượt bước kiểm
+        nguồn: khi lượt có dùng máy GPU mà kết quả là từ chối vì thiếu căn cứ, làm lại một lần chỉ bằng
+        Groq/Gemini. Bản nháp đang hiện (on_draft) được thay bằng bản viết lại."""
+        used: list = []
+        token = GPU_USED.set(used)
+        try:
+            result = await self._answer_once(message, language, history, visit, on_draft, on_status)
+        finally:
+            GPU_USED.reset(token)
+        if not used or not result.payload.get("insufficient_evidence"):
+            return result
+        first = {"model": used[-1], "mode": result.trace.get("mode"), "reason": result.trace.get("reason"),
+                 "warnings": result.payload.get("warnings"), "ms": result.trace.get("generation_ms")}
+        log.info("Câu trả lời của máy GPU (%s) không qua kiểm nguồn (%s) → viết lại bằng Groq/Gemini",
+                 first["model"], first["reason"] or first["warnings"])
+        token = GPU_DISABLED.set(True)
+        try:
+            retried = await self._answer_once(message, language, history, visit, on_draft, on_status)
+        finally:
+            GPU_DISABLED.reset(token)
+        retried.trace["gpu_first_attempt"] = first
+        return retried
+
+    async def _answer_once(self, message: str, language: str, history: list[dict] | None = None,
+                           visit: VisitScope | None = None, on_draft: Callable[[str], None] | None = None,
+                           on_status: Callable[[str], None] | None = None) -> RagResult:
         """Trả lời câu hỏi; RagResult là câu trả lời CHÍNH THỨC đã qua kiểm nguồn.
 
         `on_draft` (tuỳ chọn) nhận phần văn xuôi đang được model viết ở lần gọi chính, đã bỏ nhãn [S#].
