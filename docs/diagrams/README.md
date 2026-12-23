@@ -9,7 +9,7 @@ Thư mục này lưu trữ các sơ đồ kiến trúc, quy trình kiểm thử 
 
 ## Sơ đồ UML (`uml/`)
 
-Bộ sơ đồ thiết kế dùng trong báo cáo cuối kỳ CNPM, cập nhật theo phiên bản 6 địa điểm. Mỗi sơ đồ có ảnh `.png` và file `.drawio` cùng tên; mở file `.drawio` bằng [draw.io](https://app.diagrams.net) để chỉnh sửa, rồi xuất lại ảnh PNG đè lên file cũ.
+Bộ sơ đồ thiết kế dùng trong báo cáo cuối kỳ CNPM, khớp với hệ thống đang chạy: 6 địa điểm, lịch sử trò chuyện theo tài khoản (CSDL 18 bảng), LLM trên máy GPU thuê với Groq và Gemini dự phòng. Mỗi sơ đồ có ảnh `.png` và file `.drawio` cùng tên; mở file `.drawio` bằng [draw.io](https://app.diagrams.net) để chỉnh sửa, rồi xuất lại ảnh PNG đè lên file cũ.
 
 | Mã | Sơ đồ | Ảnh | Nguồn chỉnh sửa |
 |---|---|---|---|
@@ -31,6 +31,7 @@ Bộ sơ đồ thiết kế dùng trong báo cáo cuối kỳ CNPM, cập nhật
 | H15 | Tuần tự: mua vé | [png](uml/H15_tuan_tu_mua_ve.png) | [drawio](uml/H15_tuan_tu_mua_ve.drawio) |
 | H16 | Tuần tự: soát vé | [png](uml/H16_tuan_tu_soat_ve.png) | [drawio](uml/H16_tuan_tu_soat_ve.drawio) |
 | H17 | Tuần tự: thuyết minh | [png](uml/H17_tuan_tu_thuyet_minh.png) | [drawio](uml/H17_tuan_tu_thuyet_minh.drawio) |
+| H19 | Kiến trúc trợ lý AI | [png](uml/H19_kien_truc_tro_ly.png) | [drawio](uml/H19_kien_truc_tro_ly.drawio) |
 
 ## Cách tái tạo ảnh PNG khi cập nhật nội dung
 

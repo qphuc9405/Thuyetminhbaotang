@@ -31,6 +31,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 - **Thuyết minh bằng giọng đọc**, có nhân vật hướng dẫn riêng cho từng địa điểm.
 - **Trợ lý AI** trả lời dựa trên kho tư liệu, kèm nguồn và ảnh liên quan. Khi câu hỏi viết rõ bằng tiếng Việt, Anh hoặc Trung, trợ lý trả lời đúng ngôn ngữ đó; nếu không, trả lời theo ngôn ngữ giao diện.
 - **Tài khoản và vé mô phỏng:** đặt vé, thanh toán thử bằng mã QR, mỗi lượt tham quan mặc định 5 phút. Không thu tiền thật.
+- **Lịch sử theo tài khoản:** trợ lý lưu các cuộc trò chuyện của từng khách để xem lại, mở lại hỏi tiếp hoặc xóa; trang vé có lịch sử tham quan (giờ vào, giờ kết thúc từng lượt). Quản trị viên không xem được lịch sử trò chuyện của khách.
 - **Trang quản trị:** tài khoản, đơn vé, lượt đang tham quan, soát vé bằng camera hoặc nhập mã, nội dung, cấu hình và nhật ký.
 - **Dùng được trên điện thoại** (màn hình từ 375 px) và cài được như ứng dụng (PWA).
 
@@ -91,8 +92,8 @@ Mô tả chi tiết, quy tắc nghiệp vụ, số liệu đo hiệu năng (mụ
 |---|---|
 | Giao diện | React, TypeScript, Vite; PWA |
 | Máy chủ | Python, FastAPI |
-| Dữ liệu | SQLite (kho tư liệu), PostgreSQL 17 (tài khoản, vé, lượt tham quan, nhật ký), chỉ mục vector numpy (tìm kiếm ngữ nghĩa). Chỉ dùng CSDL quan hệ, không dùng NoSQL |
-| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; mô hình mặc định `openai/gpt-oss-120b` qua Groq; đổi được sang Gemini hoặc Ollama |
+| Dữ liệu | SQLite (kho tư liệu), PostgreSQL 17, 18 bảng (tài khoản, vé, lượt tham quan, lịch sử trò chuyện, nhật ký), chỉ mục vector numpy (tìm kiếm ngữ nghĩa). Chỉ dùng CSDL quan hệ, không dùng NoSQL |
+| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; LLM `qwen3:4b` chạy bằng Ollama trên máy GPU thuê, nối qua đường hầm SSH, được gọi trước; dự phòng `openai/gpt-oss-120b` qua Groq, rồi Gemini ([hướng dẫn máy GPU](deploy/HUONG_DAN_MAY_GPU.md)) |
 | Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng); dùng được Azure Speech hoặc ElevenLabs |
 | Triển khai | Docker Compose, nginx, Caddy (HTTPS tự động), GitHub Actions, GitHub Container Registry |
 
@@ -101,8 +102,8 @@ Khi chạy trên máy:
 ```text
 Trình duyệt → frontend (Vite, cổng 5173) → /mg/* → museum-guide/backend (FastAPI, cổng 8077)
                                                     ├─ SQLite + chỉ mục vector (numpy): kho tư liệu
-                                                    ├─ PostgreSQL: tài khoản, vé, lượt tham quan, nhật ký
-                                                    ├─ Groq (hoặc Gemini, Ollama): sinh câu trả lời
+                                                    ├─ PostgreSQL: tài khoản, vé, lượt, lịch sử trò chuyện, nhật ký
+                                                    ├─ LLM: Ollama trên máy GPU thuê, dự phòng Groq rồi Gemini
                                                     └─ TinyVoca / Piper: giọng đọc
 ```
 
@@ -124,9 +125,25 @@ Toàn bộ sơ đồ nằm trong [docs/diagrams/](docs/diagrams/README.md). Mỗ
 
 ![Use case tổng quát](docs/diagrams/uml/H04_use_case_tong_quat.png)
 
+Use case của khách tham quan, gồm cả xem lại lịch sử trò chuyện và lịch sử tham quan:
+
+![Use case khách tham quan](docs/diagrams/uml/H05_use_case_khach.png)
+
+Triển khai trên máy chủ ảo: API gọi LLM trên máy GPU thuê qua đường hầm SSH, Groq và Gemini làm dự phòng:
+
+![Sơ đồ triển khai](docs/diagrams/uml/H03_so_do_trien_khai.png)
+
+Cơ sở dữ liệu: 18 bảng PostgreSQL cho dữ liệu ghi khi chạy và kho tư liệu SQLite chỉ đọc:
+
+![Thiết kế cơ sở dữ liệu](docs/diagrams/uml/H08_co_so_du_lieu.png)
+
+Pipeline trả lời của trợ lý: hiểu câu hỏi, trả lời từ danh mục bảo tàng hoặc tra tư liệu và kiểm căn cứ:
+
+![Kiến trúc trợ lý AI](docs/diagrams/uml/H19_kien_truc_tro_ly.png)
+
 | Nhóm | Sơ đồ |
 |---|---|
-| Kiến trúc | [Tổng quan](docs/diagrams/uml/H01_so_do_tong_quan.png) · [Kiến trúc phân lớp](docs/diagrams/uml/H02_kien_truc_phan_lop.png) · [Triển khai](docs/diagrams/uml/H03_so_do_trien_khai.png) · [MVC](docs/diagrams/mvc_architecture.png) |
+| Kiến trúc | [Tổng quan](docs/diagrams/uml/H01_so_do_tong_quan.png) · [Kiến trúc phân lớp](docs/diagrams/uml/H02_kien_truc_phan_lop.png) · [Triển khai](docs/diagrams/uml/H03_so_do_trien_khai.png) · [MVC](docs/diagrams/mvc_architecture.png) · [Trợ lý AI](docs/diagrams/uml/H19_kien_truc_tro_ly.png) |
 | Use case | [Tổng quát](docs/diagrams/uml/H04_use_case_tong_quat.png) · [Khách tham quan](docs/diagrams/uml/H05_use_case_khach.png) · [Quản trị viên](docs/diagrams/uml/H06_use_case_quan_tri.png) |
 | Lớp và dữ liệu | [Lớp: tài khoản và vé](docs/diagrams/uml/H07a_bieu_do_lop_tai_khoan_ve.png) · [Lớp: nội dung và trợ lý](docs/diagrams/uml/H07b_bieu_do_lop_noi_dung_tro_ly.png) · [Cơ sở dữ liệu](docs/diagrams/uml/H08_co_so_du_lieu.png) · [Trạng thái đơn vé và lượt](docs/diagrams/uml/H09_bieu_do_trang_thai.png) |
 | Hoạt động | [Tham quan](docs/diagrams/uml/H10_hoat_dong_tham_quan.png) · [Hỏi đáp](docs/diagrams/uml/H11_hoat_dong_hoi_dap.png) · [Mua vé và soát vé](docs/diagrams/uml/H12_hoat_dong_mua_ve_soat_ve.png) |
