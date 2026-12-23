@@ -97,8 +97,8 @@ Mô tả chi tiết, quy tắc nghiệp vụ, số liệu đo hiệu năng (mụ
 | Giao diện | React, TypeScript, Vite; PWA |
 | Máy chủ | Python, FastAPI |
 | Dữ liệu | SQLite (kho tư liệu), PostgreSQL 17, 18 bảng (tài khoản, vé, lượt tham quan, lịch sử trò chuyện, nhật ký), chỉ mục vector numpy (tìm kiếm ngữ nghĩa). Chỉ dùng CSDL quan hệ, không dùng NoSQL |
-| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; bản production viết câu trả lời bằng Qwen3 4B (Ollama trên máy GPU thuê), Groq `openai/gpt-oss-120b` tra tư liệu và dự phòng, rồi tới Gemini; chạy trên máy thì mặc định dùng Groq, đổi được sang Gemini hoặc Ollama |
-| Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng); dùng được Azure Speech hoặc ElevenLabs |
+| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; viết câu trả lời bằng Qwen3 4B (Ollama trên máy GPU thuê, đặt qua `LLM_GPU_HOST`), Groq `openai/gpt-oss-120b` tra tư liệu và dự phòng, rồi tới Gemini; chưa đặt `LLM_GPU_HOST` thì Groq viết câu trả lời |
+| Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng) |
 | Triển khai | Docker Compose, nginx, Caddy (HTTPS tự động), GitHub Actions, GitHub Container Registry |
 
 Khi chạy trên máy:
@@ -107,7 +107,8 @@ Khi chạy trên máy:
 Trình duyệt → frontend (Vite, cổng 5173) → /mg/* → museum-guide/backend (FastAPI, cổng 8077)
                                                     ├─ SQLite + chỉ mục vector (numpy): kho tư liệu
                                                     ├─ PostgreSQL: tài khoản, vé, lượt, lịch sử trò chuyện, nhật ký
-                                                    ├─ Groq (hoặc Gemini, Ollama): sinh câu trả lời
+                                                    ├─ Ollama (Qwen3 4B, máy GPU thuê): sinh câu trả lời
+                                                    ├─ Groq, Gemini: tra tư liệu, dự phòng
                                                     └─ TinyVoca / Piper: giọng đọc
 ```
 
@@ -262,7 +263,7 @@ Cấu hình nằm trong `museum-guide/backend/.env`, tạo từ `.env.example`; 
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | trống, `gemini-3.5-flash-lite` | Có khóa thì Gemini làm dự phòng khi Groq lỗi hoặc hết hạn mức; là nhà cung cấp chính khi `LLM_PROVIDER=gemini` |
 | `LLM_GPU_HOST`, `LLM_GPU_MODEL` | trống, `qwen3:4b-instruct-2507-q4_K_M` | Máy GPU thuê chạy Ollama, được gọi trước Groq/Gemini; không kết nối được thì tự chuyển sang Groq/Gemini. Để trống `LLM_GPU_HOST` là tắt |
 | `OFFLINE_MODE` | `false` | `true`: chỉ dùng model cục bộ (`./run.sh run-offline` tự đặt) |
-| `TTS_PROVIDER` | `tinyvoca` | Giọng đọc chính: `tinyvoca`, `azure` hoặc `elevenlabs`; Piper là giọng dự phòng |
+| `TTS_PROVIDER` | `tinyvoca` | Giọng đọc chính: `tinyvoca` hoặc `piper`; Piper cũng là giọng dự phòng |
 | `OPERATIONS_DATABASE_URL` | `postgresql+psycopg://museum:museum-local-dev@127.0.0.1:5433/museum_guide` | CSDL PostgreSQL cho tài khoản, vé, lượt tham quan, lịch sử trò chuyện, nhật ký. Để trống thì dùng tệp SQLite `RUNTIME_DB_PATH` |
 | `ADMIN_EMAILS` | trống | Email được làm quản trị (tối đa 2), cách nhau bằng dấu phẩy |
 | `REQUIRE_TICKET_ACCESS` | `true` | Bắt buộc có lượt tham quan hợp lệ mới dùng được các API tham quan như trợ lý và thuyết minh |
@@ -325,7 +326,7 @@ cp deploy/env.prod.example .env    # điền APP_DOMAIN, PUBLIC_ORIGINS, IMAGE_T
 #    và đặt museum-guide/backend/.env (GROQ_API_KEY, ...) như khi chạy trên máy
 
 # 3. Sao lưu PostgreSQL (pg_dump) lúc 3:00 hằng ngày, giữ bản sao 14 ngày.
-#    CD tự thêm dòng này vào crontab của user deploy (hoặc đổi từ backup-mongo.sh cũ):
+#    CD tự thêm dòng này vào crontab của user deploy:
 0 3 * * * /opt/thuyetminhbaotang/deploy/backup-postgres.sh >> /opt/thuyetminhbaotang/backups/backup.log 2>&1
 
 # 4. Khi CSDL chưa có admin, mỗi lần deploy CD tạo một link thiết lập admin dùng một lần (24 giờ), chỉ lưu trên VPS:

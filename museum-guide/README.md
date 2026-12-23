@@ -2,7 +2,7 @@
 
 Trợ lý ảo & thuyết minh đa ngôn ngữ (vi/en/zh): hỏi đáp dựa trên sách *Đôi bờ giới tuyến (1954–1967)* (TS. Hoàng Chí Hiếu) + 34 ảnh tư liệu + văn kiện Genève; có nguồn/số trang, ảnh liên quan, dòng thời gian, chủ đề và thuyết minh bằng giọng nói.
 
-**Kiến trúc:** OCR/ingestion → Knowledge Base (SQLite) → hybrid retrieval (BM25 + char-TF-IDF, RRF) → context builder → Ollama Cloud (`gpt-oss:120b`) → **xác thực citation bằng code** → UI React + ElevenLabs TTS (`eleven_flash_v2_5`).
+**Kiến trúc:** OCR/ingestion → Knowledge Base (SQLite) → hybrid retrieval (BM25 + char-TF-IDF, RRF) → context builder → LLM (Qwen3 4B chạy Ollama trên máy GPU thuê nếu có cấu hình; dự phòng Groq `openai/gpt-oss-120b`, rồi Gemini) → **xác thực citation bằng code** → UI React + giọng đọc TinyVoca (tiếng Việt) và Piper (tiếng Anh, tiếng Trung, dự phòng).
 
 > **Trung thực về năng lực:** retrieval ảnh là *metadata-based* (KHÔNG có image embedding); trạng thái kho tư liệu, kiến trúc hiện hành và kết quả kiểm thử xem [DAC_TA_YEU_CAU.md](../DAC_TA_YEU_CAU.md).
 
@@ -23,15 +23,14 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
 
 ## Cài đặt cho người mới (Ubuntu/macOS/Windows WSL)
 1. **Python 3.11+** (`python3 --version`) và **Node.js 20+** (`node -v`) – tải từ python.org / nodejs.org. Không cần cài Ollama local, không cần GPU.
-2. **Ollama Cloud:** tạo tài khoản tại ollama.com → Settings → Keys → tạo API key.
-3. **ElevenLabs:** tạo tài khoản → Profile → API Keys. Gói Free có 10.000 credit/tháng; Flash v2.5 tốn 0,5 credit/ký tự; Free không dùng Voice Library qua API (dùng giọng premade; không có quyền thương mại).
-4. Cấu hình:
+2. **Groq:** tạo API key tại <https://console.groq.com>. Nên có thêm key Gemini (<https://aistudio.google.com>) để dự phòng khi Groq lỗi hoặc hết hạn mức.
+3. Cấu hình:
    ```bash
-   cd backend && cp .env.example .env     # điền OLLAMA_API_KEY và ELEVENLABS_API_KEY (không commit .env)
+   cd backend && cp .env.example .env     # điền GROQ_API_KEY, có thể thêm GEMINI_API_KEY (không commit .env)
    pip install -r requirements.txt
    ```
-   Gọi trực tiếp `https://ollama.com` thì dùng model **`gpt-oss:120b`** (hệ thống tự bỏ hậu tố `-cloud` của `OLLAMA_MODEL=gpt-oss:120b-cloud`).
-5. **Dữ liệu:** repo đã kèm `data/museum.db` (đã nạp). Để tái tạo từ nguồn (cần `data/raw/DoiBoGioi…pdf`, `Archive_2.zip` giải nén vào `data/raw/archive2`; cài `tesseract-ocr` + dữ liệu ngôn ngữ `vie`):
+   Có máy GPU thuê chạy Ollama thì đặt thêm `LLM_GPU_HOST`; hệ thống gọi máy này trước, không kết nối được thì tự chuyển sang Groq/Gemini. Xem [HUONG_DAN_MAY_GPU.md](../deploy/HUONG_DAN_MAY_GPU.md).
+4. **Dữ liệu:** repo đã kèm `data/museum.db` (đã nạp). Để tái tạo từ nguồn (cần `data/raw/DoiBoGioi…pdf`, `Archive_2.zip` giải nén vào `data/raw/archive2`; cài `tesseract-ocr` + dữ liệu ngôn ngữ `vie`):
    ```bash
    python scripts/ingest_pdf.py            # OCR 130 trang (~2 phút)
    python scripts/detect_figures.py && python scripts/match_images.py
@@ -39,14 +38,14 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
    python scripts/verify_extraction.py --write-doc
    ```
    Lệnh dựng xuất SQLite và JSON vào một thư mục mới. Để bổ sung tài liệu vào kho đang dùng hoặc đồng bộ chỉ mục vector, xem [Nạp và duyệt tư liệu vào kho](#nạp-và-duyệt-tư-liệu-vào-kho).
-6. **Chạy:**
+5. **Chạy:**
    ```bash
    cd frontend && npm install && npm run build      # backend sẽ phục vụ frontend/dist
    cd ../backend && uvicorn app.main:app --port 8077  # mở http://localhost:8077
    # dev: terminal 2: cd frontend && npm run dev  (http://localhost:5173, proxy /mg → :8077)
    ```
    Docker: `docker compose up --build` (cần `backend/.env`). *Chưa được build thử trong môi trường phát triển.*
-7. **Test:** `cd backend && python -m pytest` (72 test, mock LLM/TTS, không tốn quota) · `cd frontend && npm test` (18 test) · đánh giá retrieval: `python scripts/run_retrieval_eval.py`, chunking: `python scripts/eval_chunking.py`.
+6. **Test:** `cd backend && python -m pytest` (72 test, mock LLM/TTS, không tốn quota) · `cd frontend && npm test` (18 test) · đánh giá retrieval: `python scripts/run_retrieval_eval.py`, chunking: `python scripts/eval_chunking.py`.
    Test tích hợp với dịch vụ thật: đặt khoá rồi gọi thủ công `curl -X POST localhost:8077/api/chat -H 'Content-Type: application/json' -d '{"message":"Cầu Hiền Lương bị chia đôi mỗi bên dài bao nhiêu?","language":"vi"}'` (đánh dấu `@pytest.mark.integration`, chưa có test tự động vì chưa có khoá).
 
 ## Giọng đọc TinyVoca (tiếng Việt, giọng nữ và nam)
@@ -88,10 +87,10 @@ Dùng công cụ `app.knowledge_import` (chạy từ `museum-guide/backend`, xem
 ## Khắc phục lỗi thường gặp
 | Triệu chứng | Cách xử lý |
 |---|---|
-| `mode: extractive_fallback`, `llm_error:ollama_key_missing` | Chưa đặt `OLLAMA_API_KEY` trong `backend/.env`; khởi động lại backend |
-| `llm_auth_error` | Khoá sai/hết hạn; kiểm tra bằng `curl -H "Authorization: Bearer $KEY" https://ollama.com/api/tags` |
-| `llm_model_not_found` | Dùng `gpt-oss:120b` (không `-cloud`) khi host là ollama.com |
-| `tts_quota_exceeded` / `tts_rate_limited` | Hết credit/giới hạn tốc độ; chatbot vẫn chạy, audio được cache nên không tốn lại |
-| TTS lỗi voice | Gói Free chỉ dùng voice premade; đặt `ELEVENLABS_VOICE_*` |
+| `mode: extractive_fallback`, `llm_error:groq_key_missing` | Chưa đặt `GROQ_API_KEY` trong `backend/.env`; khởi động lại backend |
+| `llm_auth_error` | Khoá sai/hết hạn; kiểm tra khoá Groq bằng `curl -H "Authorization: Bearer $GROQ_API_KEY" https://api.groq.com/openai/v1/models` |
+| `llm_model_not_found` | Kiểm tra tên model trong `GROQ_MODEL`, `GEMINI_MODEL` |
+| `llm_rate_limited` | Groq và Gemini đều hết hạn mức hoặc quá tải; chờ rồi thử lại, hoặc thêm `GEMINI_API_KEY` nếu chưa có |
+| `tts_voice_unavailable` | Thiếu model giọng đọc: kiểm tra `TINYVOCA_MODEL` và các tệp giọng Piper trong `TTS_VOICE_DIR` |
 | Ảnh/trang trống | Kiểm tra `data/raw/archive2` có 34 ảnh và đối chiếu bản dựng riêng theo hướng dẫn Import Knowledge Base |
 | OCR sai dấu | Hiện tượng bình thường của bản scan độ phân giải thấp; văn bản gốc được giữ nguyên, tìm kiếm chịu lỗi dấu |

@@ -1,6 +1,6 @@
 # ĐẶC TẢ YÊU CẦU – VĨ TUYẾN 17 · DI SẢN SỐ
 
-**Phiên bản:** 2.1 · **Ngày cập nhật:** 20/12/2026 (bản 2.0: 19/12/2026; bản 1.0: 11/11/2026)
+**Phiên bản:** 2.2 · **Ngày cập nhật:** 23/12/2026 (bản 2.1: 20/12/2026; bản 2.0: 19/12/2026; bản 1.0: 11/11/2026)
 
 **Tên đề tài:** Hệ thống tham quan bảo tàng số và trợ lý thuyết minh đa ngôn ngữ về di tích Đôi bờ Hiền Lương – Bến Hải, Vĩ tuyến 17.
 
@@ -307,15 +307,16 @@ Trình duyệt → frontend (React + TypeScript + Vite)
                              ├─ SQLite (kho tư liệu, chỉ đọc khi chạy) + chỉ mục vector (numpy)
                              ├─ PostgreSQL: tài khoản, phiên, đơn vé, lượt, hành trình, nhật ký,
                              │              hội thoại, phản hồi, nội dung biên tập
-                             ├─ Groq (mặc định): sinh câu trả lời
+                             ├─ Ollama (Qwen3 4B, máy GPU thuê): sinh câu trả lời
+                             ├─ Groq, Gemini: tra tư liệu, dự phòng
                              └─ TinyVoca, Piper: giọng đọc
 ```
 
 | Thành phần | Mặc định | Có thể thay bằng |
 |---|---|---|
-| Mô hình AI | Groq, `openai/gpt-oss-120b` | Gemini, Ollama |
+| Mô hình AI | Qwen3 4B (Ollama trên máy GPU thuê, đặt qua `LLM_GPU_HOST`) viết câu trả lời; Groq `openai/gpt-oss-120b` tra tư liệu và dự phòng | Chưa đặt `LLM_GPU_HOST` thì Groq viết câu trả lời; Groq lỗi thì chuyển sang Gemini |
 | Tìm kiếm | BM25 + TF-IDF ký tự + embedding `multilingual-e5-small`, gộp hạng bằng RRF | Bật thêm bước xếp hạng lại |
-| Giọng đọc | TinyVoca cho tiếng Việt, Piper cho Anh/Trung và dự phòng | Edge, Azure, Kokoro, ElevenLabs |
+| Giọng đọc | TinyVoca cho tiếng Việt, Piper cho Anh/Trung và dự phòng | – |
 
 Môi trường chạy trực tiếp: Python 3.10+, Node.js 18+, PostgreSQL 17 (`run.sh` tự bật bằng Docker nếu máy có Docker). Docker Compose dựng sẵn ba dịch vụ: web (nginx), api và PostgreSQL. Hệ thống chỉ dùng CSDL quan hệ (SQLite và PostgreSQL), không dùng CSDL NoSQL.
 
@@ -416,8 +417,8 @@ Ví dụ gửi câu hỏi:
 
 | Hạng mục | Kết quả |
 |---|---|
-| Test frontend (Vitest) | 145 đạt |
-| Test backend (pytest) | 392 đạt, 14 bỏ qua (+3 test hồi quy cho AC-08, fallback TTS tiếng Việt và `rag_actor_check`) |
+| Test frontend (Vitest) | 152 đạt (23/12/2026) |
+| Test backend (pytest) | 480 đạt, 1 bỏ qua (23/12/2026) |
 | Build frontend (`npm run build`) | Thành công (đã kiểm tra ngày 19/12/2026, mã frontend không đổi) |
 
 Ngày 19/12/2026, test `test_booking_demo_payment_qr_scan_and_atomic_admission` từng lỗi một lần, các lần chạy sau đều đạt; vẫn nên theo dõi nguyên nhân gây không ổn định.
@@ -456,25 +457,27 @@ Kho xuất bản `museum-guide/data/published/museum-guide.db` có **1.007 đo�
 
 Mục tiêu từng đặt là Recall@5 ≥ 0,85 và Hit@5 ≥ 0,90: bộ 16 câu bổ sung đạt cả hai ở Hybrid + Reranker, bộ 200 câu đạt Recall@5, còn bộ 60 câu vẫn dưới ngưỡng do các đoạn nguồn mới bổ sung cạnh tranh từ khóa với sách `SRC001`. Chi tiết xem [RAG_EVALUATION_REPORT.md](museum-guide/docs/RAG_EVALUATION_REPORT.md).
 
-### 11.3. Tiêu chí và kết quả nghiệm thu thủ công (ngày 20/12/2026)
+### 11.3. Tiêu chí và kết quả nghiệm thu thủ công (chạy lại ngày 23/12/2026)
 
-Thực hiện trên trình duyệt thật (Chromium) nối FastAPI (kho 1.007 đoạn), Vite proxy, MongoDB cô lập, TTS thật (TinyVoca + Piper) và LLM thật (Groq + Gemini failover). **Tổng hợp: 11 Đạt · 2 Đạt có lưu ý (AC-01, AC-07) · 0 Không đạt** *(AC-08 không đạt ở lần chạy đầu do lỗi nhánh `rag_guide_mode`, đã sửa và nghiệm thu lại Đạt)*.
+Chạy lại trên cấu hình hiện hành: Chromium thật nối FastAPI qua Vite proxy, CSDL PostgreSQL 17 riêng cho lần thử, kho 1.032 đoạn trên máy phát triển, TTS thật (TinyVoca + Piper) và LLM thật. Lúc chạy, máy GPU thuê không kết nối được nên câu trả lời do Groq viết theo đúng cơ chế dự phòng; **Qwen3 4B trên máy GPU chưa được nghiệm thu trong lần này**. **Tổng hợp: 10 Đạt · 2 Đạt có lưu ý (AC-07, AC-13) · 1 chưa chạy lại trọn vẹn (AC-01).** Kiểm thử tự động cùng ngày: backend 480 đạt, 1 bỏ qua; frontend 152 đạt.
 
-| Mã | Kịch bản | Điều kiện đạt | FR | Kết quả | Ghi chú kiểm chứng (20/12/2026) |
+> **Lỗi phát hiện khi nghiệm thu, chưa sửa:** mỗi tab đang đăng nhập giữ một kết nối PostgreSQL suốt thời gian mở kênh `/api/account/events`. Nhóm kết nối có tối đa 15, nên khi có 15 tab mở cùng lúc, các API cần CSDL nghiệp vụ không trả lời (đo được: 14 tab phản hồi 7 ms, 15 tab quá 6 giây). Đóng bớt tab thì hệ thống tự hồi phục.
+
+| Mã | Kịch bản | Điều kiện đạt | FR | Kết quả | Ghi chú kiểm chứng (23/12/2026) |
 |---|---|---|---|---|---|
-| AC-01 | Cài trên máy mới theo README | Mở được trang đăng nhập, `/api/health` báo có dữ liệu | – | **Đạt** *(Docker Compose)* | Đã build mới và smoke-test toàn bộ cụm `docker compose up -d --wait` (`mongodb` + `api` + `web` nginx trên `127.0.0.1:8080`): `/mg/api/health` báo `1007` đoạn, `260` trang, `87` ảnh, `31` sự kiện, `hybrid(numpy:intfloat/multilingual-e5-small)`, `tts` sẵn sàng đủ 3 ngôn ngữ (`vi/en/zh`, tự fallback Piper khi không có TinyVoca); luồng đăng ký → đặt vé → thanh toán thử → vào `/mg/api/zones/museum` (`13,7 ms`, `27/27` mục có nguồn) và sinh giọng đọc VI (`359,7 ms`) đều đạt `200`. |
-| AC-02 | Đặt vé, thanh toán thử, vào bảo tàng | Đơn đổi trạng thái đúng, đồng hồ bắt đầu khi vào | FR-09 đến FR-11 | **Đạt** | Đơn đổi `pending → paid` (`60.000 ₫`/2 vé), QR thanh toán khác QR soát vé; đồng hồ chưa chạy sau khi thanh toán (`active=null`), chỉ trừ 1 lượt và đếm `300s` khi vào bảo tàng. |
-| AC-03 | Vào bảo tàng khi không có lượt | Bị chuyển về trang vé; API nội dung trả mã 403 | FR-11 | **Đạt** | Vào `/#bridge` khi chưa có vé bị chuyển về `/tickets?reason=no-pass`; `/api/zones/bridge`, `/sources`, `/images`, `/chat` đều trả `403`. |
-| AC-04 | Để hết giờ, có và không có lượt kế tiếp | Dùng lượt mới hoặc về trang vé đúng theo thiết lập | FR-12 | **Đạt** | Chạy hết giờ thật (`60s/lượt`): bật tự gia hạn + còn lượt → tự trừ lượt 2 và ở lại bảo tàng; hết lượt cuối → về `/tickets?reason=expired` + API `403`; tắt tự gia hạn + còn 1 lượt → về `/tickets?reason=expired`, giữ nguyên lượt dư + API `403`. |
-| AC-05 | Mở đủ 6 khu và 4 gian, dùng Back/Forward | Đúng nội dung, đúng đường dẫn | FR-01 đến FR-04 | **Đạt** | Mở đủ 6/6 khu, 4/4 gian, phím mũi tên chuyển hiện vật ở `#museum/topic-2/choi-loa` và `Back/Forward` khớp đúng đường dẫn và nội dung. |
-| AC-06 | Nghe thuyết minh bằng 3 ngôn ngữ | Nghe được; không có hai giọng cùng lúc; dừng khi rời khu | FR-05, FR-08 | **Đạt** | Sinh/tải WAV hợp lệ cả 3 ngôn ngữ (VI nữ/nam: TinyVoca, EN/ZH: Piper); tối đa 1 giọng chạy cùng lúc; đổi ngôn ngữ và rời khu dừng ngay giọng cũ. |
-| AC-07 | Hỏi câu có trong kho, ngoài kho và câu nối tiếp | Có nguồn đúng; từ chối câu ngoài kho; hiểu ngữ cảnh | FR-06, FR-07 | **Đạt** *(đã tinh chỉnh `rag_actor_check`)* | LLM thật trả lời đúng có trích nguồn & ảnh cho câu sự kiện và câu giải thích *"Vì sao cầu Hiền Lương có hai màu?"*, hiểu ngữ cảnh câu nối tiếp *"Cây cầu đó bị đánh sập vào năm nào?"* (nêu đủ 2 mốc `1967` và `9/1966`), từ chối câu ngoài kho. Đã tinh chỉnh `check_actor_quote` trong [guide_response.py](museum-guide/backend/app/services/guide_response.py) (nhận đồng nghĩa cùng một phía và quote nguyên văn trải 2 câu liền nhau, vẫn chặn tuyệt đối nhầm Bắc–Nam) để giảm từ chối nhầm trên model dự phòng. |
-| AC-08 | Tắt kết nối AI rồi hỏi | Hiện đoạn tư liệu và nút thử lại | FR-07 | **Đạt** *(sau khi sửa)* | Lần chạy đầu không đạt do `rag_guide_mode=true` trả `mode="abstain"` không kèm nguồn. Sau khi sửa [rag_service.py](museum-guide/backend/app/services/rag_service.py), nghiệm thu lại hiện đủ 3 đoạn trích tư liệu mở sẵn kèm nguồn và nút *"Thử lại"* hoạt động đúng. |
-| AC-09 | Soát cùng một vé hai lần | Lần hai bị từ chối | FR-13 | **Đạt** | Lần 1 ghi nhận vào cửa thành công; lần 2 bị từ chối trên UI và cả `/api/tickets/check`, `/api/tickets/scan` trả `409`. |
-| AC-10 | Khách thường mở trang và gọi API quản trị | Bị từ chối | FR-13, FR-14 | **Đạt** | Mở `/admin` bị chặn quyền; 6/6 API quản trị đều trả `403`. |
-| AC-11 | Đổi giá vé khi đã có đơn cũ | Đơn cũ giữ nguyên, đơn mới dùng giá mới | FR-14 | **Đạt** | Đổi giá người lớn `30.000 ₫ → 45.000 ₫`: đơn cũ giữ `30.000 ₫`, đơn mới áp dụng `45.000 ₫`. |
-| AC-12 | Xuất bản nội dung lịch sử không có tư liệu đã xác minh | Bị từ chối | FR-15 | **Đạt** | Từ chối (`422` + thông báo UI) khi thiếu chunk, dùng chunk chưa duyệt hoặc chunk sai khu vực; đối chứng chunk đã xác minh đúng khu trả `201`. |
-| AC-13 | Dùng trên điện thoại và bằng bàn phím | Không cuộn ngang, đi hết luồng chính | NFR-06, NFR-07 | **Đạt** | `0` lỗi cuộn ngang trên 21 tổ hợp màn hình (`390×844`, `768×1024`, `1440×900`, `1920×1080`); `Tab`/`Esc` hoạt động đầy đủ; `0` nút hiển thị thiếu nhãn. |
+| AC-01 | Cài trên máy mới theo README | Mở được trang đăng nhập, `/api/health` báo có dữ liệu | – | **Chưa chạy lại trọn vẹn** | Image `api` build mới từ đầu thành công (cài thư viện, tải model, dựng chỉ mục). Chưa khởi động được cả cụm vì máy thử hết dung lượng đĩa, nên chưa kiểm tra trang đăng nhập và `/api/health` trên bản cài mới. Lần đạt gần nhất: 20/12/2026, trước khi chuyển sang PostgreSQL. |
+| AC-02 | Đặt vé, thanh toán thử, vào bảo tàng | Đơn đổi trạng thái đúng, đồng hồ bắt đầu khi vào | FR-09 đến FR-11 | **Đạt** | Đặt 2 vé trên giao diện: `pending → paid`, `60.000 ₫`; chưa trả tiền thì chưa có QR soát vé (`409`), QR soát vé khác QR thanh toán; sau thanh toán đồng hồ chưa chạy (`active=null`), vào bảo tàng mới trừ 1 lượt và đếm `300s`. |
+| AC-03 | Vào bảo tàng khi không có lượt | Bị chuyển về trang vé; API nội dung trả mã 403 | FR-11 | **Đạt** | Vào `/#bridge` khi chưa có vé bị chuyển về `/tickets?reason=no-pass`; 6/6 API nội dung đã thử (khu, nguồn, ảnh, dòng thời gian, chat, thuyết minh) trả `403`. |
+| AC-04 | Để hết giờ, có và không có lượt kế tiếp | Dùng lượt mới hoặc về trang vé đúng theo thiết lập | FR-12 | **Đạt** | Chạy hết giờ thật (`60s/lượt`): bật tự gia hạn và còn lượt thì dùng lượt 2, ở lại bảo tàng; hết lượt cuối thì về `/tickets?reason=expired`, API `403`; tắt tự gia hạn thì về trang vé, giữ nguyên 1 lượt, API `403`. Một lượt chạy bị treo do lỗi hết kết nối nêu trên, chạy lại với ít tab thì đạt. Trang chuyển về sau `60s`; ở lượt chạy lại, khi máy đang tải nặng, là `102s`. |
+| AC-05 | Mở đủ 6 khu và 4 gian, dùng Back/Forward | Đúng nội dung, đúng đường dẫn | FR-01 đến FR-04 | **Đạt** | Mở đủ 6/6 khu, 4/4 gian với tiêu đề riêng; phím mũi tên chuyển từ `#museum/topic-2/choi-loa` sang `may-phat-thanh`; `Back/Forward` khớp đường dẫn và nội dung; không có lỗi JavaScript. |
+| AC-06 | Nghe thuyết minh bằng 3 ngôn ngữ | Nghe được; không có hai giọng cùng lúc; dừng khi rời khu | FR-05, FR-08 | **Đạt** | Sinh và tải WAV hợp lệ cả 3 ngôn ngữ (VI nữ/nam: TinyVoca, EN/ZH: Piper); phát trên trang tối đa 1 giọng cùng lúc; rời khu thì dừng ngay; không phải dùng giọng trình duyệt. |
+| AC-07 | Hỏi câu có trong kho, ngoài kho và câu nối tiếp | Có nguồn đúng; từ chối câu ngoài kho; hiểu ngữ cảnh | FR-06, FR-07 | **Đạt** *(có lưu ý)* | Câu sự kiện trả lời đúng, có nguồn; câu nối tiếp *"Cây cầu đó bị đánh sập vào năm nào?"* hiểu đúng ngữ cảnh (`1967`); 2/2 câu ngoài kho bị từ chối. Lưu ý: câu *"Vì sao cầu Hiền Lương có hai màu?"* có trả lời kèm nguồn nhưng diễn đạt rời rạc, chưa nêu rõ nguyên nhân; hỏi lại lần hai còn có ý mâu thuẫn. Câu trả lời do Groq viết, chưa thử với Qwen3 4B. |
+| AC-08 | Tắt kết nối AI rồi hỏi | Hiện đoạn tư liệu và nút thử lại | FR-07 | **Đạt** | Cắt mọi kết nối AI (GPU, Groq, Gemini): hiện 3 đoạn tư liệu mở sẵn kèm nguồn, nút *"Thử lại"* gửi lại câu hỏi. |
+| AC-09 | Soát cùng một vé hai lần | Lần hai bị từ chối | FR-13 | **Đạt** | Lần 1 ghi nhận vào cửa thành công trên giao diện; lần 2 báo *"Vé đã sử dụng hoặc không còn hiệu lực."*; `/api/tickets/check` và `/api/tickets/scan` trả `409`. |
+| AC-10 | Khách thường mở trang và gọi API quản trị | Bị từ chối | FR-13, FR-14 | **Đạt** | Mở `/admin` bị báo không có quyền quản trị; 11/11 API quản trị và soát vé đã thử đều trả `403`. |
+| AC-11 | Đổi giá vé khi đã có đơn cũ | Đơn cũ giữ nguyên, đơn mới dùng giá mới | FR-14 | **Đạt** | Đổi giá người lớn `30.000 ₫ → 45.000 ₫`: đơn cũ giữ và thanh toán theo `30.000 ₫`, đơn mới áp dụng `45.000 ₫`. |
+| AC-12 | Xuất bản nội dung lịch sử không có tư liệu đã xác minh | Bị từ chối | FR-15 | **Đạt** | API từ chối (`422`) khi thiếu chunk, dùng chunk chưa duyệt hoặc chunk sai khu vực; đối chứng chunk đã xác minh đúng khu trả `201`. |
+| AC-13 | Dùng trên điện thoại và bằng bàn phím | Không cuộn ngang, đi hết luồng chính | NFR-06, NFR-07 | **Đạt** *(có lưu ý)* | `0` lỗi cuộn ngang trên 40 tổ hợp (10 trang × `390×844`, `768×1024`, `1440×900`, `1920×1080`); chỉ dùng `Tab`/`Enter` vào được khu Cầu và quay lại bản đồ. Lưu ý: liên kết tài khoản ở đầu trang vé trên điện thoại chỉ còn biểu tượng, thiếu nhãn cho trình đọc màn hình. |
 
 ### 11.4. Kết quả đo hiệu năng (NFR-08, ngày 20/12/2026)
 
@@ -494,6 +497,8 @@ Với trợ lý AI (`/api/chat/stream`), thời gian xử lý cục bộ trướ
 
 | Ưu tiên | Việc | Lý do |
 |---|---|---|
+| Cao | Sửa kênh `/api/account/events` để không giữ kết nối PostgreSQL | Mở 15 tab đăng nhập cùng lúc thì các API cần CSDL nghiệp vụ ngừng trả lời (phát hiện ngày 23/12/2026) |
+| Vừa | Nghiệm thu lại AC-01 trên máy đủ dung lượng và AC-07 khi máy GPU đang bật | Chưa kiểm chứng được trong lần chạy 23/12/2026 |
 | Cao | Đối chiếu tài liệu này với đề bài chính thức | Chưa có văn bản đề bài trong repo |
 | Vừa | Sưu tầm bổ sung ảnh gốc hiện vật vật lý và nhật ký cá nhân ngày giải phóng Quảng Trị (nếu có bản gốc từ bảo tàng) | 27/27 mục trưng bày và 15 nguồn chờ duyệt (160 đoạn) đã hoàn tất xác minh và nạp vào chỉ mục RAG ngày 20/12/2026 |
 | Vừa | Chấm người chất lượng câu trả lời LLM thật (faithfulness, citation accuracy) trên tập mẫu Q200 và cập nhật thêm ID nguồn mới duyệt vào bộ gold 60/16 câu | Đã tinh chỉnh `rag_actor_check` và đo lại retrieval/gate trên toàn bộ 1.007 đoạn; chưa có điểm chấm người trên bộ LLM lớn |
@@ -510,5 +515,6 @@ Trợ lý AI vẫn có thể trả lời sai. Kiểm tra bằng code phát hiệ
 | 1.0 | 11/11/2026 | Bản đầu: bản đồ, nội dung 5 khu, trợ lý AI, thuyết minh, đa ngôn ngữ |
 | 2.0 | 19/12/2026 | Thêm tài khoản, vé, lượt tham quan, quản trị, user story, quy tắc nghiệp vụ và luồng sử dụng; cập nhật kiến trúc, dữ liệu, API và kết quả kiểm thử; đánh lại mã FR, NFR cho khớp README |
 | 2.1 | 20/12/2026 | Ghi nhận kết quả nghiệm thu thủ công AC-01 đến AC-13 (đã sửa lỗi AC-08 và fallback trạng thái TTS tiếng Việt); cập nhật số liệu đo lại RAG trên kho 1.007 đoạn (847 đoạn nạp chỉ mục) |
+| 2.2 | 23/12/2026 | Nghiệm thu lại AC-01 đến AC-13 trên PostgreSQL (AC-01 chưa chạy trọn vẹn); ghi nhận lỗi giữ kết nối PostgreSQL khi mở nhiều tab; cập nhật mô hình AI và giọng đọc đang dùng |
 
 Mã FR, NFR, DR và AC của bản 2.0 không tương ứng với bản 1.0.
