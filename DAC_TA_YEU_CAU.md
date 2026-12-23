@@ -153,6 +153,7 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 - FR-06.3: Có câu hỏi gợi ý theo địa điểm hoặc gian đang xem.
 - FR-06.4: Câu hỏi được gửi kèm khu, gian và hiện vật đang mở để trợ lý hiểu "cái này", "ở đây".
 - FR-06.5: Trợ lý hiểu câu hỏi nối tiếp trong cùng một khu.
+- FR-06.6: Lịch sử trò chuyện được lưu theo tài khoản; khách xem lại, mở lại để hỏi tiếp, xóa từng cuộc hoặc tất cả. Quản trị viên không xem được.
 
 **FR-07. Trả lời có nguồn** (US-04, US-05)
 
@@ -354,10 +355,12 @@ Lược đồ khai báo bằng SQLAlchemy trong `museum-guide/backend/app/databa
 | `visits` | `id` | Lượt tham quan web: bắt đầu, hết hạn, lý do kết thúc | `account_id → accounts`, `ticket_id → tickets` |
 | `journeys` | `id` | Hành trình tham quan của một tài khoản | `account_id → accounts` |
 | `journey_zones` | `(journey_id, zone_id)` | Khu đã mở trong hành trình, mỗi khu một lần | `journey_id → journeys`; `CHECK` mã khu |
+| `chat_conversations` | `id` | Cuộc trò chuyện của một tài khoản: tiêu đề, khu, ngôn ngữ, số lượt hỏi đáp; `session_id` khớp với `chat_messages` | `account_id → accounts`; `session_id` duy nhất; `CHECK turn_count ≥ 0` |
+| `chat_turns` | `id` | Từng lượt hỏi đáp đã lưu, kèm nguồn, ảnh và nút điều hướng để hiển thị lại | `conversation_id → chat_conversations` |
 | `admin_audit_logs` | `id` | Nhật ký thao tác quản trị | – |
-| `editorial_entries`, `chat_feedback`, `chat_messages`, `narrations` | `id` / `audio_id` | Nội dung biên tập, phản hồi 👍/👎, lịch sử hội thoại, bộ nhớ đệm giọng đọc | – |
+| `editorial_entries`, `chat_feedback`, `chat_messages`, `narrations` | `id` / `audio_id` | Nội dung biên tập, phản hồi 👍/👎, ngữ cảnh hội thoại gửi cho LLM, bộ nhớ đệm giọng đọc | – |
 
-Xóa một tài khoản thì phiên, đơn vé, chi tiết vé, lượt và hành trình của tài khoản đó bị xóa theo (`ON DELETE CASCADE`).
+Xóa một tài khoản thì phiên, đơn vé, chi tiết vé, lượt, hành trình và lịch sử trò chuyện (`chat_conversations`, `chat_turns`) của tài khoản đó bị xóa theo (`ON DELETE CASCADE`).
 
 ### 9.3. Quy tắc dữ liệu
 
@@ -383,6 +386,7 @@ Xóa một tài khoản thì phiên, đơn vé, chi tiết vé, lượt và hàn
 | Nội dung biên tập | `GET /api/editorial/{zone_id}` | FR-15 |
 | Giọng đọc | `POST /api/narration/generate`, `GET /api/narration/{audio_id}` | FR-05 |
 | Trợ lý | `POST /api/chat`, `POST /api/chat/stream`, `POST /api/chat/feedback` | FR-06, FR-07, FR-15 |
+| Lịch sử trò chuyện | `GET /api/account/chats`, `/api/account/chats/{id}`; `POST /api/account/chats/{id}/delete`, `/api/account/chats/delete-all` | FR-06 |
 | Tài khoản | `POST /api/account/register`, `/login`, `/logout`, `/password`; `GET /api/account/access`; `GET`, `PATCH /api/account/profile` | FR-09 |
 | Lượt tham quan | `POST /api/account/visit/start`, `/visit/heartbeat`, `/journeys`; `PATCH /api/account/preferences`; `GET /api/account/events` | FR-11, FR-12 |
 | Vé | `GET /api/tickets/offer`; `GET`, `POST /api/tickets`; `POST /api/tickets/payment/scan`; `POST /api/tickets/{id}/pay-demo`, `/{id}/cancel`; `GET /api/tickets/{id}/qr` | FR-10 |
@@ -493,7 +497,7 @@ Với trợ lý AI (`/api/chat/stream`), thời gian xử lý cục bộ trướ
 | Cao | Đối chiếu tài liệu này với đề bài chính thức | Chưa có văn bản đề bài trong repo |
 | Vừa | Sưu tầm bổ sung ảnh gốc hiện vật vật lý và nhật ký cá nhân ngày giải phóng Quảng Trị (nếu có bản gốc từ bảo tàng) | 27/27 mục trưng bày và 15 nguồn chờ duyệt (160 đoạn) đã hoàn tất xác minh và nạp vào chỉ mục RAG ngày 20/12/2026 |
 | Vừa | Chấm người chất lượng câu trả lời LLM thật (faithfulness, citation accuracy) trên tập mẫu Q200 và cập nhật thêm ID nguồn mới duyệt vào bộ gold 60/16 câu | Đã tinh chỉnh `rag_actor_check` và đo lại retrieval/gate trên toàn bộ 1.007 đoạn; chưa có điểm chấm người trên bộ LLM lớn |
-| Vừa | Chốt thời gian lưu và cách xóa lịch sử hội thoại | Hội thoại đang lưu ở máy chủ, chưa có chính sách xóa |
+| Vừa | Chốt thời gian lưu lịch sử trò chuyện | Khách đã tự xóa được; phần chưa xóa đang được giữ vô thời hạn |
 | Vừa | Nhờ người thạo tiếng Anh, tiếng Trung duyệt bản dịch | Chất lượng dịch chưa được kiểm tra độc lập |
 | Thấp | Dịch trang vé và hồ sơ sang tiếng Anh, Trung | Khách quốc tế cần dùng các trang này để vào tham quan |
 

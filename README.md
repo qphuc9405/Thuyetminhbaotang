@@ -49,6 +49,8 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | US-08 | Khách có tài khoản | xem thời gian và số lượt còn lại | chủ động sắp xếp chuyến tham quan |
 | US-09 | Quản trị viên | quản lý tài khoản, đơn vé và soát vé | vận hành việc đón khách |
 | US-10 | Quản trị viên | cập nhật nội dung và xem phản hồi về trợ lý | cải thiện chất lượng thuyết minh |
+| US-11 | Khách tham quan | hỏi "bảo tàng có gì về …", "… nằm ở đâu" | được đưa tới đúng hiện vật bằng một nút bấm |
+| US-12 | Khách chưa biết nên xem gì | nói điều mình quan tâm, ví dụ "tôi thích chuyện về các mẹ, các chị thời chiến" | được gợi ý những mục phù hợp |
 
 ## Yêu cầu chức năng
 
@@ -69,6 +71,8 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | FR-13 | Quản trị viên xem, tạo và khóa tài khoản khách; xem và hủy đơn; kết thúc lượt tham quan; soát vé bằng mã | US-09 |
 | FR-14 | Quản trị viên chỉnh giá vé và thời lượng mỗi lượt; hệ thống ghi nhật ký thao tác | US-09 |
 | FR-15 | Khách đánh giá câu trả lời của trợ lý; quản trị viên xem phản hồi và biên tập nội dung bổ sung | US-10 |
+| FR-16 | Trợ lý nhận ra câu hỏi về bảo tàng (giới thiệu chung, lộ trình, có gì, ở đâu, gợi ý theo sở thích), trả lời từ danh mục 6 khu, 4 gian, 27 mục và kèm nút mở đúng mục; câu hỏi lịch sử nhắc tới một mục cũng được kèm nút tới mục đó | US-11, US-12 |
+| FR-17 | Lưu lịch sử trò chuyện với trợ lý theo tài khoản: khách xem lại, mở lại để hỏi tiếp, xóa từng cuộc hoặc tất cả; quản trị viên không xem được. Trang vé có thêm lịch sử tham quan: giờ vào, giờ kết thúc và lý do kết thúc của từng lượt | US-04, US-07 |
 
 ## Yêu cầu phi chức năng
 
@@ -93,7 +97,7 @@ Mô tả chi tiết, quy tắc nghiệp vụ, số liệu đo hiệu năng (mụ
 | Giao diện | React, TypeScript, Vite; PWA |
 | Máy chủ | Python, FastAPI |
 | Dữ liệu | SQLite (kho tư liệu), PostgreSQL 17, 18 bảng (tài khoản, vé, lượt tham quan, lịch sử trò chuyện, nhật ký), chỉ mục vector numpy (tìm kiếm ngữ nghĩa). Chỉ dùng CSDL quan hệ, không dùng NoSQL |
-| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; LLM `qwen3:4b` chạy bằng Ollama trên máy GPU thuê, nối qua đường hầm SSH, được gọi trước; dự phòng `openai/gpt-oss-120b` qua Groq, rồi Gemini ([hướng dẫn máy GPU](deploy/HUONG_DAN_MAY_GPU.md)) |
+| Trợ lý AI | RAG: BM25, TF-IDF và embedding E5 đa ngôn ngữ; bản production viết câu trả lời bằng Qwen3 4B (Ollama trên máy GPU thuê), Groq `openai/gpt-oss-120b` tra tư liệu và dự phòng, rồi tới Gemini; chạy trên máy thì mặc định dùng Groq, đổi được sang Gemini hoặc Ollama |
 | Giọng đọc | TinyVoca (tiếng Việt), Piper (tiếng Anh, tiếng Trung và giọng dự phòng); dùng được Azure Speech hoặc ElevenLabs |
 | Triển khai | Docker Compose, nginx, Caddy (HTTPS tự động), GitHub Actions, GitHub Container Registry |
 
@@ -103,7 +107,7 @@ Khi chạy trên máy:
 Trình duyệt → frontend (Vite, cổng 5173) → /mg/* → museum-guide/backend (FastAPI, cổng 8077)
                                                     ├─ SQLite + chỉ mục vector (numpy): kho tư liệu
                                                     ├─ PostgreSQL: tài khoản, vé, lượt, lịch sử trò chuyện, nhật ký
-                                                    ├─ LLM: Ollama trên máy GPU thuê, dự phòng Groq rồi Gemini
+                                                    ├─ Groq (hoặc Gemini, Ollama): sinh câu trả lời
                                                     └─ TinyVoca / Piper: giọng đọc
 ```
 
@@ -111,7 +115,21 @@ Khi chạy production:
 
 ```text
 Trình duyệt → Caddy (80/443, HTTPS) → web (nginx) → /mg/* → api (FastAPI:8077) → postgres (PostgreSQL 17)
+                                                          ├─ llm-tunnel (SSH) → máy GPU thuê: Ollama, Qwen3 4B
+                                                          └─ HTTPS → Groq, Gemini: tra tư liệu, dự phòng
 ```
+
+Kiến trúc phần mềm:
+
+![Kiến trúc phần mềm](docs/diagrams/kien_truc_phan_mem.png)
+
+Hệ thống chia 4 tầng, lời gọi đi từ tầng trên xuống tầng dưới; các thao tác đọc, ghi đơn giản thì tầng API truy cập thẳng tầng dữ liệu:
+
+![Kiến trúc phân lớp](docs/diagrams/kien_truc_phan_lop.png)
+
+Triển khai trên máy chủ ảo:
+
+![Sơ đồ triển khai](docs/diagrams/so_do_trien_khai.png)
 
 Ứng dụng tổ chức theo mô hình MVC: View là giao diện React, Controller là các router FastAPI, Model là các dịch vụ RAG, giọng đọc, vé cùng dữ liệu SQLite (kho tư liệu) và PostgreSQL (nghiệp vụ).
 
@@ -119,7 +137,7 @@ Trình duyệt → Caddy (80/443, HTTPS) → web (nginx) → /mg/* → api (Fast
 
 ## Sơ đồ thiết kế
 
-Toàn bộ sơ đồ nằm trong [docs/diagrams/](docs/diagrams/README.md). Mỗi sơ đồ có ảnh `.png` và file nguồn (`.drawio` hoặc `.mmd`) để mở bằng [draw.io](https://app.diagrams.net) và chỉnh sửa.
+Toàn bộ sơ đồ nằm trong [docs/diagrams/](docs/diagrams/README.md). Mỗi sơ đồ có ảnh `.png` và file nguồn `.drawio` để mở bằng [draw.io](https://app.diagrams.net) và chỉnh sửa.
 
 ![Sơ đồ tổng quan hệ thống](docs/diagrams/uml/H01_so_do_tong_quan.png)
 
@@ -129,21 +147,17 @@ Use case của khách tham quan, gồm cả xem lại lịch sử trò chuyện 
 
 ![Use case khách tham quan](docs/diagrams/uml/H05_use_case_khach.png)
 
-Triển khai trên máy chủ ảo: API gọi LLM trên máy GPU thuê qua đường hầm SSH, Groq và Gemini làm dự phòng:
-
-![Sơ đồ triển khai](docs/diagrams/uml/H03_so_do_trien_khai.png)
-
 Cơ sở dữ liệu: 18 bảng PostgreSQL cho dữ liệu ghi khi chạy và kho tư liệu SQLite chỉ đọc:
 
 ![Thiết kế cơ sở dữ liệu](docs/diagrams/uml/H08_co_so_du_lieu.png)
 
 Pipeline trả lời của trợ lý: hiểu câu hỏi, trả lời từ danh mục bảo tàng hoặc tra tư liệu và kiểm căn cứ:
 
-![Kiến trúc trợ lý AI](docs/diagrams/uml/H19_kien_truc_tro_ly.png)
+![Pipeline trợ lý AI](docs/diagrams/uml/H19_kien_truc_tro_ly.png)
 
 | Nhóm | Sơ đồ |
 |---|---|
-| Kiến trúc | [Tổng quan](docs/diagrams/uml/H01_so_do_tong_quan.png) · [Kiến trúc phân lớp](docs/diagrams/uml/H02_kien_truc_phan_lop.png) · [Triển khai](docs/diagrams/uml/H03_so_do_trien_khai.png) · [MVC](docs/diagrams/mvc_architecture.png) · [Trợ lý AI](docs/diagrams/uml/H19_kien_truc_tro_ly.png) |
+| Kiến trúc | [Tổng quan](docs/diagrams/uml/H01_so_do_tong_quan.png) · [Kiến trúc phần mềm](docs/diagrams/kien_truc_phan_mem.png) · [Kiến trúc phân lớp](docs/diagrams/kien_truc_phan_lop.png) · [Triển khai](docs/diagrams/so_do_trien_khai.png) · [MVC](docs/diagrams/mvc_architecture.png) · [Pipeline trợ lý AI](docs/diagrams/uml/H19_kien_truc_tro_ly.png) |
 | Use case | [Tổng quát](docs/diagrams/uml/H04_use_case_tong_quat.png) · [Khách tham quan](docs/diagrams/uml/H05_use_case_khach.png) · [Quản trị viên](docs/diagrams/uml/H06_use_case_quan_tri.png) |
 | Lớp và dữ liệu | [Lớp: tài khoản và vé](docs/diagrams/uml/H07a_bieu_do_lop_tai_khoan_ve.png) · [Lớp: nội dung và trợ lý](docs/diagrams/uml/H07b_bieu_do_lop_noi_dung_tro_ly.png) · [Cơ sở dữ liệu](docs/diagrams/uml/H08_co_so_du_lieu.png) · [Trạng thái đơn vé và lượt](docs/diagrams/uml/H09_bieu_do_trang_thai.png) |
 | Hoạt động | [Tham quan](docs/diagrams/uml/H10_hoat_dong_tham_quan.png) · [Hỏi đáp](docs/diagrams/uml/H11_hoat_dong_hoi_dap.png) · [Mua vé và soát vé](docs/diagrams/uml/H12_hoat_dong_mua_ve_soat_ve.png) |
@@ -189,7 +203,7 @@ Các lệnh của `run.sh` (xem đầy đủ bằng `./run.sh --help`):
 | `./run.sh setup-online [--reranker]` | Cài thư viện, tải model và dựng chỉ mục; `--reranker` tải thêm model xếp hạng lại (bge-reranker-v2-m3) |
 | `./run.sh run` | Chạy FastAPI và Vite theo cấu hình trong `.env` |
 | `./run.sh run-online` | Chạy và dùng model cloud đã cấu hình |
-| `./run.sh run-offline` | Chạy chỉ với model cục bộ |
+| `./run.sh run-offline` | Chạy chỉ với model cục bộ; cần đặt trước `LLM_PROVIDER=ollama`, `OLLAMA_MODEL=qwen3:4b-instruct-2507-q4_K_M` trong `.env` và tải model bằng `ollama pull` |
 | `./run.sh build-index` | Cập nhật chỉ mục vector sau khi sửa kho tư liệu (dừng backend trước) |
 | `./run.sh precompute-audio [--languages vi en zh]` | Tạo sẵn file thuyết minh để lần nghe đầu không phải chờ |
 | `./run.sh check` | Kiểm tra model và tài nguyên cục bộ |
@@ -245,10 +259,11 @@ Cấu hình nằm trong `museum-guide/backend/.env`, tạo từ `.env.example`; 
 | `GROQ_API_KEY` | trống | Khóa Groq cho trợ lý AI |
 | `LLM_PROVIDER` | `groq` | Nhà cung cấp mô hình: `groq`, `gemini` hoặc `ollama` |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Mô hình chính khi dùng Groq; `GROQ_FALLBACK_MODELS` là danh sách dự phòng |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | trống | Dùng khi `LLM_PROVIDER=gemini` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | trống, `gemini-3.5-flash-lite` | Có khóa thì Gemini làm dự phòng khi Groq lỗi hoặc hết hạn mức; là nhà cung cấp chính khi `LLM_PROVIDER=gemini` |
+| `LLM_GPU_HOST`, `LLM_GPU_MODEL` | trống, `qwen3:4b-instruct-2507-q4_K_M` | Máy GPU thuê chạy Ollama, được gọi trước Groq/Gemini; không kết nối được thì tự chuyển sang Groq/Gemini. Để trống `LLM_GPU_HOST` là tắt |
 | `OFFLINE_MODE` | `false` | `true`: chỉ dùng model cục bộ (`./run.sh run-offline` tự đặt) |
 | `TTS_PROVIDER` | `tinyvoca` | Giọng đọc chính: `tinyvoca`, `azure` hoặc `elevenlabs`; Piper là giọng dự phòng |
-| `OPERATIONS_DATABASE_URL` | `postgresql+psycopg://museum:museum-local-dev@127.0.0.1:5433/museum_guide` | CSDL PostgreSQL cho tài khoản, vé, lượt tham quan, nhật ký. Để trống thì dùng tệp SQLite `RUNTIME_DB_PATH` |
+| `OPERATIONS_DATABASE_URL` | `postgresql+psycopg://museum:museum-local-dev@127.0.0.1:5433/museum_guide` | CSDL PostgreSQL cho tài khoản, vé, lượt tham quan, lịch sử trò chuyện, nhật ký. Để trống thì dùng tệp SQLite `RUNTIME_DB_PATH` |
 | `ADMIN_EMAILS` | trống | Email được làm quản trị (tối đa 2), cách nhau bằng dấu phẩy |
 | `REQUIRE_TICKET_ACCESS` | `true` | Bắt buộc có lượt tham quan hợp lệ mới dùng được các API tham quan như trợ lý và thuyết minh |
 | `AI_CPU_THREADS` | `2` | Số luồng CPU cho model cục bộ |
@@ -263,6 +278,13 @@ Kiểm thử tổ chức theo mô hình chữ V: 3 tầng tự động và 1 t�
 | 2. Integration (có PostgreSQL) | `TEST_OPERATIONS_DATABASE_URL=postgresql+psycopg://... pytest -m integration` (không đặt biến thì chạy trên SQLite) | `npm run test:integration` |
 | 3. System (luồng đầu-cuối, độ trễ) | `pytest -m system` | — |
 | 4. Acceptance | Theo [checklist nghiệm thu](docs/testing/UAT_CHECKLIST.md) | |
+
+Kết quả ngày 23/12/2026, chạy trên PostgreSQL:
+
+| Phần | Unit | Integration | System | Tổng | Đạt |
+|---|---|---|---|---|---|
+| Backend | 216 | 244 | 21 | 481 | 480 (1 ca bỏ qua vì thiếu thư viện `onnx`) |
+| Frontend | 101 | 49 | — | 150 | 150 |
 
 Chạy nhanh tất cả:
 
@@ -282,7 +304,7 @@ Tài liệu kiểm thử: [kế hoạch kiểm thử V-Model](docs/testing/V_MOD
 | Workflow | Khi nào chạy | Làm gì |
 |---|---|---|
 | [CI](.github/workflows/ci.yml) | Pull request vào `main`; CD gọi lại trước khi build | Build frontend; chạy test unit, integration (PostgreSQL 17) và system; kiểm tra file Docker Compose |
-| [CD](.github/workflows/cd.yml) | Push vào `main`, hoặc chạy tay | Chạy CI → build 2 image `api` và `web` rồi đẩy lên GHCR → nếu `ENABLE_VPS_DEPLOY=true` thì SSH vào VPS, kéo image mới, khởi động lại và kiểm tra `/mg/api/health` |
+| [CD](.github/workflows/cd.yml) | Push vào `main`, hoặc chạy tay | Chạy CI → build 2 image `api` và `web` rồi đẩy lên GHCR → nếu `ENABLE_VPS_DEPLOY=true` thì SSH vào VPS, kéo image mới, khởi động lại và chờ container `api` báo trạng thái healthy |
 
 Để bật deploy, vào *Settings → Secrets and variables → Actions* của repo và đặt:
 
@@ -291,7 +313,7 @@ Tài liệu kiểm thử: [kế hoạch kiểm thử V-Model](docs/testing/V_MOD
 
 ### Triển khai lên VPS
 
-Cấu hình production trong [compose.prod.yml](compose.prod.yml) gồm 4 dịch vụ: `postgres`, `api`, `web` và `caddy`. PostgreSQL không mở cổng ra ngoài, chỉ `api` trong mạng Docker kết nối được. Image được build sẵn trên GitHub Actions; VPS chỉ kéo về nên không phải tải model khi deploy. Dữ liệu nằm trong Docker volume nên được giữ nguyên qua các lần cập nhật.
+Cấu hình production trong [compose.prod.yml](compose.prod.yml) gồm 5 dịch vụ: `postgres`, `api`, `web`, `caddy` và `llm-tunnel` (đường hầm SSH tới máy GPU thuê, chỉ chạy khi `.env` có `COMPOSE_PROFILES=gpu`; xem [hướng dẫn máy GPU](deploy/HUONG_DAN_MAY_GPU.md)). PostgreSQL không mở cổng ra ngoài, chỉ `api` trong mạng Docker kết nối được. Image được build sẵn trên GitHub Actions; VPS chỉ kéo về nên không phải tải model khi deploy. Dữ liệu nằm trong Docker volume nên được giữ nguyên qua các lần cập nhật.
 
 ```bash
 # 1. Chuẩn bị VPS Ubuntu 24.04 (chạy một lần)
@@ -326,8 +348,8 @@ museum-guide/                    Máy chủ và kho tư liệu
   scripts/                       Nhập dữ liệu, đánh giá, dựng video giới thiệu
 docs/                            Tài liệu dự án
   images/                        Ảnh giao diện dùng trong README
-  diagrams/                      Sơ đồ MVC, V-Model
-    uml/                         Sơ đồ UML H01–H17 (.png và .drawio)
+  diagrams/                      Sơ đồ kiến trúc phần mềm, phân lớp, triển khai, MVC, V-Model
+    uml/                         Sơ đồ H01–H17, H19 (.png và .drawio)
   testing/                       Kế hoạch kiểm thử, RTM, checklist nghiệm thu
 deploy/                          Script chuẩn bị VPS, sao lưu, mẫu cấu hình production
 docker/                          Cấu hình nginx và Caddy
@@ -357,4 +379,5 @@ compose.prod.yml                 Chạy production với Caddy
 
 - Vé và thanh toán chỉ là mô phỏng.
 - Trợ lý AI có thể trả lời sai; cần đối chiếu nguồn đi kèm khi dùng cho học tập hay nghiên cứu.
+- Phần lớn đoạn trích từ cuốn sách chính là chữ OCR chưa được duyệt tay toàn bộ, có thể còn sai chữ hoặc sai tên riêng.
 - Một số hiện vật, ảnh và mốc thời gian còn chờ bổ sung hoặc xác minh nguồn.

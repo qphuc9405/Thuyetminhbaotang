@@ -43,3 +43,8 @@ tai_lieu_bo_sung/01_yeu_cau_va_prompt/
 
 # Khóa SSH đường hầm tới máy GPU (chỉ nằm trên VPS)
 secrets/
+
+/baocaocuoiki/
+
+# Dữ liệu thật của khách (email, mật khẩu băm, vé)
+/database/du_lieu_that/
