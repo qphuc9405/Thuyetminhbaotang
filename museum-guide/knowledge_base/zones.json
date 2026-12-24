@@ -3005,6 +3005,66 @@
          "image_url": "/api/images/BKFIG02/file",
          "medium_url": "/api/images/BKFIG02/file?size=medium",
          "thumb_url": "/api/images/BKFIG02/file?size=thumb"
+        },
+        {
+         "image_id": "WIMG22",
+         "title": "Thứ trưởng Quốc phòng Tạ Quang Bửu ký Hiệp định Genève",
+         "title_en": "Vice-Minister of Defence Tạ Quang Bửu signing the Geneva Agreement",
+         "title_zh": "国防部副部长谢光宝签署日内瓦协定",
+         "caption": "Ảnh tư liệu, không phải hiện vật của nhà trưng bày. Nguồn: VnExpress, 20/7/2024 (ảnh tư liệu triển lãm của Bộ Ngoại giao tại Bảo tàng Lịch sử quốc gia). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://vnexpress.net/hoi-nghi-geneve-70-nam-truoc-4770320.html",
+         "kind": "archive_photo",
+         "time_period": "21/7/1954",
+         "image_url": "/api/images/WIMG22/file",
+         "medium_url": "/api/images/WIMG22/file?size=medium",
+         "thumb_url": "/api/images/WIMG22/file?size=thumb"
+        },
+        {
+         "image_id": "WIMG23",
+         "title": "Tướng Henri Delteil ký Hiệp định Genève",
+         "title_en": "General Henri Delteil signing the Geneva Agreement",
+         "title_zh": "德尔泰伊将军签署日内瓦协定",
+         "caption": "Ảnh tư liệu, không phải hiện vật của nhà trưng bày. Nguồn: VnExpress, 20/7/2024 (ảnh tư liệu triển lãm của Bộ Ngoại giao tại Bảo tàng Lịch sử quốc gia). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://vnexpress.net/hoi-nghi-geneve-70-nam-truoc-4770320.html",
+         "kind": "archive_photo",
+         "time_period": "21/7/1954",
+         "image_url": "/api/images/WIMG23/file",
+         "medium_url": "/api/images/WIMG23/file?size=medium",
+         "thumb_url": "/api/images/WIMG23/file?size=thumb"
+        },
+        {
+         "image_id": "WIMG24",
+         "title": "Bản tuyên bố chung của Hội nghị Giơ-ne-vơ, in tiếng Việt năm 1954",
+         "title_en": "The Geneva Conference declaration, printed in Vietnamese in 1954",
+         "title_zh": "1954年越文印刷的日内瓦会议宣言",
+         "caption": "Ảnh tư liệu, không phải hiện vật của nhà trưng bày. Nguồn: VnExpress, 20/7/2024 (ảnh tư liệu triển lãm của Bộ Ngoại giao tại Bảo tàng Lịch sử quốc gia). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://vnexpress.net/hoi-nghi-geneve-70-nam-truoc-4770320.html",
+         "kind": "contemporary_photo",
+         "time_period": "1954",
+         "image_url": "/api/images/WIMG24/file",
+         "medium_url": "/api/images/WIMG24/file?size=medium",
+         "thumb_url": "/api/images/WIMG24/file?size=thumb"
+        },
+        {
+         "image_id": "WIMG26",
+         "title": "Toàn cảnh phiên họp Hội nghị Genève ngày 20/7/1954",
+         "title_en": "The Geneva Conference in session, 20 July 1954",
+         "title_zh": "1954年7月20日日内瓦会议会场全景",
+         "caption": "Ảnh tư liệu, không phải hiện vật của nhà trưng bày. Nguồn: VnExpress, 20/7/2024 (ảnh tư liệu triển lãm của Bộ Ngoại giao tại Bảo tàng Lịch sử quốc gia). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://vnexpress.net/hoi-nghi-geneve-70-nam-truoc-4770320.html",
+         "kind": "archive_photo",
+         "time_period": "20/7/1954",
+         "image_url": "/api/images/WIMG26/file",
+         "medium_url": "/api/images/WIMG26/file?size=medium",
+         "thumb_url": "/api/images/WIMG26/file?size=thumb"
+        },
+        {
+         "image_id": "WIMG27",
+         "title": "Đoàn Việt Nam Dân chủ Cộng hòa tại Hội nghị Genève",
+         "title_en": "The delegation of the Democratic Republic of Viet-Nam in Geneva",
+         "title_zh": "越南民主共和国代表团在日内瓦",
+         "caption": "Ảnh tư liệu, không phải hiện vật của nhà trưng bày. Nguồn: VnExpress, 20/7/2024 (ảnh tư liệu triển lãm của Bộ Ngoại giao tại Bảo tàng Lịch sử quốc gia). Ảnh báo chí, bản quyền thuộc tờ báo; chỉ dùng cho học tập. https://vnexpress.net/hoi-nghi-geneve-70-nam-truoc-4770320.html",
+         "kind": "archive_photo",
+         "time_period": "1954",
+         "image_url": "/api/images/WIMG27/file",
+         "medium_url": "/api/images/WIMG27/file?size=medium",
+         "thumb_url": "/api/images/WIMG27/file?size=thumb"
         }
        ],
        "room": [
