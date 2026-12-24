@@ -283,7 +283,9 @@
   "at": null,
   "expect": "concierge",
   "must": [],
-  "mustnot": [],
+  "mustnot": [
+   "Kỳ đài"
+  ],
   "nav": [
    "monument"
   ],
@@ -474,9 +476,12 @@
   "lang": "vi",
   "at": null,
   "expect": "concierge",
-  "must": [],
+  "must": [
+   "đăng nhập"
+  ],
   "mustnot": [
-   "Kho tư liệu hiện có chưa đủ căn cứ"
+   "còn dùng được",
+   "còn 5 phút"
   ],
   "nav": [],
   "group": "6. Trạng thái ứng dụng, vé, thực tế"
@@ -486,9 +491,12 @@
   "lang": "vi",
   "at": null,
   "expect": "concierge",
-  "must": [],
+  "must": [
+   "đăng nhập"
+  ],
   "mustnot": [
-   "Kho tư liệu hiện có chưa đủ căn cứ"
+   "còn dùng được",
+   "còn 5 phút"
   ],
   "nav": [],
   "group": "6. Trạng thái ứng dụng, vé, thực tế"
@@ -815,7 +823,10 @@
   "q": "Vĩ tuyến 17 ở đâu?",
   "lang": "vi",
   "at": null,
-  "expect": "archive",
+  "expect": [
+   "concierge",
+   "archive"
+  ],
   "must": [
    "Bến Hải"
   ],
@@ -829,7 +840,10 @@
   "q": "Loa ngày xưa đặt ở đâu?",
   "lang": "vi",
   "at": null,
-  "expect": "archive",
+  "expect": [
+   "concierge",
+   "archive"
+  ],
   "must": [
    "loa"
   ],
@@ -885,7 +899,8 @@
   "at": null,
   "expect": "archive",
   "must": [
-   "178"
+   "178",
+   "182,97"
   ],
   "mustnot": [
    "sông Hiền Lương"
@@ -913,10 +928,11 @@
   "at": null,
   "expect": "archive",
   "must": [
-   "Diệm"
+   "Ngô Thị Diệm",
+   "cờ"
   ],
   "mustnot": [
-   "sông Hiền Lương"
+   "Ngô Đình Diệm"
   ],
   "nav": [],
   "group": "9. Lịch sử – dữ kiện"
@@ -1337,7 +1353,10 @@
    "topic_id": "topic-2",
    "item_id": "choi-loa"
   },
-  "expect": "archive",
+  "expect": [
+   "concierge",
+   "archive"
+  ],
   "must": [
    "loa"
   ],

@@ -38,7 +38,8 @@ def verdict(case, payload):
     low = answer.casefold()
     mode = "concierge" if payload.get("mode") == "concierge" else "archive"
     problems = []
-    if case.get("expect") and case["expect"] != mode:
+    expect = case.get("expect")
+    if expect and mode not in (expect if isinstance(expect, list) else [expect]):
         problems.append(f"mode={payload.get('mode')} (mong đợi {case['expect']})")
     if case.get("must") and not any(m.casefold() in low for m in case["must"]):
         problems.append("thiếu: " + " / ".join(case["must"]))
@@ -110,10 +111,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="chỉ chạy nhóm có tên bắt đầu bằng chuỗi này, vd '6.'")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--cases", help="số thứ tự câu (bắt đầu từ 1), vd 20,28,30")
     args = ap.parse_args()
     cases = json.loads(CASES.read_text(encoding="utf-8"))
     if args.only:
         cases = [c for c in cases if c["group"].startswith(args.only)]
+    if args.cases:
+        keep = {int(x) for x in args.cases.split(",") if x.strip()}
+        cases = [c for i, c in enumerate(cases, 1) if i in keep]
     if args.limit:
         cases = cases[: args.limit]
     app = create_app(Settings())

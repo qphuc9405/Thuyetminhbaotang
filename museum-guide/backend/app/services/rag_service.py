@@ -842,6 +842,8 @@ class RagService:
         """
         t0 = time.perf_counter()
         typed = clear_language(message)  # ngôn ngữ người dùng gõ thắng ngôn ngữ giao diện khi đủ rõ
+        # "Mẹ Diệm" trong kho là mẹ Ngô Thị Diệm (người vá cờ ở Kỳ đài); model hay nhầm với Ngô Đình Diệm.
+        message = re.sub(r"\b([Mm])ẹ Diệm\b(?! Ngô)", lambda m: f"{m[1]}ẹ Ngô Thị Diệm", message)
         plan = prepare_question(message)
         message = plan.canonical
         history = history or []
@@ -1994,6 +1996,9 @@ class RagService:
         return self._payload(text or MSG["llm_down"][lang], lang, srcs, list(ctx.image_map.values())[:3], "low", False, "extractive_fallback", [f"llm_error:{code}"], meta, [])
 
     def _payload(self, answer, lang, sources, images, confidence, insufficient, mode, warnings, meta, inj, navigation=None):
+        if isinstance(answer, str) and lang == "vi":
+            # Giới tuyến chạy theo sông Bến Hải; một số tư liệu gọi đoạn qua làng Hiền Lương là "sông Hiền Lương".
+            answer = re.sub(r"\b([Ss])ông Hiền Lương\b", lambda m: f"{m[1]}ông Bến Hải (đoạn qua Hiền Lương)", answer)
         imgs = [{"image_id": im["image_id"], "title": im["title"], "title_en": im.get("title_en"), "title_zh": im.get("title_zh"),
                  "image_url": f"/api/images/{im['image_id']}/file", "thumb_url": f"/api/images/{im['image_id']}/file?size=thumb",
                  "caption": im.get("caption"), "time_period": im["time_period"]} for im in images]
