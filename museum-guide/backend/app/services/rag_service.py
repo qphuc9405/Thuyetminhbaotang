@@ -27,6 +27,7 @@ from .agent_tools import STATUS_TEXT, TOOL_SPECS, AgentTools, EvidenceRegistry
 from .prompts import AGENT_PROMPT, GUIDE_MAX_STATEMENTS, GUIDE_WORDS, WITNESS_PRONOUNS, build_system_prompt, guide_format_rules
 from .museum_catalog import MuseumCatalog
 from .llm_service import GPU_DISABLED, GPU_USED
+from .museum_concierge import Concierge, should_run as concierge_should_run
 from .museum_intent import (catalog_answer, classify as classify_museum_question, navigation_for_sources, parse_router,
                             router_messages, router_schema, router_should_run)
 from ..core.security import looks_like_injection
@@ -728,6 +729,12 @@ class RagService:
         self.min_cov, self.min_cos = min_cov, min_cos
         self._answer_cache: OrderedDict = OrderedDict()
         self.visits = visits
+        self.concierge = Concierge(settings, llm, catalog) if catalog is not None else None
+
+    def _concierge_available(self) -> bool:
+        """Có model để trợ lý hiểu bảo tàng tự viết câu trả lời (Ollama hoặc Groq/Gemini, không phải chế độ offline TF-IDF)."""
+        return (self.s.museum_concierge == "on" and not self.s.offline_mode
+                and (self.s.openai_compatible_llm or bool(self.s.ollama_host)))
 
     def _evidence_ok(self, hits, qp) -> bool:
         return evidence_ok(hits, min_cov=self.min_cov, min_cos=self.min_cos, unknown_entities=qp.get("unknown_entities"),
@@ -799,14 +806,14 @@ class RagService:
     # ---- public
     async def answer(self, message: str, language: str, history: list[dict] | None = None,
                      visit: VisitScope | None = None, on_draft: Callable[[str], None] | None = None,
-                     on_status: Callable[[str], None] | None = None) -> RagResult:
+                     on_status: Callable[[str], None] | None = None, app_context: dict | None = None) -> RagResult:
         """Như _answer_once. Máy GPU thuê chạy model nhỏ (vd. qwen3 4B) nên bản nháp của nó hay trượt bước kiểm
         nguồn: khi lượt có dùng máy GPU mà kết quả là từ chối vì thiếu căn cứ, làm lại một lần chỉ bằng
         Groq/Gemini. Bản nháp đang hiện (on_draft) được thay bằng bản viết lại."""
         used: list = []
         token = GPU_USED.set(used)
         try:
-            result = await self._answer_once(message, language, history, visit, on_draft, on_status)
+            result = await self._answer_once(message, language, history, visit, on_draft, on_status, app_context)
         finally:
             GPU_USED.reset(token)
         if not used or not result.payload.get("insufficient_evidence"):
@@ -817,7 +824,7 @@ class RagService:
                  first["model"], first["reason"] or first["warnings"])
         token = GPU_DISABLED.set(True)
         try:
-            retried = await self._answer_once(message, language, history, visit, on_draft, on_status)
+            retried = await self._answer_once(message, language, history, visit, on_draft, on_status, app_context)
         finally:
             GPU_DISABLED.reset(token)
         retried.trace["gpu_first_attempt"] = first
@@ -825,7 +832,7 @@ class RagService:
 
     async def _answer_once(self, message: str, language: str, history: list[dict] | None = None,
                            visit: VisitScope | None = None, on_draft: Callable[[str], None] | None = None,
-                           on_status: Callable[[str], None] | None = None) -> RagResult:
+                           on_status: Callable[[str], None] | None = None, app_context: dict | None = None) -> RagResult:
         """Trả lời câu hỏi; RagResult là câu trả lời CHÍNH THỨC đã qua kiểm nguồn.
 
         `on_draft` (tuỳ chọn) nhận phần văn xuôi đang được model viết ở lần gọi chính, đã bỏ nhãn [S#].
@@ -840,18 +847,40 @@ class RagService:
         history = history or []
         lang = typed or (language if language in ("vi", "en", "zh") else detect_language(message))
         query = fold(message)
+        concierge_nav: list[dict] = []
+        concierge_info: dict | None = None
+        if self.concierge is not None and self.s.rag_guide_mode and self._concierge_available():
+            museum_kind = classify_museum_question(message, self.catalog, visit).kind
+            if concierge_should_run(message, museum_kind, router_should_run(message)):
+                if on_status:
+                    on_status({"vi": "Đang xem bản đồ bảo tàng…", "en": "Checking the museum…", "zh": "正在查看展馆…"}[lang])
+                done = await self.concierge.run(message, lang, history, visit, app_context, museum_kind)
+                concierge_info = done.info
+                if done.intent == "history":
+                    concierge_nav = done.navigation
+                elif done.intent not in ("error", "rejected"):
+                    meta = {"backend": self.index.backend, "intent": done.intent}
+                    return RagResult(self._payload(done.answer, lang, [], [], "high", False, "concierge", [], meta, [],
+                                                   navigation=done.navigation),
+                                     {"mode": "concierge", "reason": f"concierge_{done.intent}", "question": message,
+                                      "language": lang, "navigation": [n["key"] for n in done.navigation],
+                                      "concierge": concierge_info})
         if is_live_operational(query):
             return RagResult(self._payload(MSG["insufficient"][lang], lang, [], [], "low", True, "abstain", [],
                                            {"backend": self.index.backend}, []),
                              {"mode": "abstain", "reason": "live_data_outside_archive"})
         # Câu hỏi về BẢO TÀNG (có gì, ở đâu, đi đâu, tổng quan): trả lời bằng danh mục trưng bày của ứng dụng,
         # kèm nút điều hướng; không cần tư liệu lịch sử nên không gọi LLM. Câu không chắc vẫn đi luồng lịch sử.
-        router_nav: list[dict] = []
+        router_nav: list[dict] = list(concierge_nav)
         router_info: dict | None = None
         if self.catalog is not None and self.s.rag_guide_mode:
             museum_q = classify_museum_question(message, self.catalog, visit)
-            built = catalog_answer(museum_q, self.catalog, lang, visit) if museum_q.kind != "history" else None
-            if self.s.museum_router == "on" and router_should_run(message):
+            # Trợ lý hiểu bảo tàng đã chạy và kết luận đây là câu hỏi lịch sử: không ghép mẫu câu danh mục nữa.
+            concierge_said_history = bool(concierge_info and concierge_info.get("intent") == "history")
+            built = (catalog_answer(museum_q, self.catalog, lang, visit)
+                     if museum_q.kind != "history" and not concierge_said_history else None)
+            router_nav = list(concierge_nav)
+            if self.s.museum_router == "on" and router_should_run(message) and concierge_info is None:
                 # LLM hiểu câu hỏi (diễn đạt khác, cần suy luận), chỉ chọn loại và mã mục. Luật là phương án dự phòng:
                 # LLM lỗi/quá giờ -> giữ kết quả của luật; LLM nói "lịch sử" mà luật đã nhận ra câu về bảo tàng
                 # -> giữ luật (luật chỉ bắt mẫu câu chắc chắn, 0 nhầm trên 280 câu đánh giá).

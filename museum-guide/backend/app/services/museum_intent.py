@@ -34,10 +34,11 @@ _ROUTE = re.compile(
     r"\b(?:suggested|recommended) (?:route|order)\b|"
     r"从哪里开始|先去哪|下一站|参观路线|接下来去哪|参观顺序")
 _OVERVIEW = re.compile(
-    r"\bco (?:nhung )?gi (?:noi bat|hay|dac biet|de xem|dang xem)\b|"
+    r"\bco (?:nhung )?gi (?:noi bat|hay|dac biet|de xem|dang xem|de tham quan|dang tham quan)\b|"
+    r"\b(?:gom|co) (?:nhung |cac )?(?:diem|khu|cong trinh|di tich thanh phan) nao\b|"
     r"\b(?:khu di tich|di tich|bao tang|o day)\b.{0,25}\b(?:gom|co) (?:nhung |cac )?(?:gi|diem|khu|cong trinh|noi)\b"
     r"(?!.{0,20}\b(?:ve|lien quan)\b)|"
-    r"\bgioi thieu (?:chung|tong quan|ve khu di tich)\b|"
+    r"\bgioi thieu (?:chung|tong quan|ve khu di tich)\b|\blan dau (?:den|toi|tham quan)\b.{0,30}\b(?:biet|xem|co) gi\b|"
     r"\bwhat (?:is there|can i see|are the (?:highlights|zones|places|sights))\b|"
     r"有什么(?:看点|特色|好看)|有哪些(?:景点|区域|地方)")
 _LOCATE = re.compile(
@@ -478,6 +479,11 @@ def parse_router(raw: str, catalog: MuseumCatalog, message: str) -> MuseumQuesti
         intent = "route" if _TIME.search(q) else "overview"
     if intent in ("overview", "route"):
         return MuseumQuestion(intent)
+    if (intent == "inventory" and container is not None and container.key == "museum"
+            and not re.search(r"\b(?:nha trung bay|bao tang|chu de|gian|exhibition|hall|museum)\b|展馆|展厅|主题", q)):
+        # "Vĩ tuyến 17" vừa là tên cả khu di tích vừa nằm trong tên "Nhà trưng bày Vĩ tuyến 17": khách không nói
+        # tới nhà trưng bày thì là câu hỏi tổng quan cả khu (Q: "Khu di tích Vĩ tuyến 17 có gì nổi bật?").
+        return MuseumQuestion("overview")
     if intent == "inventory":
         if container is not None and catalog.children(container):
             return MuseumQuestion("inventory", container, [])

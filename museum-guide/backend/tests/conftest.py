@@ -95,7 +95,7 @@ def operations_url():
 def settings(tmp_path, db_copy, operations_url):
     return Settings(operations_database_url=SecretStr(operations_url) if operations_url else None, _env_file=None, rag_guide_mode=False, offline_mode=False, tts_provider="elevenlabs", runtime_db_path=None, embedding_backend="tfidf", database_url=f"sqlite:///{db_copy}", audio_cache_dir=str(tmp_path / "audio"), ollama_host="https://ollama.com", ollama_model="gpt-oss:120b-cloud", ollama_api_key=SecretStr("test-ollama-key-123456"), elevenlabs_api_key=SecretStr("test-eleven-key-123456"),
                     llm_max_retries=2, llm_timeout_s=5, images_root=str(ROOT), cors_origins="http://localhost:5173",
-                    museum_router="off")
+                    museum_router="off", museum_concierge="off")
 
 
 @pytest.fixture

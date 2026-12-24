@@ -84,6 +84,11 @@ Dùng công cụ `app.knowledge_import` (chạy từ `museum-guide/backend`, xem
 - **Duyệt nguồn, xem trạng thái hoặc rút nguồn:** dùng các lệnh con `review`, `status`, `withdraw`, `rollback`. Chỉ các đoạn không ở trạng thái `pending_review` mới được nạp vào chỉ mục truy xuất.
 - **Đồng bộ chỉ mục vector** (dừng backend trước): chạy `./run.sh build-index` ở thư mục gốc hoặc `../../.venv/bin/python -m app.knowledge_import reindex`, sau đó khởi động lại backend.
 
+## Trợ lý hiểu bảo tàng (MUSEUM_CONCIERGE)
+Câu hỏi về bảo tàng, vé, lượt tham quan, lịch sử trò chuyện và chào hỏi do `app/services/museum_concierge.py` xử lý: model đọc bản đồ bảo tàng (6 khu, gian khánh tiết, 4 chủ đề, mọi hiện vật kèm mô tả), trạng thái ứng dụng (giá vé, thời lượng lượt, số lượt đang tham quan, vé và thời gian còn lại của chính khách), thông tin thực tế về khu di tích (`knowledge_base/site_status.json`, có nguồn báo chí) và các lượt trò chuyện trước của chính khách, rồi **tự viết** câu trả lời. Code chỉ kiểm tra: mã nút điều hướng phải có trên bản đồ, mọi con số phải có trong dữ liệu đưa cho model, không lộ mã nội bộ. Câu hỏi dữ kiện lịch sử vẫn đi luồng tư liệu có trích nguồn. Model lỗi thì dùng mẫu câu cũ làm dự phòng. Tắt bằng `MUSEUM_CONCIERGE=off`.
+
+Bộ câu hỏi đánh giá: `tests/evaluation/concierge_cases.json` (105 câu, 12 nhóm). Chạy với LLM thật: `python ../scripts/eval_concierge_live.py > eval.md`; trên server dùng `deploy/compose.eval.yml` (xem chú thích trong tệp).
+
 ## Khắc phục lỗi thường gặp
 | Triệu chứng | Cách xử lý |
 |---|---|

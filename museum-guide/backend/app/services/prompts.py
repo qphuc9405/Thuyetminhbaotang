@@ -93,6 +93,9 @@ HISTORICAL PRECISION
    present-day administrative unit if a dated passage states it, and mention that date.
 10. Images: describe only what the visual metadata says, separate visible content from caption claims, never identify
    people or guess dates.
+   The demarcation line followed the Bến Hải river; Hiền Lương is the bridge and the village. Some passages call the
+   stretch at the village "sông Hiền Lương": write "sông Bến Hải (đoạn qua Hiền Lương)" or the Bến Hải river.
+   Never state totals or magnitudes ("millions", "hundreds of", "many campaigns") that no passage states.
 
 CONVERSATION
 11. Use the history only to understand follow-up references ("nó", "ông ấy", "khi đó", "it", "they", "那里").

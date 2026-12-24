@@ -16,7 +16,7 @@ from ..core.exceptions import AppError
 from ..database import repository as R
 from ..database.database import get_runtime_session, get_session
 from ..schemas import ChatRequest
-from ..services import chat_history
+from ..services import app_state, chat_history
 from fastapi import HTTPException
 
 log = logging.getLogger(__name__)
@@ -106,7 +106,8 @@ async def chat(req: ChatRequest, request: Request, response: Response, db: Sessi
     st = request.app.state
     account_id = _account_id(request, db)
     scope, session_id, history = _prepare(req, st, db, archive, account_id)
-    result = await st.rag.answer(req.message, req.language, history, scope)
+    app_context = app_state.snapshot(db, account_id)
+    result = await st.rag.answer(req.message, req.language, history, scope, app_context=app_context)
     p = dict(result.payload)
     conversation_id = _record(db, req, session_id, scope, p, account_id)
     if conversation_id:
@@ -135,13 +136,15 @@ async def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(
     st = request.app.state
     account_id = _account_id(request, db)
     scope, session_id, history = _prepare(req, st, db, archive, account_id)
+    app_context = app_state.snapshot(db, account_id)
     queue: asyncio.Queue = asyncio.Queue()
 
     async def run():
         try:
             result = await st.rag.answer(req.message, req.language, history, scope,
                                          on_draft=lambda text: queue.put_nowait(("draft", text)),
-                                         on_status=lambda text: queue.put_nowait(("status", text)))
+                                         on_status=lambda text: queue.put_nowait(("status", text)),
+                                         app_context=app_context)
         except Exception as exc:  # chuyển cho generator để gửi sự kiện error
             queue.put_nowait(("error", exc))
         else:
