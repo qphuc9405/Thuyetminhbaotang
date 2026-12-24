@@ -284,6 +284,16 @@ class RetrievalIndex:
                 if years & set(re.findall(r"\b(?:18|19|20)\d{2}\b", self.index_text[i])):
                     fused[i] += 0.012
         order = [i for i in np.argsort(-fused) if fused[i] > 0]
+        # Đoạn ngắn nói ĐÚNG điều được hỏi (vd. "Trụ sở Đồn công an Hiền Lương ... được phục dựng vào năm 2004") thua
+        # BM25 trước các đoạn dài lặp nhiều từ khoá. Khi đoạn đứng đầu theo nghĩa (E5) cũng khớp nhiều cụm từ liền nhau
+        # của câu hỏi thì hai tín hiệu độc lập cùng chỉ một đoạn: đưa nó lên trong ba hạng đầu.
+        dense = comps.get("dense")
+        if dense is not None and order and dense.max() > 0:
+            best = int(np.argmax(np.where(mask, dense, -1.0)))
+            if best in order[3:] and comps["phrase"][best] >= 3.0 and comps["phrase"][best] >= 0.6 * comps["phrase"].max():
+                order.remove(best)
+                order.insert(2, best)
+                qp["dense_phrase_promoted"] = self.chunks[best]["chunk_id"]
         qp["rerank_ms"] = 0.0
         qp["reranked"] = False
         # Note mâu thuẫn vẫn được chọn theo kết quả truy xuất ban đầu.

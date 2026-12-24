@@ -51,7 +51,10 @@ _CJK = re.compile(r"[\u3400-\u9fff]")
 # Tên gọi khác có trong chính kho tư liệu: sách "Đôi bờ giới tuyến" ghi "mẹ Ngô Thị Diệm" và chú thích rằng các
 # công trình trước (và báo QĐND, TTXVN) viết "Nguyễn Thị Diệm"; "DMZ" là tên tiếng Anh của khu phi quân sự.
 NAME_VARIANTS = {"nguyen thi diem": "ngo thi diem", "ba diem": "me diem", "dmz": "khu phi quan su",
-                 "demilitarized zone": "khu phi quan su"}
+                 "demilitarized zone": "khu phi quan su",
+                 # Khách hỏi theo nhóm người; trong lời trưng bày phụ nữ được gọi là "mẹ", "chị", "o".
+                 "phu nu": "me va co me diem nu", "nguoi me": "me va co me diem", "women": "me va co me diem nu",
+                 "woman": "me va co me diem nu"}
 # Thứ tự các khu trên trang chủ ("Hành trình tham quan", frontend/src/data.ts).
 ZONE_ORDER = ("bridge", "museum", "flag", "monument", "union", "donbienphong")
 

@@ -542,7 +542,9 @@
   "lang": "vi",
   "at": null,
   "expect": "concierge",
-  "must": [],
+  "must": [
+   "30/4"
+  ],
   "mustnot": [
    "Kho tư liệu hiện có chưa đủ căn cứ"
   ],
@@ -554,9 +556,13 @@
   "lang": "vi",
   "at": null,
   "expect": "concierge",
-  "must": [],
+  "must": [
+   "Cửa Tùng"
+  ],
   "mustnot": [
-   "Kho tư liệu hiện có chưa đủ căn cứ"
+   "Kho tư liệu hiện có chưa đủ căn cứ",
+   "thuộc địa bàn huyện Vĩnh Linh,",
+   "thuộc huyện Vĩnh Linh"
   ],
   "nav": [],
   "group": "6. Trạng thái ứng dụng, vé, thực tế"

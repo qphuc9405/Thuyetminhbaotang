@@ -163,3 +163,39 @@ def test_rejected_answer_gets_one_repair_round(settings):
         body, trace = ask(client, "Ở đây có gì hay?")
     assert body["mode"] == "concierge" and "99" not in body["answer"]
     assert trace["concierge"]["first_attempt"]["rejected"] == ["numbers:99"]
+
+
+def test_this_exhibit_means_the_exhibit_the_visitor_is_at(settings):
+    """Đang đứng ở "chọi loa" hỏi "hiện vật này": model chỉ thấy đúng mục đó; chọn nhầm mục khác thì bị trả lại."""
+    replies = [{"intent": "inventory", "navigation": ["museum/topic-2/hanh-ly"], "answer": "Hiện vật kể về hành lý học sinh."},
+               {"intent": "inventory", "navigation": [], "answer": "Hiện vật kể về cuộc chiến chọi loa giữa hai bờ."}]
+    with client_for(settings, lambda messages: replies.pop(0)) as client:
+        body = client.post("/api/chat", json={"message": "Hiện vật này kể về điều gì?", "language": "vi",
+                                              "context": {"zone_id": "museum", "topic_id": "topic-2", "item_id": "choi-loa"}}).json()
+        fake = client.fake
+    system = fake.concierge_calls[0]["messages"][0]["content"]
+    assert "VISITOR IS LOOKING AT" in system and "WORD MATCHES" not in fake.concierge_calls[0]["messages"][1]["content"]
+    assert len(fake.concierge_calls) == 2 and "chọi loa" in body["answer"]
+    assert body["navigation"][0]["key"] == "museum/topic-2/choi-loa"
+
+
+def test_ticket_and_state_answers_have_no_unrelated_buttons(settings):
+    reply = {"intent": "find", "navigation": ["museum/topic-2/choi-loa", "donbienphong"],
+             "answer": "Trẻ em vào miễn phí, không cần mua vé."}
+    with client_for(settings, reply) as client:
+        body, trace = ask(client, "Trẻ em có mất tiền vé không?")
+    assert body["mode"] == "concierge" and body["navigation"] == []
+    assert trace["concierge"]["intent"] == "museum_state" and trace["reason"] == "concierge_museum_state"
+
+
+def test_flag_ceremony_and_women_questions_reach_the_concierge(settings):
+    assert should_run("Lễ thượng cờ tổ chức khi nào?", "history", False)
+    with client_for(settings, {"intent": "smalltalk", "navigation": [], "answer": "Xin chào."}) as client:
+        keys = [e.key for e, _ in client.app.state.catalog.match("Tôi thích chuyện về phụ nữ thời chiến", k=6)]
+    assert "museum/topic-2/me-va-co" in keys
+
+
+def test_police_station_name_is_not_expanded_into_the_bridge():
+    from app.services.glossary import expand_query
+    assert "hienluong" not in expand_query("Đồn Công an Hiền Lương được phục dựng năm nào?")[1]
+    assert "hienluong" in expand_query("Cầu Hiền Lương dài bao nhiêu?")[1]
