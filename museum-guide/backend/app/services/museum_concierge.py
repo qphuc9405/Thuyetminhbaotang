@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from . import geneva_guard
 from .museum_catalog import MuseumCatalog
 from .text_utils import fold
 from .visit_context import HERE
@@ -436,6 +437,8 @@ class Concierge:
             problems.append("numbers:" + ",".join(bad[:5]))
         if _LEAK.search(answer):
             problems.append("leak")
+        if geneva_guard.misplaces_signing(answer):
+            problems.append(geneva_guard.REQUIREMENT)
         if wrong_place:
             problems.append(f"the visitor is looking at '{self.catalog.label(item, lang)}', answer about that entry")
         if kind in ("overview", "route") and not nav:

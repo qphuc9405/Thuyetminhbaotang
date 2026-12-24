@@ -48,6 +48,9 @@ def prepare_question(message: str) -> QueryPlan:
     canonical = re.sub(r"\s+", " ", canonical).strip()
     for pattern, replacement in ALIASES:
         canonical = re.sub(pattern, replacement, canonical, flags=re.I)
+    # "kí kết", "chữ kí" là cách viết khác của "ký"; khách gõ không dấu viết "duoc ki ket o dau".
+    canonical = re.sub(r"\b([Kk])í\b", r"\1ý", canonical)
+    canonical = re.sub(r"\b([Kk])i(?= (?:ket|hiep)\b)|(?<=duoc )([Kk])i\b", lambda m: (m[1] or m[2]) + "y", canonical)
     query = fold(canonical)
     return QueryPlan(
         message, canonical, tuple(dict.fromkeys(re.findall(r"\b(?:18|19|20)\d{2}\b", canonical))),

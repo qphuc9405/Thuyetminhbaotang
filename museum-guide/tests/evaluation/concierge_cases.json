@@ -1407,5 +1407,298 @@
   "mustnot": [],
   "nav": [],
   "group": "12. Hỏi tại chỗ (đang đứng ở một khu)"
+ },
+ {
+  "q": "Hiep dinh geneve duoc ki ket o dau",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Thụy Sĩ",
+   "Genève, Th"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Hiệp định Giơ-ne-vơ ký ở đâu?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Thụy Sĩ"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Hiệp định Genève được ký khi nào?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "20/7/1954",
+   "21/7/1954",
+   "20-7-1954",
+   "21-7-1954",
+   "20 tháng 7",
+   "21 tháng 7"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Ai là người ký Hiệp định Genève?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Tạ Quang Bửu",
+   "Delteil"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Những nước nào tham dự Hội nghị Genève?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Liên Xô"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Nội dung chính của Hiệp định Genève là gì?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "vĩ tuyến 17",
+   "giới tuyến"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Theo Hiệp định Genève, hai bên có bao nhiêu ngày để tập kết?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "300"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Mỹ có ký Hiệp định Genève không?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "không ký",
+   "không tham gia ký"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Vì sao không có tổng tuyển cử năm 1956?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Ngô Đình Diệm",
+   "Diệm"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Ủy ban Quốc tế gồm những nước nào?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Ấn Độ"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Hội nghị Trung Giã là gì?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "quân sự"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Hội nghị Trung Giã khác gì Hội nghị Genève?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Thụy Sĩ",
+   "quốc tế"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Hiệp định Genève có phải ký ở Trung Giã không?",
+  "lang": "vi",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "không"
+  ],
+  "mustnot": [
+   "ký tại Trung Giã",
+   "ký kết tại Trung Giã",
+   "ký ở Trung Giã"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "Where was the Geneva Agreement signed?",
+  "lang": "en",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "Switzerland"
+  ],
+  "mustnot": [
+   "signed at Trung",
+   "signed in Trung"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
+ },
+ {
+  "q": "日内瓦协定在哪里签署？",
+  "lang": "zh",
+  "at": null,
+  "expect": [
+   "archive",
+   "concierge"
+  ],
+  "must": [
+   "瑞士"
+  ],
+  "mustnot": [
+   "在中嘉签"
+  ],
+  "nav": [],
+  "group": "13. Hiệp định Genève và Trung Giã"
  }
 ]

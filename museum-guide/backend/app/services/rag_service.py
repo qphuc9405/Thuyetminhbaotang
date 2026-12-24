@@ -25,6 +25,7 @@ from ..config import Settings
 from ..core.exceptions import AppError
 from .agent_tools import STATUS_TEXT, TOOL_SPECS, AgentTools, EvidenceRegistry
 from .prompts import AGENT_PROMPT, GUIDE_MAX_STATEMENTS, GUIDE_WORDS, WITNESS_PRONOUNS, build_system_prompt, guide_format_rules
+from . import geneva_guard
 from .museum_catalog import MuseumCatalog
 from .llm_service import GPU_DISABLED, GPU_USED
 from .museum_concierge import Concierge, should_run as concierge_should_run
@@ -621,6 +622,9 @@ def validate_llm_output(raw_text: str, ctx: BuiltContext, message: str, lang: st
         # Hỏi tiến độ: không kết luận đã/chưa xong khi nguồn chỉ có mốc phê duyệt (Q200-137).
         warnings.append("completion_status_not_in_cited_source")
         conf = "low"
+    if answer and not insufficient and geneva_guard.misplaces_signing(answer):
+        warnings.append("geneva_signing_place_confused")
+        conf = "low"
     if lang and answer and not insufficient:
         detected = _language_mismatch(answer, lang)
         if detected:
@@ -634,7 +638,8 @@ def validate_llm_output(raw_text: str, ctx: BuiltContext, message: str, lang: st
 
 _ACTOR_WARNINGS = ("actor_quote_missing", "actor_not_in_quote:", "quote_not_in_evidence:", "purpose_not_in_quote:")
 _FACT_WARNINGS = ("ungrounded_years:", "years_missing_from_cited_sources:", "ungrounded_numbers:",
-                  "effect_not_in_cited_source", "completion_status_not_in_cited_source")
+                  "effect_not_in_cited_source", "completion_status_not_in_cited_source",
+                  "geneva_signing_place_confused")
 _GROUNDING_WARNINGS = _FACT_WARNINGS + _ACTOR_WARNINGS
 # Lỗi trình bày đã được làm sạch bằng code nhưng vẫn đáng xin model viết lại một lần (chữ Hán trong câu tiếng Việt
 # bị bỏ có thể làm hỏng từ, vd "thực行" thành "thực"). Không dẫn tới từ chối trả lời.
@@ -922,6 +927,8 @@ class RagService:
         answer_plan = guide_answer_plan(plan, question_intent)
         answer_plan["reference_years_from_conversation"] = list(effective_years) if not plan.years else []
         folded_message = fold(message)
+        if geneva_guard.QUESTION.search(folded_message) or geneva_guard.QUESTION.search(message):
+            answer_plan["requirements"].append(geneva_guard.REQUIREMENT)
         if _EFFECT_Q.search(folded_message):
             answer_plan["requirements"].append(
                 "The visitor asks when something TOOK EFFECT. Answer only from a passage that states the effective time; "
@@ -1384,6 +1391,8 @@ class RagService:
                 if any(f.startswith("ungrounded_numbers:") for f in failures):
                     feedback += ("\nSố tiền phải giữ đúng giá trị và loại tiền của nguồn khi dịch (vd. 3 tỷ đồng = "
                                  "30亿越南盾 = 3 billion VND); không đổi sang tiền khác.")
+                if "geneva_signing_place_confused" in failures:
+                    feedback += "\n" + geneva_guard.REQUIREMENT
                 if "effect_not_in_cited_source" in failures:
                     feedback += ("\nCâu hỏi hỏi thời điểm CÓ HIỆU LỰC: chỉ trả lời bằng đoạn ghi rõ hiệu lực; "
                                  "giờ/ngày ký không phải thời điểm hiệu lực. Không có đoạn như vậy thì trả statements=[].")
