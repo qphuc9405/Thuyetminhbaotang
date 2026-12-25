@@ -2,7 +2,7 @@
 
 Tài liệu này quy định cấu trúc kiểm thử theo **V-Model** cho toàn bộ hệ thống (Frontend React/TypeScript, Backend FastAPI/RAG/TTS, PostgreSQL 17 và hạ tầng Docker/CI/CD). Mọi hoạt động kiểm thử được tổ chức song hành với các giai đoạn đặc tả và thiết kế, bảo đảm **không làm ảnh hưởng đến logic chạy thực tế hay chất lượng câu trả lời của chatbot**.
 
-- **Sơ đồ kiến trúc V-Model (dùng cho báo cáo):** [v_model_architecture.png](../diagrams/v_model_architecture.png) · nguồn [v_model_architecture.mmd](../diagrams/v_model_architecture.mmd)
+- **Sơ đồ kiến trúc V-Model (dùng cho báo cáo):** [v_model_architecture.png](../diagrams/uml/v_model_architecture.png) · nguồn [v_model_architecture.drawio](../diagrams/uml/v_model_architecture.drawio)
 - **Ma trận truy vết yêu cầu (RTM):** [RTM.md](RTM.md)
 - **Checklist nghiệm thu người dùng (UAT):** [UAT_CHECKLIST.md](UAT_CHECKLIST.md)
 
