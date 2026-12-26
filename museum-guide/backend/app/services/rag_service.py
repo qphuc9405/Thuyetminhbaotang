@@ -25,7 +25,7 @@ from ..config import Settings
 from ..core.exceptions import AppError
 from .agent_tools import STATUS_TEXT, TOOL_SPECS, AgentTools, EvidenceRegistry
 from .prompts import AGENT_PROMPT, GUIDE_MAX_STATEMENTS, GUIDE_WORDS, WITNESS_PRONOUNS, build_system_prompt, guide_format_rules
-from . import geneva_guard
+from . import clarify, geneva_guard
 from .museum_catalog import MuseumCatalog
 from .llm_service import GPU_DISABLED, GPU_USED
 from .museum_concierge import Concierge, should_run as concierge_should_run
@@ -273,34 +273,55 @@ class RagResult:
 
 # Từ chỉ hỏi một KHÍA CẠNH (bao nhiêu người, tốn kém, kéo dài, kết quả...) mà không nói của sự việc nào.
 _ASPECT_WORDS = set((
-    "ton kem mat het can dung huy dong bao nhieu may nhan luc nhan cong cong suc suc nguoi suc luc nguoi tho chi phi kinh phi tien "
-    "thoi gian lau keo dai ngay thang nam gio khi nao luc bat dau ket thuc ket qua hau qua thiet hai thuong vong "
-    "y nghia muc dich ly do nguyen nhan vi sao tai the nhu ra dien tham gia phu trach thuc hien lam ai o dau "
-    "co phai la gi va thi duoc bi da tong cong so luong tat ca khoang hon roi vay a nhi cho minh toi biet hoi xin").split())
+    "ton kem mat het can dung huy dong bao nhieu may nguoi chi phi kinh phi tien thoi gian keo dai lau ngay thang nam gio "
+    "khi nao bat dau ket thuc ket qua hau qua thiet hai thuong vong y nghia muc dich ly do vi sao tai the nhu ra dien "
+    "tham gia phu trach thuc hien lam ai o dau co phai la gi va thi duoc bi da tong cong so luong tat ca khoang hon roi vay a nhi "
+    "cho minh toi biet hoi xin").split())
+# Chữ dễ trùng tên người khi bỏ dấu ("O Nhạn", "bà Thọ") chỉ được tính khi đứng trong cụm.
+_ASPECT_PHRASES = re.compile(r"\b(?:nhan (?:luc|cong)|cong (?:suc|nhan)|suc (?:nguoi|luc)|nguoi tho|(?:bao nhieu|may) tho|nguyen nhan|luc nao)\b")
 
 
 def lacks_subject(message: str) -> bool:
     """Câu tiếng Việt chỉ hỏi khía cạnh, không tự nêu chủ thể ("tốn bao nhiêu nhân lực"). Phải lấy chủ thể từ câu
     trước hoặc hiện vật đang xem; tìm trong cả kho bằng riêng các từ này sẽ ra đoạn của sự kiện khác."""
-    toks = re.findall(r"[a-z0-9]+", fold(message))
-    return 0 < len(toks) <= 12 and all(t in _ASPECT_WORDS for t in toks)
+    words = re.findall(r"[^\W_]+", message)
+    if not 0 < len(words) <= 12 or (not message.isupper() and any(w[0].isupper() for w in words[1:])):
+        return False  # chữ hoa giữa câu là tên riêng: câu có chủ thể
+    if re.search(r"[\u3400-\u9fff]", message):
+        return False  # chỉ xét tiếng Việt; tiếng Trung, tiếng Anh do clarify.bare_foreign nhận
+    rest = _ASPECT_PHRASES.sub(" ", fold(message))
+    return all(t in _ASPECT_WORDS for t in re.findall(r"[a-z0-9]+", rest))
 
 
 # Khía cạnh khách hỏi -> dạng chữ của bằng chứng trong sách. Sách viết "45 thợ", không viết "nhân lực".
 # Mỗi khía cạnh xếp mẫu cụ thể trước, mẫu chung sau.
 _ASPECT_EVIDENCE = (
-    (re.compile(r"\b(?:nhan luc|nhan cong|suc nguoi|(?:bao nhieu|may) (?:nguoi|tho|cong nhan))\b"),
+    (re.compile(r"\b(?:nhan luc|nhan cong|suc nguoi|(?:bao nhieu|may) (?:nguoi|tho|cong nhan|dan cong))\b"),
      (re.compile(r"\b\d+ (?:tho|cong nhan|nhan cong|dan cong)\b"), re.compile(r"\b\d+ (?:nguoi|can bo|chien si|nhan vien)\b"))),
     (re.compile(r"\b(?:keo dai|bao lau|may ngay|bao nhieu ngay)\b"),
      (re.compile(r"\b\d+ (?:ngay|dem|tuan|thang) ?\("), re.compile(r"\b(?:trong|keo dai|suot)\s+(?:hon |gan )?\d+ (?:ngay|dem|tuan|thang|nam|gio)\b"))),
     (re.compile(r"\b(?:chi phi|kinh phi|ton kem|bao nhieu tien)\b"),
-     (re.compile(r"\b\d[\d.,]* (?:ty|trieu|nghin|ngan)? ?(?:dong|usd|do la)\b"),)),
+     (re.compile(r"\b\d[\d.,]* (?:(?:ty|ti|trieu|nghin|ngan) (?:dong|usd)|usd|do la)\b"),)),
 )
 
 
-def aspect_evidence(message: str) -> tuple[re.Pattern, ...]:
+_WORKERS_Q = re.compile(r"how many (?:workers|labou?rers)|多少(?:名)?(?:工人|民工|劳工)", re.I)
+_DAYS_Q = re.compile(r"how many days|多少天", re.I)
+_COST_Q = re.compile(r"how much (?:did|does|was|were)\b.*\b(?:cost|spent)|total investment|花了多少钱|总投资|tong muc dau tu|von dau tu", re.I)
+_LOOSE_MANPOWER_Q = re.compile(r"\b(?:bao nhieu|may) nguoi\b")
+
+
+def aspect_evidence(message: str, own_subject: bool = False) -> tuple[re.Pattern, ...]:
+    """Mẫu bằng chứng cho khía cạnh khách hỏi. Câu đã có chủ thể chỉ dùng mẫu cụ thể nhất, và "bao nhiêu người"
+    (chết, sơ tán, tham gia...) không bị hiểu thành số thợ."""
     folded = fold(message)
-    return next((patterns for asked, patterns in _ASPECT_EVIDENCE if asked.search(folded)), ())
+    for n, pattern in enumerate((_WORKERS_Q, _DAYS_Q, _COST_Q)):
+        if pattern.search(folded) or pattern.search(message):
+            return _ASPECT_EVIDENCE[n][1][:1]
+    if own_subject and _LOOSE_MANPOWER_Q.search(folded):
+        return ()
+    patterns = next((patterns for asked, patterns in _ASPECT_EVIDENCE if asked.search(folded)), ())
+    return patterns[:1] if own_subject else patterns
 
 
 def is_followup(message: str) -> bool:
@@ -881,11 +902,15 @@ class RagService:
         typed = clear_language(message)  # ngôn ngữ người dùng gõ thắng ngôn ngữ giao diện khi đủ rõ
         # "Mẹ Diệm" trong kho là mẹ Ngô Thị Diệm (người vá cờ ở Kỳ đài); model hay nhầm với Ngô Đình Diệm.
         message = re.sub(r"\b([Mm])ẹ Diệm\b(?! Ngô)", lambda m: f"{m[1]}ẹ Ngô Thị Diệm", message)
+        history = history or []
+        message = clarify.merge_reply(message, history)
         plan = prepare_question(message)
         message = plan.canonical
-        history = history or []
         lang = typed or (language if language in ("vi", "en", "zh") else detect_language(message))
         query = fold(message)
+        asked_back = self._ask_back(message, lang, history, visit)
+        if asked_back is not None:
+            return asked_back
         concierge_nav: list[dict] = []
         concierge_info: dict | None = None
         if self.concierge is not None and self.s.rag_guide_mode and self._concierge_available():
@@ -1000,6 +1025,8 @@ class RagService:
             zone_scope = self.visits.resolve(VisitContext(zone_id=visit.ids.zone_id), lang)
             if zone_scope:
                 scopes[0] = dataclasses.replace(scopes[0], chunk_ids=scopes[0].chunk_ids | zone_scope.chunk_ids)
+        if clarify.is_option(message) and not item_reference:
+            scopes, subject = [], ""  # gợi ý hỏi lại đã nêu đủ sự việc: tìm cả kho, không bó theo khu đang đứng
         # Chỉ chia sẻ cache khi câu hỏi độc lập: không nối tiếp, không có lịch sử nào được gửi cho model.
         # Khoá gồm nơi hỏi, vì cùng câu ở hiện vật khác dùng phạm vi bằng chứng khác.
         cacheable = not followup and not history_for_model(history)
@@ -1020,7 +1047,8 @@ class RagService:
         # Khách xin kể kỹ hơn: câu hiện tại không có nội dung riêng, nên giữ toàn văn câu trước như trước đây.
         more_detail = bool(previous and re.search(r"kỹ hơn|kĩ hơn|chi tiết hơn|thêm về|more detail|tell me more|详细", message, re.I))
         carried = previous if more_detail else conv_subject
-        rq = " ".join(dict.fromkeys(part for part in (HERE.sub("", message).strip(), carried, subject) if part))
+        lookup = clarify.archive_query(message)
+        rq = " ".join(dict.fromkeys(part for part in (HERE.sub("", lookup).strip(), carried, subject) if part))
         rewrite_ms = rewritten = rewrite_error = None
         if followup and self.s.rag_query_rewrite and self.s.openai_compatible_llm and not self.s.offline_mode:
             t_rw = time.perf_counter()
@@ -1028,7 +1056,10 @@ class RagService:
             rewrite_ms = round((time.perf_counter() - t_rw) * 1000, 1)
             if rewritten:
                 rq = rewritten
-        aspect = aspect_evidence(message) if lacks_subject(message) and (carried or subject) else ()
+        if lacks_subject(message):
+            aspect = aspect_evidence(message) if carried or subject else ()
+        else:
+            aspect = aspect_evidence(lookup, own_subject=True) if not item_reference else ()
         if self.s.rag_guide_mode and is_hall_introduction(plan) and question_intent in {"introduction", "lookup"} and not plan.image_question:
             rq = f"Giới thiệu {visit.search_label if visit else 'di tích Hiền Lương Bến Hải'}: nội dung trưng bày, lịch sử và ý nghĩa"
         if self.s.rag_guide_mode and effective_years and not plan.years:
@@ -1049,7 +1080,7 @@ class RagService:
             # Nhóm ứng viên sâu hơn để còn đoạn đã duyệt của nguồn khác khi vài bài báo cùng bản tin đứng đầu.
             k = max(k, 10)
         if scopes and not item_reference:
-            hits, qp = await run_in_threadpool(self._search_visit, rq if followup else message, rq, scopes, k, question_intent)
+            hits, qp = await run_in_threadpool(self._search_visit, rq if followup else lookup, rq, scopes, k, question_intent)
         else:
             hits, qp = await run_in_threadpool(self.index.search, rq, k=k, boost_ids=visit.chunk_ids if visit else None,
                                                anchor_ids=visit.anchor_ids if item_reference else None)
@@ -1064,7 +1095,7 @@ class RagService:
             async def facet_search(facet: str):
                 fq = f"{rq} {facet}"
                 if scopes:
-                    return await run_in_threadpool(self._search_visit, rq if followup else message, fq, scopes, 4, question_intent)
+                    return await run_in_threadpool(self._search_visit, rq if followup else lookup, fq, scopes, 4, question_intent)
                 return await run_in_threadpool(self.index.search, fq, k=4)
 
             # Hai lượt tìm facet độc lập: chạy song song, giữ thứ tự kết quả như khi chạy tuần tự.
@@ -1971,6 +2002,20 @@ class RagService:
         targets = zones or mentioned_zones(previous, comparison=False) or (visit.ids.zone_id,)
         return [visit if zone == visit.ids.zone_id else self.visits.resolve(VisitContext(zone_id=zone), "vi")
                 for zone in targets if self.visits.has_scope(zone, None, None)]
+
+    def _ask_back(self, message, lang, history, visit) -> RagResult | None:
+        """Câu thiếu chủ thể và không biết khách nói việc gì: hỏi lại, kèm các câu đầy đủ để bấm chọn."""
+        if not (lacks_subject(message) or clarify.bare_foreign(message)) or clarify.WHAT_IS_HERE.search(fold(message)) or (visit and visit.ids.item_id):
+            return None
+        if any(e["role"] == "user" and clarify.topical(e["content"], lacks_subject) for e in history):
+            return None
+        if self.catalog is not None and classify_museum_question(message, self.catalog, visit).kind != "history":
+            return None  # "có gì?" ở một khu là hỏi về bảo tàng, trả lời được ngay
+        zone = visit.ids.zone_id if visit else None
+        payload = self._payload(clarify.ASK[lang], lang, [], [], "high", False, "clarify", [],
+                                {"backend": self.index.backend, "intent": "clarify"}, [])
+        payload["suggestions"] = clarify.options(message, lang, zone)
+        return RagResult(payload, {"mode": "clarify", "reason": "missing_subject", "question": message, "language": lang})
 
     def _aspect_within_topic(self, hits, topic_query, evidence, k):
         """Câu chỉ hỏi khía cạnh: khoanh các đoạn đúng CHỦ ĐỀ (kèm đoạn liền trước, liền sau cùng nguồn), rồi đưa lên

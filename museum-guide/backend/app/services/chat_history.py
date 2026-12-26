@@ -41,6 +41,7 @@ def display_payload(payload: dict, context: dict | None) -> str:
         "sources": [_pick(s, _SOURCE_KEYS) for s in payload.get("sources") or [] if isinstance(s, dict)],
         "images": [_pick(i, _IMAGE_KEYS) for i in payload.get("images") or [] if isinstance(i, dict)],
         "navigation": [n for n in payload.get("navigation") or [] if isinstance(n, dict)],
+        "suggestions": [str(q)[:200] for q in payload.get("suggestions") or []][:4],
         "context": context or None,
     }
     return json.dumps(view, ensure_ascii=False, default=str)

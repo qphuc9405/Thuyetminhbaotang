@@ -75,7 +75,9 @@ def _record(db: Session, req: ChatRequest, session_id: str, scope, payload: dict
         R.save_message(db, session_id, "user", req.message, payload["language"],
                        {"place": scope.label[:120], "ctx": scope.ids.model_dump(exclude_none=True)} if scope else None)
         R.save_message(db, session_id, "assistant", payload["answer"], payload["language"],
-                       {"insufficient": True} if payload.get("insufficient_evidence") else None)
+                       # Câu hỏi lại không phải lời thuyết minh: bỏ khỏi lịch sử gửi model, nhưng nhớ để ghép với lời đáp.
+                       {"insufficient": True, "clarify": True} if payload.get("mode") == "clarify"
+                       else {"insufficient": True} if payload.get("insufficient_evidence") else None)
         db.commit()
     return conversation_id
 

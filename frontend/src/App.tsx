@@ -32,7 +32,8 @@ const turnToTalks = (turn: ChatTurnView): Talk[] => {
   return [{ role: 'user', text: turn.question },
     { role: 'assistant', text: turn.answer, language, insufficient: turn.insufficient_evidence, mode: turn.mode,
       context: turn.context ?? undefined, sources: groupChatSources(turn.sources ?? [], language),
-      images: turn.images ?? [], navigation: turn.navigation ?? [] }];
+      images: turn.images ?? [], navigation: turn.navigation ?? [],
+      followUps: turn.suggestions?.length ? turn.suggestions : undefined }];
 };
 const homeAudioSource = '/audio/home-introduction.mp3';
 type HomePanel = 'narration' | 'photos' | 'stories' | 'places' | Zone | null;
@@ -371,7 +372,7 @@ export default function App() {
       setTalks(cur => [...cur, {
         role: 'assistant', text: fallback ? tr(answerLang, 'assistantBusy') : result.answer, language: answerLang, insufficient: result.insufficient_evidence,
         retry: fallback ? clean : undefined, mode: result.mode, session: chatSession.current.id, context,
-        followUps: result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
+        followUps: result.suggestions?.length ? result.suggestions : result.insufficient_evidence || fallback ? undefined : nextQuestions(cur, 2),
         sources: groupChatSources(result.sources, answerLang),
         images: result.images,
         navigation: result.navigation,

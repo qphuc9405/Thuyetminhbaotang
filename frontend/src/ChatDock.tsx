@@ -236,7 +236,7 @@ export default function ChatDock({ talks, busy, draft = null, query, setQuery, o
                 </div>
               );
             })}
-            {followUps.length > 0 && chips(t('followUps'), followUps)}
+            {followUps.length > 0 && chips(t(last.mode === 'clarify' ? 'clarifyPick' : 'followUps'), followUps)}
             {busy && (draftText
               ? <div className="chat-msg assistant drafting" aria-busy="true" aria-live="off"><p>{draftText}<span className="draft-caret" aria-hidden="true" /></p></div>
               : <div className="chat-msg assistant typing"><span className="typing-dots" aria-label={t('searching')}><i /><i /><i /></span> {draft?.status || t('searching')} <small aria-live="off">{elapsed > 0 ? `${elapsed} s` : ''}</small></div>)}

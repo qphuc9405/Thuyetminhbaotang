@@ -70,6 +70,8 @@ export type ChatResult = {
   sources: ChatSource[];
   images: ChatImage[];
   navigation?: ChatNav[];
+  /** Trợ lý hỏi lại để làm rõ (mode "clarify"): các câu hỏi đầy đủ để khách bấm chọn. */
+  suggestions?: string[];
   /** Mã cuộc trò chuyện đã lưu vào lịch sử của tài khoản (không có khi chưa đăng nhập). */
   conversation_id?: string;
 };
@@ -78,7 +80,7 @@ export type ChatResult = {
 export type ChatSummary = { id: string; title: string; zone_id: string | null; language: string | null; created_at: number; updated_at: number; turns: number };
 /** Một lượt hỏi–đáp đã lưu, đủ để vẽ lại câu trả lời như lúc hỏi. */
 export type ChatTurnView = { id: number; created_at: number; question: string; answer: string; language: string | null; mode?: string;
-  insufficient_evidence?: boolean; sources?: ChatSource[]; images?: ChatImage[]; navigation?: ChatNav[]; context?: VisitContext | null };
+  insufficient_evidence?: boolean; sources?: ChatSource[]; images?: ChatImage[]; navigation?: ChatNav[]; suggestions?: string[]; context?: VisitContext | null };
 export type ChatDetail = ChatSummary & { turns: ChatTurnView[] };
 
 async function accountChats<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise<T> {

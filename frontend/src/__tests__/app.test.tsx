@@ -522,6 +522,26 @@ describe('Trợ lý nổi (P0.1)', () => {
     expect(within(chat).queryByText('Bản nháp mới')).toBeNull();
   });
 
+  it('trợ lý hỏi lại: hiện các việc để bấm chọn, bấm là gửi câu đầy đủ', async () => {
+    const request = mockFetch();
+    const defaultFetch = request.getMockImplementation()!;
+    const full = 'Phía Nam điều bao nhiêu thợ sơn cầu Hiền Lương?';
+    let asked = 0;
+    request.mockImplementation((input, init) => /\/api\/chat(\/stream)?$/.test(String(input))
+      ? Promise.resolve(new Response(JSON.stringify(asked++ ? CHAT : { ...CHAT, mode: 'clarify', answer: 'Bạn muốn hỏi về việc nào?',
+        sources: [], images: [], suggestions: [full] }), { headers: { 'Content-Type': 'application/json' } }))
+      : defaultFetch(input, init));
+    render(<App />);
+    const chat = await openChat();
+    fireEvent.change(within(chat).getByRole('textbox'), { target: { value: 'tốn bao nhiêu nhân lực' } });
+    fireEvent.submit(within(chat).getByRole('textbox').closest('form')!);
+    const picks = await within(chat).findByRole('group', { name: 'Bạn muốn hỏi về' });
+    fireEvent.click(within(picks).getByRole('button', { name: full }));
+    expect(await within(chat).findByText(CHAT.answer)).toBeTruthy();
+    const bodies = request.mock.calls.filter(([url]) => /\/api\/chat(\/stream)?$/.test(String(url))).map(([, o]) => JSON.parse(String(o?.body)).message);
+    expect(bodies[bodies.length - 1]).toBe(full);
+  });
+
   it('máy tính: trên bản đồ chat ngay trong panel Trợ lý thuyết minh, không mở hộp thoại', async () => {
     mockFetch();
     const original = window.matchMedia;

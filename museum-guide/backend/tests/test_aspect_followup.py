@@ -16,7 +16,7 @@ def test_aspect_only_questions_are_followups(q):
 
 
 @pytest.mark.parametrize("q", ["Cầu Hiền Lương dài bao nhiêu mét?", "Có bao nhiêu người đào địa đạo Vịnh Mốc?",
-                               "Hiệp định được ký ở đâu?", "How many workers painted the bridge?", ""])
+                               "Hiệp định được ký ở đâu?", "O Nhạn là ai?", "o nhạn là ai", "bà Thọ là ai", "ông Công là ai", "How many workers painted the bridge?", ""])
 def test_questions_with_a_subject_are_untouched(q):
     assert not lacks_subject(q)
 
