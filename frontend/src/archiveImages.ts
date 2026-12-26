@@ -74,7 +74,7 @@ export const archiveInfo: Record<string, ArchiveInfo> = {
   IMG032: { year: null, author: null, source: 'Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ', license: null, verified: false, watermark: true },
   IMG033: { year: null, author: null, source: 'Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ', license: null, verified: false, watermark: true },
   IMG034: { year: null, author: null, source: 'Bộ ảnh nhóm dự án sưu tầm (Archive 2), nguồn gốc chưa rõ', license: null, verified: false, watermark: true },
-  IMG035: { year: null, author: null, source: 'Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ', license: null, verified: false, position: '50% 40%' },
+  IMG035: { year: '1954', author: null, source: 'Wikimedia Commons', license: 'Public Domain', verified: false, position: '50% 40%' },
   IMG036: { year: null, author: null, source: 'Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh', license: null, verified: false, yearClaim: '1956–1964', watermark: true },
   IMG037: { year: null, author: null, source: 'Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh', license: null, verified: false, yearClaim: '1967', position: '50% 38%' },
   IMG038: { year: null, author: null, source: 'Bộ ảnh nhóm dự án sưu tầm (Archive 4), nguồn gốc chưa rõ; chú thích theo bài viết kèm bộ ảnh', license: null, verified: false, position: '50% 78%' },
@@ -129,6 +129,16 @@ export const archiveInfo: Record<string, ArchiveInfo> = {
   WIMG19: { ...vov5 },
   WIMG20: { ...vov5 },
   WIMG21: { ...vov5 },
+  // Ảnh tư liệu Hội nghị Genève và Hội nghị Trung Giã (bổ sung 24-12-2026). Ảnh báo chí: license null = bản quyền của báo.
+  WIMG22: { year: '21-7-1954', author: null, source: 'VnExpress (ảnh triển lãm của Bộ Ngoại giao, 2024)', license: null, verified: false, press: true },
+  WIMG23: { year: '21-7-1954', author: null, source: 'VnExpress (ảnh triển lãm của Bộ Ngoại giao, 2024)', license: null, verified: false, press: true },
+  WIMG24: { year: '2024', author: null, source: 'VnExpress', license: null, verified: false, modern: true, press: true, watermark: true },
+  WIMG25: { year: '8-5-1954', author: null, source: 'VnExpress (ảnh triển lãm của Bộ Ngoại giao, 2024)', license: null, verified: false, press: true, watermark: true },
+  WIMG26: { year: '20-7-1954', author: null, source: 'VnExpress (ảnh triển lãm của Bộ Ngoại giao, 2024)', license: null, verified: false, press: true, watermark: true },
+  WIMG27: { year: '1954', author: null, source: 'VnExpress (ảnh triển lãm của Bộ Ngoại giao, 2024)', license: null, verified: false, press: true, position: '50% 25%' },
+  WIMG28: { year: '21-7-1954', author: null, source: 'Wikimedia Commons', license: 'Public Domain', verified: false },
+  WIMG29: { year: '4-7-1954', author: null, source: 'Báo Thế giới & Việt Nam (ảnh triển lãm của Bộ Ngoại giao, 2024)', license: null, verified: false, press: true },
+  WIMG30: { year: '7-1954', author: null, source: 'Báo Thế giới & Việt Nam (ảnh triển lãm của Bộ Ngoại giao, 2024)', license: null, verified: false, press: true },
 };
 
 /** Ảnh Kỳ đài ngày nay từ Wikimedia Commons, đặt sẵn trong frontend/public/archive. */

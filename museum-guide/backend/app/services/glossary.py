@@ -71,7 +71,14 @@ GLOSSARY = [
 _INDEX = [(k, [fold(x) for x in vi], [fold(x) for x in en], zh) for k, vi, en, zh in GLOSSARY]
 
 
+# "Hiền Lương" trong tên một nơi KHÁC cây cầu (Đồn Công an Hiền Lương, Kỳ đài Hiền Lương, thôn Hiền Lương...):
+# không mở rộng thành "cầu Hiền Lương / bridge", nếu không đoạn về cây cầu lấn hết đoạn về nơi được hỏi.
+_HL_OTHER = re.compile(r"\b(?:don(?: cong an| bien phong)?|ky dai|cot co|thon|lang|xa|nha lien hop|bao tang|truong)\s+hien luong\b")
+
+
 def _matches(key, text, vi, en, zh):
+    if key == "hienluong":
+        text = _HL_OTHER.sub(" ", text)
     if key.startswith("ferry_"):
         return any(re.search(rf"\b{re.escape(term)}\b", text) for term in vi + en) or any(term in text for term in zh)
     return (any(term in text for term in en if len(term) > 2)

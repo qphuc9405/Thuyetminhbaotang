@@ -128,6 +128,29 @@ class RetrievalIndex:
         return {"unknown_entities": ents, "language": lang, "expanded": expanded_clean, "glossary_hits": hits, "tokens": toks, "orig_tokens": orig, "exp_tokens": exp_only,
                 "groups": groups, "leftover": leftover}
 
+    def _title_match(self, query: str, mask) -> int | None:
+        """Đoạn đã duyệt có tiêu đề mục trùng gần hết từ của câu hỏi (F1 theo độ hiếm của từ >= 0.72), nếu có."""
+        if not hasattr(self, "_titles"):
+            self._titles = [(i, frozenset(t for t in tokenize(fold(c.get("section") or "")) if len(t) > 1))
+                            for i, c in enumerate(self.chunks)
+                            if c["verification_status"] == "reviewed_verified" and c.get("config_id") == "kb-import-v1"
+                            and c["source_type"] != "CURATOR_NOTE"]
+            counts = Counter(t for _, words in self._titles for t in words)
+            self._title_idf = {t: math.log(1 + len(self._titles) / n) for t, n in counts.items()}
+        words = {t for t in tokenize(fold(query)) if len(t) > 1}
+        if len(words) < 3:
+            return None
+        rare = math.log(1 + len(self._titles))
+        weight = lambda ts: sum(self._title_idf.get(t, rare) for t in ts)  # noqa: E731
+        asked, best, best_score = weight(words), None, 0.72
+        for i, title in self._titles:
+            shared = words & title
+            if len(shared) >= 3 and mask[i]:
+                score = 2 * weight(shared) / (asked + weight(title))
+                if score > best_score:
+                    best, best_score = i, score
+        return best
+
     def concept_coverage(self, qp: dict, i: int) -> float:
         """Độ phủ theo khái niệm (có trọng số): nhóm glossary tính 1.0; token còn lại tính theo IDF (OOV = 0.8)."""
         c = self.chunks[i]
@@ -284,6 +307,22 @@ class RetrievalIndex:
                 if years & set(re.findall(r"\b(?:18|19|20)\d{2}\b", self.index_text[i])):
                     fused[i] += 0.012
         order = [i for i in np.argsort(-fused) if fused[i] > 0]
+        # Đoạn ngắn nói ĐÚNG điều được hỏi (vd. "Trụ sở Đồn công an Hiền Lương ... được phục dựng vào năm 2004") thua
+        # BM25 trước các đoạn dài lặp nhiều từ khoá. Khi đoạn đứng đầu theo nghĩa (E5) cũng khớp nhiều cụm từ liền nhau
+        # của câu hỏi thì hai tín hiệu độc lập cùng chỉ một đoạn: đưa nó lên trong ba hạng đầu.
+        dense = comps.get("dense")
+        if dense is not None and order and dense.max() > 0:
+            best = int(np.argmax(np.where(mask, dense, -1.0)))
+            if best in order[3:] and comps["phrase"][best] >= 3.0 and comps["phrase"][best] >= 0.6 * comps["phrase"].max():
+                order.remove(best)
+                order.insert(2, best)
+                qp["dense_phrase_promoted"] = self.chunks[best]["chunk_id"]
+        # Tiêu đề mục của nguồn đã duyệt gần trùng câu hỏi ("Hiệp định Genève được ký ở đâu"): đoạn đó viết ra để trả lời
+        # đúng câu này nên đứng đầu, kể cả khi khách gõ không dấu (E5 đọc chữ không dấu rất kém).
+        titled = self._title_match(query, mask)
+        if titled is not None:
+            order = [titled] + [i for i in order if i != titled]
+            qp["title_promoted"] = self.chunks[titled]["chunk_id"]
         qp["rerank_ms"] = 0.0
         qp["reranked"] = False
         # Note mâu thuẫn vẫn được chọn theo kết quả truy xuất ban đầu.

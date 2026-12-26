@@ -1,0 +1,18 @@
+# Chạy THỬ code của một nhánh (vd. agent-suy-luan) trên server mà không đụng tới web đang chạy:
+#   cd /opt/thuyetminhbaotang
+#   docker compose -f compose.prod.yml -f /root/Thuyetminhbaotang/deploy/compose.eval.yml run --rm --no-deps api \
+#     sh -c "cp -r /mnt/published /tmp/published && python -m app.offline build-index >/dev/null \
+#            && python /app/scripts/eval_concierge_live.py" > /root/eval.md
+# Container tạm dùng chung CSDL PostgreSQL, máy GPU (llm-tunnel) và khóa API của api thật, chỉ ĐỌC dữ liệu;
+# code, kho tư liệu và chỉ mục vector lấy từ bản checkout của nhánh tại /root/Thuyetminhbaotang.
+services:
+  api:
+    volumes:
+      - /root/Thuyetminhbaotang/museum-guide/backend/app:/app/backend/app:ro
+      - /root/Thuyetminhbaotang/museum-guide/knowledge_base:/app/knowledge_base:ro
+      - /root/Thuyetminhbaotang/museum-guide/data/published:/mnt/published:ro
+      - /root/Thuyetminhbaotang/museum-guide/scripts:/app/scripts:ro
+      - /root/Thuyetminhbaotang/museum-guide/tests:/app/tests:ro
+    environment:
+      DATABASE_URL: sqlite:////tmp/published/museum-guide.db
+      VECTOR_DB_PATH: /tmp/chroma-eval

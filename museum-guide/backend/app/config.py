@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     # Lỗi hoặc quá giờ -> giữ kết quả của luật như trước.
     museum_router: Literal["off", "on"] = "on"
     museum_router_timeout_s: float = Field(default=15.0, ge=1.0, le=60.0)
+    # Trợ lý hiểu bảo tàng (services/museum_concierge.py): câu hỏi về bảo tàng, vé, lượt tham quan, lịch sử trò
+    # chuyện, chào hỏi được model tự suy luận và tự viết từ bản đồ bảo tàng + trạng thái ứng dụng; mẫu câu cũ chỉ
+    # còn là dự phòng khi model lỗi. off: quay về cách cũ (luật + mẫu câu).
+    museum_concierge: Literal["off", "on"] = "on"
+    museum_concierge_timeout_s: float = Field(default=25.0, ge=2.0, le=90.0)
     rag_agent_max_rounds: int = 3
     rag_agent_budget_s: float = 8.0
     rag_agent_max_passages: int = 8

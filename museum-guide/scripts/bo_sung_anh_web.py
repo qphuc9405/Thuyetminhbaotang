@@ -82,7 +82,7 @@ def credit(entry: dict) -> str:
 def row_for(entry: dict, rel_path: str, sha: str, width: int, height: int) -> dict:
     t = entry["title"]
     in_museum = bool(entry.get("in_museum"))  # ảnh báo chí chụp ngay trong Nhà trưng bày, không phải ảnh minh hoạ
-    lead = "Ảnh chụp tại Nhà trưng bày Vĩ tuyến 17." if in_museum else "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày."
+    lead = "Ảnh chụp tại Nhà trưng bày Vĩ tuyến 17." if in_museum else "Ảnh tư liệu, không phải hiện vật của nhà trưng bày." if entry.get("archival") else "Ảnh minh hoạ, không phải hiện vật của nhà trưng bày."
     caption = f"{lead} {credit(entry)}. {entry['page_url']}"
     keywords = entry.get("keywords", [])
     return {
@@ -92,10 +92,10 @@ def row_for(entry: dict, rel_path: str, sha: str, width: int, height: int) -> di
         "title": t["vi"], "title_en": t["en"], "title_zh": t["zh"],
         "visual_description": entry["visual_description"], "historical_context": entry["context"],
         "location": entry["location"], "location_confidence": "medium",
-        "time_period": "Ảnh chụp thời nay" if entry.get("modern") else "Chưa xác định",
-        "estimated_date": "Chưa xác định", "main_objects": json.dumps(keywords, ensure_ascii=False),
+        "time_period": entry.get("date") or ("Ảnh chụp thời nay" if entry.get("modern") else "Chưa xác định"),
+        "estimated_date": entry.get("date") or "Chưa xác định", "main_objects": json.dumps(keywords, ensure_ascii=False),
         "visible_text": json.dumps([], ensure_ascii=False),
-        "people_description": "Không xác định danh tính.",
+        "people_description": "Tên người theo chú thích của nguồn ảnh, không tự nhận dạng." if entry.get("archival") else "Không xác định danh tính.",
         "historical_significance": ("Ảnh chụp nội dung đang trưng bày; xem nguồn kèm theo." if in_museum
                                     else "Ảnh minh hoạ cho thẻ hiện vật chưa có ảnh; xem nguồn kèm theo."),
         "related_events": "[]", "related_book_topics": "[]", "related_book_pages": "[]",
@@ -132,6 +132,26 @@ def upsert(db: Path, rows: list[dict]) -> int:
         con.close()
 
 
+def link_sections(db: Path, manifest: list[dict]) -> int:
+    """Nối ảnh với đoạn tư liệu có tiêu đề mục nêu trong `sections`, để câu trả lời dẫn đoạn đó hiện kèm ảnh."""
+    con, n = sqlite3.connect(db), 0
+    try:
+        with con:
+            for entry in manifest:
+                if not entry.get("sections"):
+                    continue
+                con.execute("DELETE FROM relations WHERE from_type='image' AND from_id=? AND to_type='chunk'", (entry["image_id"],))
+                for section in entry["sections"]:
+                    for (cid,) in con.execute("SELECT chunk_id FROM chunks WHERE section=? AND verification_status='reviewed_verified'", (section,)).fetchall():
+                        con.execute("INSERT INTO relations (from_type, from_id, to_type, to_id, relation, basis, confidence) "
+                                    "VALUES ('image', ?, 'chunk', ?, 'topic_corroborated_by_document', ?, 'medium')",
+                                    (entry["image_id"], cid, "chú thích của nguồn ảnh cùng nội dung với đoạn tư liệu"))
+                        n += 1
+        return n
+    finally:
+        con.close()
+
+
 def refresh_sidecar(db: Path, n_images: int) -> None:
     """data/published/museum-guide.json ghi số lượng và SHA-256 của SQLite đã phát hành."""
     sidecar = db.with_suffix(".json")
@@ -162,9 +182,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", action="append", type=Path, help="SQLite cần nạp (lặp lại được). Mặc định: bản phát hành và data/museum.db")
     ap.add_argument("--kiem-tra", action="store_true", help="chỉ in kế hoạch, không tải và không ghi")
+    ap.add_argument("--chi", nargs="+", metavar="ID", help="chỉ xử lý các ảnh này (vd. WIMG22 WIMG23)")
     args = ap.parse_args(argv)
 
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))["images"]
+    if args.chi:
+        manifest = [entry for entry in manifest if entry["image_id"] in set(args.chi)]
     zones = json.loads(ZONES.read_text(encoding="utf-8"))
     dbs = [p.resolve() for p in (args.db or [p for p in DEFAULT_DBS if p.is_file()])]
     for entry in manifest:
@@ -188,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
                 width, height = im.size
             state = "đã có"
         else:
+            if entry.get("local"):
+                raise SystemExit(f"Thiếu {rel}: ảnh do nhóm cung cấp, không tải tự động")
             data, width, height = to_jpeg(download(entry))
             path.write_bytes(data)
             state = "đã tải"
@@ -196,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for db in dbs:
         n = upsert(db, rows)
+        print(f"Nối ảnh với {link_sections(db, manifest)} đoạn tư liệu trong {db.name}")
         if db.parent.name == "published":
             refresh_sidecar(db, n)
         print(f"Nạp {len(rows)} ảnh vào {db} (tổng {n} ảnh)")
