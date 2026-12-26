@@ -45,7 +45,7 @@ tests/evaluation/rag_test_dataset.json   bộ câu hỏi đánh giá độc lậ
    # dev: terminal 2: cd frontend && npm run dev  (http://localhost:5173, proxy /mg → :8077)
    ```
    Docker: `docker compose up --build` (cần `backend/.env`). *Chưa được build thử trong môi trường phát triển.*
-6. **Test:** `cd backend && python -m pytest` (72 test, mock LLM/TTS, không tốn quota) · `cd frontend && npm test` (18 test) · đánh giá retrieval: `python scripts/run_retrieval_eval.py`, chunking: `python scripts/eval_chunking.py`.
+6. **Test:** `cd backend && python -m pytest` (496 test, mock LLM/TTS, không tốn quota) · `cd frontend && npm test` (161 test) · đánh giá retrieval: `python scripts/run_retrieval_eval.py`, chunking: `python scripts/eval_chunking.py`.
    Test tích hợp với dịch vụ thật: đặt khoá rồi gọi thủ công `curl -X POST localhost:8077/api/chat -H 'Content-Type: application/json' -d '{"message":"Cầu Hiền Lương bị chia đôi mỗi bên dài bao nhiêu?","language":"vi"}'` (đánh dấu `@pytest.mark.integration`, chưa có test tự động vì chưa có khoá).
 
 ## Giọng đọc TinyVoca (tiếng Việt, giọng nữ và nam)

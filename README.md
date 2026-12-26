@@ -29,7 +29,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 - **Thuyết minh bằng giọng đọc**, có nhân vật hướng dẫn riêng cho từng địa điểm.
 - **Trợ lý AI** trả lời dựa trên kho tư liệu, kèm nguồn và ảnh liên quan. Khi câu hỏi viết rõ bằng tiếng Việt, Anh hoặc Trung, trợ lý trả lời đúng ngôn ngữ đó; nếu không, trả lời theo ngôn ngữ giao diện.
 - **Hỏi đường trong bảo tàng:** với câu như "bảo tàng có gì về …", "… nằm ở đâu" hay "tôi thích chuyện về …", trợ lý trả lời từ danh mục trưng bày và kèm nút "Đi tới" mở đúng mục.
-- **Tài khoản và vé mô phỏng:** đặt vé, thanh toán thử bằng mã QR, mỗi lượt tham quan mặc định 5 phút. Không thu tiền thật.
+- **Tài khoản và vé:** đặt vé, thanh toán bằng mã QR VNPAY (Sandbox) hoặc QR mô phỏng khi chưa cấu hình VNPAY, mỗi lượt tham quan mặc định 5 phút. Không thu tiền thật.
 - **Lịch sử theo tài khoản:** trợ lý lưu các cuộc trò chuyện của từng khách để xem lại, mở lại hỏi tiếp hoặc xóa; trang vé có lịch sử tham quan (giờ vào, giờ kết thúc từng lượt). Quản trị viên không xem được lịch sử trò chuyện của khách.
 - **Trang quản trị:** tài khoản, đơn vé, lượt đang tham quan, soát vé bằng camera hoặc nhập mã, nội dung, cấu hình và nhật ký.
 - **Dùng được trên điện thoại** (màn hình từ 390 px) và cài được như ứng dụng (PWA).
@@ -64,7 +64,7 @@ Tư liệu về giới tuyến Hiền Lương – Bến Hải nằm rải rác t
 | FR-07 | Tìm tư liệu liên quan trước khi trả lời, hiển thị nguồn, và từ chối khi không đủ căn cứ | US-04, US-05 |
 | FR-08 | Chuyển giao diện, nội dung và giọng đọc giữa tiếng Việt, Anh, Trung; trợ lý trả lời theo ngôn ngữ của câu hỏi khi đủ rõ | US-06 |
 | FR-09 | Đăng ký, đăng nhập, đăng xuất, đổi mật khẩu và sửa thông tin cá nhân | US-07 |
-| FR-10 | Đặt vé theo ngày, loại vé và số lượng; thanh toán mô phỏng bằng QR; hủy đơn | US-07 |
+| FR-10 | Đặt vé theo ngày, loại vé và số lượng; thanh toán bằng QR qua VNPAY Sandbox hoặc mô phỏng; hủy đơn | US-07 |
 | FR-11 | Chỉ cho vào tham quan khi có lượt hợp lệ; bắt đầu tính giờ khi vào, không phải khi thanh toán | US-07, US-08 |
 | FR-12 | Hiển thị thời gian còn lại; hết giờ thì dùng lượt kế tiếp nếu khách đã bật, nếu không thì về trang vé | US-08 |
 | FR-13 | Quản trị viên xem, tạo và khóa tài khoản khách; xem và hủy đơn; kết thúc lượt tham quan; soát vé bằng mã | US-09 |
@@ -166,7 +166,17 @@ docker compose exec api python -m app.account_admin admin@example.com --name "H�
 (cd museum-guide/backend && ../../.venv/bin/python -m app.account_admin admin@example.com --name "Họ và tên")
 ```
 
-**Dùng thử:** đăng ký tại `/register`, đặt vé cho hôm nay và thanh toán mô phỏng tại `/tickets`, rồi vào bảo tàng. Trang quản trị ở `/admin`.
+**Dùng thử:** đăng ký tại `/register`, đặt vé cho hôm nay và thanh toán tại `/tickets`, rồi vào bảo tàng. Trang quản trị ở `/admin`.
+
+**Bật thanh toán VNPAY Sandbox** (tùy chọn): đăng ký tài khoản test tại <https://sandbox.vnpayment.vn/devreg>, rồi điền vào `museum-guide/backend/.env` và khởi động lại:
+
+```bash
+VNPAY_TMN_CODE=...
+VNPAY_HASH_SECRET=...
+VNPAY_CONFIRM_ON_RETURN=true   # chỉ dùng khi chạy trên localhost
+```
+
+Khi chạy trên máy chủ, để `VNPAY_CONFIRM_ON_RETURN=false` và khai báo với VNPAY địa chỉ nhận IPN `https://<tên miền>/mg/api/tickets/vnpay/ipn`. Để trống hai mã đầu thì hệ thống dùng thanh toán mô phỏng.
 
 ## CI/CD và triển khai
 
@@ -213,7 +223,7 @@ compose.prod.yml                 Chạy production với Caddy
 
 ## Giới hạn
 
-- Vé và thanh toán chỉ là mô phỏng.
+- Thanh toán mới dừng ở VNPAY Sandbox, chưa thu tiền thật; hoàn tiền phải làm thủ công. Đã trả thử thành công trên localhost; chưa thử IPN trên máy chủ thật và chưa thử quét mã bằng điện thoại.
 - Mỗi tab đang đăng nhập giữ một kết nối PostgreSQL; khi có khoảng 15 tab mở cùng lúc, các API tài khoản và vé có thể ngừng trả lời. Lỗi đã biết, chưa sửa.
 - Trợ lý AI có thể trả lời sai; cần đối chiếu nguồn đi kèm khi dùng cho học tập hay nghiên cứu.
 - Phần lớn đoạn trích từ cuốn sách chính là chữ OCR chưa được duyệt tay toàn bộ, có thể còn sai chữ hoặc sai tên riêng.

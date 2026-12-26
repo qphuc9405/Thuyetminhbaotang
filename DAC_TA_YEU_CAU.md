@@ -1,6 +1,6 @@
 # ĐẶC TẢ YÊU CẦU – VĨ TUYẾN 17 · DI SẢN SỐ
 
-**Phiên bản:** 2.2 · **Ngày cập nhật:** 23/12/2026 (bản 2.1: 20/12/2026; bản 2.0: 19/12/2026; bản 1.0: 11/11/2026)
+**Phiên bản:** 2.4 · **Ngày cập nhật:** 26/12/2026 (bản 2.3: 24/12/2026; bản 2.2: 23/12/2026; bản 2.1: 20/12/2026; bản 2.0: 19/12/2026; bản 1.0: 11/11/2026)
 
 **Tên đề tài:** Hệ thống tham quan bảo tàng số và trợ lý thuyết minh đa ngôn ngữ về di tích Đôi bờ Hiền Lương – Bến Hải, Vĩ tuyến 17.
 
@@ -71,6 +71,8 @@ Tài liệu mô tả sản phẩm theo mã nguồn và dữ liệu trong repo ng
 | US-08 | Khách có tài khoản | xem thời gian và số lượt còn lại | chủ động sắp xếp chuyến tham quan |
 | US-09 | Quản trị viên | quản lý tài khoản, đơn vé và soát vé | vận hành việc đón khách |
 | US-10 | Quản trị viên | cập nhật nội dung và xem phản hồi về trợ lý | cải thiện chất lượng thuyết minh |
+| US-11 | Khách tham quan | hỏi "bảo tàng có gì về …", "… nằm ở đâu" | được đưa tới đúng hiện vật bằng một nút bấm |
+| US-12 | Khách chưa biết nên xem gì | nói điều mình quan tâm, ví dụ "tôi thích chuyện về các mẹ, các chị thời chiến" | được gợi ý những mục phù hợp |
 
 ## 3. Phạm vi
 
@@ -98,7 +100,7 @@ Nguồn cốt lõi là sách *Đôi bờ giới tuyến (1954–1967)* của TS.
 
 ### 3.2. Ngoài phạm vi
 
-- Thu tiền thật hoặc kết nối cổng thanh toán.
+- Thu tiền thật (cổng VNPAY chỉ dùng môi trường Sandbox).
 - Định vị GPS, thực tế ảo, mô hình 3D xoay được.
 - Nhận diện ảnh do khách gửi lên.
 - Danh mục hiện vật chính thức: các mục trong gian là đơn vị nội dung số, chưa được bảo tàng xác nhận.
@@ -153,7 +155,6 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 - FR-06.3: Có câu hỏi gợi ý theo địa điểm hoặc gian đang xem.
 - FR-06.4: Câu hỏi được gửi kèm khu, gian và hiện vật đang mở để trợ lý hiểu "cái này", "ở đây".
 - FR-06.5: Trợ lý hiểu câu hỏi nối tiếp trong cùng một khu.
-- FR-06.6: Lịch sử trò chuyện được lưu theo tài khoản; khách xem lại, mở lại để hỏi tiếp, xóa từng cuộc hoặc tất cả. Quản trị viên không xem được.
 
 **FR-07. Trả lời có nguồn** (US-04, US-05)
 
@@ -171,6 +172,18 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 - FR-08.3: Nội dung chưa có bản dịch thì hiện tiếng Việt.
 - FR-08.4: Trang vé, hồ sơ và quản trị hiện chỉ có tiếng Việt.
 
+**FR-16. Hỏi về bảo tàng và chỉ đường** (US-11, US-12)
+
+- FR-16.1: Trợ lý nhận ra câu hỏi về bảo tàng: giới thiệu chung, lộ trình, có gì, ở đâu, gợi ý theo sở thích.
+- FR-16.2: Các câu này được trả lời từ danh mục 6 khu, 4 gian, 27 mục, kèm nút mở đúng mục.
+- FR-16.3: Câu hỏi lịch sử có nhắc tới một mục trưng bày cũng được kèm nút tới mục đó.
+
+**FR-17. Lịch sử trò chuyện và lịch sử tham quan** (US-04, US-07)
+
+- FR-17.1: Lịch sử trò chuyện được lưu theo tài khoản; khách xem lại, mở lại để hỏi tiếp, xóa từng cuộc hoặc tất cả.
+- FR-17.2: Quản trị viên không xem được lịch sử trò chuyện của khách.
+- FR-17.3: Trang vé có lịch sử tham quan: giờ vào, giờ kết thúc và lý do kết thúc của từng lượt.
+
 ### 4.3. Tài khoản và vé
 
 **FR-09. Tài khoản** (US-07)
@@ -179,12 +192,13 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 - FR-09.2: Đăng nhập, đăng xuất; phiên đăng nhập kéo dài tối đa 12 giờ.
 - FR-09.3: Xem thông tin cá nhân, đổi tên hiển thị và đổi mật khẩu (yêu cầu mật khẩu hiện tại, mật khẩu mới 10–128 ký tự, tự thu hồi các phiên đăng nhập khác).
 
-**FR-10. Đặt vé và thanh toán mô phỏng** (US-07)
+**FR-10. Đặt vé và thanh toán QR** (US-07)
 
 - FR-10.1: Chọn ngày, loại vé (người lớn, học sinh – sinh viên, người cao tuổi, trẻ dưới 6 tuổi) và số lượng.
 - FR-10.2: Tạo mã QR thanh toán; quét bằng camera, hoặc mở trang thanh toán thử.
 - FR-10.3: Xem danh sách đơn và trạng thái; hủy đơn đang chờ thanh toán.
 - FR-10.4: Đơn đã thanh toán có mã QR soát vé, khác với mã QR thanh toán.
+- FR-10.5: Khi có khóa VNPAY, đơn có tiền chỉ được thanh toán qua VNPAY: mã QR chứa link thanh toán đã ký HMAC-SHA512, hiệu lực 15 phút; đơn chỉ chuyển sang đã thanh toán khi chữ ký, mã đơn và số tiền trong kết quả VNPAY đều khớp; kết quả gửi lại nhiều lần chỉ xác nhận một lần.
 
 **FR-11. Kiểm soát lượt tham quan** (US-07, US-08)
 
@@ -236,7 +250,8 @@ Các yêu cầu dưới đây đều đã có trong mã nguồn. Mức độ ki�
 | BR-08 | Mỗi đơn chỉ soát tại cửa được một lần, đúng ngày đã đặt; soát vé không trừ lượt tham quan trực tuyến |
 | BR-09 | Đổi giá hoặc thời lượng chỉ áp dụng cho đơn mới |
 | BR-10 | Khóa tài khoản sẽ kết thúc lượt đang chạy; không khóa được tài khoản quản trị |
-| BR-11 | Mọi khoản tiền đều là mô phỏng |
+| BR-11 | Không thu tiền thật: đơn có tiền được trả qua VNPAY Sandbox; máy chưa có khóa VNPAY thì dùng thanh toán mô phỏng |
+| BR-12 | Đơn chỉ được ghi nhận đã thanh toán khi kết quả VNPAY đúng chữ ký, đúng mã đơn và đúng số tiền; nhận kết quả nhiều lần vẫn chỉ ghi nhận một lần |
 
 Trạng thái của đơn vé:
 
@@ -386,11 +401,11 @@ Xóa một tài khoản thì phiên, đơn vé, chi tiết vé, lượt, hành t
 | Nội dung | `GET /api/zones/{zone_id}`, `/api/images`, `/api/anecdotes`, `/api/timeline`, `/api/sources` | FR-02 đến FR-04 |
 | Nội dung biên tập | `GET /api/editorial/{zone_id}` | FR-15 |
 | Giọng đọc | `POST /api/narration/generate`, `GET /api/narration/{audio_id}` | FR-05 |
-| Trợ lý | `POST /api/chat`, `POST /api/chat/stream`, `POST /api/chat/feedback` | FR-06, FR-07, FR-15 |
-| Lịch sử trò chuyện | `GET /api/account/chats`, `/api/account/chats/{id}`; `POST /api/account/chats/{id}/delete`, `/api/account/chats/delete-all` | FR-06 |
+| Trợ lý | `POST /api/chat`, `POST /api/chat/stream`, `POST /api/chat/feedback` | FR-06, FR-07, FR-15, FR-16 |
+| Lịch sử trò chuyện | `GET /api/account/chats`, `/api/account/chats/{id}`; `POST /api/account/chats/{id}/delete`, `/api/account/chats/delete-all` | FR-17 |
 | Tài khoản | `POST /api/account/register`, `/login`, `/logout`, `/password`; `GET /api/account/access`; `GET`, `PATCH /api/account/profile` | FR-09 |
 | Lượt tham quan | `POST /api/account/visit/start`, `/visit/heartbeat`, `/journeys`; `PATCH /api/account/preferences`; `GET /api/account/events` | FR-11, FR-12 |
-| Vé | `GET /api/tickets/offer`; `GET`, `POST /api/tickets`; `POST /api/tickets/payment/scan`; `POST /api/tickets/{id}/pay-demo`, `/{id}/cancel`; `GET /api/tickets/{id}/qr` | FR-10 |
+| Vé | `GET /api/tickets/offer`; `GET`, `POST /api/tickets`; `POST /api/tickets/payment/scan`; `POST /api/tickets/{id}/vnpay`, `/{id}/pay-demo`, `/{id}/cancel`; `GET /api/tickets/vnpay/ipn`, `/vnpay/return`; `GET /api/tickets/{id}/qr` | FR-10, FR-17 |
 | Soát vé | `POST /api/tickets/check`, `/scan`; `GET /api/tickets/day`, `/orders` | FR-13 |
 | Quản trị | `/api/admin/stats`, `/users`, `/visits`, `/orders/{id}/cancel`, `/settings`, `/audit`, `/entries`, `/feedback` | FR-13 đến FR-15 |
 
@@ -413,12 +428,12 @@ Ví dụ gửi câu hỏi:
 
 ## 11. Kiểm thử và nghiệm thu
 
-### 11.1. Kết quả kiểm thử tự động (20/12/2026)
+### 11.1. Kết quả kiểm thử tự động (26/12/2026)
 
 | Hạng mục | Kết quả |
 |---|---|
-| Test frontend (Vitest) | 152 đạt (23/12/2026) |
-| Test backend (pytest) | 480 đạt, 1 bỏ qua (23/12/2026) |
+| Test frontend (Vitest) | 161/161 đạt (26/12/2026) |
+| Test backend (pytest) | 496/496 đạt, chạy trên PostgreSQL 17 (26/12/2026) |
 | Build frontend (`npm run build`) | Thành công (đã kiểm tra ngày 19/12/2026, mã frontend không đổi) |
 
 Ngày 19/12/2026, test `test_booking_demo_payment_qr_scan_and_atomic_admission` từng lỗi một lần, các lần chạy sau đều đạt; vẫn nên theo dõi nguyên nhân gây không ổn định.
@@ -516,5 +531,7 @@ Trợ lý AI vẫn có thể trả lời sai. Kiểm tra bằng code phát hiệ
 | 2.0 | 19/12/2026 | Thêm tài khoản, vé, lượt tham quan, quản trị, user story, quy tắc nghiệp vụ và luồng sử dụng; cập nhật kiến trúc, dữ liệu, API và kết quả kiểm thử; đánh lại mã FR, NFR cho khớp README |
 | 2.1 | 20/12/2026 | Ghi nhận kết quả nghiệm thu thủ công AC-01 đến AC-13 (đã sửa lỗi AC-08 và fallback trạng thái TTS tiếng Việt); cập nhật số liệu đo lại RAG trên kho 1.007 đoạn (847 đoạn nạp chỉ mục) |
 | 2.2 | 23/12/2026 | Nghiệm thu lại AC-01 đến AC-13 trên PostgreSQL (AC-01 chưa chạy trọn vẹn); ghi nhận lỗi giữ kết nối PostgreSQL khi mở nhiều tab; cập nhật mô hình AI và giọng đọc đang dùng |
+| 2.3 | 24/12/2026 | Bổ sung US-11, US-12, FR-16 và FR-17 cho khớp README và báo cáo; nội dung FR-06.6 cũ chuyển sang FR-17 |
+| 2.4 | 26/12/2026 | Thêm thanh toán QR qua VNPAY Sandbox (FR-10.5, BR-11, BR-12); cập nhật API vé và kết quả kiểm thử |
 
 Mã FR, NFR, DR và AC của bản 2.0 không tương ứng với bản 1.0.
