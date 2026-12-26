@@ -146,6 +146,7 @@ _VMODEL_INTEGRATION_FILES = {
     "test_rag_pipeline.py",
     "test_retrieval_and_data.py",
     "test_supplement.py",
+    "test_vnpay.py",
 }
 
 

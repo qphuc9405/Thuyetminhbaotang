@@ -7,16 +7,19 @@ import { useLang } from './i18n';
 import { LOCALE, PORTAL_TEXT, TICKET_STATE_LABELS, TICKET_TYPE_NAMES } from './portalI18n';
 import VisitMeter from './VisitMeter';
 import QrCamera from './QrCamera';
+import VnpayCheckout from './VnpayCheckout';
+import { VNPAY_TEXT } from './vnpayText';
 import VisitDialog from './VisitDialog';
 import Tabs, { useTabs } from './Tabs';
 
 export type TicketVisit = { started_at: number; expires_at: number; ended_at: number | null; end_reason: string | null; duration_seconds: number };
 export type ClientTicket = Ticket & { payment_path?: string | null; duration_seconds: number; web_remaining: number; web_consumed: number; visits?: TicketVisit[] };
-type Offer = { today: string; last_date: string; duration_seconds: number; types: { id: TicketType; price_vnd: number }[] };
+type Offer = { today: string; payment?: 'demo' | 'vnpay'; last_date: string; duration_seconds: number; types: { id: TicketType; price_vnd: number }[] };
 
 export default function ClientDashboard({ access }: { access: Access }) {
   const lang = useLang();
   const t = PORTAL_TEXT[lang];
+  const v = VNPAY_TEXT[lang];
   const names = TICKET_TYPE_NAMES[lang];
   const states = TICKET_STATE_LABELS[lang];
   const filters = [
@@ -38,15 +41,22 @@ export default function ClientDashboard({ access }: { access: Access }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const vnpay = offer?.payment === 'vnpay';
   useEffect(() => {
     const ctrl = new AbortController();
     void Promise.all([portal<Offer>('/tickets/offer', 'GET', undefined, ctrl.signal),
       portal<{ items: ClientTicket[] }>('/tickets', 'GET', undefined, ctrl.signal)]).then(([o, rows]) => {
       if (ctrl.signal.aborted) return; setOffer(o); setOrders(rows.items); setDate(v => v || o.today);
-      setPayment(current => current && rows.items.find(r => r.id === current.id && r.status === 'pending'));
     }, err => { if (!ctrl.signal.aborted) setError((err as Error).message); });
     return () => ctrl.abort();
   }, [revision]);
+  // Đơn đang mở hộp thanh toán đã đổi trạng thái (IPN của VNPAY hoặc thiết bị khác): đóng hộp và báo kết quả.
+  useEffect(() => {
+    const current = payment && orders.find(r => r.id === payment.id);
+    if (!payment || current?.status === 'pending') return;
+    setPayment(undefined);
+    if (vnpay && current?.status === 'paid') setNotice(v.paidNotice);
+  }, [orders]);
   const act = async (action: () => Promise<void>) => {
     if (busy) return; setBusy(true); setError(''); setNotice('');
     try { await action(); window.dispatchEvent(new Event('museum-data-changed')); }
@@ -56,7 +66,7 @@ export default function ClientDashboard({ access }: { access: Access }) {
     event.preventDefault();
     void act(async () => {
       const ticket = await portal<ClientTicket>('/tickets', 'POST', { visit_date: date, items: counts });
-      setOrders(rows => [ticket, ...rows]); setPayment(ticket); setNotice(t.orderCreatedNotice);
+      setOrders(rows => [ticket, ...rows]); setPayment(ticket); setNotice(vnpay ? v.createdNotice : t.orderCreatedNotice);
     });
   };
   const scan = async (code: string) => {
@@ -74,7 +84,7 @@ export default function ClientDashboard({ access }: { access: Access }) {
   const reason = new URLSearchParams(window.location.search).get('reason');
   return <>
     <section className="dashboard-hero"><div><span className="eyebrow">{t.ticketsEyebrow}</span><h1>{t.ticketsHero1}<br /><em>{t.ticketsHero2}</em></h1><p>{t.ticketsHeroDesc(Math.round((offer?.duration_seconds ?? 300) / 60))}</p>
-      <div className="hero-actions"><a className="primary" href="/">{access.allowed ? t.continueVisit : t.enterMuseum}<ArrowRight size={18} /></a><button className="secondary" onClick={() => setCamera(true)}><Camera size={18} />{t.scanPaymentQr}</button></div>
+      <div className="hero-actions"><a className="primary" href="/">{access.allowed ? t.continueVisit : t.enterMuseum}<ArrowRight size={18} /></a>{!vnpay && <button className="secondary" onClick={() => setCamera(true)}><Camera size={18} />{t.scanPaymentQr}</button>}</div>
     </div><div className="hero-ticket" aria-hidden="true"><TicketIcon /><span>{t.parallel17}</span><strong>{String(access.available_today ?? 0).padStart(2, '0')}</strong><small>{t.readyToday}</small></div></section>
     {reason && <p className="ws-note" role="status">{reason === 'expired' ? t.reasonExpired : t.reasonNoPass}</p>}
     {error && <p className="ws-error" role="alert">{error}</p>}{notice && <p className="ws-success" role="status"><CheckCircle2 size={18} />{notice}</p>}
@@ -84,7 +94,7 @@ export default function ClientDashboard({ access }: { access: Access }) {
       {offer && <form className="ws-form" onSubmit={book}><label>{t.visitDate}<input type="date" value={date} min={offer.today} max={offer.last_date} onChange={e => setDate(e.target.value)} required /></label>
         <div className="ticket-type-list">{offer.types.map(item => <label key={item.id} className="ticket-type"><span><strong>{names[item.id]}</strong><small>{money(item.price_vnd)} / {t.perPass}</small></span><input aria-label={t.ticketCountAria(names[item.id])} type="number" min={0} max={10} value={counts[item.id]} onChange={e => setCounts(v => ({ ...v, [item.id]: Math.max(0, Math.min(10, Math.floor(Number(e.target.value) || 0))) }))} /></label>)}</div>
         <div className="booking-total"><span>{t.passesLimit(quantity)}</span><strong>{money(total)}</strong></div>
-        <button className="primary" disabled={busy || quantity < 1 || quantity > 10}>{busy ? t.creatingOrder : t.createOrderBtn}<ArrowRight size={18} /></button><small>{t.demoBookingNote}</small>
+        <button className="primary" disabled={busy || quantity < 1 || quantity > 10}>{busy ? t.creatingOrder : t.createOrderBtn}<ArrowRight size={18} /></button><small>{vnpay ? v.bookingNote : t.demoBookingNote}</small>
       </form>}
     </section><section className="ws-card ticket-history"><div className="card-heading"><div><h2>{t.myTickets}</h2><p>{t.myTicketsDesc}</p></div><span className="count-badge">{t.ordersCount(orders.length)}</span></div>
       <Tabs label={t.filterTicketsAria} ids={tabIds} value={filter} onChange={setFilter} items={filters} />
@@ -103,7 +113,11 @@ export default function ClientDashboard({ access }: { access: Access }) {
         </div></article>)}
       </div>
     </section></div>
-    {payment && <VisitDialog title={t.payDialogTitle} className="payment-dialog" onClose={() => setPayment(undefined)}><button className="icon-button close" aria-label={t.closePaymentAria} onClick={() => setPayment(undefined)}><X size={18} aria-hidden="true" /></button><span className="eyebrow">{t.payDialogEyebrow}</span><h2>{t.payDialogHeading}</h2><p>{t.payDialogOrder(payment.id.slice(-8), payment.quantity)}</p>
+    {payment && vnpay && <VisitDialog title={payment.total_vnd ? v.title : v.freeTitle} className="payment-dialog" onClose={() => setPayment(undefined)}><button className="icon-button close" aria-label={t.closePaymentAria} onClick={() => setPayment(undefined)}><X size={18} aria-hidden="true" /></button>
+      {payment.total_vnd ? <><span className="eyebrow">{v.eyebrow}</span><h2>{v.heading}</h2><p>{t.payDialogOrder(payment.id.slice(-8), payment.quantity)}</p><VnpayCheckout ticketId={payment.id} amount={payment.total_vnd} /></>
+        : <><h2>{v.freeTitle}</h2><p>{v.freeHint}</p><button className="primary" disabled={busy} onClick={() => void act(async () => { await portal(`/tickets/${payment.id}/pay-demo`, 'POST'); })}>{v.freeConfirm}</button></>}
+    </VisitDialog>}
+    {payment && !vnpay && <VisitDialog title={t.payDialogTitle} className="payment-dialog" onClose={() => setPayment(undefined)}><button className="icon-button close" aria-label={t.closePaymentAria} onClick={() => setPayment(undefined)}><X size={18} aria-hidden="true" /></button><span className="eyebrow">{t.payDialogEyebrow}</span><h2>{t.payDialogHeading}</h2><p>{t.payDialogOrder(payment.id.slice(-8), payment.quantity)}</p>
       <img className="payment-code" width={250} height={250} src={`${MG}/api/tickets/${payment.id}/payment-qr?origin=${encodeURIComponent(window.location.origin)}`} alt={t.payDialogQrAlt} /><strong className="payment-amount">{money(payment.total_vnd)}</strong><p>{t.payDialogHint}</p>
       {payment.payment_path && <a className="primary" href={payment.payment_path}>{t.openDemoPay}<ArrowRight size={18} /></a>}<button className="secondary" onClick={() => { setPayment(undefined); setCamera(true); }}><Camera size={18} />{t.openCameraScan}</button><small>{t.noRealMoneyNote}</small>
     </VisitDialog>}

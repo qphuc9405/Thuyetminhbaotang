@@ -15,6 +15,7 @@ const AdminWorkspace = lazy(() => import('./AdminWorkspace'));
 const ClientDashboard = lazy(() => import('./ClientDashboard'));
 const ProfilePanel = lazy(() => import('./ProfilePanel'));
 const PaymentPage = lazy(() => import('./PaymentPage'));
+const PaymentResult = lazy(() => import('./PaymentResult'));
 
 export default function SiteEntry() {
   const [lang, setLangState] = useState<Lang>(readSavedLang);
@@ -33,7 +34,8 @@ export default function SiteEntry() {
   const auth = path === '/login' || path === '/register';
   const setup = path === '/admin/setup';
   const admin = path === '/admin';
-  const museum = !['/tickets', '/profile', '/pay', '/login', '/register', '/admin', '/admin/setup'].includes(path);
+  const paymentResult = path === '/payment-result'; // VNPAY chuyển về; xem được khi chưa đăng nhập
+  const museum = !['/payment-result', '/tickets', '/profile', '/pay', '/login', '/register', '/admin', '/admin/setup'].includes(path);
   const pt = PORTAL_TEXT[lang];
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function SiteEntry() {
         if (ctrl.signal.aborted) return;
         setAccess(state); setError('');
         if (state.allowed) setRenewing(false);
-        if (!state.account && !auth && !admin && !setup) {
+        if (!state.account && !auth && !admin && !setup && !paymentResult) {
           const next = safeNext(museum ? '/' + window.location.search + window.location.hash : path);
           go('/login?next=' + encodeURIComponent(next), true);
         } else if (auth && state.account) {
@@ -70,7 +72,7 @@ export default function SiteEntry() {
         if (ctrl.signal.aborted) return;
         if (err instanceof PortalError && (err.status === 401 || err.status === 403)) {
           setAccess({ allowed: false, account: null, reason: 'login_required' });
-          if (!auth && !admin && !setup) go('/login?next=' + encodeURIComponent(safeNext(path)), true);
+          if (!auth && !admin && !setup && !paymentResult) go('/login?next=' + encodeURIComponent(safeNext(path)), true);
         } else { setAccess(undefined); setError((err as Error).message); }
       } finally { inFlight = false; }
     };
@@ -140,7 +142,7 @@ export default function SiteEntry() {
       </div></header>
     <main className={`workspace-body${admin ? ' admin-body' : ''}`}>
       <Suspense fallback={fallback}>
-        {error ? <section className="ws-card ws-empty"><h1>{pt.connErrorTitle}</h1><p className="ws-error" role="alert">{error}</p><button className="primary" onClick={() => setRetry(v => v + 1)}>{pt.retry}</button></section>
+        {paymentResult ? <PaymentResult /> : error ? <section className="ws-card ws-empty"><h1>{pt.connErrorTitle}</h1><p className="ws-error" role="alert">{error}</p><button className="primary" onClick={() => setRetry(v => v + 1)}>{pt.retry}</button></section>
           : setup ? <section className="ws-card setup-card"><h1>{pt.adminSetupTitle}</h1><AdminSetup /></section>
           : !access?.account ? <p className="loading-screen" role="status">{pt.checkingSession}</p>
           : admin ? access.account.role === 'admin' ? <AdminWorkspace key={access.account.id} /> : <section className="ws-card"><h1>{pt.noAdminTitle}</h1><button className="primary" onClick={signOut}>{pt.switchAccount}</button></section>

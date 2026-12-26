@@ -162,6 +162,14 @@ class Settings(BaseSettings):
     # Để trống thì dùng tệp SQLite RUNTIME_DB_PATH (chạy thử, kiểm thử).
     operations_database_url: SecretStr | None = None
     require_ticket_access: bool = False
+    # Cổng VNPAY (services/vnpay.py). Thiếu mã website hoặc khóa ký thì dùng thanh toán mô phỏng.
+    vnpay_tmn_code: str = ""
+    vnpay_hash_secret: SecretStr = Field(default=SecretStr(""))
+    vnpay_payment_url: str = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+    # Để trống: origin đầu tiên trong CORS_ORIGINS + /payment-result.
+    vnpay_return_url: str = ""
+    # true: xác nhận đơn ngay từ kết quả đã kiểm chữ ký trên trang trả về, dùng khi VNPAY không gọi được IPN (localhost).
+    vnpay_confirm_on_return: bool = False
     cors_origins: str = "http://localhost:5173"
     max_request_bytes: int = 20000
     max_narration_request_bytes: int = 65536

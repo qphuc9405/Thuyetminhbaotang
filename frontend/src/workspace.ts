@@ -17,4 +17,4 @@ export function useRevision() {
   return revision;
 }
 export const money = (v: number) => v.toLocaleString('vi-VN') + ' ₫';
-export const ticketStates = { pending: 'Chờ thanh toán', paid: 'Đã thanh toán demo', used: 'Đã soát tại cửa', cancelled: 'Đã hủy' };
+export const ticketStates = { pending: 'Chờ thanh toán', paid: 'Đã thanh toán', used: 'Đã soát tại cửa', cancelled: 'Đã hủy' };

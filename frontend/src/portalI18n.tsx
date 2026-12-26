@@ -23,15 +23,15 @@ export const TICKET_TYPE_NAMES: Record<Lang, Record<TicketType, string>> = {
 };
 
 export const TICKET_STATE_LABELS: Record<Lang, Record<TicketStatus, string>> = {
-  vi: { pending: 'Chờ thanh toán', paid: 'Đã thanh toán demo', used: 'Đã soát tại cửa', cancelled: 'Đã hủy' },
-  en: { pending: 'Awaiting payment', paid: 'Demo paid', used: 'Checked in', cancelled: 'Cancelled' },
-  zh: { pending: '待支付', paid: '模拟已支付', used: '已检票入场', cancelled: '已取消' },
+  vi: { pending: 'Chờ thanh toán', paid: 'Đã thanh toán', used: 'Đã soát tại cửa', cancelled: 'Đã hủy' },
+  en: { pending: 'Awaiting payment', paid: 'Paid', used: 'Checked in', cancelled: 'Cancelled' },
+  zh: { pending: '待支付', paid: '已支付', used: '已检票入场', cancelled: '已取消' },
 };
 
 export const ORDER_STATE_LABELS: Record<Lang, Record<TicketStatus, string>> = {
-  vi: { pending: 'Chờ thanh toán', paid: 'Đã thanh toán demo', used: 'Đã vào cửa', cancelled: 'Đã hủy' },
-  en: { pending: 'Awaiting payment', paid: 'Demo paid', used: 'Admitted', cancelled: 'Cancelled' },
-  zh: { pending: '待支付', paid: '模拟已支付', used: '已入场', cancelled: '已取消' },
+  vi: { pending: 'Chờ thanh toán', paid: 'Đã thanh toán', used: 'Đã vào cửa', cancelled: 'Đã hủy' },
+  en: { pending: 'Awaiting payment', paid: 'Paid', used: 'Admitted', cancelled: 'Cancelled' },
+  zh: { pending: '待支付', paid: '已支付', used: '已入场', cancelled: '已取消' },
 };
 
 export const PORTAL_TEXT = {
@@ -53,7 +53,7 @@ export const PORTAL_TEXT = {
     preparingJourney: 'Đang chuẩn bị hành trình của bạn…',
     renewingPass: 'Đang xác nhận lượt tiếp theo…',
     footerLeft: 'Hiền Lương – Bến Hải · Kết nối ký ức, tiếp nối hành trình.',
-    footerRight: 'Thanh toán mô phỏng · Không thu tiền thật',
+    footerRight: 'Thanh toán thử nghiệm · Không thu tiền thật',
     // AuthView
     authHeroTitle1: 'Một hành trình.',
     authHeroTitle2: 'Những câu chuyện ',
@@ -83,7 +83,7 @@ export const PORTAL_TEXT = {
     alreadyHaveAccount: 'Đã có tài khoản?',
     firstTimeHere: 'Lần đầu đến đây?',
     registerNow: 'Đăng ký ngay',
-    demoFootnote: 'Thanh toán và thời lượng vé đang ở chế độ mô phỏng.',
+    demoFootnote: 'Thanh toán và thời lượng vé đang ở chế độ thử nghiệm.',
     errNameRequired: 'Vui lòng nhập họ và tên.',
     errPassLength: 'Mật khẩu cần ít nhất 10 ký tự.',
     errPassMismatch: 'Hai mật khẩu không trùng nhau.',
@@ -301,7 +301,7 @@ export const PORTAL_TEXT = {
     preparingJourney: 'Preparing your journey…',
     renewingPass: 'Confirming next pass…',
     footerLeft: 'Hien Luong – Ben Hai · Connecting memory, continuing the journey.',
-    footerRight: 'Simulated payment · No real charge',
+    footerRight: 'Test payment · No real charge',
     // AuthView
     authHeroTitle1: 'One journey.',
     authHeroTitle2: 'Stories that ',
@@ -549,7 +549,7 @@ export const PORTAL_TEXT = {
     preparingJourney: '正在准备您的参观旅程…',
     renewingPass: '正在确认下一场次…',
     footerLeft: '贤良桥 – 边海河 · 连接记忆，延续旅程。',
-    footerRight: '模拟支付 · 不产生真实扣款',
+    footerRight: '测试支付 · 不产生真实扣款',
     // AuthView
     authHeroTitle1: '一段旅程。',
     authHeroTitle2: '历久弥新的',
