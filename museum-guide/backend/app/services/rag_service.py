@@ -271,9 +271,41 @@ class RagResult:
     trace: dict = field(default_factory=dict)  # dùng cho đánh giá/end-to-end (không trả ra API công khai)
 
 
+# Từ chỉ hỏi một KHÍA CẠNH (bao nhiêu người, tốn kém, kéo dài, kết quả...) mà không nói của sự việc nào.
+_ASPECT_WORDS = set((
+    "ton kem mat het can dung huy dong bao nhieu may nhan luc nhan cong cong suc suc nguoi suc luc nguoi tho chi phi kinh phi tien "
+    "thoi gian lau keo dai ngay thang nam gio khi nao luc bat dau ket thuc ket qua hau qua thiet hai thuong vong "
+    "y nghia muc dich ly do nguyen nhan vi sao tai the nhu ra dien tham gia phu trach thuc hien lam ai o dau "
+    "co phai la gi va thi duoc bi da tong cong so luong tat ca khoang hon roi vay a nhi cho minh toi biet hoi xin").split())
+
+
+def lacks_subject(message: str) -> bool:
+    """Câu tiếng Việt chỉ hỏi khía cạnh, không tự nêu chủ thể ("tốn bao nhiêu nhân lực"). Phải lấy chủ thể từ câu
+    trước hoặc hiện vật đang xem; tìm trong cả kho bằng riêng các từ này sẽ ra đoạn của sự kiện khác."""
+    toks = re.findall(r"[a-z0-9]+", fold(message))
+    return 0 < len(toks) <= 12 and all(t in _ASPECT_WORDS for t in toks)
+
+
+# Khía cạnh khách hỏi -> dạng chữ của bằng chứng trong sách. Sách viết "45 thợ", không viết "nhân lực".
+# Mỗi khía cạnh xếp mẫu cụ thể trước, mẫu chung sau.
+_ASPECT_EVIDENCE = (
+    (re.compile(r"\b(?:nhan luc|nhan cong|suc nguoi|(?:bao nhieu|may) (?:nguoi|tho|cong nhan))\b"),
+     (re.compile(r"\b\d+ (?:tho|cong nhan|nhan cong|dan cong)\b"), re.compile(r"\b\d+ (?:nguoi|can bo|chien si|nhan vien)\b"))),
+    (re.compile(r"\b(?:keo dai|bao lau|may ngay|bao nhieu ngay)\b"),
+     (re.compile(r"\b\d+ (?:ngay|dem|tuan|thang) ?\("), re.compile(r"\b(?:trong|keo dai|suot)\s+(?:hon |gan )?\d+ (?:ngay|dem|tuan|thang|nam|gio)\b"))),
+    (re.compile(r"\b(?:chi phi|kinh phi|ton kem|bao nhieu tien)\b"),
+     (re.compile(r"\b\d[\d.,]* (?:ty|trieu|nghin|ngan)? ?(?:dong|usd|do la)\b"),)),
+)
+
+
+def aspect_evidence(message: str) -> tuple[re.Pattern, ...]:
+    folded = fold(message)
+    return next((patterns for asked, patterns in _ASPECT_EVIDENCE if asked.search(folded)), ())
+
+
 def is_followup(message: str) -> bool:
     toks = message.strip().split()
-    return len(toks) <= 4 or bool(_FOLLOWUP.search(message.strip())) or (len(message) <= 14 and detect_language(message) == "zh")
+    return len(toks) <= 4 or lacks_subject(message) or bool(_FOLLOWUP.search(message.strip())) or (len(message) <= 14 and detect_language(message) == "zh")
 
 
 def conversation_subject(question: str, place: str | None = None) -> str:
@@ -955,7 +987,7 @@ class RagService:
         # riêng (nhóm glossary không chung chung) thì giữ nguyên: tiếng Trung không có dấu cách nên trước đây mọi
         # câu zh đều bị coi là "ngắn" và tên khu đẩy đoạn đúng ra khỏi ngữ cảnh (Q200-058/074/137).
         own_subject = any(key not in RetrievalIndex.WEAK_GROUPS for key, _ in match_groups(message))
-        if visit and not zones and (referential or (not visit.ids.item_id and len(message.split()) <= 10 and not own_subject)):
+        if visit and not zones and (referential or (lacks_subject(message) and not followup) or (not visit.ids.item_id and len(message.split()) <= 10 and not own_subject)):
             subject = re.sub(r"giơ[\s-]+ne[\s-]+vơ", "genève", visit.search_label.lower())
         if scopes and visit and scopes[0].ids.zone_id != visit.ids.zone_id:
             subject = scopes[0].search_label.lower() if not zones else ""
@@ -996,6 +1028,7 @@ class RagService:
             rewrite_ms = round((time.perf_counter() - t_rw) * 1000, 1)
             if rewritten:
                 rq = rewritten
+        aspect = aspect_evidence(message) if lacks_subject(message) and (carried or subject) else ()
         if self.s.rag_guide_mode and is_hall_introduction(plan) and question_intent in {"introduction", "lookup"} and not plan.image_question:
             rq = f"Giới thiệu {visit.search_label if visit else 'di tích Hiền Lương Bến Hải'}: nội dung trưng bày, lịch sử và ý nghĩa"
         if self.s.rag_guide_mode and effective_years and not plan.years:
@@ -1020,6 +1053,9 @@ class RagService:
         else:
             hits, qp = await run_in_threadpool(self.index.search, rq, k=k, boost_ids=visit.chunk_ids if visit else None,
                                                anchor_ids=visit.anchor_ids if item_reference else None)
+        gate_hits = hits  # cổng bằng chứng xét theo CHỦ ĐỀ; từ khóa chỉ đổi thứ tự đoạn trong chủ đề
+        if aspect:
+            hits = await run_in_threadpool(self._aspect_within_topic, hits, rq, aspect, k)
         support_hits = []
         if self.s.rag_guide_mode and not item_reference and not plan.image_question and answer_plan["kind"] in {
                 "cause", "historical_explanation", "event", "comparison"}:
@@ -1037,7 +1073,7 @@ class RagService:
                                                                              "diễn biến hành động các bên"))):
                 support_hits.extend(extra[:2])
             qp["facet_ms"] = round((time.perf_counter() - t_facets) * 1000, 2)
-        ok = self._evidence_ok(hits, qp)
+        ok = self._evidence_ok(gate_hits, qp)
         if scopes and not item_reference and not (visit and visit.ids.item_id) and hits and not qp.get("unknown_entities"):
             scoped_ids = set().union(*(scope.chunk_ids for scope in scopes))
             ok = ok or any(h.chunk_id in scoped_ids and h.coverage >= 0.35 and h.gate["phrase"] for h in hits[:3])
@@ -1935,6 +1971,31 @@ class RagService:
         targets = zones or mentioned_zones(previous, comparison=False) or (visit.ids.zone_id,)
         return [visit if zone == visit.ids.zone_id else self.visits.resolve(VisitContext(zone_id=zone), "vi")
                 for zone in targets if self.visits.has_scope(zone, None, None)]
+
+    def _aspect_within_topic(self, hits, topic_query, evidence, k):
+        """Câu chỉ hỏi khía cạnh: khoanh các đoạn đúng CHỦ ĐỀ (kèm đoạn liền trước, liền sau cùng nguồn), rồi đưa lên
+        đầu những đoạn có đúng loại bằng chứng khách hỏi. Đoạn của sự kiện khác không vào được dù trùng từ khóa."""
+        chunks = self.index.chunks
+        order = {c["chunk_id"]: i for i, c in enumerate(chunks)}
+        topic, _ = self.index.search(topic_query, k=12)
+        allowed: dict[str, int] = {}
+        for rank, hit in enumerate([*hits[:k], *topic]):
+            i = order.get(hit.chunk_id)
+            if i is None:
+                continue
+            for j in (i, i - 1, i + 1):
+                if 0 <= j < len(chunks) and chunks[j]["source_id"] == chunks[i]["source_id"]:
+                    allowed.setdefault(chunks[j]["chunk_id"], rank)
+        def level(cid):
+            text = " ".join(fold(chunks[order[cid]]["content"]).split())
+            return next((n for n, pattern in enumerate(evidence) if pattern.search(text)), None)
+        found = sorted((level(cid), rank, cid) for cid, rank in allowed.items() if level(cid) is not None)
+        ids = [cid for _, _, cid in found[:2]]
+        if not ids:
+            return hits
+        by_id = {h.chunk_id: h for h in self.index.search(topic_query, k=len(ids), restrict_ids=set(ids))[0]}
+        front = [by_id[cid] for cid in ids if cid in by_id]
+        return (front + [h for h in hits if h.chunk_id not in by_id])[:max(k, len(hits))]
 
     def _search_visit(self, message, query, scopes, k, focus):
         # So sánh cần ít nhất một ứng viên ở mỗi bên. Truy vấn một khu dành phần lớn
