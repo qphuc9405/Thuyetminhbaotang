@@ -64,7 +64,10 @@ def check(s: Settings) -> dict:
                     "reranker_file": (s.rerank_path / "onnx/model_quantized.onnx").is_file()}
     with httpx.Client(timeout=2, trust_env=False) as client:
         if s.openai_compatible_llm:
-            result["ollama"] = "không dùng (Groq/Gemini API)"
+            result["ollama"] = "không dùng Ollama cục bộ (gọi API cloud)"
+            if s.llm_provider == "ollama_cloud":
+                result["ollama_cloud"] = (f"{s.ollama_cloud_model}; API key đã cấu hình, số dư kiểm tra bằng scripts/check_ollama_cloud.py"
+                                          if s.ollama_api_key.get_secret_value() else "chưa có OLLAMA_API_KEY")
             result["groq"] = "API key đã cấu hình; hạn mức kiểm tra khi gọi LLM" if s.groq_api_key.get_secret_value() else "chưa có GROQ_API_KEY"
             result["gemini"] = "API key đã cấu hình; hạn mức kiểm tra khi gọi LLM" if s.gemini_api_key.get_secret_value() else "chưa có GEMINI_API_KEY"
             result["cloud_order"] = " → ".join(s.cloud_providers()) or "chưa có khoá"

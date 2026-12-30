@@ -131,12 +131,12 @@ Triển khai trên máy chủ ảo:
 
 ## Hướng dẫn chạy
 
-Cần Git, Docker và một API key của Groq (tạo tại <https://console.groq.com>). Không đưa key lên Git.
+Cần Git, Docker và một API key của Ollama Cloud (tạo tại <https://ollama.com/settings/keys>, trả tiền theo token). Không đưa key lên Git.
 
 ```bash
 git clone https://github.com/qphuc9405/Thuyetminhbaotang.git
 cd Thuyetminhbaotang
-cp museum-guide/backend/.env.example museum-guide/backend/.env   # mở file và điền GROQ_API_KEY
+cp museum-guide/backend/.env.example museum-guide/backend/.env   # mở file và điền OLLAMA_API_KEY
 ```
 
 **Cách 1: Docker.** Lần đầu tải khoảng 650 MB model.
@@ -155,6 +155,8 @@ Mở <http://localhost:8080>.
 ```
 
 Mở <http://localhost:5173>, nhấn `Ctrl+C` để dừng. Giọng TinyVoca phải tải riêng theo [museum-guide/README.md](museum-guide/README.md); khi thiếu, hệ thống đọc bằng Piper. Các lệnh khác: `./run.sh --help`.
+
+Thử key và xem số dư: `cd museum-guide/backend && ../../.venv/bin/python ../scripts/check_ollama_cloud.py`. Muốn dùng nguồn khác thì đổi `LLM_PROVIDER` thành `groq` hoặc `gemini` rồi điền key tương ứng.
 
 **Tạo tài khoản quản trị** (không có tài khoản mặc định), nhập mật khẩu ít nhất 10 ký tự khi được hỏi:
 

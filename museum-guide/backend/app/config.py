@@ -16,7 +16,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", str(ROOT / "backend/.env")), extra="ignore")
 
     ollama_api_key: SecretStr = Field(default=SecretStr(""))
-    llm_provider: Literal["ollama", "groq", "gemini"] = "ollama"
+    llm_provider: Literal["ollama", "ollama_cloud", "groq", "gemini"] = "ollama"
+    # Ollama Cloud gọi thẳng https://ollama.com/v1 bằng OLLAMA_API_KEY (không cần cài Ollama), trả tiền theo token.
+    # Khác LLM_PROVIDER=ollama ở chỗ dùng được agent và tool như Groq/Gemini.
+    ollama_cloud_base_url: str = "https://ollama.com/v1"
+    ollama_cloud_model: str = "gpt-oss:120b"
+    ollama_cloud_small_model: str = "gpt-oss:20b"  # việc ngắn: viết lại câu hỏi nối tiếp
+    ollama_cloud_fallback_models: str = ""  # cách nhau bằng dấu phẩy, vd. "gpt-oss:20b"
     groq_api_key: SecretStr = Field(default=SecretStr(""))
     # Gemini qua endpoint tương thích OpenAI của Google AI Studio (cùng định dạng chat/completions như Groq).
     gemini_api_key: SecretStr = Field(default=SecretStr(""))
@@ -220,7 +226,7 @@ class Settings(BaseSettings):
 
     @property
     def cloud_llm(self) -> bool:
-        if self.llm_provider in ("groq", "gemini"):
+        if self.openai_compatible_llm:
             return True
         model = self.ollama_model.lower()
         host = urlparse(self.ollama_host).hostname or ""
@@ -230,26 +236,31 @@ class Settings(BaseSettings):
     def effective_llm_model(self) -> str:
         if self.llm_provider == "gemini":
             return self.gemini_model
+        if self.llm_provider == "ollama_cloud":
+            return self.ollama_cloud_model
         return self.groq_model if self.llm_provider == "groq" else self.effective_ollama_model
 
     @property
     def llm_host(self) -> str:
         if self.llm_provider == "gemini":
             return self.gemini_base_url
+        if self.llm_provider == "ollama_cloud":
+            return self.ollama_cloud_base_url
         return self.groq_base_url if self.llm_provider == "groq" else self.ollama_host
 
     @property
     def openai_compatible_llm(self) -> bool:
-        """Groq hoặc Gemini: cùng API chat/completions, JSON mode, tool và reasoning_effort."""
-        return self.llm_provider in ("groq", "gemini")
+        """Ollama Cloud, Groq hoặc Gemini: cùng API chat/completions kiểu OpenAI, có tool và reasoning_effort."""
+        return self.llm_provider in ("ollama_cloud", "groq", "gemini")
 
     def cloud_providers(self) -> list[str]:
-        """Thứ tự nhà cung cấp cloud có khoá: nhà cung cấp chính trước, nhà còn lại sau (nếu bật failover)."""
+        """Thứ tự nhà cung cấp cloud có khoá: nhà cung cấp chính trước, nhà còn lại sau (nếu bật failover).
+        Ollama Cloud tính tiền theo token nên chỉ được gọi khi chọn làm nguồn chính, không tự làm dự phòng."""
         if not self.openai_compatible_llm or self.offline_mode:
             return []
         order = [self.llm_provider] + ([p for p in ("groq", "gemini") if p != self.llm_provider]
                                        if self.llm_cloud_failover else [])
-        keys = {"groq": self.groq_api_key, "gemini": self.gemini_api_key}
+        keys = {"ollama_cloud": self.ollama_api_key, "groq": self.groq_api_key, "gemini": self.gemini_api_key}
         return [p for p in order if keys[p].get_secret_value()]
 
     @property

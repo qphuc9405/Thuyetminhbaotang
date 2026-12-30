@@ -38,7 +38,7 @@ if [[ "$COMMAND" == setup-online || "$COMMAND" == --setup ]]; then
     TEMPLATE="$MG/backend/.env.example"
     [[ ! -f "$ROOT/BUNDLE_ENV.example" ]] || TEMPLATE="$ROOT/BUNDLE_ENV.example"
     cp "$TEMPLATE" "$MG/backend/.env"
-    printf '%s\n' "Đã tạo museum-guide/backend/.env. Điền GROQ_API_KEY để dùng chatbot cloud."
+    printf '%s\n' "Đã tạo museum-guide/backend/.env. Điền OLLAMA_API_KEY để dùng chatbot cloud."
   fi
 fi
 

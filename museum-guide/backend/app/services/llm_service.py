@@ -1,4 +1,4 @@
-"""Gọi Groq, Gemini hoặc Ollama với JSON, timeout và retry có giới hạn.
+"""Gọi Ollama Cloud, Groq, Gemini hoặc Ollama cục bộ với JSON, timeout và retry có giới hạn.
 
 Groq và Gemini dùng chung API chat/completions kiểu OpenAI. Khi một model cloud bị 429 (hoặc 5xx), model đó bị khoá
 tạm (theo Retry-After/retryDelay hoặc LLM_RATE_LIMIT_COOLDOWN_S) và yêu cầu chuyển sang model kế tiếp trong
@@ -31,12 +31,14 @@ GPU_DISABLED: ContextVar[bool] = ContextVar("gpu_disabled", default=False)
 
 
 # Gemini tính token suy luận vào max_tokens: cộng thêm phần này để câu trả lời không bị cắt.
+_OLLAMA_CLOUD_HEADROOM = 1024  # gpt-oss trên Ollama Cloud cũng tính token suy luận vào max_tokens
+_OLLAMA_CLOUD_NO_CREDIT_S = 600.0  # hết credit (402): 10 phút sau mới thử lại
 _GEMINI_THINKING_HEADROOM = {"none": 0, "low": 1024, "medium": 4096, "high": 8192}
 
 
 @dataclass(frozen=True)
 class _Target:
-    provider: str  # "groq" | "gemini"
+    provider: str  # "ollama_cloud" | "groq" | "gemini"
     model: str
 
 
@@ -71,8 +73,9 @@ class LLMService:
         """Chuỗi model cloud theo thứ tự thử: nhà cung cấp chính (model chính + dự phòng), rồi nhà còn lại."""
         out: list[_Target] = []
         for provider in self.s.cloud_providers():
-            main, extra = ((self.s.groq_model, self.s.groq_fallback_models) if provider == "groq"
-                           else (self.s.gemini_model, self.s.gemini_fallback_models))
+            main, extra = {"groq": (self.s.groq_model, self.s.groq_fallback_models),
+                           "gemini": (self.s.gemini_model, self.s.gemini_fallback_models),
+                           "ollama_cloud": (self.s.ollama_cloud_model, self.s.ollama_cloud_fallback_models)}[provider]
             models = [main, *(m.strip() for m in extra.split(",") if m.strip())]
             out += [_Target(provider, m) for m in dict.fromkeys(models)]
         return out
@@ -80,6 +83,8 @@ class LLMService:
     def _endpoint(self, provider: str) -> tuple[str, dict]:
         if provider == "gemini":
             base, key = self.s.gemini_base_url, self.s.gemini_api_key
+        elif provider == "ollama_cloud":
+            base, key = self.s.ollama_cloud_base_url, self.s.ollama_api_key
         else:
             base, key = self.s.groq_base_url, self.s.groq_api_key
         return (base.rstrip("/") + "/chat/completions",
@@ -92,6 +97,13 @@ class LLMService:
             effort = self.s.gemini_reasoning_effort
             body["max_tokens"] = min(max_tokens, 2048) + _GEMINI_THINKING_HEADROOM[effort]
             body["reasoning_effort"] = effort
+        elif target.provider == "ollama_cloud":
+            body["max_tokens"] = min(max_tokens, 2048) + _OLLAMA_CLOUD_HEADROOM
+            if target.model.lower().startswith("gpt-oss"):
+                body["reasoning_effort"] = reasoning_effort or self.s.groq_reasoning_effort
+            if stream:
+                body["stream_options"] = {"include_usage": True}
+            return body  # Ollama Cloud không hỗ trợ structured outputs: hợp đồng JSON chỉ nằm trong prompt
         else:
             body["max_completion_tokens"] = min(max_tokens, 2048)
             body["reasoning_effort"] = reasoning_effort or self.s.groq_reasoning_effort
@@ -119,6 +131,14 @@ class LLMService:
         until = time.monotonic() + self.s.llm_overload_cooldown_s
         if self._limits.get(target.model, (0, 0.0))[1] < until:
             self._limits[target.model] = (0, until)
+
+    def _note_no_credit(self) -> None:
+        """Ollama Cloud trả 402 (hết credit): khoá mọi model Ollama Cloud, vì chúng dùng chung một số dư."""
+        until = time.monotonic() + _OLLAMA_CLOUD_NO_CREDIT_S
+        for t in self._cloud_targets():
+            if t.provider == "ollama_cloud":
+                self._limits[t.model] = (0, until)
+        log.warning("Ollama Cloud hết credit (402). Nạp thêm tại https://ollama.com/settings")
 
     def _next_target(self, targets: list[_Target], current: int, need_tokens: int) -> int | None:
         for j in range(current + 1, len(targets)):
@@ -151,6 +171,8 @@ class LLMService:
             raise ConfigError("Chế độ offline cần Ollama loopback và model cục bộ.", code="ollama_offline_config")
         if self.s.openai_compatible_llm:
             if not self.s.cloud_providers():
+                if self.s.llm_provider == "ollama_cloud":
+                    raise ConfigError("Chưa cấu hình OLLAMA_API_KEY (tạo tại https://ollama.com/settings/keys).", code="ollama_key_missing")
                 if self.s.llm_provider == "gemini":
                     raise ConfigError("Chưa cấu hình GEMINI_API_KEY.", code="gemini_key_missing")
                 raise ConfigError("Chưa cấu hình GROQ_API_KEY.", code="groq_key_missing")
@@ -298,7 +320,9 @@ class LLMService:
                                 # có response_format. Bản nháp đang hiện vẫn giữ tới khi có câu trả lời chính thức.
                                 log.info("%s:%s stream trả JSON hỏng → gọi lại không stream với JSON mode",
                                          targets[ti].provider, targets[ti].model)
-                                body = {**body, "stream": False, "response_format": {"type": "json_object"}}
+                                body = {k: v for k, v in body.items() if k != "stream_options"} | {"stream": False}
+                                if targets[ti].provider != "ollama_cloud":
+                                    body["response_format"] = {"type": "json_object"}
                                 on_progress = None
                                 last_err = "invalid_response"
                                 continue
@@ -308,11 +332,22 @@ class LLMService:
                                                  thinking=thinking, usage=usage)
                             last_err = "empty_response"
                     elif r.status_code == 402:
+                        if cloud and targets[ti].provider == "ollama_cloud":
+                            self._note_no_credit()
+                            nxt = self._next_target(targets, ti, need)
+                            if nxt is not None:
+                                log.info("Ollama Cloud hết credit → chuyển sang %s:%s", targets[nxt].provider, targets[nxt].model)
+                                ti = nxt
+                                url, headers, body = build(ti)
+                                attempt -= 1
+                                continue
+                            if self._local_fallback_ready():
+                                return await self._local_fallback(messages, json_mode, output_schema, max_tokens, on_progress, t0, "http_402")
                         raise LLMUnavailable("Ollama Cloud yêu cầu bổ sung usage credits hoặc hạn mức tài khoản.", code="llm_quota_exceeded")
                     elif r.status_code in (401, 403):
                         if cloud and targets[ti].provider == "gemini":
                             raise LLMUnavailable("Xác thực Gemini thất bại (kiểm tra GEMINI_API_KEY).", code="llm_auth_error")
-                        if cloud:
+                        if cloud and targets[ti].provider == "groq":
                             raise LLMUnavailable("Xác thực Groq thất bại (kiểm tra GROQ_API_KEY).", code="llm_auth_error")
                         raise LLMUnavailable("Xác thực Ollama Cloud thất bại (kiểm tra OLLAMA_API_KEY).", code="llm_auth_error")
                     elif r.status_code == 404:
@@ -471,7 +506,7 @@ class LLMService:
         LLMUnavailable. Lỗi khác hay hết giờ: LLMUnavailable ngay (bên gọi bỏ pha tool)."""
         self._check_config()
         if not self.s.openai_compatible_llm:
-            raise LLMUnavailable("Tool chỉ hỗ trợ Groq/Gemini.", code="llm_tools_unsupported")
+            raise LLMUnavailable("Tool chỉ hỗ trợ Ollama Cloud/Groq/Gemini.", code="llm_tools_unsupported")
         targets = [t for t in self._cloud_targets() if self._usable(t.model, max_tokens)]
         if not targets:
             raise LLMUnavailable("Hết hạn mức.", code="llm_rate_limited")
@@ -501,6 +536,9 @@ class LLMService:
                     if r.status_code == 429:
                         self._note_429(target, r, _retry_after(r))
                         break  # sang model kế tiếp
+                    if r.status_code == 402 and target.provider == "ollama_cloud":
+                        self._note_no_credit()
+                        break
                     if r.status_code >= 500:
                         self._note_overload(target)
                         break
@@ -527,8 +565,9 @@ class LLMService:
         nội dung rỗng hay quá thời gian đều thành LLMUnavailable để bên gọi quay về cách cũ."""
         self._check_config()
         if not self.s.openai_compatible_llm:
-            raise LLMUnavailable("Chỉ hỗ trợ Groq/Gemini.", code="llm_unavailable")
-        targets = [_Target(p, model if p == "groq" else self.s.gemini_model) for p in self.s.cloud_providers()]
+            raise LLMUnavailable("Chỉ hỗ trợ Ollama Cloud/Groq/Gemini.", code="llm_unavailable")
+        names = {"groq": model, "gemini": self.s.gemini_model, "ollama_cloud": self.s.ollama_cloud_small_model}
+        targets = [_Target(p, names[p]) for p in self.s.cloud_providers()]
         targets = [t for t in targets if self._usable(t.model, max_tokens)]
         if not targets:
             raise LLMUnavailable("Hết hạn mức.", code="llm_rate_limited")
@@ -539,6 +578,10 @@ class LLMService:
             if target.provider == "gemini":
                 body["max_tokens"] = max_tokens + _GEMINI_THINKING_HEADROOM[self.s.gemini_reasoning_effort]
                 body["reasoning_effort"] = self.s.gemini_reasoning_effort
+            elif target.provider == "ollama_cloud":
+                body["max_tokens"] = max_tokens + 512
+                if target.model.lower().startswith("gpt-oss"):
+                    body["reasoning_effort"] = "low"
             else:
                 body["max_completion_tokens"] = max_tokens
                 if target.model.lower().startswith("openai/gpt-oss"):
@@ -557,6 +600,9 @@ class LLMService:
                 raise LLMUnavailable("Lỗi mạng.", code="llm_unavailable") from exc
             if r.status_code == 429:
                 self._note_429(target, r, _retry_after(r))
+                continue
+            if r.status_code == 402 and target.provider == "ollama_cloud":
+                self._note_no_credit()
                 continue
             if r.status_code >= 500:
                 self._note_overload(target)
