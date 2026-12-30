@@ -1,0 +1,1610 @@
+{
+ "note": "Bộ câu hỏi so sánh model. Đáp án mẫu soạn theo tư liệu trong kho published/museum-guide.db ngày 30/12/2026. facts: mỗi nhóm cần khớp ít nhất một cách viết; số thập phân viết bằng dấu chấm, ngày viết d/m/yyyy.",
+ "questions": [
+  {
+   "id": "RAG-001",
+   "question": "Cầu Hiền Lương nằm ở đâu và năm 1928 có sự kiện gì?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Cầu Hiền Lương nằm ở Km735 Quốc lộ 1. Năm 1928, cây cầu đầu tiên được xây do Tri phủ Vĩnh Linh huy động sức dân, làm bằng cọc sắt và gỗ, dài 120 m, rộng 2 m.",
+   "facts": [
+    [
+     "735"
+    ],
+    [
+     "1928"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-002",
+   "question": "Sau Hiệp định Genève cầu Hiền Lương bị chia đôi, mỗi bên dài bao nhiêu mét?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Sau Hiệp định Genève, cầu bị chia đôi, mỗi bên dài 89 m.",
+   "facts": [
+    [
+     "89"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-003",
+   "question": "Cuộc chiến sơn cầu ở Hiền Lương diễn ra như thế nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Phía Bắc bắt đầu sơn nửa cầu của mình từ ngày 9-11-1958 bằng màu nâu đỏ. Phía Sài Gòn sơn nửa cầu phía Nam màu xanh, xong ngày 16-1-1959, nên cầu có hai màu.",
+   "facts": [
+    [
+     "1958",
+     "1959",
+     "hai màu",
+     "2 màu"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-004",
+   "question": "Ngày 8-10-1954 phía Bắc dựng cột cờ đầu tiên cao bao nhiêu mét?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Cột cờ đầu tiên phía Bắc dựng ngày 8-10-1954 cao 12 m.",
+   "facts": [
+    [
+     "12"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-005",
+   "question": "Năm 1962 phía Bắc dựng trụ cờ cao bao nhiêu và phía Nam làm gì?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Năm 1962 phía Bắc dựng trụ cờ thép ống cao 38,6 m. Phía Nam dừng lại, không nâng cột cờ thêm.",
+   "facts": [
+    [
+     "38.6"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-006",
+   "question": "Cột cờ Hiền Lương bị đánh gãy khi nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Cột cờ của phía Bắc bị đánh gãy ngày 2-8-1967.",
+   "facts": [
+    [
+     "8/1967"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-007",
+   "question": "Mẹ Ngô Thị Diệm đã làm gì để bảo vệ lá cờ ở Hiền Lương?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Mẹ Ngô Thị Diệm không chịu sơ tán mà ở lại bám trụ, hằng ngày khâu vá lại từng lá cờ khi cờ mới chưa kịp đưa vào.",
+   "facts": [
+    [
+     "vá",
+     "khâu"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-008",
+   "question": "Vụ tống triệt ngày 19-3-1965 là gì?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Ngày 19-3-1965, chính quyền Sài Gòn trục xuất ba nhân vật trong Ủy ban Vận động Hòa bình là Phạm Văn Huyến, Cao Minh Chiếm và Tôn Thất Dương Kỵ ra miền Bắc qua cầu Hiền Lương.",
+   "facts": [
+    [
+     "ba nhân",
+     "3 nhân",
+     "ba người",
+     "3 người",
+     "ba ông",
+     "Huyến",
+     "Huyễn",
+     "ba nhà"
+    ],
+    [
+     "Hòa bình"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-009",
+   "question": "Hiệp định Genève quy định thời hạn tổng tuyển cử là bao lâu?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Thời hạn tổng tuyển cử tái thống nhất đất nước là 2 năm, tức tháng 7-1956.",
+   "facts": [
+    [
+     "2 năm",
+     "hai năm",
+     "7/1956"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-010",
+   "question": "Quyết định số 01 ngày 13-8-1954 của Ủy ban Liên hiệp Trung ương quy định gì?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Quyết định số 01 ngày 13-8-1954 quy định việc vạch giới hạn thực tế của khu phi quân sự, số lượng công an mỗi bên trong khu phi quân sự và việc ra vào khu này.",
+   "facts": [
+    [
+     "công an"
+    ],
+    [
+     "ra vào",
+     "ra, vào",
+     "vào khu",
+     "ra khu"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-011",
+   "question": "Quyết định số 11/QĐ ngày 15-9-1954 nói về nội dung gì?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Quyết định số 11/QĐ ngày 15-9-1954 quy định giới hạn của khu phi quân sự ở hai bên giới tuyến quân sự tạm thời.",
+   "facts": [
+    [
+     "giới hạn",
+     "ranh giới",
+     "phạm vi"
+    ],
+    [
+     "phi quân sự"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-012",
+   "question": "Tuyên bố cuối cùng của Hội nghị Genève được công bố lúc nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Bản Tuyên bố cuối cùng của Hội nghị Genève được công bố lúc 15 giờ ngày 21-7-1954.",
+   "facts": [
+    [
+     "21/7/1954"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-013",
+   "question": "Trao đổi bưu thiếp giữa hai miền được thiết lập vào thời điểm nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Việc trao đổi bưu thiếp giữa hai miền được thiết lập vào tháng 5-1955.",
+   "facts": [
+    [
+     "5/1955"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-014",
+   "question": "Biên bản về việc trao đổi bưu thiếp gia đình giữa hai đoàn chuyên viên bưu điện được lập ngày nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Biên bản được lập ngày 12-4-1955.",
+   "facts": [
+    [
+     "12/4/1955"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-015",
+   "question": "Vì sao nước Pháp tìm kiếm lối thoát năm 1953?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Đến giữa năm 1953, Pháp sa lầy trên chiến trường và khủng hoảng nội bộ: từ 1945 đến 1953 đã 19 lần thay đổi chính phủ, thay 5 Cao ủy và 6 Tổng chỉ huy ở Đông Dương.",
+   "facts": [
+    [
+     "19",
+     "sa lầy",
+     "khủng hoảng"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-016",
+   "question": "Viện trợ Mỹ chiếm tỉ lệ bao nhiêu trong chi phí chiến tranh của Pháp ở Đông Dương?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Viện trợ tài chính của Mỹ tăng từ 19,5% năm 1950 lên 73,9% năm 1954.",
+   "facts": [
+    [
+     "19.5"
+    ],
+    [
+     "73.9"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-017",
+   "question": "Ngày 17-9-1965 máy bay Mỹ ném bom vào đâu và hậu quả ra sao?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Sáu máy bay AD.6 ném bom đồn Hiền Lương nhưng chệch xuống khu gia binh đồn cảnh sát Xuân Hòa, làm 52 người chết và bị thương.",
+   "facts": [
+    [
+     "Xuân Hòa"
+    ],
+    [
+     "52"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-018",
+   "question": "Đội sơn cầu 337 gồm bao nhiêu người và thuộc cơ quan nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Đội sơn cầu 337 thuộc Ty Giao thông Vĩnh Linh, gồm 10 người.",
+   "facts": [
+    [
+     "10"
+    ],
+    [
+     "Giao thông"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-020",
+   "question": "Hằng ngày lá cờ của phía Bắc ở Hiền Lương được kéo lên từ mấy giờ đến mấy giờ?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Lá cờ được kéo lên từ 6 giờ 30 đến 18 giờ 30 hằng ngày.",
+   "facts": [
+    [
+     "6h30",
+     "6 giờ 30",
+     "6:30",
+     "6 giờ rưỡi"
+    ],
+    [
+     "18h30",
+     "18 giờ 30",
+     "18:30",
+     "6 giờ 30 chiều"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-021",
+   "question": "Từ 19-5-1956 đến 8-10-1967 phía Bắc đã dùng bao nhiêu lá cờ ở Hiền Lương?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Phía Bắc đã sử dụng tổng cộng 267 lá cờ các loại.",
+   "facts": [
+    [
+     "267"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-022",
+   "question": "What did the Final Declaration of the Geneva Conference say about the military demarcation line?",
+   "language": "en",
+   "context": null,
+   "answerable": true,
+   "reference": "The Final Declaration says the military demarcation line is provisional and should not in any way be interpreted as a political or territorial boundary.",
+   "facts": [
+    [
+     "provisional",
+     "temporary"
+    ],
+    [
+     "political"
+    ],
+    [
+     "boundary",
+     "border"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-023",
+   "question": "How wide was the demilitarized zone under the 20 July 1954 agreement?",
+   "language": "en",
+   "context": null,
+   "answerable": true,
+   "reference": "The demilitarized zone extended no more than 5 km on either side of the provisional military demarcation line.",
+   "facts": [
+    [
+     "5",
+     "five"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-024",
+   "question": "Was the Final Declaration of the Geneva Conference signed by the participants?",
+   "language": "en",
+   "context": null,
+   "answerable": true,
+   "reference": "No. The Final Declaration was unsigned.",
+   "facts": [
+    [
+     "unsigned",
+     "not signed",
+     "no party signed",
+     "never signed",
+     "wasn't signed",
+     "did not sign",
+     "none of the",
+     "without signature",
+     "not formally signed"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-025",
+   "question": "日内瓦协议规定的非军事区有多宽？",
+   "language": "zh",
+   "context": null,
+   "answerable": true,
+   "reference": "非军事区在分界线两侧各不超过5公里。",
+   "facts": [
+    [
+     "5",
+     "五"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-030",
+   "question": "Nguyễn Chánh Thi gửi công văn cho ai về vụ ném bom ngày 13-11-1965?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Tướng Nguyễn Chánh Thi, Tư lệnh Quân đoàn I, gửi công văn cho Đại tướng Westmoreland.",
+   "facts": [
+    [
+     "Westmoreland",
+     "Oét"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-036",
+   "question": "Was the provisional demarcation line exactly on the 17th parallel?",
+   "language": "en",
+   "context": null,
+   "answerable": true,
+   "reference": "Not exactly. It is commonly described as the 17th parallel, but the line follows the Ben Hai river for much of its course.",
+   "facts": [
+    [
+     "Ben Hai",
+     "Bến Hải"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-041",
+   "question": "贤良的北方旗杆在1962年有多高？",
+   "language": "zh",
+   "context": null,
+   "answerable": true,
+   "reference": "1962年北方旗杆高38.6米。",
+   "facts": [
+    [
+     "38.6"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-045",
+   "question": "Cột cờ phía Bắc dựng năm 1957 có đặc điểm gì?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Trụ cờ phía Bắc dựng tháng 7-1957 làm bằng thép ống, cao 32 m (có nguồn ghi 34,5 m), lá cờ rộng 108 m², đỉnh gắn ngôi sao đồng.",
+   "facts": [
+    [
+     "32",
+     "34.5"
+    ],
+    [
+     "108",
+     "ngôi sao"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-046",
+   "question": "Từ cuối năm 1965 đến đầu năm 1967, khu vực cầu và cột cờ Hiền Lương bị ném bom bao nhiêu lần?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Khu vực này bị ném bom 192 lần, trong đó 6 lần dùng B.52.",
+   "facts": [
+    [
+     "192"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-051",
+   "question": "1965年3月19日在贤良桥发生了什么事？",
+   "language": "zh",
+   "context": null,
+   "answerable": true,
+   "reference": "1965年3月19日，西贡当局将“和平运动委员会”的三名人士经贤良桥驱逐到北方。",
+   "facts": [
+    [
+     "三",
+     "3"
+    ],
+    [
+     "和平"
+    ]
+   ]
+  },
+  {
+   "id": "SUP-10",
+   "question": "Cầu Hiền Lương bị đánh sập năm 1966 hay năm 1967?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Các nguồn ghi khác nhau: có nguồn ghi tháng 9-1966, nhiều nguồn khác ghi năm 1967.",
+   "facts": [
+    [
+     "1967"
+    ]
+   ]
+  },
+  {
+   "id": "S11-02",
+   "question": "Cuối năm 1954, mỗi ngày Vĩnh Linh nhập bao nhiêu gạo qua cửa khẩu Hiền Lương?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Mỗi ngày Vĩnh Linh nhập hơn 10 tấn gạo.",
+   "facts": [
+    [
+     "10 tấn"
+    ]
+   ]
+  },
+  {
+   "id": "S11-06",
+   "question": "Di tích Đôi bờ Hiền Lương – Bến Hải được xếp hạng di tích quốc gia đặc biệt theo quyết định nào, ký ngày nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Theo Quyết định 2383/QĐ-TTg ngày 9-12-2013.",
+   "facts": [
+    [
+     "2383"
+    ],
+    [
+     "9/12/2013"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-065",
+   "question": "Tại sao hiệp định phải lập một Ủy ban Liên hợp gồm đại diện cả hai bên?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": true,
+   "reference": "Ủy ban Liên hợp được lập để phối hợp thi hành những điều khoản cần hai bên cùng thực hiện, như ngừng bắn, tập kết lực lượng và tôn trọng giới tuyến. Hai bên cử số đại diện ngang nhau.",
+   "facts": [
+    [
+     "hai bên",
+     "cả hai",
+     "2 bên"
+    ],
+    [
+     "phối hợp",
+     "thi hành",
+     "thực hiện",
+     "thực thi"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-111",
+   "question": "Tại sao bên trong địa đạo lúc nào cũng thoáng mát?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "answerable": true,
+   "reference": "Vì các cửa ra biển được đào chếch theo hướng gió để hút gió biển vào hầm.",
+   "facts": [
+    [
+     "gió"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-035",
+   "question": "Vì sao bà Nguyễn Thị Diệm không đi sơ tán trong thời chiến?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "Bà ở lại để vá cờ cho cột cờ Hiền Lương.",
+   "facts": [
+    [
+     "vá",
+     "khâu"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-086",
+   "question": "Vì sao hiệp định lại lập một khu phi quân sự ở hai bên giới tuyến?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "answerable": true,
+   "reference": "Khu phi quân sự được lập làm vùng đệm giữa hai bên, nhằm tránh sự cố dẫn đến tái diễn chiến sự.",
+   "facts": [
+    [
+     "đệm"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-004",
+   "question": "Vì sao tỉnh Quảng Trị dựng lại cầu Hiền Lương theo đúng thiết kế năm 1952?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "Để bảo tồn chứng tích của thời chia cắt và cuộc đấu tranh thống nhất, vì cầu năm 1952 là cây cầu lịch sử của giai đoạn đó và đã bị bom đánh sập năm 1967.",
+   "facts": [
+    [
+     "bảo tồn",
+     "lưu giữ",
+     "gìn giữ",
+     "tái hiện",
+     "giữ lại",
+     "ghi nhớ"
+    ],
+    [
+     "chia cắt"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-051",
+   "question": "Vì sao người mẹ và em bé trong tượng lại hướng về phía bờ Bắc?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "answerable": true,
+   "reference": "Hình tượng ấy thể hiện nỗi mong chờ người thân ở bờ bên kia của những gia đình bị chia cắt.",
+   "facts": [
+    [
+     "mong",
+     "chờ",
+     "ngóng",
+     "đợi"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-008",
+   "question": "Tại sao lan can cầu bây giờ lại sơn hai màu xanh và vàng?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "Để tái hiện ký ức chia cắt: thời giới tuyến, nửa cầu phía Bắc sơn xanh, nửa phía Nam sơn vàng.",
+   "facts": [
+    [
+     "chia cắt",
+     "giới tuyến",
+     "chia đôi"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-069",
+   "question": "Vì sao hai bên phải luân phiên qua cầu vào ngày chẵn, ngày lẻ?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": true,
+   "reference": "Để hai đồn giao ban và ký sổ trực: ngày chẵn đồn Hiền Lương sang bờ Nam, ngày lẻ cảnh sát bờ Nam sang bờ Bắc.",
+   "facts": [
+    [
+     "giao ban",
+     "ký sổ",
+     "ký vào sổ",
+     "sổ trực"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-152",
+   "question": "Mỹ dựng hàng rào McNamara nhằm mục đích gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "answerable": true,
+   "reference": "Nhằm ngăn chặn nguồn chi viện sức người, sức của từ miền Bắc cho miền Nam.",
+   "facts": [
+    [
+     "ngăn"
+    ],
+    [
+     "chi viện",
+     "tiếp tế"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-175",
+   "question": "Vì sao hiệp định ký vào rạng sáng 21/7 mà văn bản lại ghi 24 giờ ngày 20/7?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "answerable": true,
+   "reference": "Để giúp Thủ tướng Pháp Mendès France giữ được lời hứa trước Quốc hội là lập lại hòa bình trong vòng một tháng.",
+   "facts": [
+    [
+     "France"
+    ],
+    [
+     "lời hứa",
+     "cam kết",
+     "hứa"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-127",
+   "question": "Vì sao loa phát thanh hai bờ ngừng hoạt động năm 1965?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "answerable": true,
+   "reference": "Vì chiến tranh phá hoại mở rộng vào năm 1965.",
+   "facts": [
+    [
+     "phá hoại"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-112",
+   "question": "Vì sao đất ở Vịnh Mốc giúp đường hầm không bị sạt lở?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "answerable": true,
+   "reference": "Vì hầm nằm trong nền đất đỏ bazan mềm nhưng có độ kết dính cao nên khó sạt lở.",
+   "facts": [
+    [
+     "bazan"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-042",
+   "question": "Why did Mrs Nguyen Thi Diem stay behind instead of evacuating during the war?",
+   "language": "en",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "She stayed behind to mend the national flag that flew at the Hien Luong bridge.",
+   "facts": [
+    [
+     "flag"
+    ],
+    [
+     "mend",
+     "sew",
+     "repair",
+     "patch",
+     "stitch"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-018",
+   "question": "Năm 1954 và ngày 30/4/1975 có ý nghĩa gì đối với cây cầu và dòng sông?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "Năm 1954 là mốc xác lập giới tuyến quân sự tạm thời chia đôi hai bờ. Ngày 30-4-1975 là ngày hai miền sum họp, đưa ý nghĩa của đôi bờ từ chia cắt sang hòa bình, thống nhất.",
+   "facts": [
+    [
+     "1954"
+    ],
+    [
+     "1975"
+    ],
+    [
+     "thống nhất",
+     "sum họp",
+     "đoàn tụ"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-079",
+   "question": "Nhà trưng bày Vĩ tuyến 17 nằm ở bờ Bắc hay bờ Nam?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "answerable": true,
+   "reference": "Các nguồn mô tả khác nhau: Cục Di sản văn hóa ghi ở bờ Nam, còn phóng sự VOV5 và Quyết định 756/QĐ-TTg xếp ở bờ Bắc, nên chưa đủ căn cứ kết luận.",
+   "facts": [
+    [
+     "bờ Nam"
+    ],
+    [
+     "bờ Bắc"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-062",
+   "question": "Cảnh bày trong phòng ở đây đang tái hiện điều gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": true,
+   "reference": "Tái hiện một cuộc họp giao ban của Ủy ban Liên hợp hai miền Bắc – Nam dưới sự giám sát của Tổ Quốc tế 76.",
+   "facts": [
+    [
+     "họp"
+    ],
+    [
+     "76",
+     "giám sát"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-053",
+   "question": "Hai mẹ con trong tượng đài có phải là một gia đình có thật không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "answerable": true,
+   "reference": "Không. Đó là hình tượng nghệ thuật, tư liệu không xác định danh tính một gia đình cụ thể.",
+   "facts": [
+    [
+     "hình tượng",
+     "biểu tượng",
+     "nghệ thuật",
+     "không xác định"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-137",
+   "question": "Bến đò B đã được tu bổ xong chưa?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3"
+   },
+   "answerable": true,
+   "reference": "Tư liệu chỉ cho biết dự án tu bổ được phê duyệt ngày 9-10-2025, chưa xác nhận đã hoàn tất.",
+   "facts": [
+    [
+     "2025"
+    ],
+    [
+     "phê duyệt"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-098",
+   "question": "Hiện vật ở triển lãm Hà Nội năm 2024 có phải đang bày tại nhà trưng bày Quảng Trị không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "answerable": true,
+   "reference": "Chưa xác minh được. Triển lãm năm 2024 diễn ra tại Bảo tàng Lịch sử Quốc gia ở Hà Nội, tư liệu không xác nhận các hiện vật đó đang bày ở Quảng Trị.",
+   "facts": [
+    [
+     "Hà Nội"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-156",
+   "question": "Các nguồn ghi ngày giải phóng căn cứ Dốc Miếu có khớp nhau không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "doc-mieu"
+   },
+   "answerable": true,
+   "reference": "Không khớp hoàn toàn: lời kể của bà Chẩm ghi đêm 31-3-1972, nguồn khác ghi ngày 1-4-1972.",
+   "facts": [
+    [
+     "31/3"
+    ],
+    [
+     "1/4"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-179",
+   "question": "Địa đạo Vịnh Mốc khác địa đạo Củ Chi ở điểm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2"
+   },
+   "answerable": true,
+   "reference": "Địa đạo Vịnh Mốc không chỉ là hầm chiến đấu mà còn là không gian sống của người dân, nên được gọi là làng hầm.",
+   "facts": [
+    [
+     "không gian sống",
+     "nơi sống",
+     "sinh sống",
+     "làng hầm",
+     "sinh hoạt",
+     "cư trú"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-066",
+   "question": "Ủy ban Liên hợp khác Ủy ban Quốc tế ở điểm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": true,
+   "reference": "Ủy ban Liên hợp gồm đại diện hai bên tham chiến với số lượng ngang nhau, lo phối hợp thi hành. Ủy ban Quốc tế gồm Ấn Độ, Ba Lan và Canada, lo giám sát việc thi hành Hiệp định.",
+   "facts": [
+    [
+     "Ấn Độ"
+    ],
+    [
+     "giám sát"
+    ],
+    [
+     "hai bên",
+     "phối hợp"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-032",
+   "question": "Sao có nguồn ghi cột cờ cao 28 m, có nguồn lại ghi 38,6 m?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "Hai con số nói về hai cột khác nhau: 38,6 m là cột cờ lịch sử năm 1962, còn 28 m là phần cột của kỳ đài theo hồ sơ di tích.",
+   "facts": [
+    [
+     "28"
+    ],
+    [
+     "38.6"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-040",
+   "question": "How tall was the 1962 flagpole on the north bank?",
+   "language": "en",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "The 1962 flagpole was 38.6 m tall.",
+   "facts": [
+    [
+     "38.6"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-083",
+   "question": "How many themes is the exhibition hall divided into?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum"
+   },
+   "answerable": true,
+   "reference": "The exhibition is divided into four themes.",
+   "facts": [
+    [
+     "four",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-071",
+   "question": "Which countries made up the International Commission, and who chaired it?",
+   "language": "en",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": true,
+   "reference": "It was made up of India, Poland and Canada, and chaired by India.",
+   "facts": [
+    [
+     "India"
+    ],
+    [
+     "Poland"
+    ],
+    [
+     "Canada"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-031",
+   "question": "Theo hồ sơ di tích, phần cột cờ cao bao nhiêu và ghép từ mấy đoạn?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "Phần cột cao 28 m, ghép từ 6 đoạn thép ống.",
+   "facts": [
+    [
+     "28"
+    ],
+    [
+     "6",
+     "sáu"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-043",
+   "question": "1962年北岸旗杆上的那面旗有多少平方米？",
+   "language": "zh",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "那面旗面积为134平方米。",
+   "facts": [
+    [
+     "134"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-019",
+   "question": "When did work on the rebuilt Hien Luong Bridge start, and when was it inaugurated?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "Work started in 2001 and the bridge was inaugurated in 2008.",
+   "facts": [
+    [
+     "2001"
+    ],
+    [
+     "2008"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-064",
+   "question": "Ủy ban Quốc tế giám sát thi hành hiệp định gồm đại diện những nước nào?",
+   "language": "vi",
+   "context": null,
+   "answerable": true,
+   "reference": "Gồm đại diện Ấn Độ, Ba Lan và Canada, do Ấn Độ làm chủ tịch.",
+   "facts": [
+    [
+     "Ấn Độ"
+    ],
+    [
+     "Ba Lan"
+    ],
+    [
+     "Canada",
+     "Ca-na-đa"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-124",
+   "question": "永木地道一共有多少个出入口？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "answerable": true,
+   "reference": "永木地道共有13个出入口，其中6个通向山坡，7个通向海边。",
+   "facts": [
+    [
+     "13",
+     "十三"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-099",
+   "question": "How wide was the demilitarized zone on each side of the line?",
+   "language": "en",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1"
+   },
+   "answerable": true,
+   "reference": "At most 5 km on each side of the line.",
+   "facts": [
+    [
+     "5",
+     "five"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-074",
+   "question": "国际委员会由哪几个国家的代表组成？",
+   "language": "zh",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": true,
+   "reference": "由印度、波兰和加拿大的代表组成，印度代表担任主席。",
+   "facts": [
+    [
+     "印度"
+    ],
+    [
+     "波兰"
+    ],
+    [
+     "加拿大"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-026",
+   "question": "Cột cờ đầu tiên ở bờ Bắc năm 1954 làm bằng gì, cao bao nhiêu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "Cột cờ đầu tiên làm bằng cây phi lao, cao 12 m.",
+   "facts": [
+    [
+     "phi lao"
+    ],
+    [
+     "12"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-055",
+   "question": "What stone is the Reunification Aspiration monument carved from, and how tall is the mother figure?",
+   "language": "en",
+   "context": {
+    "zone_id": "monument"
+   },
+   "answerable": true,
+   "reference": "It is carved from Thanh Hoa blue stone, and the mother figure is 7.70 m tall.",
+   "facts": [
+    [
+     "Thanh Hoa",
+     "Thanh Hóa"
+    ],
+    [
+     "7.7"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-063",
+   "question": "Tổ Quốc tế 76 làm nhiệm vụ gì ở đầu cầu Hiền Lương?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": true,
+   "reference": "Giám sát người và phương tiện qua lại cầu, sông Bến Hải và điều tra các vụ xung đột, vi phạm Hiệp định Genève.",
+   "facts": [
+    [
+     "giám sát"
+    ],
+    [
+     "vi phạm",
+     "xung đột"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-023",
+   "question": "重建的贤良桥是哪一年动工、哪一年落成的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "2001年动工，2008年落成。",
+   "facts": [
+    [
+     "2001"
+    ],
+    [
+     "2008"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-046",
+   "question": "Tượng đài Khát vọng thống nhất được tạc bằng loại đá gì?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "answerable": true,
+   "reference": "Tượng được tạc bằng đá xanh Thanh Hóa.",
+   "facts": [
+    [
+     "Thanh Hóa",
+     "Thanh Hoá"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-028",
+   "question": "Cột cờ dựng năm 1962 cao bao nhiêu và lá cờ trên đó nặng chừng nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": true,
+   "reference": "Cột cờ năm 1962 cao 38,6 m, lá cờ nặng khoảng 15 kg.",
+   "facts": [
+    [
+     "38.6"
+    ],
+    [
+     "15"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-047",
+   "question": "Tượng người mẹ và người con trai cao bao nhiêu mét?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "answerable": true,
+   "reference": "Tượng người mẹ cao 7,70 m, tượng người con trai cao 5,50 m.",
+   "facts": [
+    [
+     "7.7"
+    ],
+    [
+     "5.5"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-021",
+   "question": "What colours were the two halves of the bridge painted during the division?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "The northern half was painted blue and the southern half yellow.",
+   "facts": [
+    [
+     "blue",
+     "green"
+    ],
+    [
+     "yellow"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-077",
+   "question": "Nhà trưng bày gồm những không gian nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum"
+   },
+   "answerable": true,
+   "reference": "Gồm gian khánh tiết có tượng Chủ tịch Hồ Chí Minh và gian trưng bày có bốn nhóm nội dung.",
+   "facts": [
+    [
+     "khánh tiết"
+    ],
+    [
+     "trưng bày"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-085",
+   "question": "Khu phi quân sự mỗi bên rộng tối đa bao nhiêu?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-1",
+    "item_id": "hiep-dinh"
+   },
+   "answerable": true,
+   "reference": "Tối đa 5 km mỗi bên.",
+   "facts": [
+    [
+     "5",
+     "năm ki"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-009",
+   "question": "Sông Bến Hải bắt nguồn từ đâu và chảy ra biển ở chỗ nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "Sông bắt nguồn ở núi Động Chân thuộc dãy Trường Sơn và đổ ra biển ở Cửa Tùng.",
+   "facts": [
+    [
+     "Động Chân"
+    ],
+    [
+     "Cửa Tùng"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-002",
+   "question": "Cầu Hiền Lương bây giờ được khởi công và khánh thành vào những năm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": true,
+   "reference": "Khởi công năm 2001, khánh thành năm 2008.",
+   "facts": [
+    [
+     "2001"
+    ],
+    [
+     "2008"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-107",
+   "question": "Dụng cụ ở hiện vật này được người dân làm từ gì để đào hầm?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-2",
+    "item_id": "dia-dao"
+   },
+   "answerable": true,
+   "reference": "Người dân dùng chính mảnh bom, vỏ đạn làm dụng cụ đào hầm.",
+   "facts": [
+    [
+     "mảnh bom"
+    ],
+    [
+     "vỏ đạn"
+    ]
+   ]
+  },
+  {
+   "id": "Q200-131",
+   "question": "Vì sao bến C trong câu chuyện của hiện vật này được gọi là bến đò liệt sĩ?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-3",
+    "item_id": "do-du-kich"
+   },
+   "answerable": true,
+   "reference": "Vì bến C gắn với nhiệm vụ chở thương binh và thi thể liệt sĩ qua sông, theo lời kể của bà Ngô Thị Thọ.",
+   "facts": [
+    [
+     "liệt sĩ"
+    ],
+    [
+     "thương binh",
+     "thi thể",
+     "thi hài"
+    ]
+   ]
+  },
+  {
+   "id": "RAG-049",
+   "question": "Có bao nhiêu người đã vượt sông Bến Hải bằng thuyền trong năm 1960?",
+   "language": "vi",
+   "context": null,
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "S11-U01",
+   "question": "Họ tên đầy đủ của Quận trưởng Trung Lương đã chuyển 8.120 giấy thông hành năm 1955 là gì?",
+   "language": "vi",
+   "context": null,
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "S11-U02",
+   "question": "Năm 1960 Ban Liên hợp Khu phi quân sự ký bao nhiêu giấy thông hành?",
+   "language": "vi",
+   "context": null,
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-186",
+   "question": "Cuốn nhật ký chiến trường trong hiện vật này là của ai, viết năm nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "nhat-ky"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-189",
+   "question": "Tượng đài Khát vọng thống nhất được khánh thành ngày nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-190",
+   "question": "Kiến trúc sư nào thiết kế cây cầu phục dựng khởi công năm 2001?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-192",
+   "question": "Ở bờ Nam có bãi đỗ ô tô miễn phí không?",
+   "language": "vi",
+   "context": null,
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-194",
+   "question": "Gần cầu Hiền Lương có nhà hàng hải sản nào ngon không?",
+   "language": "vi",
+   "context": null,
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-195",
+   "question": "Nhà Liên hợp có wifi miễn phí cho khách không?",
+   "language": "vi",
+   "context": {
+    "zone_id": "union"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-196",
+   "question": "Hiện vật này dày bao nhiêu trang và đang được lưu ở kho nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "nhat-ky"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-198",
+   "question": "Who was the architect of the restored bridge that was completed in 2008?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "Q200-200",
+   "question": "这件展品里的日记是谁写的？",
+   "language": "zh",
+   "context": {
+    "zone_id": "museum",
+    "topic_id": "topic-4",
+    "item_id": "nhat-ky"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-01",
+   "question": "Nhà điêu khắc nào đã tạc tượng đài Khát vọng thống nhất?",
+   "language": "vi",
+   "context": {
+    "zone_id": "monument"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-02",
+   "question": "How much did it cost to rebuild the Hien Luong Bridge that opened in 2008?",
+   "language": "en",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-03",
+   "question": "Mỗi người trong Đội sơn cầu 337 được trả lương bao nhiêu một tháng?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-04",
+   "question": "1962年北岸的旗杆用了多少吨钢材？",
+   "language": "zh",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-05",
+   "question": "Lá cờ rộng 134 m² năm 1962 do xưởng may nào may?",
+   "language": "vi",
+   "context": {
+    "zone_id": "flag"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-06",
+   "question": "Nhiệt độ trung bình trong địa đạo Vịnh Mốc là bao nhiêu độ?",
+   "language": "vi",
+   "context": null,
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-07",
+   "question": "Sơn trên lan can cầu phục dựng là sản phẩm của hãng nào?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  },
+  {
+   "id": "NGOAI-08",
+   "question": "Cầu Hiền Lương xây năm 1952 dùng bao nhiêu chiếc đinh tán?",
+   "language": "vi",
+   "context": {
+    "zone_id": "bridge"
+   },
+   "answerable": false,
+   "reference": "",
+   "facts": []
+  }
+ ]
+}
