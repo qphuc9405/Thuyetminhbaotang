@@ -22,7 +22,7 @@ def test_numbers_and_dates(text, key, expect):
 
 def test_every_reference_passes_its_own_facts_and_contexts_are_frozen():
     prompts = {r["id"]: r for r in map(json.loads, cm.PROMPTS.read_text(encoding="utf-8").splitlines())}
-    assert len(QS) == 100 and sum(not q["answerable"] for q in QS) == 20
+    assert len(QS) == 99 and sum(not q["answerable"] for q in QS) == 20
     for q in QS:
         assert prompts[q["id"]]["messages"]
         if q["answerable"]:
@@ -48,3 +48,20 @@ def test_statistics():
     assert cm.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
     assert cm.parse_faith('{"claims":[{"text":"a","ok":true},{"text":"b","ok":false}]}')["score"] == 0.5
     assert cm.parse_grade('{"score": 9}') is None
+
+
+def test_broken_output_gets_an_example_instead_of_the_schema():
+    prompts = [json.loads(x) for x in cm.PROMPTS.read_text(encoding="utf-8").splitlines()]
+    for p in prompts:
+        new = cm.simple_format(p["messages"])
+        assert "additionalProperties" not in new[0]["content"] and '"text": "..."' in new[0]["content"]
+        assert new[1:] == p["messages"][1:]
+    assert cm.broken({"content": '{"type":"object","properties":{}}', "finish": "stop"})
+    assert cm.broken({"content": "", "finish": "length"}) and not cm.broken({"content": '{"statements":[]}', "finish": "stop"})
+    for text in ("Hồ sơ hiện có không ghi ngày khánh thành riêng của tượng đài.", "Tài liệu hiện có không cho biết con số giấy thông hành."):
+        assert cm.refused(text, False)
+
+
+def test_english_with_vietnamese_names_is_english():
+    assert cm.same_language("The flagpole on the north bank of the Hiền Lương was 38.6 m tall, Báo Quân đội nhân dân says.", "en")
+    assert not cm.same_language("Bà Nguyễn Thị Diệm ở lại để vá cờ trên kỳ đài ở đầu cầu Hiền Lương.", "en")

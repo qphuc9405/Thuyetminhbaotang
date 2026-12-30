@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""So sánh nhiều LLM trên cùng 100 câu hỏi của bảo tàng, chấm bằng 4 phương pháp, không cần người chấm.
+"""So sánh nhiều LLM trên cùng 99 câu hỏi của bảo tàng, chấm bằng 4 phương pháp, không cần người chấm.
 
   1. So dữ kiện (code)     câu trả lời có đủ năm, số, tên bắt buộc; câu ngoài kho thì phải từ chối
   2. RAGAS faithfulness    giám khảo LLM tách câu trả lời thành từng ý, xem ý nào suy ra được từ tư liệu
@@ -8,7 +8,7 @@
 
 Chạy từ museum-guide/backend (cần OLLAMA_API_KEY trong .env, không cần bật web):
   ../../.venv/bin/python ../scripts/compare_models.py --limit 10     # chạy thử 10 câu, xem số tiền thật
-  ../../.venv/bin/python ../scripts/compare_models.py                # chạy đủ 100 câu
+  ../../.venv/bin/python ../scripts/compare_models.py                # chạy đủ 99 câu
   ../../.venv/bin/python ../scripts/compare_models.py --report-only  # chấm lại và xuất bảng, không gọi API
 
 Kết quả ghi dần vào data/so_sanh_model/. Dừng giữa chừng rồi chạy lại thì chỉ gọi phần còn thiếu.
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.config import Settings  # noqa: E402
 from app.services.llm_service import parse_json_loose  # noqa: E402
-from app.services.text_utils import fold  # noqa: E402
+from app.services.text_utils import detect_language, fold  # noqa: E402
 
 QUESTIONS = ROOT / "tests/evaluation/model_compare_questions.json"
 PROMPTS = ROOT / "tests/evaluation/model_compare_prompts.jsonl"
@@ -86,7 +86,7 @@ def has(key: str, text: str) -> bool:
 
 _REFUSE = re.compile(
     r"khong co (?:thong tin|tu lieu|du lieu|du can cu|doan nao)|chua (?:co|tim thay|du) (?:thong tin|tu lieu|du lieu|can cu)|"
-    r"khong (?:tim thay|du thong tin|du can cu|de cap|neu ro|ghi ro|duoc (?:de cap|neu|ghi))|(?:tu lieu|nguon|kho|doan)[^.;,]{0,30} (?:khong|chua) (?:neu|ghi|noi|co|cho biet|de cap|nhac|cung cap)|"
+    r"khong (?:tim thay|du thong tin|du can cu|de cap|neu ro|ghi ro|duoc (?:de cap|neu|ghi))|(?:tu lieu|tai lieu|ho so|nguon|kho|doan)[^.;,]{0,40} (?:khong|chua) (?:neu|ghi|noi|co|cho biet|de cap|nhac|cung cap|thong ke|xac dinh)|"
     r"(?:do|does|did) not (?:mention|say|specify|contain|provide|include|state|record|give|name|identify)|no information|not (?:mentioned|specified|available|recorded|stated)|"
     r"insufficient|cannot (?:answer|determine)|没有(?:提供|提到|提及|记载|说明|相关)|未(?:提供|提到|提及|记载|说明|注明)|无法")
 
@@ -106,6 +106,31 @@ def refused(text: str, answerable: bool) -> bool:
         return True
     hit = bool(_REFUSE.search(fold(text)))
     return hit if not answerable else hit and len(text) < 160
+
+
+def same_language(text: str, lang: str) -> bool:
+    """detect_language nhận nhầm câu tiếng Anh có tên riêng tiếng Việt, nên tiếng Anh xét thêm theo tỉ lệ từ thông dụng."""
+    if lang == "en":
+        words = re.findall(r"[^\W\d_]+", text.lower())
+        return sum(w in {"the", "of", "and", "was", "were", "is", "in", "to", "a", "on", "by", "that", "with"} for w in words) > 0.15 * len(words)
+    return detect_language(text) == lang
+
+
+def broken(a: dict) -> bool:
+    """Lượt trả lời hỏng về hình thức: bị cắt do hết token, sai khuôn JSON, hoặc chép lại khuôn thay vì trả lời."""
+    return a.get("finish") == "length" or not answer_text(a["content"])[1]
+
+
+def simple_format(messages: list[dict]) -> list[dict]:
+    """Cùng tư liệu và yêu cầu, chỉ thay JSON Schema ở cuối system prompt bằng một ví dụ JSON (dùng cho lượt gọi bù)."""
+    head, mark, schema = messages[0]["content"].partition("\nReturn only valid JSON")
+    assert mark, "không thấy phần khuôn JSON trong prompt"
+    fields = json.loads(schema[schema.index("{"):])["properties"]["statements"]["items"].get("properties", {})
+    item = {k: ["S1"] if v.get("type") == "array" else "..." for k, v in fields.items()} or {"text": "...", "evidence": ["S1"]}
+    item = {"text": item.pop("text", "..."), **item}
+    rule = ("\nReturn only one valid JSON object, no markdown, no preamble. Write your real answer in this shape (replace every ...): "
+            + json.dumps({"statements": [item], "used_images": []}) + '\nIf the evidence cannot answer, return {"statements": [], "used_images": []}.')
+    return [{**messages[0], "content": head + rule}, *messages[1:]]
 
 
 def fact_ok(q: dict, text: str) -> bool:
@@ -139,11 +164,11 @@ class Api:
             if found[0] != w:
                 print(f"  {w} -> {found[0]}" + (f" (còn {', '.join(found[1:])})" if found[1:] else ""))
 
-    def call(self, model: str, messages: list[dict], effort: str = "low") -> dict:
+    def call(self, model: str, messages: list[dict], effort: str = "low", max_tokens: int = MAX_TOKENS) -> dict:
         with self.lock:
             if self.spent >= self.limit:
                 raise Budget(f"Đã dùng {self.spent:.2f} USD, tới mức dừng {self.limit} USD.")
-        body = {"model": self.names[model], "messages": messages, "temperature": 0, "max_tokens": MAX_TOKENS, "stream": False}
+        body = {"model": self.names[model], "messages": messages, "temperature": 0, "max_tokens": max_tokens, "stream": False}
         if model not in self.no_effort:
             body["reasoning_effort"] = effort
         err = ""
@@ -264,6 +289,12 @@ def run_jobs(jobs: list, title: str, workers: int) -> None:
         print("  Đã dừng gọi API. Phần đã chạy vẫn được lưu và chấm.")
 
 
+def final(answers: Store, m: str, i: str) -> tuple[dict | None, tuple]:
+    """Lượt trả lời dùng để chấm: lượt gọi bù nếu có, không thì lượt đầu. Kèm phần đuôi khoá để điểm chấm không lẫn giữa hai lượt."""
+    second = answers.rows.get((m, i, "bu"))
+    return (second, ("bu",)) if second else (answers.rows.get((m, i)), ())
+
+
 # ---------- Thống kê ----------
 def wilson(k: int, n: int) -> tuple[float, float]:
     if not n:
@@ -295,6 +326,13 @@ def mean(xs) -> float | None:
     return statistics.fmean(xs) if xs else None
 
 
+def boot(diff: list[float], times: int = 5000) -> tuple[float, float]:
+    """Khoảng tin cậy 95% của chênh lệch trung bình theo từng câu (bootstrap theo cặp)."""
+    rnd, n = random.Random(17), len(diff)
+    xs = sorted(statistics.fmean(rnd.choices(diff, k=n)) for _ in range(times))
+    return xs[int(0.025 * times)], xs[int(0.975 * times) - 1]
+
+
 def show(x, pct=False, nd=2) -> str:
     return "–" if x is None else f"{100 * x:.0f}%" if pct else f"{x:.{nd}f}".replace(".", ",")
 
@@ -304,16 +342,19 @@ def score(qs: list[dict], models: list[str], answers: Store, judged: Store, s: S
     rows = []
     for m in models:
         for q in qs:
-            a = answers.rows.get((m, q["id"]))
+            a, tail = final(answers, m, q["id"])
             if not a:
                 continue
+            first = answers.rows[(m, q["id"])]
             text, valid = answer_text(a["content"])
-            ref = refused(text, q["answerable"])
-            f, g = judged.rows.get((m, q["id"], "faith")), judged.rows.get((m, q["id"], "grade"))
-            rows.append({"model": m, "id": q["id"], "q": q, "text": text, "json_ok": valid, "refused": ref,
-                         "correct": ref if not q["answerable"] else (not ref and fact_ok(q, text)),
-                         "faith": f and f["score"], "bad": (f or {}).get("bad") or [], "grade": 1 if q["answerable"] and not text else g and g["score"],
-                         "reason": (g or {}).get("reason", ""), "cos": None, "seconds": a["seconds"], "usd": a["usd"], "tokens_out": a["tokens_out"]})
+            facts = q["answerable"] and fact_ok(q, text)
+            ref = refused(text, q["answerable"]) and not facts
+            f, g = judged.rows.get((m, q["id"], "faith", *tail)), judged.rows.get((m, q["id"], "grade", *tail))
+            rows.append({"model": m, "id": q["id"], "q": q, "text": text, "json_ok": valid and a.get("finish") != "length", "first_ok": not broken(first), "refused": ref,
+                         "lang_ok": not text or same_language(text, q["language"]),
+                         "correct": ref if not q["answerable"] else facts,
+                         "faith": f["score"] if f and (q["answerable"] or not ref) else None, "bad": (f or {}).get("bad") or [], "grade": 1 if q["answerable"] and not text else g and g["score"],
+                         "reason": (g or {}).get("reason", ""), "cos": None, "seconds": a["seconds"], "usd": a["usd"] + (first["usd"] if tail else 0), "tokens_out": a["tokens_out"]})
     need = [r for r in rows if r["q"]["answerable"] and r["text"]]
     if need:
         try:
@@ -338,7 +379,8 @@ def summarize(rows: list[dict], models: list[str]) -> list[dict]:
         out.append({"model": m, "n": len(r), "k": k, "correct": k / len(r), "ci": wilson(k, len(r)),
                     "fact": mean(float(x["correct"]) for x in ans), "reject": mean(float(x["correct"]) for x in un),
                     "over": mean(float(x["refused"]) for x in ans), "faith": mean(x["faith"] for x in r), "grade": mean(x["grade"] for x in ans),
-                    "cos": mean(x["cos"] for x in ans), "json": mean(float(x["json_ok"]) for x in r),
+                    "cos": mean(x["cos"] for x in ans), "json": mean(float(x["first_ok"]) for x in r),
+                    "sure": mean(float(x["correct"] and (x["grade"] or 0) >= 4) for x in ans), "lang": mean(float(x["lang_ok"]) for x in r),
                     "sec": statistics.median(x["seconds"] for x in r), "usd": sum(x["usd"] for x in r) / len(r)})
     return sorted(out, key=lambda x: (-x["correct"], -(x["faith"] or 0), x["usd"]))
 
@@ -350,11 +392,11 @@ def report(rows: list[dict], models: list[str], total: float, judge: str, out: P
     lines = ["# So sánh model trả lời cho trợ lý bảo tàng", "",
              f"Mỗi model nhận y hệt tư liệu và yêu cầu cho {len(common)} câu hỏi chung. Giám khảo: {judge}. Tổng chi phí tính theo bảng giá: {show(total)} USD.", "",
              "## Kết quả chung", "",
-             "| Model | Đúng tổng (khoảng tin cậy 95%) | Đúng dữ kiện | Từ chối đúng câu ngoài kho | Bám tư liệu (RAGAS) | Giám khảo (1–5) | Cosine | Từ chối nhầm | JSON đúng khuôn | Thời gian giữa | USD/1.000 câu |",
-             "|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| Model | Đúng tổng (khoảng tin cậy 95%) | Đúng dữ kiện | Đúng dữ kiện và giám khảo cho từ 4 điểm | Từ chối đúng câu ngoài kho | Bám tư liệu (RAGAS) | Giám khảo (1–5) | Cosine | Từ chối nhầm | Đúng ngôn ngữ | Đúng khuôn JSON ngay lần đầu | Thời gian giữa | USD/1.000 câu |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in S:
-        lines.append(f"| {x['model']} | {show(x['correct'], True)} ({show(x['ci'][0], True)}–{show(x['ci'][1], True)}) | {show(x['fact'], True)} | "
-                     f"{show(x['reject'], True)} | {show(x['faith'])} | {show(x['grade'])} | {show(x['cos'], nd=3)} | {show(x['over'], True)} | "
+        lines.append(f"| {x['model']} | {show(x['correct'], True)} ({show(x['ci'][0], True)}–{show(x['ci'][1], True)}) | {show(x['fact'], True)} | {show(x['sure'], True)} | "
+                     f"{show(x['reject'], True)} | {show(x['faith'])} | {show(x['grade'])} | {show(x['cos'], nd=3)} | {show(x['over'], True)} | {show(x['lang'], True)} | "
                      f"{show(x['json'], True)} | {show(x['sec'], nd=1)} giây | {show(1000 * x['usd'])} |")
     pairs = list(combinations([x["model"] for x in S], 2))
     ids = sorted(common)
@@ -364,6 +406,16 @@ def report(rows: list[dict], models: list[str], total: float, judge: str, out: P
     for (a, b), (x, y, _), p in zip(pairs, tests, holm([t[2] for t in tests])):
         verdict = f"{a if x > y else b} tốt hơn" if p < 0.05 else "chưa đủ căn cứ nói model nào hơn"
         lines.append(f"| {a} – {b} | {x} | {y} | {show(p, nd=3)} | {verdict} |")
+    both = [i for i in ids if all(by[x["model"]][i]["faith"] is not None for x in S)]
+    if len(both) >= 10:
+        lines += ["", f"## Bám tư liệu, so trên {len(both)} câu mà mọi model đều được chấm", "", "| Model | Bám tư liệu |", "|---|---|"]
+        lines += [f"| {x['model']} | {show(mean(by[x['model']][i]['faith'] for i in both))} |" for x in S]
+        lines += ["", "| Cặp | Chênh lệch | Khoảng tin cậy 95% | Kết luận |", "|---|---|---|---|"]
+        for a, b in pairs:
+            d = [by[a][i]["faith"] - by[b][i]["faith"] for i in both]
+            lo, hi = boot(d)
+            end = f"{a} bám tốt hơn" if lo > 0 else f"{b} bám tốt hơn" if hi < 0 else "chưa rõ"
+            lines.append(f"| {a} – {b} | {show(statistics.fmean(d))} | {show(lo)} đến {show(hi)} | {end} |")
     langs = [("vi", "Tiếng Việt"), ("en", "Tiếng Anh"), ("zh", "Tiếng Trung")]
     lines += ["", "## Theo ngôn ngữ (đúng tổng)", "", "| Model | " + " | ".join(n for _, n in langs) + " |", "|---|---|---|---|"]
     for x in S:
@@ -384,6 +436,7 @@ def report(rows: list[dict], models: list[str], total: float, judge: str, out: P
     lines += ["", "## Giới hạn", "",
               "- Đáp án mẫu và từ khoá do nhóm soạn; câu trả lời đúng nhưng dùng cách viết chưa có trong danh sách sẽ bị tính sai. Xem cột ghi_chu trong chi_tiet.csv.",
               "- Chỉ dùng một giám khảo LLM và không có người chấm lại, nên điểm giám khảo và điểm bám tư liệu là tham chiếu, không phải chân lý.",
+              "- Câu nào hỏng hình thức ở lượt đầu (bị cắt, sai khuôn JSON) được gọi bù đúng một lần bằng ví dụ JSON và giới hạn token gấp đôi, áp dụng như nhau cho mọi model; cột Đúng khuôn JSON tính theo lượt đầu.",
               "- Vòng này tắt agent để mọi model có cùng tư liệu; kết quả không nói lên khả năng gọi công cụ.", ""]
     text = "\n".join(lines)
     (out / "ket_qua.md").write_text(text, encoding="utf-8")
@@ -469,25 +522,32 @@ def main() -> None:
         # Xen kẽ model theo từng câu: nếu máy chủ lúc nhanh lúc chậm thì mọi model chịu như nhau.
         run_jobs([lambda m=m, q=q: ask(m, q) for q in qs for m in a.models if (m, q["id"]) not in answers.rows], "Model trả lời", a.workers)
 
-        def judge(m, q, kind, text):
+        def again(m, q):
+            answers.add((m, q["id"], "bu"), api.call(m, simple_format(prompts[q["id"]]["messages"]), max_tokens=2 * MAX_TOKENS))
+
+        # Lượt hỏng về hình thức được gọi bù đúng một lần, cùng một cách cho mọi model.
+        run_jobs([lambda m=m, q=q: again(m, q) for q in qs for m in a.models if (m, q["id"]) in answers.rows
+                  and (m, q["id"], "bu") not in answers.rows and broken(answers.rows[(m, q["id"])])], "Gọi bù câu hỏng khuôn", a.workers)
+
+        def judge(m, q, kind, text, tail):
             msgs = faith_prompt(q, prompts[q["id"]]["passages"], text) if kind == "faith" else grade_prompt(q, text)
             for _ in range(2):
                 r = api.call(a.judge, msgs)
                 v = (parse_faith if kind == "faith" else parse_grade)(r["content"])
                 if v:
-                    judged.add((m, q["id"], kind), {**v, "usd": r["usd"]})
+                    judged.add((m, q["id"], kind, *tail), {**v, "usd": r["usd"]})
                     return
             raise RuntimeError(f"giám khảo trả sai khuôn cho {q['id']}")
 
         jobs = []
         for q in qs:
             for m in a.models:
-                row = answers.rows.get((m, q["id"]))
+                row, tail = final(answers, m, q["id"])
                 text = answer_text(row["content"])[0] if row else ""
                 if a.no_judge or not text:
                     continue
-                kinds = (["faith"] if not refused(text, q["answerable"]) else []) + (["grade"] if q["answerable"] else [])
-                jobs += [lambda m=m, q=q, k=k, t=text: judge(m, q, k, t) for k in kinds if (m, q["id"], k) not in judged.rows]
+                kinds = (["faith"] if q["answerable"] or not refused(text, False) else []) + (["grade"] if q["answerable"] else [])
+                jobs += [lambda m=m, q=q, k=k, t=text, z=tail: judge(m, q, k, t, z) for k in kinds if (m, q["id"], k, *tail) not in judged.rows]
         run_jobs(jobs, "Giám khảo chấm", a.workers)
         spent = api.spent
     rows = score(qs, a.models, answers, judged, s)

@@ -1,5 +1,5 @@
 {
- "note": "Bộ câu hỏi so sánh model. Đáp án mẫu soạn theo tư liệu trong kho published/museum-guide.db ngày 30/12/2026. facts: mỗi nhóm cần khớp ít nhất một cách viết; số thập phân viết bằng dấu chấm, ngày viết d/m/yyyy.",
+ "note": "Bộ câu hỏi so sánh model. Đáp án mẫu soạn theo tư liệu trong kho published/museum-guide.db ngày 30/12/2026. facts: mỗi nhóm cần khớp ít nhất một cách viết; số thập phân viết bằng dấu chấm, ngày viết d/m/yyyy. Đã bỏ Q200-083 vì tư liệu truy xuất được không chứa đáp án (từ chối mới là đúng).",
  "questions": [
   {
    "id": "RAG-001",
@@ -965,22 +965,6 @@
    "facts": [
     [
      "38.6"
-    ]
-   ]
-  },
-  {
-   "id": "Q200-083",
-   "question": "How many themes is the exhibition hall divided into?",
-   "language": "en",
-   "context": {
-    "zone_id": "museum"
-   },
-   "answerable": true,
-   "reference": "The exhibition is divided into four themes.",
-   "facts": [
-    [
-     "four",
-     "4"
     ]
    ]
   },
