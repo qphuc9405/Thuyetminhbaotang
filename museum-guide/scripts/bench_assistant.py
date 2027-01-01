@@ -29,12 +29,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.schemas import VisitContext  # noqa: E402
+from compare_models import refused as says_unknown  # noqa: E402
 
 DATASET = ROOT / "tests/evaluation/bench_assistant_40.json"
 GROUPS = {"trong_kho": "Có trong kho", "doi_cach_hoi": "Đổi cách hỏi", "ngoai_kho": "Ngoài kho",
@@ -51,6 +53,13 @@ def _count_llm_calls(llm, counter: list[int]):
         setattr(llm, name, wrapped)
 
 
+def is_refusal(body: dict, expect: str) -> bool:
+    """Bước hiểu bảo tàng cũng từ chối bằng lời ("tôi không có thông tin về thời tiết...") mà không gắn cờ thiếu căn cứ."""
+    if body.get("insufficient_evidence") or body.get("mode") == "abstain":
+        return True
+    return expect == "abstain" and body.get("mode") == "concierge" and says_unknown(body.get("answer", ""), False)
+
+
 def run_case(st, case: dict, calls: list[int]) -> dict:
     visit = st.visits.resolve(VisitContext(**case["at"]), case["lang"]) if case["at"] else None
     calls[0] = 0
@@ -61,13 +70,13 @@ def run_case(st, case: dict, calls: list[int]) -> dict:
     except Exception as exc:  # một câu lỗi không làm hỏng cả lần đo
         body, trace, error = {}, {}, f"{type(exc).__name__}: {exc}"
     seconds = time.perf_counter() - t0
-    refused = bool(body.get("insufficient_evidence")) or body.get("mode") == "abstain" or error is not None
+    refused = error is not None or is_refusal(body, case["expect"])
     cited = [s.get("chunk_id") for s in body.get("sources", [])]
     nav = [n.get("key") for n in body.get("navigation", [])]
     row = {"id": case["id"], "group": case["group"], "lang": case["lang"], "q": case["q"], "expect": case["expect"],
            "mode": body.get("mode"), "refused": refused, "warnings": body.get("warnings"), "error": error,
            "pruned": trace.get("pruned_statements", 0), "llm_calls": calls[0], "agent": bool(trace.get("agent")),
-           "router": (trace.get("museum_router") or {}).get("kind"), "nav": nav, "n_sources": len(cited),
+           "router": (trace.get("concierge") or trace.get("museum_router") or {}).get("intent"), "nav": nav, "n_sources": len(cited),
            "seconds": round(seconds, 2), "answer": body.get("answer", "")}
     if case["expect"] == "abstain":
         row["ok"] = refused
@@ -131,6 +140,7 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("bench_assistant.json"))
     ap.add_argument("--only", choices=list(GROUPS))
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--agent", choices=["off", "auto", "always", "first"], default="first", help="5 công cụ tra cứu (mặc định bật)")
     args = ap.parse_args()
     logging.getLogger("httpx").setLevel(logging.WARNING)
     cases = json.loads(DATASET.read_text(encoding="utf-8"))["cases"]
@@ -139,8 +149,9 @@ def main():
     cases = cases[: args.limit] if args.limit else cases
     tmp = tempfile.mkdtemp(prefix="bench_")
     # Không đụng tới dữ liệu vận hành (PostgreSQL) và không làm nóng sẵn câu hỏi gợi ý.
-    settings = Settings(operations_database_url="", runtime_db_path=f"{tmp}/runtime.db", chat_prewarm=False)
-    model = settings.ollama_model if settings.llm_provider == "ollama" else settings.llm_provider
+    settings = Settings(operations_database_url="", runtime_db_path=f"{tmp}/runtime.db", chat_prewarm=False,
+                        rag_agent_mode=args.agent)
+    model = settings.ollama_model if settings.llm_provider == "ollama" else getattr(settings, f"{settings.llm_provider}_model")
     print(f"Mô hình: {settings.llm_provider} {model} | hiểu câu hỏi bằng mô hình: {settings.museum_router} "
           f"| agent: {settings.rag_agent_mode} | {len(cases)} câu")
     rows: list[dict] = []
@@ -148,15 +159,16 @@ def main():
     with TestClient(create_app(settings)) as client:
         st = client.app.state
         _count_llm_calls(st.rag.llm, calls)
+        config = {"provider": settings.llm_provider, "agent": args.agent, "retrieval": st.index.backend}
         for i, case in enumerate(cases, 1):
             row = run_case(st, case, calls)
             rows.append(row)
             tag = "ĐẠT " if row["ok"] else "KHÔNG"
             extra = f" | bỏ {row['pruned']} câu" if row["pruned"] else ""
             print(f"[{i:2}/{len(cases)}] {tag} {row['id']:9} {row['seconds']:5.1f}s mode={row['mode']}{extra} | {case['q'][:60]}")
-            args.out.write_text(json.dumps({"model": model, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+            args.out.write_text(json.dumps({"model": model, "config": config, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     summary = summarize(rows)
-    args.out.write_text(json.dumps({"model": model, "date": time.strftime("%Y-%m-%d %H:%M"), "summary": summary,
+    args.out.write_text(json.dumps({"model": model, "config": config, "date": time.strftime("%Y-%m-%d %H:%M"), "summary": summary,
                                     "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print_summary(summary)
     print(f"\nĐã ghi {args.out.resolve()}")

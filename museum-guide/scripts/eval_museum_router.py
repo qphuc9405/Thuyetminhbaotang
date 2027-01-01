@@ -35,6 +35,19 @@ GROUP = {"overview": "overview", "route": "route", "inventory": "content", "find
          "locate": "content", "history": "history", "out_of_scope": "history"}
 
 
+def answered_as(mode: str | None, reason: str) -> str:
+    """Nhóm loại câu mà trợ lý đã chọn. mode=catalog: mẫu câu danh mục; mode=concierge: LLM tự viết (10 loại câu)."""
+    if mode == "catalog":
+        return GROUP.get(reason.removeprefix("museum_"), "content")
+    if mode == "concierge":  # museum_state, conversation, smalltalk, out_of_scope: không phải lịch sử, cũng không phải danh mục
+        return GROUP.get(reason.removeprefix("concierge_"), "other") if reason != "concierge_out_of_scope" else "other"
+    return "history"
+
+
+def is_ok(kind: str, got: str) -> bool:
+    return got in ("history", "other") if kind == "out_of_scope" else got == GROUP[kind]
+
+
 def run_set(client, path: Path):
     st = client.app.state
     rows = []
@@ -44,14 +57,13 @@ def run_set(client, path: Path):
         result = asyncio.run(st.rag.answer(case["q"], case["lang"], [], visit))
         seconds = time.perf_counter() - t0
         trace, body = result.trace, result.payload
-        catalog = body.get("mode") == "catalog"
-        got = GROUP.get(trace.get("reason", "").removeprefix("museum_"), "content") if catalog else "history"
-        want = GROUP[case["kind"]]
+        catalog = body.get("mode") in ("catalog", "concierge")
+        got = answered_as(body.get("mode"), trace.get("reason", ""))
         nav = [n["key"] for n in body.get("navigation", [])]
         nav_ok = not case["any_of"] or not catalog or any(k in nav for k in case["any_of"])
-        router = trace.get("museum_router") or {}
-        rows.append({"id": case["id"], "q": case["q"], "want": case["kind"], "got": got, "ok": got == want and nav_ok,
-                     "nav": nav[:4], "router_kind": router.get("kind"), "router_entries": router.get("entries"),
+        router = trace.get("concierge") or trace.get("museum_router") or {}
+        rows.append({"id": case["id"], "q": case["q"], "want": case["kind"], "got": got, "ok": is_ok(case["kind"], got) and nav_ok,
+                     "nav": nav[:4], "router_kind": router.get("intent") or router.get("kind"), "router_entries": router.get("entries"),
                      "router_ms": router.get("ms"), "router_error": router.get("error"), "seconds": round(seconds, 2)})
     return rows
 
@@ -63,7 +75,7 @@ def report(name: str, rows: list[dict]):
         part = [r for r in rows if GROUP[r["want"]] == group]
         if part:
             print(f"   {group:9} {sum(r['ok'] for r in part)}/{len(part)}")
-    wrong_history = [r for r in rows if GROUP[r["want"]] == "history" and r["got"] != "history"]
+    wrong_history = [r for r in rows if GROUP[r["want"]] == "history" and r["got"] not in ("history", "other")]
     print(f"   câu lịch sử/ngoài phạm vi bị trả lời bằng danh mục: {len(wrong_history)}")
     times = [r["router_ms"] for r in rows if r["router_ms"]]
     if times:
@@ -87,7 +99,7 @@ def main():
     if args.db:
         over["database_url"] = f"sqlite:///{args.db.resolve()}"
     settings = Settings(**over)
-    print(f"Model: {settings.llm_provider} {settings.ollama_model if settings.llm_provider == 'ollama' else ''} "
+    print(f"Model: {settings.llm_provider} {settings.ollama_model if settings.llm_provider == 'ollama' else getattr(settings, settings.llm_provider + '_model')} "
           f"| bước hiểu câu hỏi: {args.router}")
     out = {}
     with TestClient(create_app(settings)) as client:
